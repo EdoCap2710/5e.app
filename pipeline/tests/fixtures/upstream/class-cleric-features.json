@@ -1,0 +1,62 @@
+{
+	"classFeature": [
+		{
+			"name": "Divine Order",
+			"source": "XPHB",
+			"page": 70,
+			"srd52": true,
+			"basicRules2024": true,
+			"className": "Cleric",
+			"classSource": "XPHB",
+			"level": 1,
+			"entries": [
+				"You have dedicated yourself to one of the following sacred roles of your choice.",
+				{
+					"type": "entries",
+					"entries": [
+						{
+							"type": "options",
+							"count": 1,
+							"entries": [
+								{
+									"type": "refClassFeature",
+									"classFeature": "Protector|Cleric|XPHB|1|XPHB"
+								},
+								{
+									"type": "refClassFeature",
+									"classFeature": "Thaumaturge|Cleric|XPHB|1|XPHB"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Protector",
+			"source": "XPHB",
+			"page": 70,
+			"srd52": true,
+			"basicRules2024": true,
+			"className": "Cleric",
+			"classSource": "XPHB",
+			"level": 1,
+			"entries": [
+				"Trained for battle, you gain proficiency with {@filter Martial weapons|items|type=martial weapon} and training with {@filter Heavy armor|items|type=Heavy Armor}."
+			]
+		},
+		{
+			"name": "Thaumaturge",
+			"source": "XPHB",
+			"page": 70,
+			"srd52": true,
+			"basicRules2024": true,
+			"className": "Cleric",
+			"classSource": "XPHB",
+			"level": 1,
+			"entries": [
+				"You know one extra cantrip from the {@filter Cleric spell list|spells|class=Cleric}. In addition, your mystical connection to the divine gives you a bonus to your Intelligence ({@skill Arcana|XPHB} or {@skill Religion|XPHB}) checks. The bonus equals your Wisdom modifier (minimum of +1)."
+			]
+		}
+	]
+}
