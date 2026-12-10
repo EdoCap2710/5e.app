@@ -1,0 +1,52 @@
+# Coding standards
+
+Everything here is either enforced by `scripts/check.sh` (CI runs the same script) or is a review rule. Run `scripts/check.sh` before declaring work done; never bypass a check, never add a blanket suppression. A targeted suppression (`# noqa: CODE`, `@Suppress("X")`) needs a one-line reason next to it.
+
+## General
+
+- English everywhere: code, identifiers, comments, docs, commit messages, CI step names.
+- Latest stable versions of tools and dependencies, verified online (PyPI, Google Maven, Maven Central, `gh api repos/<x>/releases/latest`), never from memory.
+- The pipeline and the app share a data contract (`docs/data-format.md`). Change both sides in the same change.
+- `.editorconfig` defines whitespace and charset; formatters own the rest.
+
+## Python pipeline (`pipeline/`)
+
+Tooling: uv, ruff (lint + format), ty (type check), pytest.
+
+- Target Python 3.15, line length 100.
+- Full type annotations on every function, including tests' helpers. `ty` runs with all rules as errors. No bare `Any` unless it models untrusted JSON at the boundary; narrow it immediately.
+- Transforms are pure functions: input data in, new data out, no I/O, no globals, no mutation of arguments. I/O (HTTP, filesystem, SQLite) lives in thin edge modules (`upstream.py`, `fetch.py`, `build_db.py`, `cli.py`).
+- Parse and validate at the boundary: reject malformed upstream data with a clear exception (`ValueError`) instead of propagating `None`.
+- Use `pathlib`, not `os.path`. No `print` outside `cli.py`. No commented-out code.
+- Public modules, classes and functions have a one-line Google-style docstring.
+- Tests (`pipeline/tests/`):
+  - Transform tests use real-data fixtures: small excerpts of actual 5etools JSON stored under `tests/fixtures/`, not invented shapes.
+  - Unit tests never touch the network. Anything that needs the network is a separate, explicitly marked test that is not part of `scripts/check.sh`.
+  - Test one behaviour per test, use `pytest.mark.parametrize` for variants, and give `pytest.raises` a `match`.
+  - Bug fixes start with a failing test.
+
+## Kotlin / Android (`android/`)
+
+Tooling: Spotless + ktlint (`ktlint_official` style), Android Lint (`warningsAsErrors`, no baseline), JUnit 4 unit tests, Compose UI tests.
+
+- Architecture: unidirectional data flow. A `ViewModel` exposes one immutable `UiState` (data class / sealed interface, `val` only, immutable collections semantics) as `StateFlow`; the UI sends events up (lambdas or a sealed `UiEvent`), never mutates state directly.
+- No business logic in composables. Composables render state and forward events. Logic lives in the ViewModel or in plain Kotlin classes that are unit-testable without Android.
+- State hoisting: stateless composables take state and callbacks as parameters; they get a `modifier: Modifier = Modifier` as the first optional parameter.
+- Strings: no hardcoded user-visible text. Every string is in `values/strings.xml` (English) and `values-it/strings.xml` (Italian) in the same change. Use `stringResource` / `pluralStringResource`, with format arguments instead of concatenation.
+- Accessibility: every non-decorative image or icon has a `contentDescription` from a string resource (decorative ones use `null` explicitly); interactive targets are at least 48dp; do not convey information by colour alone.
+- Adaptive layouts: decide layout from window size classes (`currentWindowAdaptiveInfo().windowSizeClass`), never from device type or fixed pixel checks. Phone is list-then-detail; tablets show panes side by side.
+- Every screen-level composable has `@Preview` functions (light, dark, and a large-width variant where the layout differs), fed with sample state.
+- Composable function names are PascalCase (ktlint is configured for this). Keep composables small; extract when a function exceeds roughly 60 lines.
+- Dependencies come only from `gradle/libs.versions.toml`. No version literals in build scripts.
+- Tests:
+  - Unit tests in `app/src/test` (JUnit 4) cover ViewModels and pure logic.
+  - Compose UI tests in `app/src/androidTest` use `createComposeRule()`; they must at least compile in `scripts/check.sh`.
+  - Lint must stay at zero issues without a baseline. Fix the cause; do not add `lint.xml` ignores to get green.
+
+## Git
+
+- Commit subject: English, imperative mood, at most 72 characters, no trailing period ("Add spell list screen", not "Added..."). Add a body for the why when it is not obvious.
+- Small, focused commits; formatting-only changes are separate from behaviour changes.
+- Author is the existing git config. No AI attribution of any kind (`Co-Authored-By`, "Generated with ...") in commits or PR descriptions.
+- Do not commit local-only files (`CLAUDE.md`, `docs/PROJECT.md`), downloaded data, caches, screenshots or build output.
+- `scripts/check.sh` must pass before every push and in CI.
