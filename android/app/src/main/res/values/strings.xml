@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name" translatable="false">5e.app</string>
-    <string name="layout_label">Layout: %1$s</string>
-    <string name="layout_phone">phone</string>
-    <string name="layout_medium">tablet / foldable</string>
-    <string name="layout_expanded">landscape tablet</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_browse">Browse</string>
+    <string name="nav_favorites">Favorites</string>
+    <string name="nav_settings">Settings</string>
 </resources>
