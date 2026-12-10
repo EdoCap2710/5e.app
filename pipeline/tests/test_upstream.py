@@ -1,6 +1,6 @@
 import pytest
 
-from fivee_pipeline.upstream import parse_latest_tag
+from fivee_pipeline.upstream import api_headers, parse_latest_tag
 
 
 def test_parse_latest_tag():
@@ -11,3 +11,17 @@ def test_parse_latest_tag():
 def test_parse_latest_tag_rejects_missing(payload):
     with pytest.raises(ValueError, match="no tag_name"):
         parse_latest_tag(payload)
+
+
+def test_api_headers_without_token_are_anonymous():
+    headers = api_headers(None)
+    assert "Authorization" not in headers
+    assert headers["Accept"] == "application/vnd.github+json"
+
+
+def test_api_headers_send_bearer_token():
+    assert api_headers("abc")["Authorization"] == "Bearer abc"
+
+
+def test_api_headers_ignore_empty_token():
+    assert "Authorization" not in api_headers("")
