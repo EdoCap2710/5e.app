@@ -19,9 +19,21 @@ jobs:
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v6
       - uses: astral-sh/setup-uv@v10.4.2
+      - name: Resolve the upstream data tag
+        id: upstream
+        working-directory: pipeline
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "tag=$(uv run --locked fivee upstream-version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: pipeline/.cache
+          key: upstream-${{ steps.upstream.outputs.tag }}
       - name: Build the bundled content database
         working-directory: pipeline
-        run: uv run --locked fivee build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: uv run --locked fivee build --tag "${{ steps.upstream.outputs.tag }}"
       - name: Spotless, lint, unit tests and debug build
         run: scripts/check.sh android
       - uses: actions/upload-artifact@v7
