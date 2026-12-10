@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS `entry` (`pk` INTEGER NOT NULL, `id` TEXT NOT NULL, `kind` TEXT NOT NULL, `name` TEXT NOT NULL, `source` TEXT NOT NULL, `page` INTEGER, `edition` TEXT NOT NULL, `parent_id` TEXT, `subtitle` TEXT, `flags` INTEGER NOT NULL, `header` TEXT NOT NULL, `facets` TEXT NOT NULL, `body` TEXT NOT NULL, PRIMARY KEY(`pk`));
+CREATE UNIQUE INDEX IF NOT EXISTS `index_entry_id` ON `entry` (`id`);
+CREATE INDEX IF NOT EXISTS `index_entry_kind_name` ON `entry` (`kind`, `name`);
+CREATE INDEX IF NOT EXISTS `index_entry_source` ON `entry` (`source`);
+CREATE INDEX IF NOT EXISTS `index_entry_parent_id` ON `entry` (`parent_id`);
+CREATE VIRTUAL TABLE IF NOT EXISTS `entry_fts` USING FTS4(`name` TEXT NOT NULL, `body_text` TEXT NOT NULL, tokenize=unicode61);
+CREATE TABLE IF NOT EXISTS `entry_facet` (`entry_pk` INTEGER NOT NULL, `key` TEXT NOT NULL, `value` TEXT NOT NULL, `num` REAL, PRIMARY KEY(`entry_pk`, `key`, `value`));
+CREATE INDEX IF NOT EXISTS `index_entry_facet_key_value` ON `entry_facet` (`key`, `value`);
+CREATE INDEX IF NOT EXISTS `index_entry_facet_key_num` ON `entry_facet` (`key`, `num`);
+CREATE TABLE IF NOT EXISTS `reprint` (`old_pk` INTEGER NOT NULL, `new_pk` INTEGER NOT NULL, PRIMARY KEY(`old_pk`, `new_pk`));
+CREATE INDEX IF NOT EXISTS `index_reprint_new_pk` ON `reprint` (`new_pk`);
+CREATE TABLE IF NOT EXISTS `link` (`from_pk` INTEGER NOT NULL, `to_pk` INTEGER NOT NULL, PRIMARY KEY(`from_pk`, `to_pk`));
+CREATE INDEX IF NOT EXISTS `index_link_to_pk` ON `link` (`to_pk`);
+CREATE TABLE IF NOT EXISTS `source` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `abbreviation` TEXT NOT NULL, `edition` TEXT NOT NULL, `published` TEXT, `group_name` TEXT NOT NULL, `is_adventure` INTEGER NOT NULL, `entry_count` INTEGER NOT NULL, PRIMARY KEY(`id`));
+CREATE TABLE IF NOT EXISTS `meta` (`key` TEXT NOT NULL, `value` TEXT NOT NULL, PRIMARY KEY(`key`));
+PRAGMA user_version = 1;
