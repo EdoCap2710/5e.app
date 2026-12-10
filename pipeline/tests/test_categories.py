@@ -29,9 +29,10 @@ def fields(header: Header) -> dict[str, str]:
     return {f.k: inl_text(f.v) for f in header.fields}
 
 
-def test_registry_discovers_both_categories():
+def test_registry_discovers_categories_in_module_order():
     names = [c.name for c in discover()]
-    assert names == ["conditions", "spells"]
+    assert {"conditions", "optfeatures", "spells"} <= set(names)
+    assert names == sorted(names)
 
 
 def test_fireball_2024_header(ctx):

@@ -39,8 +39,14 @@ def test_schema_has_contract_tables_and_no_room_master(db):
 
 
 def test_entry_counts(built, db):
-    assert built.tables.counts == {"condition": 2, "disease": 1, "spell": 5, "status": 2}
-    assert db.execute("SELECT count(*) FROM entry").fetchone() == (10,)
+    assert built.tables.counts == {
+        "condition": 2,
+        "disease": 1,
+        "optfeature": 4,
+        "spell": 5,
+        "status": 2,
+    }
+    assert db.execute("SELECT count(*) FROM entry").fetchone() == (14,)
 
 
 def test_fts_prefix_search_finds_fireball(db):
@@ -114,7 +120,7 @@ def test_source_and_meta_rows(db):
     assert meta["schema_version"] == str(SCHEMA_VERSION)
     assert meta["build_id"] == "20261210190000"
     assert meta["data_version"] == "v2.42.0+20261210190000"
-    assert meta["entry_count"] == "10"
+    assert meta["entry_count"] == "14"
     assert meta["image_base_url"].endswith("/5etools-img/v2.42.0/")
 
 

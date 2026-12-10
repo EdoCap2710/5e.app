@@ -20,6 +20,8 @@ TREE: dict[str, str] = {
     "data/generated/gendata-spell-source-lookup.json": "gendata-spell-source-lookup.json",
     "data/conditionsdiseases.json": "conditionsdiseases.json",
     "data/fluff-conditionsdiseases.json": "fluff-conditionsdiseases.json",
+    "data/optionalfeatures.json": "optionalfeatures.json",
+    "data/fluff-optionalfeatures.json": "fluff-optionalfeatures.json",
     "data/books.json": "books.json",
     "data/adventures.json": "adventures.json",
     "js/parser.js": "parser.js",

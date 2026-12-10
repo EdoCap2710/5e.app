@@ -1,0 +1,109 @@
+{
+	"optionalfeature": [
+		{
+			"name": "Agonizing Blast",
+			"source": "PHB",
+			"page": 110,
+			"srd": true,
+			"reprintedAs": [
+				"Agonizing Blast|XPHB"
+			],
+			"featureType": [
+				"EI"
+			],
+			"prerequisite": [
+				{
+					"spell": [
+						"eldritch blast#c"
+					]
+				}
+			],
+			"entries": [
+				"When you cast {@spell eldritch blast}, add your Charisma modifier to the damage it deals on a hit."
+			]
+		},
+		{
+			"name": "Agonizing Blast",
+			"source": "XPHB",
+			"page": 155,
+			"srd52": true,
+			"featureType": [
+				"EI"
+			],
+			"prerequisite": [
+				{
+					"spell": [
+						{
+							"choose": "level=0|class=Warlock",
+							"entry": "a Warlock Cantrip That Deals Damage",
+							"entrySummary": "Warlock Cantrip That Deals Damage"
+						}
+					],
+					"level": {
+						"level": 2,
+						"class": {
+							"name": "Warlock",
+							"source": "XPHB",
+							"visibleStats": true
+						}
+					}
+				}
+			],
+			"entries": [
+				"Choose one of your known {@filter Warlock cantrips|spells|level=0|class=Warlock|damage type=acid;bludgeoning;cold;fire;force;lightning;necrotic;piercing;poison;psychic;radiant;slashing;thunder} that deals damage. You can add your Charisma modifier to that spell's damage rolls.",
+				{
+					"type": "entries",
+					"entries": [
+						{
+							"type": "entries",
+							"name": "Repeatable",
+							"entries": [
+								"You can gain this invocation more than once. Each time you do so, choose a different eligible cantrip."
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Archery",
+			"source": "PHB",
+			"page": 72,
+			"srd": true,
+			"otherSources": [
+				{
+					"source": "PHB",
+					"page": 91
+				}
+			],
+			"reprintedAs": [
+				{
+					"uid": "Archery|XPHB",
+					"tag": "feat"
+				}
+			],
+			"featureType": [
+				"FS:F",
+				"FS:R"
+			],
+			"entries": [
+				"You gain a +2 bonus to attack rolls you make with ranged weapons."
+			]
+		},
+		{
+			"name": "Careful Spell",
+			"source": "XPHB",
+			"page": 141,
+			"srd52": true,
+			"featureType": [
+				"MM"
+			],
+			"consumes": {
+				"name": "Sorcery Point"
+			},
+			"entries": [
+				"When you cast a spell that forces other creatures to make a saving throw, you can protect some of those creatures from the spell's full force. To do so, spend 1 Sorcery Point and choose a number of those creatures up to your Charisma modifier (minimum of one creature). A chosen creature automatically succeeds on its saving throw against the spell, and it takes no damage if it would normally take half damage on a successful save."
+			]
+		}
+	]
+}
