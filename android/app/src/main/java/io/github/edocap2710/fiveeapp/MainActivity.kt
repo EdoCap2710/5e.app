@@ -48,7 +48,10 @@ private fun PlaceholderScreen() {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displaySmall)
-            Text(stringResource(R.string.layout_label, stringResource(layout)), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(R.string.layout_label, stringResource(layout)),
+                style = MaterialTheme.typography.bodyLarge,
+            )
         }
     }
 }
