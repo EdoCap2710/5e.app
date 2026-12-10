@@ -1,0 +1,23 @@
+[project]
+name = "fivee-pipeline"
+version = "0.1.0"
+description = "Converts 5etools-src data into a SQLite database for 5e.app"
+readme = "README.md"
+authors = [
+    { name = "Edocap2710", email = "58489688+EdoCap2710@users.noreply.github.com" }
+]
+requires-python = ">=3.15"
+dependencies = []
+
+[project.scripts]
+fivee = "fivee_pipeline.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=9.2"]
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
