@@ -3,9 +3,9 @@ name: App
 on:
   push:
     branches: [main]
-    paths: ["android/**", "scripts/check.sh", ".editorconfig", ".github/workflows/app.yml"]
+    paths: ["android/**", "pipeline/**", "scripts/check.sh", ".editorconfig", ".github/workflows/app.yml"]
   pull_request:
-    paths: ["android/**", "scripts/check.sh", ".editorconfig", ".github/workflows/app.yml"]
+    paths: ["android/**", "pipeline/**", "scripts/check.sh", ".editorconfig", ".github/workflows/app.yml"]
   workflow_dispatch:
 
 jobs:
@@ -18,6 +18,10 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v6
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Build the bundled content database
+        working-directory: pipeline
+        run: uv run --locked fivee build
       - name: Spotless, lint, unit tests and debug build
         run: scripts/check.sh android
       - uses: actions/upload-artifact@v7

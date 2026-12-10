@@ -3,9 +3,9 @@ name: Pipeline
 on:
   push:
     branches: [main]
-    paths: ["pipeline/**", "scripts/check.sh", ".editorconfig", ".github/workflows/pipeline.yml"]
+    paths: ["pipeline/**", "android/core/data/schemas/**", "scripts/check.sh", ".editorconfig", ".github/workflows/pipeline.yml"]
   pull_request:
-    paths: ["pipeline/**", "scripts/check.sh", ".editorconfig", ".github/workflows/pipeline.yml"]
+    paths: ["pipeline/**", "android/core/data/schemas/**", "scripts/check.sh", ".editorconfig", ".github/workflows/pipeline.yml"]
   workflow_dispatch:
 
 jobs:
