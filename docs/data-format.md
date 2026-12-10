@@ -1,0 +1,1054 @@
+# 5e.app data format
+
+The contract between the Python pipeline (`pipeline/`) and the Android app (`android/`).
+The pipeline turns upstream 5etools JSON into one SQLite file plus a `manifest.json`;
+the app opens that file read-only through Room and renders the JSON stored in it.
+
+**Change rule.** Never change one side without the other. Any change to this document that is
+not purely additive (see §8.2) bumps `schema_version` and lands in the same commit as the matching
+pipeline and app changes.
+
+Upstream reference for everything below: `5etools-mirror-3/5etools-src` at tag **v2.42.0**.
+When this document points at upstream code (`js/render.js:13233`) it means the file at that tag;
+those functions are the reference behaviour to port, not code to run.
+
+Contents:
+1. [Inputs](#1-inputs)
+2. [Entries: kinds, ids, editions, reprints](#2-entries-kinds-ids-editions-reprints)
+3. [SQLite schema](#3-sqlite-schema)
+4. [Body JSON (blocks and inline spans)](#4-body-json)
+5. [Header JSON (card fields)](#5-header-json)
+6. [Facets (filters)](#6-facets)
+7. [Pipeline reports](#7-pipeline-reports)
+8. [manifest.json and compatibility](#8-manifestjson-and-compatibility)
+9. [Upstream quirks](#9-upstream-quirks)
+10. [Test fixtures](#10-test-fixtures)
+
+---
+
+## 1. Inputs
+
+All paths are relative to `data/` in the upstream repo, downloaded from
+`https://raw.githubusercontent.com/5etools-mirror-3/5etools-src/<tag>/data/<path>` into the
+gitignored cache.
+
+| Kind(s) produced | Files (upstream top-level props used) |
+|---|---|
+| `spell` | `spells/index.json` → every `spells/spells-*.json` (`spell`); `spells/fluff-index.json` → `spells/fluff-spells-*.json` (`spellFluff`); `generated/gendata-spell-source-lookup.json` (class lists) |
+| `monster` | `bestiary/index.json` → every `bestiary/bestiary-*.json` (`monster`); `bestiary/legendarygroups.json` (`legendaryGroup`, merged into monsters); `bestiary/template.json` (`monsterTemplate`, used by `_copy._templates`); `bestiary/fluff-index.json` → `bestiary/fluff-bestiary-*.json` (`monsterFluff`) |
+| `item`, `itemproperty`, `itemmastery` | `items.json` (`item`, `itemGroup`); `items-base.json` (`baseitem`, `itemProperty`, `itemType`, `itemTypeAdditionalEntries`, `itemEntry`, `itemMastery`); `magicvariants.json` (`magicvariant`, `linkedLootTables`); `fluff-items.json` (`itemFluff`) |
+| `class`, `subclass`, `classfeature`, `subclassfeature` | `class/index.json` → every `class/class-*.json` (`class`, `subclass`, `classFeature`, `subclassFeature`); `class/fluff-index.json` → `class/fluff-class-*.json` (`classFluff`, `subclassFluff`) |
+| `race` | `races.json` (`race`, `subrace`); `fluff-races.json` (`raceFluff`) |
+| `background` | `backgrounds.json`; `fluff-backgrounds.json` |
+| `feat` | `feats.json`; `fluff-feats.json` |
+| `optfeature` | `optionalfeatures.json`; `fluff-optionalfeatures.json` |
+| `condition`, `disease`, `status` | `conditionsdiseases.json` (`condition`, `disease`, `status`); `fluff-conditionsdiseases.json` (`conditionFluff`) |
+| `variantrule`, `action`, `sense`, `skill` | `variantrules.json` **and** `generated/gendata-variantrules.json` (14 rules extracted from books, e.g. *Diagonal Movement\|XDMG*); `actions.json`; `senses.json`; `skills.json` |
+| `table` | `tables.json` (13 tables) **and** `generated/gendata-tables.json` (`table` 2450, `tableGroup` 22 — the tables that `{@table}` tags actually point at) |
+| `trap`, `hazard` | `trapshazards.json` (`trap`, `hazard`); `fluff-trapshazards.json` |
+| `language`, `deity` | `languages.json` (`language`; `languageScript` is ignored); `fluff-languages.json`; `deities.json` |
+| `source` table | `books.json`, `adventures.json` (names, `published`, `group`); `js/parser.js` as a fallback for 14 sources missing there (§2.3) |
+
+Everything else in `data/` is out of scope for v1 (see PROJECT.md §4.1). `foundry*.json` files are
+never read. All sources are included (core books, supplements, adventures, partnered and
+"Universes Beyond" books); the app lets the user disable books.
+
+---
+
+## 2. Entries: kinds, ids, editions, reprints
+
+### 2.1 What is an entry
+
+One row of the `entry` table = one page the app can open. After `_copy`/`_mod`, `_versions`,
+subrace merging and item variant generation, every upstream record of the props above becomes
+exactly one entry, except:
+
+- `legendaryGroup` → merged into the body of each monster that references it (lair actions,
+  regional effects, mythic encounter). No entry of its own.
+- `monsterTemplate`, `itemEntry`, `itemType`, `itemTypeAdditionalEntries`, `languageScript`,
+  `linkedLootTables`, all `*Fluff` records → consumed while building other entries.
+- `subrace` → merged into `race` entries (§2.5).
+
+### 2.2 `kind` enum
+
+Lowercase, stable strings. The app maps them to localized labels and to home-screen groups.
+
+| `kind` | Upstream prop(s) | Home group | Notes |
+|---|---|---|---|
+| `spell` | `spell` | Character | |
+| `monster` | `monster` (+ `_versions`) | Game master | |
+| `item` | `item`, `baseitem`, `itemGroup`, `magicvariant` (generic variants), generated specific variants | Character, Game master | |
+| `itemproperty` | `itemProperty` | Rules | weapon/armor properties (`{@itemProperty}`) |
+| `itemmastery` | `itemMastery` | Rules | weapon mastery properties |
+| `class` | `class` | Character | |
+| `subclass` | `subclass` | — (listed inside its class) | searchable, openable |
+| `classfeature` | `classFeature` | — | searchable, openable, also embedded in the class body |
+| `subclassfeature` | `subclassFeature` | — | searchable, openable, also embedded in the subclass body |
+| `race` | `race` (+ merged `subrace`, `_versions`) | Character | UI label "Species" |
+| `background` | `background` | Character | |
+| `feat` | `feat` (+ `_versions`) | Character | |
+| `optfeature` | `optionalfeature` | Character | invocations, maneuvers, metamagic… |
+| `condition` | `condition` | Rules | |
+| `disease` | `disease` | Rules | |
+| `status` | `status` | Rules | e.g. *Concentration*, *Bloodied*, *Surprised* |
+| `variantrule` | `variantrule` (both files) | Rules | |
+| `action` | `action` | Rules | |
+| `sense` | `sense` | Rules | |
+| `skill` | `skill` | Rules | |
+| `table` | `table`, `tableGroup` (both files) | Game master | |
+| `trap` | `trap` | Game master | |
+| `hazard` | `hazard` | Game master | |
+| `language` | `language` | Rules | |
+| `deity` | `deity` | Game master | |
+
+Adding a kind is additive (§8.2). Removing or renaming one is a schema bump.
+
+### 2.3 Entry id
+
+`entry.id` is the stable, human-readable identity used for links, favorites (the user DB stores
+ids, never `pk`) and update diffs. Format:
+
+```
+<kind>:<part1>|<part2>|...
+```
+
+Each part is the upstream value converted with Python `str.lower()`; nothing else is normalized
+(no trimming of inner spaces, no accent folding, `'` and `:` kept as they are). The app treats ids
+as opaque strings and never builds one itself.
+
+| kind | Parts | Example |
+|---|---|---|
+| default (`spell`, `monster`, `item`, `itemmastery`, `class`, `race`, `background`, `feat`, `optfeature`, `condition`, `disease`, `status`, `variantrule`, `action`, `sense`, `skill`, `table`, `trap`, `hazard`, `language`) | `name`, `source` | `spell:fireball\|xphb`, `monster:ankheg\|xmm`, `race:elf (high)\|phb` |
+| `itemproperty` | `abbreviation`, `source` | `itemproperty:v\|xphb` |
+| `subclass` | `shortName`, `className`, `classSource`, `source` | `subclass:evoker\|wizard\|xphb\|xphb` |
+| `classfeature` | `name`, `className`, `classSource`, `level`, `source` | `classfeature:divine order\|cleric\|xphb\|1\|xphb` |
+| `subclassfeature` | `name`, `className`, `classSource`, `subclassShortName`, `subclassSource`, `level`, `source` | `subclassfeature:circle forms\|druid\|xphb\|moon\|xphb\|3\|xphb` |
+| `deity` | `name`, `pantheon`, `source` | `deity:myrkul\|faerûnian\|phb` |
+
+Rules:
+- `source` is the entity's own source. For `magicvariant` and generated specific variants it is
+  `inherits.source` (upstream `SourceUtil.getEntitySource`); magic variants have no top-level `source`.
+- Names of generated entries are the generated names: merged subraces use upstream
+  `Renderer.race.getSubraceName` (`js/render.js:9376`, e.g. `Elf (High)`, `Genasi (Air)`);
+  `_versions` use the version's `name` (e.g. `Magic Initiate; Cleric`); specific item variants use
+  the name built by `namePrefix`/`nameSuffix`/`nameRemove` (e.g. `+1 Longsword`).
+- No upstream name contains `|`. The pipeline asserts this and asserts that ids are unique; a
+  collision is a build error, not a silent overwrite.
+
+### 2.4 Edition
+
+Every entry has `edition` = `"2014"` or `"2024"`:
+
+1. If the record has an `edition` field (races, backgrounds, base items, generic variants,
+   classes, subclasses): `"classic"` → `"2014"`, `"one"` → `"2024"`.
+2. Otherwise by source date, exactly like upstream `SourceUtil.isClassicSource`
+   (`js/utils.js:747`): the source is 2024 iff its publication date is on or after
+   **2024-09-17** (the XPHB date); otherwise 2014.
+
+Both rules agree on every record that has the field (checked at v2.42.0). Source dates come from
+`books.json`/`adventures.json` `published`; for the 14 sources missing there (`TftYP`, `RoTOS`,
+`MisMV1`, `MisMV2`, `HAT-LMI`, `MCV2DC`, `MCV3MC`, `EET`, `EEPC`, `ESK`, `SADS`, `MFF`, `VD`,
+`UATheMysticClass`) the pipeline reads `Parser.SOURCE_JSON_TO_DATE`/`SOURCE_JSON_TO_FULL`/
+`SOURCE_JSON_TO_ABV` from `js/parser.js` with a regex. A source with no date anywhere
+(5 of these: `MisMV1`, `MisMV2`, `MCV2DC`, `MCV3MC`, `UATheMysticClass`) is 2014 and is listed
+in the report.
+
+At v2.42.0 the 2024 sources are: XPHB, UtHftLH, XDMG, XMM, DrDe-BD, HotB, WttHC, FRHoF, NF,
+FRAiF, ABH, LFL, EFA, RHW, AU, AUD, RWG, PL, WoW, ICC. Everything else is 2014.
+
+Generated entries: a specific item variant has the edition of its generic variant (rule 1 on
+the generic's `edition`, else rule 2 on `inherits.source`; the matching table in §2.5 guarantees
+the base item does not contradict it); a merged subrace uses the subrace's `source`; a
+`_versions` entry uses its own `source`.
+
+### 2.5 Derived entries
+
+| Derived from | Rule | `parent_id` |
+|---|---|---|
+| `_copy` (+`_mod`, `_templates`, `_preserve`) | Resolve before anything else, recursively (monster chains reach depth 2, e.g. *Derro\|OotA* → *Derro\|MTF* → *Derro\|MPMM*). Port upstream `DataUtil.generic.copyApplier.getCopy` and its `_doMod_*` methods (`js/utils.js:5709–6100`), including every mode listed in §9. A `null` value in the copying record deletes the inherited prop. Fluff records have their own `_copy`. | none |
+| `_versions` (monster, race, subrace, feat, legendaryGroup) | Each version becomes its own entry. `_abstract` + `_implementations` expand `{{variable}}` placeholders (e.g. `Dragonborn ({{color}})`). | id of the base entry |
+| `subrace` | Port `Renderer.race.mergeSubraces` (`js/render.js:9225`): each subrace merged into its base race becomes an entry named with `getSubraceName`; a subrace without `name` modifies the base race. The base race stays an entry too. | id of the base race |
+| `magicvariant` × `baseitem` | Port `Renderer.item._createSpecificVariants` (`js/render.js:13233`) with the non-VTT edition table at `js/render.js:13260` (`classic`+`classic` ✓, `one`+`one` ✓, `null` base + any ✓, `classic` base + `one`/`null` variant ✗, `one` base + `classic` variant ✗). Apply `requires`/`excludes`, `namePrefix`/`nameSuffix`/`nameRemove`, `entries` (with `{=prop}` templating), `propertyAdd`/`propertyRemove`, `vulnerable`/`resist`/`immune` merging. Base items with `packContents` get no variants. The generic variant itself is also an entry (item type `GV`). | id of the generic variant |
+| `{#itemEntry name\|source}` strings in item entries | Replace with the referenced `itemEntry.entriesTemplate`, resolving `{{item.<prop>}}` against the item. | — |
+| `itemType` / `itemTypeAdditionalEntries` / `itemProperty` | Upstream merges type entries (`itemType.entries`, `itemTypeAdditionalEntries`) and property explanations into the item's full entries; the pipeline does the same, appending them as blocks (port `Renderer.item.enhanceItem`, `js/render.js:13675`). | — |
+| `classFeature` / `subclassFeature` | Own entries. The class body embeds all class features by level; the subclass body embeds its features. `refClassFeature`, `refSubclassFeature`, `refOptionalfeature`, `refFeat` blocks are replaced by the referenced record rendered as a `sec` block (§4.3) whose title links to it. | class id / subclass id |
+| `class` with `_copy` (e.g. WoW *Death Knight* copies *Paladin\|XPHB*) | Normal `_copy`. Its own `classFeatures` list mixes its features with the copied class's (`Spellcasting\|Paladin\|XPHB\|1`); embed whatever the list names. `includeSubclassesFrom: ["Paladin\|XPHB"]` → list those subclasses under this class too (they keep their own ids and parent). | none |
+| Fluff | Records with `hasFluff`/`hasFluffImages` get the matching `*Fluff` record (same name+source, after fluff `_copy`). Its `entries` → `body.fluff`, its `images` → `body.images`. | — |
+
+### 2.6 Reprints and duplicates
+
+Upstream marks old records with `reprintedAs`: a list of `"Name|SOURCE"` strings (subclass:
+`"shortName|className|classSource|source"`, itemProperty: `"ABBR|SOURCE"`) or objects
+`{"uid": "Name|SOURCE", "tag": "<tag>"}` when the target is a different kind
+(e.g. optional feature *Archery\|PHB* → feat *Archery\|XPHB*).
+
+The pipeline builds a directed graph old → new:
+
+1. For every `reprintedAs` target that resolves to an entry (target kind = `tag` mapped through
+   §4.6, else the record's own kind; item targets may be base items, item groups, generic or
+   generated variants), add an edge. Unresolved targets go to the report.
+2. Specific item variants inherit the generic's `reprintedAs`, which names the *generic*
+   (`+1 Weapon|DMG` → `+1 Weapon|XDMG`). Rewrite: for variant V = G applied to B, if G → G' and
+   B → B' (or B has no edition), the edge is V → (G' applied to B') when that entry exists
+   (`+1 Longsword|DMG` → `+1 Longsword|XDMG`); otherwise no edge and a report line.
+3. A monster with `isReprinted: true` and a `_copy` but no `reprintedAs` (17 *WttHC* creatures)
+   is a verbatim duplicate: add the edge copy → copied entry (*Ankheg\|WttHC* → *Ankheg\|XMM*),
+   so the canonical entry wins. `isReprinted` on a subclass (*Knowledge Domain (PSA)*) means
+   "has been reprinted" without a target: no edge, report line.
+4. Store the **transitive closure** in table `reprint(old_pk, new_pk)`. Multi-target reprints
+   (*Aasimar\|VGM* → *Aasimar\|MPMM* and *Aasimar\|XPHB*; *Gith\|MTF* → *Githyanki\|MPMM* and
+   *Githzerai\|MPMM*) simply produce several rows. A cycle is a build error.
+
+**Display rule** (app, per query; `S` = enabled sources, `M` = edition setting). An entry `e` with
+`e.source ∈ S` is hidden when:
+
+- `M = 2024`: some newer version `n` (row `reprint(e, n)`) has `n.source ∈ S`.
+- `M = 2014`: some newer version `n` with `n.source ∈ S` exists and it is not the case that
+  `e.edition = '2014' AND n.edition = '2024'`; **or** `e.edition = '2024'` and some older version
+  `o` (row `reprint(o, e)`) has `o.edition = '2014'` and `o.source ∈ S`.
+
+Everything without reprint rows is always shown. Same-name entries in different sources that
+upstream does not mark as reprints (e.g. adventure NPCs) are all shown. Examples:
+*Fireball\|PHB* is hidden in 2024 mode, *Fireball\|XPHB* in 2014 mode; for *Aasimar* only
+*XPHB* shows in 2024 mode and only *MPMM* in 2014 mode.
+
+```sql
+-- :ed = '2014' or '2024'; :sources = enabled source ids
+SELECT e.* FROM entry e
+WHERE e.kind = :kind AND e.source IN (:sources)
+  AND NOT EXISTS (
+    SELECT 1 FROM reprint r JOIN entry n ON n.pk = r.new_pk
+    WHERE r.old_pk = e.pk AND n.source IN (:sources)
+      AND (:ed = '2024' OR NOT (e.edition = '2014' AND n.edition = '2024')))
+  AND NOT (:ed = '2014' AND e.edition = '2024' AND EXISTS (
+    SELECT 1 FROM reprint r JOIN entry o ON o.pk = r.old_pk
+    WHERE r.new_pk = e.pk AND o.edition = '2014' AND o.source IN (:sources)))
+ORDER BY e.name COLLATE NOCASE;
+```
+
+**Links to hidden entries.** Links always point at the exact upstream target (the pipeline never
+rewrites them). When the user opens a link whose target is hidden under the current settings,
+the app opens the visible member of the same reprint group instead (the `n`/`o` that hides it,
+preferring the newest); it shows the original if none is visible.
+
+---
+
+## 3. SQLite schema
+
+### 3.1 Constraints that shaped it
+
+- **Runs on the framework SQLite of API 26** (SQLite 3.18; minSdk 26): no window functions
+  (3.25), no `UPSERT` (3.24), no generated columns, no `STRICT` tables, and no reliance on JSON1
+  (not guaranteed on the framework build). Everything filterable is in ordinary columns/rows.
+  The same file also works with Room's `BundledSQLiteDriver`.
+- **FTS4, not FTS5.** Room 2.8.5 (latest `androidx.room`) has only `@Fts3`/`@Fts4`. Room 3.0.3
+  (`androidx.room3`, latest stable) adds `@Fts5`, but its own docs state FTS5 is only available
+  with `BundledSQLiteDriver` on Android; the framework SQLite does not ship it. FTS4 works with
+  both Room lines and both drivers, so the contract uses FTS4 with the `unicode61` tokenizer
+  (available since API 21; `remove_diacritics=2` needs SQLite 3.27, so the default `=1` is used:
+  "Syluné" matches "sylune").
+- **Room validates the prepackaged DB** (`createFromAsset`/`createFromFile`): when the file has
+  no `room_master_table`, Room compares every entity table (columns, affinity, NOT NULL, primary
+  key, indices, foreign keys) and FTS table (columns, options) with its compiled schema and
+  refuses a mismatch. Therefore:
+  - the pipeline creates **exactly** the tables, columns and indices below, with Room's naming
+    (`index_<table>_<col>[_<col>]`), no `DEFAULT`, no `CHECK`, no foreign keys;
+  - the pipeline does **not** create `room_master_table` (Room adds it after validating);
+  - `PRAGMA user_version` = `schema_version` = Room `@Database(version = …)`;
+  - once the app exports its Room schema (`exportSchema = true`, `room.schemaDirectory`),
+    that JSON is the authority for the DDL text: a pipeline test loads it and compares each
+    `createSql` (with `${TABLE_NAME}` substituted) and each index with `sqlite_master`.
+- Write the file with `PRAGMA page_size = 4096`, `journal_mode = DELETE` (no `-wal` file in the
+  release), then `INSERT INTO entry_fts(entry_fts) VALUES('optimize')`, `ANALYZE`, `VACUUM`.
+
+### 3.2 DDL (schema_version 1)
+
+```sql
+CREATE TABLE IF NOT EXISTS `entry` (
+  `pk` INTEGER NOT NULL,          -- rowid alias; FTS docid; only stable within one DB file
+  `id` TEXT NOT NULL,             -- §2.3
+  `kind` TEXT NOT NULL,           -- §2.2
+  `name` TEXT NOT NULL,           -- display name, upstream casing
+  `source` TEXT NOT NULL,         -- source.id, upstream casing, e.g. 'XPHB'
+  `page` INTEGER,                 -- page in the source book, NULL if unknown
+  `edition` TEXT NOT NULL,        -- '2014' | '2024' (§2.4)
+  `parent_id` TEXT,               -- §2.5, NULL for top-level entries
+  `subtitle` TEXT,                -- plain-text second line for lists (§5.1)
+  `flags` INTEGER NOT NULL,       -- bit set, see below
+  `header` TEXT NOT NULL,         -- JSON §5
+  `facets` TEXT NOT NULL,         -- JSON §6, '{}' when empty
+  `body` TEXT NOT NULL,           -- JSON §4
+  PRIMARY KEY(`pk`)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS `index_entry_id` ON `entry` (`id`);
+CREATE INDEX IF NOT EXISTS `index_entry_kind_name` ON `entry` (`kind`, `name`);
+CREATE INDEX IF NOT EXISTS `index_entry_source` ON `entry` (`source`);
+CREATE INDEX IF NOT EXISTS `index_entry_parent_id` ON `entry` (`parent_id`);
+
+-- Full-text search. rowid = entry.pk.
+CREATE VIRTUAL TABLE IF NOT EXISTS `entry_fts` USING FTS4(`name` TEXT NOT NULL, `body_text` TEXT NOT NULL, tokenize=unicode61);
+
+-- Filter index: one row per (entry, facet key, value). Generated from entry.facets (§6.1).
+CREATE TABLE IF NOT EXISTS `entry_facet` (
+  `entry_pk` INTEGER NOT NULL,
+  `key` TEXT NOT NULL,
+  `value` TEXT NOT NULL,
+  `num` REAL,
+  PRIMARY KEY(`entry_pk`, `key`, `value`)
+);
+CREATE INDEX IF NOT EXISTS `index_entry_facet_key_value` ON `entry_facet` (`key`, `value`);
+CREATE INDEX IF NOT EXISTS `index_entry_facet_key_num` ON `entry_facet` (`key`, `num`);
+
+-- Transitive closure of reprints (§2.6).
+CREATE TABLE IF NOT EXISTS `reprint` (
+  `old_pk` INTEGER NOT NULL,
+  `new_pk` INTEGER NOT NULL,
+  PRIMARY KEY(`old_pk`, `new_pk`)
+);
+CREATE INDEX IF NOT EXISTS `index_reprint_new_pk` ON `reprint` (`new_pk`);
+
+-- Resolved links between entries (body + header), deduplicated. For "referenced by".
+CREATE TABLE IF NOT EXISTS `link` (
+  `from_pk` INTEGER NOT NULL,
+  `to_pk` INTEGER NOT NULL,
+  PRIMARY KEY(`from_pk`, `to_pk`)
+);
+CREATE INDEX IF NOT EXISTS `index_link_to_pk` ON `link` (`to_pk`);
+
+CREATE TABLE IF NOT EXISTS `source` (
+  `id` TEXT NOT NULL,             -- upstream source id, e.g. 'XPHB', 'AitFR-AVT'
+  `name` TEXT NOT NULL,           -- "Player's Handbook (2024)"; falls back to id
+  `abbreviation` TEXT NOT NULL,   -- Parser.SOURCE_JSON_TO_ABV, e.g. "PHB'24"; falls back to id
+  `edition` TEXT NOT NULL,        -- '2014' | '2024' by date rule (§2.4)
+  `published` TEXT,               -- ISO date 'YYYY-MM-DD' or NULL
+  `group_name` TEXT NOT NULL,     -- books.json/adventures.json `group` (core, supplement, supplement-alt,
+                                  --   setting, setting-alt, screen, organized-play, other, …) or 'other'
+  `is_adventure` INTEGER NOT NULL,-- 1 if listed in adventures.json
+  `entry_count` INTEGER NOT NULL, -- entries with this source (only sources with ≥1 entry are stored)
+  PRIMARY KEY(`id`)
+);
+
+CREATE TABLE IF NOT EXISTS `meta` (
+  `key` TEXT NOT NULL,
+  `value` TEXT NOT NULL,
+  PRIMARY KEY(`key`)
+);
+PRAGMA user_version = 1;
+```
+
+`entry.flags` bits: `1` in SRD 5.1 (`srd`), `2` in SRD 5.2 (`srd52`), `4` in Basic Rules 2014
+(`basicRules`), `8` in Free Rules 2024 (`basicRules2024`), `16` generated by the pipeline
+(subrace merge, `_versions`, item variant), `32` has fluff images. Upstream `srd`/`srd52` may be a
+string (the SRD name, e.g. *Instant Fortress* for *Daern's Instant Fortress*): that still sets
+the bit.
+
+Room mapping: `pk`, `page`, `flags`, `entry_pk`, … → `Long`/`Int` (nullable for nullable
+columns); `TEXT` → `String`; `num` → `Double?`. The FTS entity:
+
+```kotlin
+@Fts4(tokenizer = FtsOptions.TOKENIZER_UNICODE61)
+@Entity(tableName = "entry_fts")
+data class EntryFts(
+    @PrimaryKey @ColumnInfo(name = "rowid") val rowid: Long,
+    val name: String,
+    @ColumnInfo(name = "body_text") val bodyText: String,
+)
+```
+
+### 3.3 `entry_fts` content and queries
+
+- `name`: `entry.name` plus, separated by `\n`, any `alias`/`altNames` upstream gives
+  (e.g. spell *Fire Bolt* alias *Firebolt*).
+- `body_text`: plain text (§4.8) of `header.subtitle`, every header field value, and `body.blocks`.
+  `body.fluff` is not indexed.
+
+Recommended search: split the user input into tokens, keep only `[\p{L}\p{N}]+` runs, suffix each
+with `*` (prefix match), join with spaces (implicit AND). Run two queries and concatenate,
+dropping duplicates:
+
+```sql
+-- 1. name hits (:q = 'name:fire* name:bol*')
+SELECT e.pk, e.id, e.kind, e.name, e.source, e.subtitle
+FROM entry_fts JOIN entry e ON e.pk = entry_fts.rowid
+WHERE entry_fts MATCH :q
+ORDER BY (e.name = :raw COLLATE NOCASE) DESC, length(e.name), e.name;
+-- 2. anywhere (:q = 'fire* bol*'), same SELECT, ORDER BY e.name
+```
+
+`MATCH` cannot be used in the SELECT list of an FTS4 query ("unable to use function MATCH in the
+requested context"), hence two queries; `name:` column filters work. Apply the display rule of
+§2.6 to the results. Verified with FTS4 + `unicode61`: `sylune*` finds *Syluné's Viper*.
+
+### 3.4 `meta` keys
+
+| key | value |
+|---|---|
+| `schema_version` | same integer as `PRAGMA user_version`, as text |
+| `build_id` | monotonically increasing integer (UTC `YYYYMMDDhhmmss` of the build), as text |
+| `data_version` | `<upstream_tag>+<build_id>`, e.g. `v2.42.0+20261210190000` |
+| `upstream_repo` | `5etools-mirror-3/5etools-src` |
+| `upstream_tag` | e.g. `v2.42.0` |
+| `built_at` | ISO-8601 UTC timestamp |
+| `pipeline_version` | `fivee-pipeline` package version |
+| `image_base_url` | `https://raw.githubusercontent.com/5etools-mirror-3/5etools-img/<upstream_tag>/` — prefix for every image `path` (§4.3) |
+| `edition_cutoff` | `2024-09-17` |
+| `entry_count` | total entries, as text |
+
+Unknown keys must be ignored by the app.
+
+---
+
+## 4. Body JSON
+
+### 4.1 Top level
+
+```json
+{
+  "blocks": [ /* Block, the page content */ ],
+  "fluff":  [ /* Block, optional: lore shown in an "Info" tab */ ],
+  "images": [ /* Image block objects, optional: fluff images (phase 6) */ ]
+}
+```
+
+`fluff` and `images` are omitted when empty. JSON is compact (no spaces), UTF-8, no HTML.
+
+Deserialization (kotlinx.serialization, `Json { ignoreUnknownKeys = true }`):
+- `Block` is a sealed interface discriminated by the `"t"` key
+  (`@JsonClassDiscriminator("t")` or `classDiscriminator = "t"`).
+- `Inline` needs a `JsonContentPolymorphicSerializer`: a JSON **string** is a `Text` span;
+  an object is discriminated by `"t"`.
+- Optional fields are absent rather than `null` (give them defaults).
+
+### 4.2 Inline spans (`Inl` = array of spans)
+
+| Span | JSON | Meaning |
+|---|---|---|
+| Text | `"Plain text"` | Literal text. Adjacent strings are always merged by the pipeline. |
+| Bold | `{"t":"b","c":Inl}` | |
+| Italic | `{"t":"i","c":Inl}` | |
+| Strike | `{"t":"s","c":Inl}` | |
+| Underline | `{"t":"u","c":Inl}` | |
+| Superscript | `{"t":"sup","c":Inl}` | |
+| Subscript | `{"t":"sub","c":Inl}` | |
+| Code | `{"t":"code","c":Inl}` | monospace (`{@code}`, `{@kbd}`) |
+| Small caps | `{"t":"sc","c":Inl}` | `{@style …\|small-caps}` |
+| Note | `{"t":"note","c":Inl}` | editorial note, render muted/italic |
+| Link | `{"t":"a","k":"<kind>","id":"<entry id>","c":Inl}` | internal link; `c` is the display text |
+| External link | `{"t":"url","href":"https://…","c":Inl}` | only `http(s)` |
+| Dice | `{"t":"dice","c":Inl, "e":"2d6+3", "mul":1000, "alt":["1d20"], "mode":"d20", "tgt":5, "scale":{…}}` | fields per tag in §4.5, expression grammar in §4.7; only `t` and `c` are mandatory |
+
+Examples:
+
+From *Fireball\|XPHB* (`… 20-foot-radius {@variantrule Sphere [Area of Effect]|XPHB|Sphere}
+centered on that point makes a Dexterity saving throw, taking {@damage 8d6} Fire damage …`):
+
+```json
+["Each creature in a 20-foot-radius ",
+ {"t":"a","k":"variantrule","id":"variantrule:sphere [area of effect]|xphb","c":["Sphere"]},
+ " centered on that point makes a Dexterity saving throw, taking ",
+ {"t":"dice","c":["8d6"],"e":"8d6"}, " Fire damage …"]
+```
+
+```json
+[{"t":"i","c":["Melee Attack Roll:"]}, " ",
+ {"t":"dice","c":["+7"],"e":"1d20+7","mode":"d20"}, ", reach 5 ft. ",
+ {"t":"i","c":["Hit: "]}, "10 (",
+ {"t":"dice","c":["2d6 + 3"],"e":"2d6+3"}, ") Slashing damage."]
+```
+
+### 4.3 Blocks
+
+| Block | JSON | Notes |
+|---|---|---|
+| Paragraph | `{"t":"p","c":Inl}` | |
+| Section | `{"t":"sec","title":Inl,"style":"h"\|"run","lvl":0..3,"b":[Block]}` | Named group. `title` optional. `style:"h"` → heading line (size by `lvl`); `style:"run"` → run-in title: render `title` bold-italic followed by `". "` (unless it already ends in `.`, `:`, `!` or `?`) at the start of the first child paragraph. |
+| List | `{"t":"list","style":"bullet"\|"plain"\|"hang","items":[{"title":Inl,"b":[Block]}]}` | `title` optional per item, rendered run-in like a section. |
+| Table | `{"t":"table","caption":Inl,"roll":"1d100","cols":[{"label":Inl,"align":"l"\|"c"\|"r","w":1..12}],"rows":[[Cell]],"foot":[Inl]}` | `caption`, `roll`, `w`, `foot` optional; `align` default `"l"`. `Cell` = `{"c":Inl}` or `{"b":[Block]}`, optional `"span":n`. Rows may be shorter than `cols` (pad). `roll` is set when the first column label is a die (`d4`…`d100`, `1d6`, `2d6`…): the app may roll it and highlight the row whose first cell range contains the result. |
+| Inset | `{"t":"inset","style":"note"\|"readaloud"\|"variant","title":Inl,"b":[Block]}` | Boxed sidebar. `title` optional. |
+| Quote | `{"t":"quote","b":[Block],"by":Inl,"from":Inl}` | `by`/`from` optional; render `— by, from`. |
+| Rule | `{"t":"hr"}` | |
+| Image | `{"t":"img","path":"bestiary/MM/Aboleth.webp","w":792,"h":1000,"title":Inl,"credit":"Name"}` | `path` relative to `meta.image_base_url`; all optional except `path`. Phase 6. |
+
+Depth (`lvl`) and style for named upstream `entries`: the pipeline tracks depth starting at 0 for
+the record's top-level `entries`; nested named `entries`/`section`/`variantInner` increase it.
+`lvl 0..1` → `"h"`, `lvl ≥ 2` → `"run"` (upstream `rd__h--2`/`--3` are run-in). Monster stat
+block items (`trait`, `action`, `bonus`, `reaction`, `legendary`, `mythic` elements) are always
+`"run"`. The pipeline caps `lvl` at 3.
+
+Monster bodies use top-level `sec` blocks with `style:"h"`, `lvl:1` and these exact titles, in
+order, each present only if non-empty: *(untitled traits section — no `title`)*, `Actions`,
+`Bonus Actions`, `Reactions`, `Legendary Actions`, `Mythic Actions`, `Lair Actions`,
+`Regional Effects`, then variant insets. The app may make these collapsible.
+
+### 4.4 Mapping of upstream entry types
+
+"Unknown" means the pipeline writes the plain text it can extract as a `p`, and logs
+`unknown_entry_type` (§7). Types marked "absent" do not occur in v1 data at v2.42.0 but have a
+defined mapping so a new upstream release does not break.
+
+| Upstream `type` | Count in v1 data | Normalized |
+|---|---|---|
+| string | — | `p` (each string in an `entries` array is one paragraph) |
+| `entries`, or object with `name`+`entries` but no `type` | 13 419 + 19 004 | `sec` (`title` = name if present; no name → children are inlined into the parent without a wrapper) |
+| `section` | 1 236 | `sec` (`style:"h"`) |
+| `list` | 1 919 | `list`; `style`: none → `bullet`; `list-no-bullets` → `plain`; `list-hang`, `list-hang-notitle`, `list-hang-subtrait` → `hang`; `columns` ignored |
+| `item`, `itemSub` | 3 448, 131 | list item: `name` → `title`; `entry` → one `p`, `entries` → blocks |
+| `itemSpell` | 2 | list item (`title` = name, body = entry) |
+| `table` | 1 374 (+2 463 records) | `table`; `colLabels` → `cols[].label`; `colStyles` tokens `text-center` → `c`, `text-right` → `r`, `col-N` → `w:N` (`col-1-2` style tokens → ignored); `rows` → cells; `footnotes` → `foot`; `caption` → `caption`; `colLabelRows` → extra header rows rendered as the first rows with bold cells |
+| `row` (row wrapper `{"type":"row","row":[…]}`) | 21 | its `row` array is the row |
+| `cell` | 384 | `{"c":Inl}`: `roll.exact` → `"N"`, `roll.min`/`max` → `"min–max"` (en dash), `roll.pad` → zero-pad to 2 digits, `entry` → text after the roll; numbers in rows → their decimal text |
+| non-string cell object (`entries`, `list`…) | 67 | `{"b":[Block]}` |
+| `tableGroup` | 1 (+22 records) | its `tables` as consecutive `table` blocks; the group `name` becomes a `sec` title |
+| `inset` | 319 | `inset` `style:"note"` |
+| `insetReadaloud` | 200 | `inset` `style:"readaloud"` |
+| `variant` | 125 | `inset` `style:"variant"`, title = `"Variant: " + name` |
+| `variantInner`, `variantSub` | 3, 3 | `sec` `style:"run"` |
+| `quote` | 559 | `quote` (`skipMarks` ignored) |
+| `hr` | 4 | `hr` |
+| `image` | 5 198 (mostly fluff) | `img` (only `href.type:"internal"` occurs; an `external` href → dropped + report) |
+| `gallery` | absent | consecutive `img` blocks |
+| `spellcasting` | 1 392 (monster `spellcasting` prop) | Port `Renderer.monster.getSpellcastingRenderedTraits` (`js/render.js:11827`): one `sec` `style:"run"` titled with `name`; `headerEntries` → `p`; `will`/`daily`/`rest`/`weekly`/`spells` (by slot level)/`ritual`/`recharge`… → a `list` `style:"hang"` whose item titles are `At will:`, `1/day each:`, `Cantrips (at will):`, `1st level (4 slots):`, …; `footerEntries` → `p`. Placed in the section named by `displayAs` (`trait` default, `action`, `bonus`, `reaction`, `legendary`, `mythic`). |
+| `options` | 43 | its `entries` resolved in place (typically `ref*`); `count` → leading `p` "Choose N:" only if upstream renders it (count > 1) |
+| `refClassFeature`, `refSubclassFeature`, `refOptionalfeature`, `refFeat` | 32, 575, 173, 4 | referenced record embedded as `sec` (`title` = link span to its entry, body = its blocks) |
+| `statblock`, `statblockInline` | 2, absent | `p` containing one link span to the referenced entry (`tag` → kind via §4.6); report if the target kind is not in v1 |
+| `abilityDc` | 16 | `p`: `[{"t":"b","c":["<name> save DC"]}, " = 8 + your proficiency bonus + your <Ability> modifier"]` (2024 entries: "Proficiency Bonus", "<Ability> modifier" — port `js/render.js:1600`) |
+| `abilityAttackMod` | 13 | `p`: `<name> attack modifier = your proficiency bonus + your <Ability> modifier` (same pattern) |
+| `abilityGeneric` | absent | `p` with its `text` |
+| `dice` (class tables) | 100 | dice span: `toRoll` `[{number,faces,modifier}]` → `e` |
+| `bonus`, `bonusSpeed` | 40, 40 | text `"+N"` / `"+N ft."` (`0` → `"—"`) |
+| `link` | 1 | its `entry` text as plain text (internal site links such as `statgen.html` are dropped) |
+| `inline`, `inlineBlock` | 1, absent | children concatenated into the current paragraph |
+| `optfeature`, `patron`, `flowchart`, `flowBlock`, `actions`, `homebrew` | absent | `sec` with their `name`/`entries` |
+| `attack` | absent | `p`: italic attack type + `entries` |
+| `ingredient`, `code`, `wrappedHtml` | absent | plain text `p` + report |
+| anything else | — | `p` with extracted text + `unknown_entry_type` |
+
+### 4.5 Mapping of inline `{@tag …}`
+
+Tag syntax: `{@tag arg0|arg1|…}`; args are trimmed; args may contain nested tags (parse with a
+brace-depth scanner, upstream `Renderer.splitByTags`); display text is never itself parsed as
+pipe-separated. `{@tag}` with no args is valid (e.g. `{@h}`).
+
+**Link tags** — become `{"t":"a",…}` when the target resolves (§4.6), otherwise their display
+text as plain text plus an `unresolved_link` report line. "Display" = the arg at the given index
+if non-empty, else `arg0` (upstream `_getStripped`).
+
+| Tag (count in v1 data) | Args | Default source | Kind | Display arg |
+|---|---|---|---|---|
+| `spell` (16 466) | name\|source\|display | PHB | spell | 2 |
+| `creature` (2 588) | name\|source\|display | MM | monster | 2 |
+| `item` (4 007) | name\|source\|display | DMG | item | 2 |
+| `condition` (8 524) | name\|source\|display | PHB | condition | 2 |
+| `disease` (7) | name\|source\|display | DMG | disease | 2 |
+| `status` (644) | name\|source\|display | PHB | status | 2 |
+| `variantrule` (6 523) | name\|source\|display | DMG | variantrule | 2 |
+| `action` (1 431) | name\|source\|display | PHB | action | 2 |
+| `skill` (2 495) | name\|source\|display | PHB | skill | 2 |
+| `sense` (717) | name\|source\|display | PHB | sense | 2 |
+| `feat` (192) | name\|source\|display | PHB | feat | 2 |
+| `race` (98) | name\|source\|display | PHB | race | 2 |
+| `background` (45) | name\|source\|display | PHB | background | 2 |
+| `language` (53) | name\|source\|display | PHB | language | 2 |
+| `optfeature` (6) | name\|source\|display | PHB | optfeature | 2 |
+| `table` (428) | name\|source\|display | DMG | table | 2 |
+| `trap` (4) | name\|source\|display | DMG | trap | 2 |
+| `hazard` (67) | name\|source\|display | DMG | hazard | 2 |
+| `itemMastery` (10) | name\|source\|display | XPHB | itemmastery | 2 |
+| `itemProperty` (35) | abbreviation\|source\|display | PHB | itemproperty | 2 |
+| `class` (117) | name\|source\|display\|subclassShortName\|subclassSource\|featurePart | PHB | `class`; `subclass` when arg3 is set (subclass source defaults to the class source) | 2 |
+| `subclass` (6) | shortName\|className\|classSource\|source\|display | PHB / PHB | subclass | 4 |
+| `classFeature` (70) | name\|className\|classSource\|level\|source\|display | classSource PHB; source = classSource | classfeature | 5 |
+| `subclassFeature` (39) | name\|className\|classSource\|subclassShortName\|subclassSource\|level\|source\|display | PHB / PHB; source = subclassSource | subclassfeature | 7 |
+| `deity` (162) | name\|pantheon\|source\|display | pantheon `forgotten realms`, source PHB | deity | 3 |
+
+**Tags rendered as plain text by rule** (known, not linkable in v1; no report). Display text
+as upstream `_getStripped`:
+- arg2 if set, else arg0: `legroup`, `deck`, `cult`, `boon`, `reward`, `vehicle`, `vehupgrade`,
+  `object`, `psionic`, `recipe`, `crochet`, `charoption`, `facility`, `cite`, and every `*Fluff`
+  tag (`spellFluff`, `creatureFluff`, `itemFluff`, `raceFluff`, `classFluff`, `subclassFluff`
+  (arg4), `backgroundFluff`, `recipeFluff`, `crochetFluff`);
+- arg3 if set, else arg0: `card`;
+- arg4 if set, else arg0: `quickref` (`name|source|chapter|header|display`);
+- arg0: `book`, `adventure`, `5etools`, `5etoolsImg`, `5etoolsAudio`, `filter`, `loader`,
+  `help`, `tip`, `color`, `highlight`, `font`, `comic`, `comicH1`–`comicH4`, `comicNote`;
+- `unit` (amount\|singular\|plural) → singular, or plural (default singular + "s") when
+  amount > 1.
+
+**Formatting tags**: `b`, `bold` → `b`; `i`, `italic` → `i`; `s`, `strike`, `s2`,
+`strikeDouble` → `s`; `u`, `underline`, `u2`, `underlineDouble` → `u`; `sup`; `sub`; `code`,
+`kbd` → `code`; `style` → `sc` if arg1 contains `small-caps`, else children only; `note` → `note`;
+`link` (text\|url) → `url` (`http(s)` only, else plain text); `footnote` (text\|note) → text
+followed by a `note` span with the note.
+
+**Stat-block text tags** (become an `i` span with fixed English text, as upstream
+`js/render.js:5937–6050`):
+
+| Tag | Text |
+|---|---|
+| `atk` mw / rw / ms / rs / mw,rw / … | `Melee Weapon Attack:`, `Ranged Weapon Attack:`, `Melee Spell Attack:`, `Melee or Ranged Weapon Attack:` … (port `Renderer.attackTagToFull`, `js/render.js:2831`) |
+| `atkr` m / r / m,r | `Melee Attack Roll:`, `Ranged Attack Roll:`, `Melee or Ranged Attack Roll:` |
+| `h` / `m` / `hom` | `Hit: ` / `Miss: ` / `Hit or Miss: ` |
+| `actSave` str…cha | `Strength Saving Throw:` … |
+| `actSaveSuccess` | `Success:` |
+| `actSaveFail` [n] | `Failure:` or `First Failure:`, `Second Failure:` … |
+| `actSaveFailBy` n | `Failure by n or More:` |
+| `actSaveSuccessOrFail` | `Failure or Success:` |
+| `actTrigger` | `Trigger:` |
+| `actResponse` [d] | `Response:` (`Response—` when the arg contains `d`) |
+
+Plain-text tags: `dc` (n\|display) → `DC n` (or `DC display`); `dcYourSpellSave` → arg0 or
+`your spell save DC`; `hitYourSpellAttack` → arg0 or `your spell attack modifier`.
+
+**Dice tags** → dice span (§4.7 for `e`):
+
+| Tag | `c` (display) | `e` | `mode` / extra |
+|---|---|---|---|
+| `dice`, `damage`, `autodice` (roll\|display) | display or roll text (`;` shown as `/`) | roll | `sum` (default, omitted) |
+| `hit`, `d20`, `initiative` (n\|display) | display or `+n`/`-n` | `1d20+n` | `d20` |
+| `chance` (n\|display) | display or `n percent` | `1d100` | `chance`, `tgt:n` (success if roll ≤ n) |
+| `recharge` (n\|flags) | `(Recharge n–6)`, `(Recharge 6)` when n = 6 or empty; no brackets if flags contain `m` | `1d6` | `recharge`, `tgt:n` (success if roll ≥ n) |
+| `ability` (abl score\|display) | display or `score (±mod)` | `1d20±mod` | `d20` |
+| `savingThrow`, `skillCheck` (… n\|display) | display or `+n` | `1d20+n` | `d20` |
+| `scaledice`, `scaledamage` (base\|levels\|step\|…\|display) | display or step | step | `scale: {"base":"8d6","levels":[3,4,5,6,7,8,9],"step":"1d6"}` (levels from `a-b` ranges or comma lists) |
+| `coinflip` (display) | display or `flip a coin` | `1d2` | — |
+
+In `c`, `summonSpellLevel` is replaced by "the spell's level" and `summonClassLevel` by "your
+class level" (upstream does the same). Template tags `{=bonusWeapon}`, `{=dmgType}`,
+`{=baseName/at}`, … and `{#itemEntry …}` must be gone after item generation; any left over is a
+build error.
+
+Any tag not listed in this section → its arg0 as plain text + `unknown_tag` report.
+
+### 4.6 Link resolution
+
+1. Parse the args per the table above; empty source → the tag's default source (upstream
+   `defaultSource`, `js/render.js:6225–6510`). This is the upstream rule even inside 2024
+   records; at v2.42.0 every link in 2024 records names its source explicitly except 104
+   `{@itemMastery}` (default XPHB anyway) and 2 `{@creature}` in 2024 tables (→ MM).
+2. Look the key up case-insensitively (all parts lowercased, as in §2.3) among entries of the
+   target kind **after** all derived entries exist (185 item links point at generated variants
+   such as `{@item +1 shortsword|dmg}`). Also match `alias` names.
+3. Item tag targets search `item` entries of every origin (item, base item, group, generic,
+   specific variant). `race` targets also match merged subrace names.
+4. Not found → plain text + `unresolved_link`. At v2.42.0, with steps 1–3, every link in the v1
+   files resolves except those needing generated variants, so the expected report is empty once
+   variants exist.
+5. Every resolved link adds a `link(from_pk, to_pk)` row (self-links excluded).
+
+Tag → kind for `reprintedAs` objects and `statblock` uses the same table (`creature` → monster,
+`optfeature` → optfeature, `item` → item, `feat` → feat, `hazard` → hazard, `variantrule` →
+variantrule, …).
+
+### 4.7 Dice expressions
+
+`e` is normalized to: `sum := term (("+"|"-") term)*`, `term := COUNT "d" FACES | INT`, ASCII,
+no spaces, explicit count (`d20` → `1d20`, `D8` → `1d8`). Normalization: lowercase, remove spaces,
+remove thousands separators (`1,000` → `1000`).
+
+- A trailing multiplier (`2d6 × 1,000`, `(1d6 + 1) × 10`) → `e` = the sum, `mul` = the integer.
+- `;`-separated alternatives (`d12;d20`, `4d8;2d8`) → `e` = first, `alt` = the rest.
+- Anything else — variables (`summonSpellLevel`, `PB`), prompts
+  (`#$prompt_number:…$#`), functions (`ceil(…)`), division — → no `e` (shown, not rollable) and a
+  `dice_unparsed` report line (≈100 occurrences at v2.42.0, all in summons, treasure and
+  carrying-capacity text).
+
+The roller: sum of `count` rolls of a `faces`-sided die plus constants, times `mul`; `d20` mode
+shows the natural roll; `chance`/`recharge` compare with `tgt`.
+
+### 4.8 Plain text
+
+Plain text of an `Inl` = concatenation of strings and the plain text of every span's `c`.
+Of blocks: paragraphs joined by `\n`, section titles on their own line, list items prefixed by
+nothing, table cells joined by `\t` and rows by `\n`. Used for `entry_fts.body_text` and
+`entry.subtitle`.
+
+---
+
+## 5. Header JSON
+
+Shown at the top of the detail page and in link preview sheets. Same shape for every kind:
+
+```json
+{
+  "subtitle": Inl,
+  "fields": [ {"k": "<field key>", "v": Inl} ],
+  "abilities": { ... }      // monsters only
+}
+```
+
+All three are optional (`{}` is valid). The pipeline renders field values in English with the
+upstream wording of the entry's edition (`styleHint` `classic` for 2014 entries, `one` for 2024),
+so the app only supplies localized **labels** for keys. Unknown keys: show the key itself as the
+label (adding keys is additive). `fields` order is the display order.
+
+### 5.1 Field keys
+
+| Kind | `subtitle` (example) | `fields` keys in order | Upstream reference |
+|---|---|---|---|
+| `spell` | `Level 3 Evocation` / `3rd-level evocation (ritual)` | `time`, `range`, `components`, `duration`, `classes` | `Parser.spLevelSchoolMetaToFull`, `spTimeListToFull`, `spRangeToFull`, `spComponentsToFull`, `spDurationToFull` (`js/parser.js`); `classes` = links to the classes of §6 `classes`, then optional/expanded lists |
+| `monster` | `Large Monstrosity, Unaligned` | `ac`, `initiative` (2024 only), `hp`, `speed`, `saves` (2014; 2024 saves go in `abilities`), `skills`, `vulnerabilities`, `resistances`, `immunities`, `conditionImmunities` (2014), `gear`, `senses`, `languages`, `cr` | `Renderer.monster.getTypeAlignmentPart` (11369), `getInitiativePart` (11402), `getRenderedHp` (11631), `Parser.acToFull`, `Parser.getSpeedString`, `getSavesPart` (11430), `getSkillsString` (11929), `Parser.getFullImmRes`, `Parser.getFullCondImm`, `getSensesPart` (11432), `getRenderedLanguages` (12070), `getChallengeRatingPart` (11458) |
+| `item` | `Weapon (longsword), uncommon (requires attunement by a wizard)` | `damage`, `properties`, `mastery`, `ac`, `strength`, `stealth`, `weight`, `value`, `charges` | `Renderer.item.getTypeRarityAndAttunementHtmlParts` (12723) |
+| `class` | `Class` | `hitDie`, `primaryAbility`, `saves`, `armor`, `weapons`, `tools`, `skills` | class sidebar in `js/render-class.js` |
+| `subclass` | `Wizard Subclass` (`subclassTitle` of the class) | — | |
+| `classfeature` | `Wizard Feature, Level 2` | — | |
+| `subclassfeature` | `Evoker Feature, Level 3` | — | |
+| `race` | `Species` / `Race` | `creatureType`, `size`, `speed`, `abilityScores` (2014) | `Renderer.race.getRenderedSize` (9155), `Renderer.getAbilityData` |
+| `background` | `Background` | — (the entries already list ability scores, feat, skills, tools, equipment) | |
+| `feat` | `Origin Feat` / `General Feat (Prerequisite: Level 4+)` 2024; `Feat` 2014 | `prerequisite`, `abilityIncrease` | `Renderer.utils.prerequisite.getHtml` (4214), `Parser.featCategoryToFull` |
+| `optfeature` | `Eldritch Invocation` (all `featureType` names joined by `, `) | `prerequisite` | `Parser.optFeatureTypeToFull` |
+| `condition` / `disease` / `status` | `Condition` / `Disease` (or upstream `type`) / `Status` | — | |
+| `variantrule` | `Core Rule` / `Optional Rule` / `Variant Rule` … | — | `Parser.ruleTypeToFull` |
+| `action` | `Action` | `time` | |
+| `sense` | `Sense` | — | |
+| `skill` | `Skill` | `ability` | |
+| `table` | caption or `Table` | — | |
+| `trap` / `hazard` | `Mechanical Trap`, `Environmental Hazard` … | `threat` (`rating`, e.g. `Nuisance (levels 1–4)`) | `Parser.TRAP_HAZARD_TYPE_TO_FULL`, `Parser.tierToFullLevel` |
+| `language` | `Standard Language` / `Exotic Language` … | `speakers`, `script` | |
+| `deity` | title (e.g. `God of death`) | `pantheon`, `alignment`, `domains`, `province`, `symbol` | |
+| `itemproperty` | `Weapon Property` | — | name = first named entry (`Versatile`) |
+| `itemmastery` | `Weapon Mastery Property` | — | |
+
+`entry.subtitle` is the plain text of `header.subtitle` (§4.8). For list rows the app shows
+`subtitle` only, so list queries never parse JSON.
+
+### 5.2 Monster `abilities`
+
+```json
+"abilities": {
+  "str": {"score": 21, "mod": 5, "save": "+9"},
+  "dex": {"score": 9,  "mod": -1},
+  "con": {"score": 17, "mod": 3, "save": "+7"},
+  "int": {"score": 7,  "mod": -2},
+  "wis": {"score": 12, "mod": 1},
+  "cha": {"score": 8,  "mod": -1}
+}
+```
+
+`save` is the upstream `save.<abl>` string when present. When upstream gives
+`{"special": "…"}` instead of a number (3 creatures), the object is `{"special": Inl}`. Absent
+when the creature has no ability scores at all.
+
+### 5.3 Example (Fireball|XPHB)
+
+```json
+{"subtitle":["Level 3 Evocation"],
+ "fields":[
+  {"k":"time","v":["Action"]},
+  {"k":"range","v":["150 feet"]},
+  {"k":"components","v":["V, S, M (a ball of bat guano and sulfur)"]},
+  {"k":"duration","v":["Instantaneous"]},
+  {"k":"classes","v":[{"t":"a","k":"class","id":"class:sorcerer|xphb","c":["Sorcerer"]},", ",
+                      {"t":"a","k":"class","id":"class:wizard|xphb","c":["Wizard"]},", ",
+                      {"t":"a","k":"class","id":"class:evoker|wow","c":["Evoker"]},", ",
+                      {"t":"a","k":"class","id":"class:mage|wow","c":["Mage"]}]}]}
+```
+
+(The lookup lists *Evoker* and *Mage* from *WoW* for this spell; their value is
+`{"definedInSources": ["WoW"]}` instead of `true` — both mean "on the list".)
+
+---
+
+## 6. Facets
+
+`entry.facets` is a **flat** JSON object per kind (values: string, number, boolean, or array of
+strings). It is the input for filters, sorting and list badges. Keys absent when unknown. String
+values are lowercase unless noted. Codes listed as "upstream code" keep upstream spelling.
+
+### 6.1 Flattening into `entry_facet`
+
+For each key: string → one row (`value` = the string, `num` NULL); number → one row (`value` =
+shortest decimal text, e.g. `"0.125"`, `num` = the number); boolean → one row (`value` `"true"` /
+`"false"`, `num` 1/0); array → one row per distinct element. Filter queries:
+
+```sql
+-- spells of level 1–3 that are on the wizard list and are rituals
+... AND EXISTS (SELECT 1 FROM entry_facet f WHERE f.entry_pk = e.pk AND f.key = 'level' AND f.num BETWEEN 1 AND 3)
+    AND EXISTS (SELECT 1 FROM entry_facet f WHERE f.entry_pk = e.pk AND f.key = 'classes' AND f.value = 'wizard')
+    AND EXISTS (SELECT 1 FROM entry_facet f WHERE f.entry_pk = e.pk AND f.key = 'ritual' AND f.value = 'true')
+-- options for a chip group
+SELECT f.value, count(*) FROM entry_facet f JOIN entry e ON e.pk = f.entry_pk
+WHERE e.kind = 'monster' AND f.key = 'type' GROUP BY f.value ORDER BY f.value;
+```
+
+Sort by a numeric facet: `ORDER BY (SELECT num FROM entry_facet f WHERE f.entry_pk = e.pk AND f.key = 'crValue')`.
+
+### 6.2 Keys per kind
+
+**spell**
+| key | type | source / values |
+|---|---|---|
+| `level` | number | 0–9 |
+| `school` | string | `abjuration`, `conjuration`, `divination`, `enchantment`, `evocation`, `illusion`, `necromancy`, `transmutation` (from codes A C D E V I N T; `P` → `psionic`) |
+| `ritual` | boolean | `meta.ritual` |
+| `concentration` | boolean | any `duration[].concentration` |
+| `castingTime` | string[] | `time[].unit`: `action`, `bonus`, `reaction`, `minute`, `hour` (+ `round`, `special` if they appear) |
+| `rangeType` | string | `self`, `touch`, `sight`, `unlimited`, `special`, `feet`, `miles` (from `range.distance.type`, or `special` when `range.type` is `special`); area shapes (`cone`, `emanation`, …) go to `area` |
+| `rangeFeet` | number | distance in feet (miles × 5280); absent for non-distance ranges |
+| `area` | string[] | `range.type` when it is a shape: `cone`, `cube`, `cylinder`, `emanation`, `hemisphere`, `line`, `radius`, `sphere` |
+| `components` | string[] | `v`, `s`, `m`, `r` (royalty) |
+| `materialCost` | boolean | `components.m.cost` present |
+| `materialConsumed` | boolean | `components.m.consume` |
+| `duration` | string[] | `duration[].type`: `instant`, `timed`, `permanent`, `special` |
+| `classes` | string[] | lowercase class names from the spell-source lookup `class` (all class sources): e.g. `wizard`, `sorcerer` |
+| `classesOptional` | string[] | names from the lookup `classVariant` (expanded/optional lists) |
+| `subclasses` | string[] | subclass ids from the lookup `subclass` that resolve |
+| `damage` | string[] | `damageInflict` |
+| `saves` | string[] | `savingThrow` (`strength` … `charisma`) |
+| `conditions` | string[] | `conditionInflict` |
+| `attack` | string[] | `spellAttack` M → `melee`, R → `ranged` |
+
+The spell-source lookup is keyed `lookup[source.lower()][name.lower()]`; inside, `class` is
+`{classSource: {className: true | {...}}}`, `classVariant` likewise, `subclass` is
+`{classSource: {className: {subclassSource: {shortName: {"name": ...}}}}}`.
+
+**monster**
+| key | type | source / values |
+|---|---|---|
+| `cr` | string | `0`, `1/8`, `1/4`, `1/2`, `1` … `30` (from `cr` or `cr.cr`) |
+| `crValue` | number | numeric CR (`1/8` → 0.125); absent when no CR (summons) |
+| `size` | string[] | `tiny`, `small`, `medium`, `large`, `huge`, `gargantuan` (codes T S M L H G; `V` → `varies`) |
+| `type` | string[] | creature type(s); `{"choose": [...]}` expands to all options |
+| `typeTags` | string[] | `type.tags` (strings or `{tag}` objects), e.g. `demon` |
+| `alignment` | string[] | `lawful`, `neutral`, `chaotic`, `good`, `evil`, `unaligned`, `any` (codes L N NX NY C G E U A; objects contribute their `alignment` codes; `special` → nothing) |
+| `environment` | string[] | `environment` |
+| `speeds` | string[] | keys of `speed` with a value: `walk`, `fly`, `swim`, `climb`, `burrow`, plus `hover` if `canHover` |
+| `senses` | string[] | `senseTags`: B → `blindsight`, D → `darkvision`, SD → `superior darkvision`, T → `tremorsense`, U → `truesight` |
+| `resist`, `immune`, `vulnerable` | string[] | damage types, flattened from nested `{resist: [...], note}` objects |
+| `conditionImmune` | string[] | flattened likewise |
+| `damage` | string[] | `damageTags` codes → types (A acid, B bludgeoning, C cold, F fire, I poison, L lightning, N necrotic, O force, P piercing, R radiant, S slashing, T thunder, Y psychic) |
+| `conditions` | string[] | `conditionInflict` ∪ `conditionInflictLegendary` ∪ `conditionInflictSpell` |
+| `legendary` | boolean | has `legendary` |
+| `mythic` | boolean | has `mythic` |
+| `lair` | boolean | `legendaryGroup` has lair actions |
+| `spellcaster` | boolean | has `spellcasting` |
+| `npc` | boolean | `isNpc` |
+| `named` | boolean | `isNamedCreature` |
+| `languages` | string[] | `languageTags` (upstream codes, e.g. `C`, `DR`) — keep case |
+
+**item**
+| key | type | source / values |
+|---|---|---|
+| `rarity` | string | `none`, `common`, `uncommon`, `rare`, `very rare`, `legendary`, `artifact`, `varies`, `unknown`, `unknown (magic)` |
+| `rarityRank` | number | 0 none, 1 common, 2 uncommon, 3 rare, 4 very rare, 5 legendary, 6 artifact; absent otherwise |
+| `type` | string | item type abbreviation without its source (`M|XPHB` → `M`); upstream code, keep case: `M`, `R`, `A`, `AF`, `LA`, `MA`, `HA`, `S`, `SCF`, `G`, `AT`, `T`, `GS`, `INS`, `P`, `RD`, `RG`, `WD`, `SC`, `$A`, `$C`, `$G`, `GV`, `TG`, `MNT`, `VEH`, `SHP`, `AIR`, `SPC`, `FD`, `EXP`, `TAH`, `OTH`, `TB` |
+| `origin` | string | `base` (baseitem), `item`, `group` (itemGroup), `generic` (magicvariant), `variant` (generated) |
+| `magic` | boolean | rarity not `none` (or `wondrous`, `charges`, generic/specific variant) |
+| `wondrous`, `weapon`, `armor`, `shield`, `tattoo`, `sentient`, `curse`, `poison`, `firearm` | boolean | upstream flags/type (`armor` = LA/MA/HA, `shield` = S, `weapon` = M/R or `weapon`) |
+| `attunement` | boolean | `reqAttune` truthy |
+| `attunementBy` | string[] | `reqAttuneTags[].class` etc., lowercase |
+| `weaponCategory` | string | `simple` / `martial` |
+| `damage` | string[] | `dmgType` code → type |
+| `properties` | string[] | property abbreviations without source (`V|XPHB` → `V`; object `{uid}` → its abbreviation), upstream case |
+| `mastery` | string[] | mastery names lowercase (`sap`) |
+| `tier` | string | `major` / `minor` |
+| `valueCp` | number | `value` (copper pieces) |
+| `weightLb` | number | `weight` |
+| `charges` | boolean | `charges` present |
+| `focus` | string[] | `focus` classes / `scfType` |
+
+**class** — `hitDie` number; `primaryAbility` string[] (`str`…`cha`); `casterProgression`
+string (`full`, `1/2`, `1/3`, `pact`, `artificer`); `spellcastingAbility` string.
+**subclass** — `class` string (class id); `casterProgression` string.
+**classfeature** — `class` (class id), `level` number.
+**subclassfeature** — `subclass` (subclass id), `level` number.
+**race** — `size` string[]; `speed` number (walk); `darkvision` number; `creatureType`
+string[]; `lineage` boolean; `abilityBonus` string[] (abilities with a fixed bonus).
+**background** — `skills` string[]; `feats` string[] (feat ids); `abilities` string[] (2024
+ability choices).
+**feat** — `category` string (upstream code: `G`, `O`, `EB`, `FS`, `FS:P`, `FS:R`, `D`, `DG`);
+`prereqLevel` number; `hasPrerequisite` boolean; `abilityIncrease` string[] (`str`…`cha`,
+`choose` options expanded); `repeatable` boolean.
+**optfeature** — `featureType` string[] (upstream codes: `EI`, `MV:B`, `MM`, `ED`, `AI`, `AS`,
+`FS:F`, `FS:R`, `FS:P`, `FS:B`, `RN`, `RP`, `PB`, …); `prereqLevel` number.
+**variantrule** — `ruleType` string (upstream code `C`, `O`, `V`, `VO`, …).
+**action** — `time` string[] (`action`, `bonus`, `reaction`, …).
+**skill** — `ability` string (`dex` …).
+**trap**, **hazard** — `trapHazType` string (upstream code `MECH`, `MAG`, `SMPL`, `CMPX`, `TRP`,
+`HAUNT`, `ENV`, `WLD`, `WTH`, `EST`, `GEN`).
+**language** — `type` string (`standard`, `exotic`, `rare`, `secret`); `script` string.
+**deity** — `pantheon` string (as upstream, keep case); `domains` string[] (lowercase);
+`alignment` string[] (as monster); `category` string (keep case).
+**condition**, **disease**, **status**, **sense**, **table**, **itemproperty**, **itemmastery** —
+`{}`.
+
+Adding keys is additive. Changing a key's meaning or type is a schema bump.
+
+---
+
+## 7. Pipeline reports
+
+`fivee build` writes `build-report.json` next to the DB (not shipped in the release):
+
+```json
+{
+  "upstream_tag": "v2.42.0",
+  "counts": {"spell": 1038, "...": 0},
+  "issues": [
+    {"type": "unknown_tag", "kind": "spell", "id": "spell:...", "detail": "@newtag arg"},
+    ...
+  ]
+}
+```
+
+Issue types: `unknown_tag`, `unknown_entry_type`, `unresolved_link`, `unresolved_reprint`,
+`dice_unparsed`, `dropped_content` (external image, wrappedHtml…), `missing_source_date`,
+`fluff_not_found`. Build errors (no DB written): id collision, reprint cycle, leftover
+`{=…}`/`{#…}`/`<$…$>`/`{{…}}` template, `_copy` target missing, JSON that fails the schema
+checks.
+Phase gate (PROJECT.md §6): zero `unknown_tag` and `unknown_entry_type` for the kinds in the DB.
+
+---
+
+## 8. manifest.json and compatibility
+
+### 8.1 Format
+
+Published next to the compressed DB in each data release:
+
+```json
+{
+  "schema_version": 1,
+  "build_id": 20261210190000,
+  "data_version": "v2.42.0+20261210190000",
+  "upstream_tag": "v2.42.0",
+  "built_at": "2026-12-10T19:00:00Z",
+  "db": {"size": 41234567, "sha256": "<hex of the uncompressed 5e.sqlite>"},
+  "file": {
+    "name": "5e.sqlite.zst",
+    "url": "https://github.com/<owner>/<repo>/releases/download/<release tag>/5e.sqlite.zst",
+    "compression": "zstd",
+    "size": 9876543,
+    "sha256": "<hex of the compressed file>"
+  },
+  "counts": {"spell": 1038, "monster": 4980}
+}
+```
+
+`schema_version`, `build_id` and `data_version` equal the DB's `meta` values. Unknown keys are
+ignored by the app.
+
+### 8.2 Compatibility rule
+
+- The app has one compiled `SCHEMA_VERSION` (= Room database version). It **accepts a DB only if
+  `schema_version == SCHEMA_VERSION`**, checked first in the manifest and again in
+  `PRAGMA user_version`/`meta` after download, before swapping. A newer schema means "update the
+  app"; an older one is ignored.
+- It installs a downloaded DB only if `build_id` is greater than the current DB's `build_id`, the
+  size and both SHA-256 values match, and the file opens and passes Room validation; otherwise
+  it keeps the current DB.
+- Room copies the asset only when no database file exists yet (or on a destructive fallback
+  migration to the asset's version). An app update that bundles a newer DB with the same
+  `schema_version` is therefore **not** picked up by `createFromAsset` alone: at startup the app
+  compares the bundled DB's `build_id` (also shipped as `assets/<db>.build_id`, a one-line text
+  file written by the pipeline) with the installed DB's `meta.build_id` and swaps in the bundled
+  file when it is newer, using the same atomic swap as downloads.
+- **Additive changes do not bump `schema_version`**: new `meta` keys, new optional JSON keys,
+  new facet keys, new header field keys, new `kind` values (unknown kinds: the app hides them
+  from browse lists and opens them with the generic renderer), new values of open string sets.
+- **Everything else bumps it**: any DDL change (Room validates exactly), new block or inline
+  `t` values, removed or renamed JSON keys, changed meaning or type of a key, changed id format.
+
+---
+
+## 9. Upstream quirks
+
+Concrete cases at v2.42.0 the pipeline must handle (fixtures in §10 cover the starred ones).
+
+- **Editions are implicit.** Only races, backgrounds, base items, generic variants, classes and
+  subclasses carry `edition` (`classic`/`one`); everything else is classified by source date.
+  14 sources used in v1 data are missing from `books.json`/`adventures.json` (list in §2.4), and
+  `books.json` dates differ from `parser.js` for 11 books (FTD 2021-10-26 vs 2021-11-26, …) —
+  irrelevant for the edition cutoff.
+- **Reprint markers are irregular** ★. `reprintedAs` is mostly `"Name|SOURCE"` but 49 targets are
+  `{"uid","tag"}` objects, mostly for cross-kind targets (optional feature *Archery\|PHB* → feat
+  *Archery\|XPHB*; subrace *Mark of Warding* → feat *Mark of Warding\|EFA*; actions
+  *Grapple\|PHB* and *Shove\|PHB* → variant rule *Unarmed Strike\|XPHB*; variant rule
+  *Falling\|XGE* → hazard *Falling\|XPHB*). Subclass uids have 4 parts. Targets can be generated
+  entries (*Armor of Vulnerability (Bludgeoning)\|XDMG*, generic-variant names) or gendata
+  variant rules (*Diagonals\|DMG* → *Diagonal Movement\|XDMG*). Chains exist (*Derro\|OotA* →
+  *MTF* → *MPMM*) and multi-target lists (*Aasimar\|VGM*, *Gith\|MTF*, *Spell Scroll\|DMG* →
+  *XPHB* and *XDMG*).
+- **`isReprinted` has two meanings** ★: on 17 *WttHC* monsters it marks a verbatim `_copy` of an
+  *XMM* creature (`Ankheg|WttHC` = `_copy` of `Ankheg|XMM`, nothing else); on the subclass
+  *Knowledge Domain (PSA)* it means "this was reprinted elsewhere".
+- **Generic variants inherit a misleading `reprintedAs`** ★: `+1 Weapon|DMG` has
+  `inherits.reprintedAs: ["+1 Weapon|XDMG"]`, which every generated `+1 <weapon>|DMG` copies.
+  Magic variants have no top-level `source` (only `inherits.source`), and 5 *AU* variants are
+  `_copy`s without `inherits` of their own.
+- **`_copy`/`_mod` modes** ★ used in v1 data: `replaceTxt` (810, mostly on target `"*"` = every
+  string, with `replace`/`with`/`flags`/`props`), `replaceArr`, `appendArr`, `removeArr`,
+  `renameArr`, `prependArr`, `insertArr` (with `index`, `-1` = end), `appendIfNotExistsArr`,
+  `setProp` (dotted `prop` path), `remove` (bare string, not an object), and on target `"_"`:
+  `addSpells`, `replaceSpells`, `removeSpells`, `addSkills`. `_preserve` lists props not to copy
+  back (`page`, `reprintedAs`, `srd`, `otherSources`…). A `null` prop in the copying record
+  deletes the inherited one (`"action": null`, 15 monsters).
+- **Monster templates** ★: `_copy._templates` (187 monsters) apply `monsterTemplate` records
+  from `bestiary/template.json` through their `apply._root` (props set on the creature) and
+  `apply._mod` (e.g. *Vistana Spy\|CoS* = *Spy\|MM* + template *Vistana\|CoS*, which appends a
+  *Curse* action). Template text contains computed variables — `<$spell_dc__cha$>`,
+  `<$to_hit__str$>`, `<$damage_mod__str$>`, `<$short_name$>`, `<$title_short_name$>` — that must
+  be resolved against the resulting creature (port `DataUtil.generic.variableResolver`,
+  `js/utils.js:6386`). A leftover `<$…$>` is a build error. Three templates `_copy` other
+  templates.
+- **Stat block fields are polymorphic**: `ac` items are numbers or `{ac, from, condition,
+  braces}`; `hp` may be `{special}`; ability scores may be `{special}`; `type` may be a string,
+  `{type, tags, swarmSize}` or `{type: {choose: [...]}}`; `cr` a string or `{cr, lair, coven,
+  xp, xpLair, xpMythic}`; `alignment` mixes codes and objects (`{"special": "lawful grumpy"}`);
+  `speed` has `alternate` and `choose`; summons have no `cr` and use `pbNote`/`summonedBySpell`.
+- **Spellcasting placement**: 2024 monsters put spellcasting under actions via
+  `displayAs: "action"`; 2014 ones under traits.
+- **Links omit sources** ★: `{@spell fireball}` means *Fireball\|PHB* even when written in
+  2024-era text; `{@creature Cult Fanatic||Cult Fanatics}` has an empty source with a display
+  text; sources appear in any case (`{@table …|dmg|…}`); table names contain `;`
+  (`Artifact Properties; Major Beneficial Properties`).
+- **`{@quickref}` points at book sections** ★ (`{@quickref Cover||3||half cover}` in
+  *Earthquake\|PHB*), not at a v1 kind: plain text.
+- **`{@filter}` in class features** ★ (`{@filter Martial weapons|items|type=martial weapon}`):
+  plain text (a future version could map it to an in-app filtered list).
+- **Dice argument syntax** varies: `D8`, `d12;d20`, `2d6 × 1,000`, `(1d6 + 1) × 10`,
+  `1d8 + 3 + summonSpellLevel`, `1d6 + PB`, `#$prompt_number:title=Enter Strength Score$# × 15`,
+  `ceil(...)`, `+8` (with sign) for `{@hit}`, and `{@recharge}` with no argument (= 6, 174
+  times) or flags (`5|m`).
+- **Tables** ★: rows mix strings, numbers (257 cells), `{"type":"cell","roll":{exact|min,max,pad}}`
+  (*Prismatic Spray\|XPHB*), `{"type":"row","row":[…]}` wrappers and full `entries` objects in
+  cells; `colStyles` use Bootstrap tokens (`col-2 text-center`).
+- **Item data** ★: item `type` carries the source of the type definition (`M|XPHB`, `$G|XDMG`);
+  properties are `"V|XPHB"` strings or `{"uid": "2H|XPHB", "note": "unless mounted"}`; property
+  records are keyed by `abbreviation` and get their name from `entries[0].name`; property
+  templates use `{{prop_name}}`/`{{item.range}}`; magic variant entries use `{=bonusWeapon}`;
+  items use `{#itemEntry Name|SRC}` with `{{item.detail1}}` placeholders.
+- **`srd` / `srd52` may be strings** (the SRD's name for the item, e.g. *Handy Haversack*).
+- **Subraces**: some subraces have no `name` (they modify the base race); merged names nest
+  brackets (`Elf (Drow; Descent)` style via `getSubraceName`); `_versions` with `_abstract` and
+  `{{color}}` placeholders (Dragonborn).
+- **Classes from other games**: *World of Warcraft (WoW, 2026-11-17)* adds 13 classes like
+  *Death Knight* as `_copy` of *Paladin\|XPHB* with `replaceTxt` on `classTableGroups`, plus
+  `reskinOf`, `includeSubclassesFrom`, and a `classFeatures` list that references the copied
+  class's features (`Spellcasting|Paladin|XPHB|1`). Treat like any book. Class files also contain
+  a UA class (*Mystic*, `UATheMysticClass`) and sidekick classes (`isSidekick`).
+- **Deity ids need the pantheon** (`{@deity Lliira|Faerûnian|scag}`, default pantheon
+  `forgotten realms`); deities have `reprintAlias` instead of `reprintedAs` (ignored in v1).
+- **Gendata records**: `gendata-variantrules.json` records carry `"type": "section"` at the top
+  level; `gendata-tables.json` tables carry `chapter` and sometimes `parentEntity`.
+- **Upstream string escapes**: names contain non-ASCII (`Syluné's Viper`, `Faerûnian`), curly and
+  straight apostrophes, and ` `/`–`/`—`; keep them verbatim in names and text.
+
+---
+
+## 10. Test fixtures
+
+Real upstream records (v2.42.0, unmodified, trimmed to the listed objects) live in
+`pipeline/tests/fixtures/upstream/`, each with the same top-level shape as the upstream file:
+
+| File | Contents | Exercises |
+|---|---|---|
+| `spells.json` | *Fireball\|PHB*, *Earthquake\|PHB*, *Chaos Bolt\|XGE*, *Fireball\|XPHB*, *Prismatic Spray\|XPHB* | reprint pair, `scaledamage`, `entriesHigherLevel`, `{@quickref}`, table with `cell` rolls (Chaos Bolt), d8 table with `{@dice}`/`{@b}` (Prismatic Spray) |
+| `conditionsdiseases.json` | *Blinded* PHB/XPHB, *Cackle Fever\|DMG*, status *Concentration* PHB/XPHB | conditions, lists, `reprintedAs`, statuses |
+| `bestiary.json` | *Quipper\|MM*, *Spy\|MM*, *Fish\|GoS*, *Vistana Spy\|CoS*, *Ankheg\|XMM*, *Ankheg\|WttHC*, template *Vistana\|CoS* | `_copy` + `_mod` on `"*"` (case-insensitive `replaceTxt`) and `trait` (`removeArr`), `"action": null` deletion, `_templates` with `<$spell_dc__cha$>` variables, `isReprinted` duplicate |
+| `items.json` | base items *Longsword* PHB/XPHB, item properties *V* PHB/XPHB, generic variants *+1 Weapon* DMG/XDMG, items *Wand of Magic Missiles\|DMG* and *Charred Wand of Magic Missiles\|WDH* | edition-matched variant generation, `{=bonusWeapon}`, inherited `reprintedAs`, item `_copy` |
+| `class-cleric-features.json` | class features *Divine Order*, *Protector*, *Thaumaturge* (Cleric, XPHB, level 1) | `options` + `refClassFeature`, `{@filter}` |
+
+Expected results worth asserting: `spell:fireball|phb` → `spell:fireball|xphb` reprint row;
+generated `+1 Longsword|DMG` (from PHB longsword) and `+1 Longsword|XDMG` (from XPHB longsword)
+with the edge between them; no `+1 Longsword|DMG` from the XPHB longsword; `Ankheg|WttHC` hidden
+in favour of `Ankheg|XMM` in both modes.
