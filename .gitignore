@@ -18,3 +18,7 @@ docs/PROJECT.md
 .venv/
 __pycache__/
 .pytest_cache/
+
+# Pipeline download cache and generated database
+pipeline/.cache/
+android/app/src/main/assets/databases/
