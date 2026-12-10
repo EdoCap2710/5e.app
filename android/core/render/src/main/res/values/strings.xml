@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Body -->
+    <string name="body_roll_dice">Roll %1$s</string>
+    <string name="body_inset_read_aloud">Read aloud</string>
+    <string name="body_quote_attribution_by_from">— %1$s, %2$s</string>
+    <string name="body_quote_attribution_single">— %1$s</string>
+    <string name="body_image_unavailable">Image not available yet</string>
+    <string name="body_image_untitled">Illustration</string>
+    <string name="body_image_titled">Illustration: %1$s</string>
+    <string name="body_image_credit">Credit: %1$s</string>
+
+    <!-- Abilities of a monster -->
+    <string name="ability_str">STR</string>
+    <string name="ability_dex">DEX</string>
+    <string name="ability_con">CON</string>
+    <string name="ability_int">INT</string>
+    <string name="ability_wis">WIS</string>
+    <string name="ability_cha">CHA</string>
+    <string name="ability_str_full">Strength</string>
+    <string name="ability_dex_full">Dexterity</string>
+    <string name="ability_con_full">Constitution</string>
+    <string name="ability_int_full">Intelligence</string>
+    <string name="ability_wis_full">Wisdom</string>
+    <string name="ability_cha_full">Charisma</string>
+    <string name="ability_score_mod">%1$d (%2$s)</string>
+    <string name="ability_save">Save %1$s</string>
+    <string name="ability_description">%1$s %2$d, modifier %3$s</string>
+    <string name="ability_description_save">%1$s %2$d, modifier %3$s, saving throw %4$s</string>
+    <string name="ability_description_special">%1$s %2$s</string>
+
+    <!-- Labels of the header fields, by field key (data-format.md section 5.1) -->
+    <string name="header_field_time">Time</string>
+    <string name="header_field_casting_time">Casting time</string>
+    <string name="header_field_range">Range</string>
+    <string name="header_field_components">Components</string>
+    <string name="header_field_duration">Duration</string>
+    <string name="header_field_classes">Classes</string>
+    <string name="header_field_ac">Armor Class</string>
+    <string name="header_field_initiative">Initiative</string>
+    <string name="header_field_hp">Hit Points</string>
+    <string name="header_field_speed">Speed</string>
+    <string name="header_field_saves">Saving Throws</string>
+    <string name="header_field_skills">Skills</string>
+    <string name="header_field_vulnerabilities">Damage Vulnerabilities</string>
+    <string name="header_field_resistances">Damage Resistances</string>
+    <string name="header_field_immunities">Damage Immunities</string>
+    <string name="header_field_condition_immunities">Condition Immunities</string>
+    <string name="header_field_gear">Gear</string>
+    <string name="header_field_senses">Senses</string>
+    <string name="header_field_languages">Languages</string>
+    <string name="header_field_cr">Challenge</string>
+    <string name="header_field_damage">Damage</string>
+    <string name="header_field_properties">Properties</string>
+    <string name="header_field_mastery">Mastery</string>
+    <string name="header_field_strength">Strength</string>
+    <string name="header_field_stealth">Stealth</string>
+    <string name="header_field_weight">Weight</string>
+    <string name="header_field_value">Value</string>
+    <string name="header_field_charges">Charges</string>
+    <string name="header_field_hit_die">Hit Die</string>
+    <string name="header_field_primary_ability">Primary Ability</string>
+    <string name="header_field_armor">Armor</string>
+    <string name="header_field_weapons">Weapons</string>
+    <string name="header_field_tools">Tools</string>
+    <string name="header_field_creature_type">Creature Type</string>
+    <string name="header_field_size">Size</string>
+    <string name="header_field_ability_scores">Ability Scores</string>
+    <string name="header_field_prerequisite">Prerequisite</string>
+    <string name="header_field_ability_increase">Ability Score Increase</string>
+    <string name="header_field_ability">Ability</string>
+    <string name="header_field_threat">Threat</string>
+    <string name="header_field_speakers">Typical Speakers</string>
+    <string name="header_field_script">Script</string>
+    <string name="header_field_pantheon">Pantheon</string>
+    <string name="header_field_alignment">Alignment</string>
+    <string name="header_field_domains">Domains</string>
+    <string name="header_field_province">Province</string>
+    <string name="header_field_symbol">Symbol</string>
+</resources>
