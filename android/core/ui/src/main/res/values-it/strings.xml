@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kind_spell">Incantesimo</string>
+    <string name="kind_monster">Mostro</string>
+    <string name="kind_item">Oggetto</string>
+    <string name="kind_itemproperty">Proprietà dell\'oggetto</string>
+    <string name="kind_itemmastery">Maestria con le armi</string>
+    <string name="kind_class">Classe</string>
+    <string name="kind_subclass">Sottoclasse</string>
+    <string name="kind_classfeature">Privilegio di classe</string>
+    <string name="kind_subclassfeature">Privilegio di sottoclasse</string>
+    <string name="kind_race">Specie</string>
+    <string name="kind_background">Background</string>
+    <string name="kind_feat">Talento</string>
+    <string name="kind_optfeature">Opzione</string>
+    <string name="kind_condition">Condizione</string>
+    <string name="kind_disease">Malattia</string>
+    <string name="kind_status">Stato</string>
+    <string name="kind_variantrule">Regola</string>
+    <string name="kind_action">Azione</string>
+    <string name="kind_sense">Senso</string>
+    <string name="kind_skill">Abilità</string>
+    <string name="kind_table">Tabella</string>
+    <string name="kind_trap">Trappola</string>
+    <string name="kind_hazard">Pericolo</string>
+    <string name="kind_language">Lingua</string>
+    <string name="kind_deity">Divinità</string>
+    <string name="kind_unknown">Altro</string>
+
+    <string name="group_character">Personaggio</string>
+    <string name="group_game_master">Dungeon Master</string>
+    <string name="group_rules">Regole</string>
+</resources>

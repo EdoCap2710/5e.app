@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kind_spell">Spell</string>
+    <string name="kind_monster">Monster</string>
+    <string name="kind_item">Item</string>
+    <string name="kind_itemproperty">Item property</string>
+    <string name="kind_itemmastery">Weapon mastery</string>
+    <string name="kind_class">Class</string>
+    <string name="kind_subclass">Subclass</string>
+    <string name="kind_classfeature">Class feature</string>
+    <string name="kind_subclassfeature">Subclass feature</string>
+    <string name="kind_race">Species</string>
+    <string name="kind_background">Background</string>
+    <string name="kind_feat">Feat</string>
+    <string name="kind_optfeature">Option</string>
+    <string name="kind_condition">Condition</string>
+    <string name="kind_disease">Disease</string>
+    <string name="kind_status">Status</string>
+    <string name="kind_variantrule">Rule</string>
+    <string name="kind_action">Action</string>
+    <string name="kind_sense">Sense</string>
+    <string name="kind_skill">Skill</string>
+    <string name="kind_table">Table</string>
+    <string name="kind_trap">Trap</string>
+    <string name="kind_hazard">Hazard</string>
+    <string name="kind_language">Language</string>
+    <string name="kind_deity">Deity</string>
+    <string name="kind_unknown">Other</string>
+
+    <string name="group_character">Character</string>
+    <string name="group_game_master">Game master</string>
+    <string name="group_rules">Rules</string>
+</resources>
