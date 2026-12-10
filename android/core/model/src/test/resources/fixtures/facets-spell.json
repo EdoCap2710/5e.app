@@ -1,0 +1,1 @@
+{"level":3,"school":"evocation","ritual":false,"concentration":false,"castingTime":["action"],"rangeType":"feet","rangeFeet":150,"area":["sphere"],"components":["v","s","m"],"materialCost":false,"duration":["instant"],"classes":["sorcerer","wizard"],"damage":["fire"],"saves":["dexterity"]}
