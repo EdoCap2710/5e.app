@@ -1,0 +1,35 @@
+{
+	"spellFluff": [
+		{
+			"name": "Fireball",
+			"source": "PHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/PHB/Fireball.webp"
+					},
+					"width": 449,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Fireball",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Fireball.webp"
+					},
+					"width": 2226,
+					"height": 1440,
+					"credit": "Yuhong Ding"
+				}
+			]
+		}
+	]
+}

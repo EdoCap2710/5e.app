@@ -1,0 +1,149 @@
+"""Integration: build a database from the fixture tree (no network) and query it."""
+
+import json
+import sqlite3
+from datetime import UTC, datetime
+lazy from pathlib import Path
+
+import pytest
+
+from fivee_pipeline.assemble import BuildInfo
+from fivee_pipeline.build import BuildResult, run_build
+from fivee_pipeline.fetch import UpstreamFiles
+from fivee_pipeline.schema import SCHEMA_VERSION
+
+INFO = BuildInfo("v2.42.0", datetime(2026, 12, 10, 19, 0, tzinfo=UTC), "0.1.0")
+
+
+@pytest.fixture
+def built(upstream_root: Path, tmp_path: Path) -> BuildResult:
+    return run_build(UpstreamFiles(upstream_root, "v2.42.0"), tmp_path / "out" / "5e.sqlite", INFO)
+
+
+@pytest.fixture
+def db(built: BuildResult):
+    conn = sqlite3.connect(built.db_path)
+    yield conn
+    conn.close()
+
+
+def name_search(db: sqlite3.Connection, query: str) -> list[str]:
+    rows = db.execute(
+        "SELECT e.id FROM entry_fts JOIN entry e ON e.pk = entry_fts.rowid "
+        "WHERE entry_fts MATCH ? ORDER BY length(e.name), e.id",
+        (query,),
+    )
+    return [r[0] for r in rows]
+
+
+def test_schema_has_contract_tables_and_no_room_master(db):
+    names = {
+        r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type IN ('table', 'index')")
+    }
+    expected = {"entry", "entry_fts", "entry_facet", "reprint", "link", "source", "meta"}
+    assert expected <= names
+    assert "room_master_table" not in names
+    assert db.execute("PRAGMA user_version").fetchone() == (SCHEMA_VERSION,)
+    assert db.execute("PRAGMA journal_mode").fetchone() == ("delete",)
+    assert db.execute("PRAGMA page_size").fetchone() == (4096,)
+
+
+def test_entry_counts(built, db):
+    assert built.tables.counts == {"condition": 2, "disease": 1, "spell": 5, "status": 2}
+    assert db.execute("SELECT count(*) FROM entry").fetchone() == (10,)
+
+
+def test_fts_prefix_search_finds_fireball(db):
+    assert name_search(db, "name:fire*") == ["spell:fireball|phb", "spell:fireball|xphb"]
+
+
+def test_fts_body_search_and_diacritics(db):
+    assert "spell:chaos bolt|xge" in name_search(db, "warbling*")
+    assert "spell:fireball|xphb" in name_search(db, "sorcerer*")
+
+
+def test_reprint_rows(db):
+    rows = db.execute(
+        "SELECT o.id, n.id FROM reprint r JOIN entry o ON o.pk = r.old_pk "
+        "JOIN entry n ON n.pk = r.new_pk ORDER BY o.id"
+    ).fetchall()
+    assert ("spell:fireball|phb", "spell:fireball|xphb") in rows
+    assert ("condition:blinded|phb", "condition:blinded|xphb") in rows
+    assert ("status:concentration|phb", "status:concentration|xphb") in rows
+
+
+def test_display_rule_hides_old_fireball_in_2024_mode(db):
+    query = (
+        "SELECT e.id FROM entry e WHERE e.kind = 'spell' AND e.name = 'Fireball' AND NOT EXISTS ("
+        "SELECT 1 FROM reprint r JOIN entry n ON n.pk = r.new_pk WHERE r.old_pk = e.pk "
+        "AND n.source IN ('PHB', 'XPHB'))"
+    )
+    assert db.execute(query).fetchall() == [("spell:fireball|xphb",)]
+
+
+def test_links_resolve_to_built_kinds(db):
+    rows = db.execute(
+        "SELECT f.id, t.id FROM link l JOIN entry f ON f.pk = l.from_pk "
+        "JOIN entry t ON t.pk = l.to_pk WHERE f.id = 'spell:earthquake|phb'"
+    ).fetchall()
+    assert ("spell:earthquake|phb", "condition:prone|phb") not in rows
+    assert ("spell:earthquake|phb", "status:concentration|phb") in rows
+
+
+def test_body_and_header_json(db):
+    header, body, subtitle = db.execute(
+        "SELECT header, body, subtitle FROM entry WHERE id = 'spell:fireball|xphb'"
+    ).fetchone()
+    assert subtitle == "Level 3 Evocation"
+    assert json.loads(header)["fields"][0] == {"k": "time", "v": ["Action"]}
+    blocks = json.loads(body)["blocks"]
+    assert {"t": "dice", "c": ["8d6"], "e": "8d6"} in blocks[0]["c"]
+    assert json.loads(body)["images"][0]["path"] == "spells/XPHB/Fireball.webp"
+
+
+def test_facet_rows(db):
+    rows = db.execute(
+        "SELECT f.key, f.value, f.num FROM entry_facet f JOIN entry e ON e.pk = f.entry_pk "
+        "WHERE e.id = 'spell:fireball|xphb' AND f.key IN ('level', 'ritual', 'classes') "
+        "ORDER BY f.key, f.value"
+    ).fetchall()
+    assert rows == [
+        ("classes", "evoker", None),
+        ("classes", "mage", None),
+        ("classes", "sorcerer", None),
+        ("classes", "wizard", None),
+        ("level", "3", 3.0),
+        ("ritual", "false", 0.0),
+    ]
+
+
+def test_source_and_meta_rows(db):
+    sources = dict(db.execute("SELECT id, edition FROM source").fetchall())
+    assert sources == {"DMG": "2014", "PHB": "2014", "XGE": "2014", "XPHB": "2024"}
+    meta = dict(db.execute("SELECT key, value FROM meta").fetchall())
+    assert meta["schema_version"] == str(SCHEMA_VERSION)
+    assert meta["build_id"] == "20261210190000"
+    assert meta["data_version"] == "v2.42.0+20261210190000"
+    assert meta["entry_count"] == "10"
+    assert meta["image_base_url"].endswith("/5etools-img/v2.42.0/")
+
+
+def test_side_files(built):
+    directory = built.db_path.parent
+    manifest = json.loads((directory / "manifest.json").read_text())
+    assert manifest["schema_version"] == SCHEMA_VERSION
+    assert manifest["build_id"] == 20261210190000
+    assert manifest["db"]["size"] == built.db_path.stat().st_size
+    assert len(manifest["db"]["sha256"]) == 64
+    assert (directory / "5e.sqlite.build_id").read_text().strip() == "20261210190000"
+    report = json.loads(built.report_path.read_text())
+    assert report["counts"]["spell"] == 5
+    types = {i["type"] for i in report["issues"]}
+    assert "unknown_tag" not in types
+    assert "unknown_entry_type" not in types
+
+
+def test_offline_reader_refuses_missing_files(tmp_path):
+    reader = UpstreamFiles(tmp_path, "v2.42.0")
+    with pytest.raises(FileNotFoundError, match="not available offline"):
+        reader.read_json("data/missing.json")

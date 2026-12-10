@@ -1,0 +1,21 @@
+{
+	"adventure": [
+		{
+			"name": "Lost Mine of Phandelver",
+			"id": "LMoP",
+			"source": "LMoP",
+			"group": "supplement",
+			"cover": {
+				"type": "internal",
+				"path": "covers/LMoP.webp"
+			},
+			"published": "2014-07-15",
+			"author": "Wizards RPG Team",
+			"storyline": "Starter Set",
+			"level": {
+				"start": 1,
+				"end": 5
+			}
+		}
+	]
+}

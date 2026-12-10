@@ -220,7 +220,7 @@ class Normalizer:
                 return [Inset(tuple(self.blocks(obj.get("entries"), 2)), style, self._title(obj))]
             case "variant":
                 name = get_text(obj, "name")
-                title = (*text("Variant: "), *self.inl(name))
+                title = merge_text(["Variant: ", *self.inl(name)])
                 return [Inset(tuple(self.blocks(obj.get("entries"), 2)), "variant", title)]
             case "variantInner" | "variantSub":
                 return self._named(obj, max(depth, _RUN_IN_DEPTH))

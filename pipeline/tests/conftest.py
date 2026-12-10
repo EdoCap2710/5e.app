@@ -1,0 +1,52 @@
+"""Shared test helpers: real upstream fixtures (v2.42.0 excerpts) and an upstream file tree."""
+
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+from fivee_pipeline.jsonutil import Json, JsonObj, as_obj, objects, parse_json
+
+FIXTURES = Path(__file__).parent / "fixtures" / "upstream"
+
+TREE: dict[str, str] = {
+    "data/spells/spells-fixture.json": "spells.json",
+    "data/spells/fluff-spells-fixture.json": "fluff-spells.json",
+    "data/generated/gendata-spell-source-lookup.json": "gendata-spell-source-lookup.json",
+    "data/conditionsdiseases.json": "conditionsdiseases.json",
+    "data/fluff-conditionsdiseases.json": "fluff-conditionsdiseases.json",
+    "data/books.json": "books.json",
+    "data/adventures.json": "adventures.json",
+    "js/parser.js": "parser.js",
+}
+"""Repository path → fixture file, mirroring the upstream layout."""
+
+
+def fixture(name: str) -> Json:
+    """Parse one fixture file."""
+    return parse_json((FIXTURES / name).read_bytes())
+
+
+def record(name: str, prop: str, entity: str, source: str) -> JsonObj:
+    """One record of a fixture file by name and source."""
+    for item in objects(as_obj(fixture(name), name).get(prop)):
+        if item.get("name") == entity and item.get("source") == source:
+            return item
+    msg = f"{entity}|{source} not in {name}"
+    raise KeyError(msg)
+
+
+@pytest.fixture
+def upstream_root(tmp_path: Path) -> Path:
+    """A local copy of the upstream repository layout built from the fixtures."""
+    root = tmp_path / "upstream"
+    for repo_path, name in TREE.items():
+        target = root / repo_path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(FIXTURES / name, target)
+    (root / "data/spells/index.json").write_text(json.dumps({"FX": "spells-fixture.json"}))
+    (root / "data/spells/fluff-index.json").write_text(
+        json.dumps({"FX": "fluff-spells-fixture.json"})
+    )
+    return root

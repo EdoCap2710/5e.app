@@ -1,0 +1,66 @@
+{
+	"book": [
+		{
+			"name": "Player's Handbook (2014)",
+			"id": "PHB",
+			"source": "PHB",
+			"group": "core",
+			"cover": {
+				"type": "internal",
+				"path": "covers/PHB.webp"
+			},
+			"coverCredit": "Tyler Jacobson",
+			"published": "2014-08-19",
+			"author": "Wizards RPG Team"
+		},
+		{
+			"name": "Dungeon Master's Guide (2014)",
+			"id": "DMG",
+			"source": "DMG",
+			"group": "core",
+			"cover": {
+				"type": "internal",
+				"path": "covers/DMG.webp"
+			},
+			"coverCredit": "Tyler Jacobson",
+			"published": "2014-12-09",
+			"author": "Wizards RPG Team"
+		},
+		{
+			"name": "Xanathar's Guide to Everything",
+			"id": "XGE",
+			"source": "XGE",
+			"group": "supplement",
+			"cover": {
+				"type": "internal",
+				"path": "covers/XGE.webp"
+			},
+			"published": "2017-11-21",
+			"author": "Wizards RPG Team"
+		},
+		{
+			"name": "Player's Handbook (2024)",
+			"id": "XPHB",
+			"source": "XPHB",
+			"group": "core",
+			"cover": {
+				"type": "internal",
+				"path": "covers/XPHB.webp"
+			},
+			"published": "2024-09-17",
+			"author": "Wizards RPG Team"
+		},
+		{
+			"name": "Dungeon Master's Guide (2024)",
+			"id": "XDMG",
+			"source": "XDMG",
+			"group": "core",
+			"cover": {
+				"type": "internal",
+				"path": "covers/XDMG.webp"
+			},
+			"published": "2024-11-12",
+			"author": "Wizards RPG Team"
+		}
+	]
+}

@@ -177,7 +177,10 @@ def attack_tag_to_full(tags: str, *, is_roll: bool = False) -> str:
         )
         return f"{kind}{method}"
 
-    return f"{' or '.join(render(g) for g in groups)}Attack{' Roll' if is_roll else ''}:"
+    # Upstream joins "Melee " and "Ranged Weapon " with " or " (HTML hides the double space).
+    prefix = " or ".join(part for g in groups if (part := render(g).strip()))
+    head = f"{prefix} Attack" if prefix else "Attack"
+    return f"{head} Roll:" if is_roll else f"{head}:"
 
 
 def _bonus(value: int) -> str:
