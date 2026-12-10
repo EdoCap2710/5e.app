@@ -1,0 +1,20 @@
+.directory
+.idea/
+*.iml
+.gradle/
+build/
+local.properties
+.kotlin/
+captures/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Local working documents
+docs/PROJECT.md
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
