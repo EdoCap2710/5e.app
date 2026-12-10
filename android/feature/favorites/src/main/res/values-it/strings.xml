@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorites_title">Preferiti</string>
+    <string name="favorites_empty">Le voci che contrassegni come preferite appariranno qui.</string>
+</resources>

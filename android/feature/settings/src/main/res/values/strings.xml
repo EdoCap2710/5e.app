@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_edition">Rules edition</string>
+    <string name="settings_edition_2014">2014 rules</string>
+    <string name="settings_edition_2024">2024 rules</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_title">Search</string>
+    <string name="search_hint">Search spells, monsters, items…</string>
+    <string name="search_placeholder">Results will appear here.</string>
+</resources>

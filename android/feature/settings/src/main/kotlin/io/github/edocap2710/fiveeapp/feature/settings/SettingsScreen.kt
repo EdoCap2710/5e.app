@@ -1,0 +1,92 @@
+package io.github.edocap2710.fiveeapp.feature.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.edocap2710.fiveeapp.core.model.Edition
+import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
+import org.koin.compose.viewmodel.koinViewModel
+
+/** Stateful entry point: binds [SettingsScreen] to its [SettingsViewModel]. */
+@Composable
+internal fun SettingsRoute(
+    modifier: Modifier = Modifier,
+    viewModel: SettingsViewModel = koinViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    SettingsScreen(state = state, onEditionSelected = viewModel::onEditionSelected, modifier = modifier)
+}
+
+@Composable
+internal fun SettingsScreen(
+    state: SettingsUiState,
+    onEditionSelected: (Edition) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.settings_title),
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(text = stringResource(R.string.settings_edition), style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Edition.entries.forEach { edition ->
+                FilterChip(
+                    selected = state.edition == edition,
+                    onClick = { onEditionSelected(edition) },
+                    label = { Text(stringResource(edition.labelRes)) },
+                    leadingIcon =
+                        if (state.edition == edition) {
+                            {
+                                Icon(
+                                    Icons.Filled.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                                )
+                            }
+                        } else {
+                            null
+                        },
+                )
+            }
+        }
+    }
+}
+
+private val Edition.labelRes: Int
+    get() =
+        when (this) {
+            Edition.Classic -> R.string.settings_edition_2014
+            Edition.Modern -> R.string.settings_edition_2024
+        }
+
+@PreviewLightDark
+@Composable
+private fun SettingsScreenPreview() {
+    FiveeTheme(dynamicColor = false) {
+        SettingsScreen(state = SettingsUiState(edition = Edition.Modern), onEditionSelected = {})
+    }
+}

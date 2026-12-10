@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_title">Cerca</string>
+    <string name="search_hint">Cerca incantesimi, mostri, oggetti…</string>
+    <string name="search_placeholder">I risultati appariranno qui.</string>
+</resources>
