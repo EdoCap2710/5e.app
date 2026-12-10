@@ -31,7 +31,7 @@ def fields(header: Header) -> dict[str, str]:
 
 def test_registry_discovers_categories_in_module_order():
     names = [c.name for c in discover()]
-    assert {"conditions", "optfeatures", "spells"} <= set(names)
+    assert {"classes", "conditions", "optfeatures", "spells"} <= set(names)
     assert names == sorted(names)
 
 

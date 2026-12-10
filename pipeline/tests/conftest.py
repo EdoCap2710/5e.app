@@ -20,6 +20,8 @@ TREE: dict[str, str] = {
     "data/generated/gendata-spell-source-lookup.json": "gendata-spell-source-lookup.json",
     "data/conditionsdiseases.json": "conditionsdiseases.json",
     "data/fluff-conditionsdiseases.json": "fluff-conditionsdiseases.json",
+    "data/class/class-wizard.json": "class-wizard.json",
+    "data/class/fluff-class-wizard.json": "fluff-class-wizard.json",
     "data/optionalfeatures.json": "optionalfeatures.json",
     "data/fluff-optionalfeatures.json": "fluff-optionalfeatures.json",
     "data/books.json": "books.json",
@@ -54,6 +56,10 @@ def upstream_root(tmp_path: Path) -> Path:
     (root / "data/spells/index.json").write_text(json.dumps({"FX": "spells-fixture.json"}))
     (root / "data/spells/fluff-index.json").write_text(
         json.dumps({"FX": "fluff-spells-fixture.json"})
+    )
+    (root / "data/class/index.json").write_text(json.dumps({"wizard": "class-wizard.json"}))
+    (root / "data/class/fluff-index.json").write_text(
+        json.dumps({"wizard": "fluff-class-wizard.json"})
     )
     return root
 
