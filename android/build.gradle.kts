@@ -1,20 +1,14 @@
+// The plugins below are declared (not applied) so that every module and the convention plugins in
+// build-logic/ share one classpath; modules apply them through the `fivee.*` convention plugins.
 plugins {
     alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.android.lint) apply false
+    alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.compose) apply false
-    alias(libs.plugins.spotless)
-}
-
-spotless {
-    kotlin {
-        target("app/src/**/*.kt")
-        ktlint(
-            libs.versions.ktlint.get(),
-        ).editorConfigOverride(mapOf("ktlint_function_naming_ignore_when_annotated_with" to "Composable"))
-    }
-    kotlinGradle {
-        target("*.gradle.kts", "app/*.gradle.kts")
-        ktlint(
-            libs.versions.ktlint.get(),
-        ).editorConfigOverride(mapOf("ktlint_function_naming_ignore_when_annotated_with" to "Composable"))
-    }
+    alias(libs.plugins.kotlin.serialization) apply false
+    alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.room3) apply false
+    alias(libs.plugins.spotless) apply false
+    alias(libs.plugins.fivee.root)
 }

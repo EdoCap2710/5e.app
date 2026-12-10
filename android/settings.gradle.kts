@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -20,4 +21,14 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "5e.app"
+
 include(":app")
+include(":core:model")
+include(":core:data")
+include(":core:render")
+include(":core:ui")
+include(":feature:search")
+include(":feature:browse")
+include(":feature:detail")
+include(":feature:favorites")
+include(":feature:settings")
