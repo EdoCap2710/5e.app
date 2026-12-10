@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="detail_placeholder">La pagina della voce non è ancora disponibile.</string>
+    <string name="detail_back">Indietro</string>
+    <string name="detail_source_page">%1$s, pag. %2$d</string>
+    <string name="detail_referenced_by">Citato da</string>
+    <string name="detail_not_found_title">Voce non trovata</string>
+    <string name="detail_not_found_message">Questa voce non è presente nel database delle regole installato.</string>
+    <string name="detail_empty_title">Nessuna selezione</string>
+    <string name="detail_empty_message">Scegli una voce dall\'elenco per leggerla qui.</string>
 </resources>

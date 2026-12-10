@@ -2,5 +2,10 @@
 <resources>
     <string name="search_title">Cerca</string>
     <string name="search_hint">Cerca incantesimi, mostri, oggetti…</string>
-    <string name="search_placeholder">I risultati appariranno qui.</string>
+    <string name="search_placeholder">Scrivi un nome o qualche parola per trovare regole, incantesimi e altro.</string>
+    <string name="search_clear">Cancella la ricerca</string>
+    <string name="search_no_results_title">Nessun risultato</string>
+    <string name="search_no_results_message">Nessuna voce corrisponde a “%1$s”. Prova con meno parole o con parole più corte.</string>
+    <string name="search_no_content_title">Nessun contenuto</string>
+    <string name="search_no_content_message">Questa versione dell\'app non include il database delle regole.</string>
 </resources>

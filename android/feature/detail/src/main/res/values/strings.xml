@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="detail_placeholder">The entry page is not available yet.</string>
+    <string name="detail_back">Back</string>
+    <string name="detail_kind_source" translatable="false">%1$s · %2$s</string>
+    <string name="detail_source_page">%1$s, p. %2$d</string>
+    <string name="detail_referenced_by">Referenced by</string>
+    <string name="detail_not_found_title">Entry not found</string>
+    <string name="detail_not_found_message">This entry is not in the installed rules database.</string>
+    <string name="detail_empty_title">Nothing selected</string>
+    <string name="detail_empty_message">Pick an entry from the list to read it here.</string>
 </resources>

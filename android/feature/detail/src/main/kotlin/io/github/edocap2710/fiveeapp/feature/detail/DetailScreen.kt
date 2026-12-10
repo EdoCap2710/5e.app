@@ -1,56 +1,221 @@
 package io.github.edocap2710.fiveeapp.feature.detail
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.EntryId
+import io.github.edocap2710.fiveeapp.core.model.EntrySummary
+import io.github.edocap2710.fiveeapp.core.model.Kind
+import io.github.edocap2710.fiveeapp.core.model.body.Block
+import io.github.edocap2710.fiveeapp.core.model.body.Inline
+import io.github.edocap2710.fiveeapp.core.model.header.Header
+import io.github.edocap2710.fiveeapp.core.model.header.HeaderField
 import io.github.edocap2710.fiveeapp.core.render.BodyContent
+import io.github.edocap2710.fiveeapp.core.render.RenderCallbacks
+import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
+import io.github.edocap2710.fiveeapp.core.ui.label
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/** Stateful entry point: binds [DetailScreen] to the [DetailViewModel] of [entryId]. */
+/**
+ * Stateful entry point: binds [DetailScreen] to the [DetailViewModel] of [entryId].
+ *
+ * @param onOpenEntry a link was followed; push the detail of that entry.
+ * @param onBack the up arrow was tapped.
+ */
 @Composable
 internal fun DetailRoute(
     entryId: EntryId,
+    onOpenEntry: (EntryId) -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DetailViewModel = koinViewModel(parameters = { parametersOf(entryId) }),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    DetailScreen(state = state, modifier = modifier)
+    val currentOnOpenEntry by rememberUpdatedState(onOpenEntry)
+    LaunchedEffect(state.pendingNavigation) {
+        state.pendingNavigation?.let { target ->
+            viewModel.onNavigationHandled()
+            currentOnOpenEntry(target)
+        }
+    }
+    DetailScreen(state = state, onLinkClick = viewModel::onLinkClick, onBack = onBack, modifier = modifier)
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun DetailScreen(
     state: DetailUiState,
+    onLinkClick: (EntryId) -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(text = state.entryId.value, style = MaterialTheme.typography.headlineMedium)
-        Text(text = stringResource(R.string.detail_placeholder), style = MaterialTheme.typography.bodyLarge)
-        BodyContent(blocks = state.blocks)
+    Column(modifier = modifier.fillMaxSize()) {
+        TopAppBar(
+            title = {},
+            navigationIcon = {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.detail_back))
+                }
+            },
+            // The app shell already pads the content for the status bar.
+            windowInsets = WindowInsets(0.dp),
+        )
+        when (val content = state.content) {
+            DetailContent.Loading -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            }
+
+            DetailContent.NotFound -> {
+                ScreenPlaceholder(
+                    title = stringResource(R.string.detail_not_found_title),
+                    message = stringResource(R.string.detail_not_found_message),
+                )
+            }
+
+            is DetailContent.Loaded -> {
+                LoadedDetail(content = content, referencedBy = state.referencedBy, onLinkClick = onLinkClick)
+            }
+        }
     }
 }
+
+@Composable
+private fun LoadedDetail(
+    content: DetailContent.Loaded,
+    referencedBy: List<EntrySummary>,
+    onLinkClick: (EntryId) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val callbacks = remember(onLinkClick) { RenderCallbacks(onLinkClick = onLinkClick) }
+    Column(
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = content.name,
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            text = stringResource(R.string.detail_kind_source, content.kind.label(), sourceLine(content)),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        HeaderPlaceholder(header = content.header)
+        BodyContent(blocks = content.blocks, callbacks = callbacks)
+        if (referencedBy.isNotEmpty()) {
+            ReferencedBy(entries = referencedBy, onOpen = onLinkClick)
+        }
+    }
+}
+
+@Composable
+private fun sourceLine(content: DetailContent.Loaded): String =
+    if (content.page == null) {
+        content.source
+    } else {
+        stringResource(R.string.detail_source_page, content.source, content.page)
+    }
+
+@Composable
+private fun ReferencedBy(
+    entries: List<EntrySummary>,
+    onOpen: (EntryId) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        HorizontalDivider()
+        Text(
+            text = stringResource(R.string.detail_referenced_by),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(vertical = 12.dp).semantics { heading() },
+        )
+        entries.forEach { entry ->
+            ListItem(
+                onClick = { onOpen(entry.id) },
+                supportingContent = { Text(entry.kind.label()) },
+                trailingContent = { Text(entry.source, style = MaterialTheme.typography.labelMedium) },
+                // Aligned with the page text, which is already padded.
+                contentPadding = PaddingValues(vertical = 8.dp),
+            ) {
+                Text(entry.name)
+            }
+        }
+    }
+}
+
+private val previewState =
+    DetailUiState(
+        entryId = EntryId("spell:fireball|xphb"),
+        content =
+            DetailContent.Loaded(
+                name = "Fireball",
+                kind = Kind.Spell,
+                source = "XPHB",
+                page = 241,
+                edition = Edition.Modern,
+                header =
+                    Header(
+                        subtitle = listOf(Inline.Text("Level 3 Evocation")),
+                        fields = listOf(HeaderField("range", listOf(Inline.Text("150 feet")))),
+                    ),
+                blocks = listOf(Block.Paragraph(listOf(Inline.Text("A bright streak flashes from you.")))),
+            ),
+        referencedBy =
+            listOf(EntrySummary(EntryId("spell:fire bolt|xphb"), Kind.Spell, "Fire Bolt", "XPHB", null)),
+    )
 
 @PreviewLightDark
 @Composable
 private fun DetailScreenPreview() {
     FiveeTheme(dynamicColor = false) {
-        DetailScreen(state = DetailUiState(entryId = EntryId("spell:fireball|xphb")))
+        DetailScreen(state = previewState, onLinkClick = {}, onBack = {})
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun DetailScreenNotFoundPreview() {
+    FiveeTheme(dynamicColor = false) {
+        DetailScreen(
+            state = DetailUiState(entryId = EntryId("spell:nope|xphb"), content = DetailContent.NotFound),
+            onLinkClick = {},
+            onBack = {},
+        )
     }
 }

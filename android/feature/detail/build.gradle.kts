@@ -4,4 +4,6 @@ plugins {
 
 dependencies {
     implementation(project(":core:render"))
+    implementation(libs.androidx.compose.material3.adaptive.navigation3)
+    implementation(libs.androidx.compose.material.icons.core)
 }

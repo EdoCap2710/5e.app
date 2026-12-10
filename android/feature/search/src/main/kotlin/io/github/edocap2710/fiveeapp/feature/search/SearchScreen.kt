@@ -1,57 +1,197 @@
 package io.github.edocap2710.fiveeapp.feature.search
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.edocap2710.fiveeapp.core.model.EntryId
+import io.github.edocap2710.fiveeapp.core.model.EntrySummary
+import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
+import io.github.edocap2710.fiveeapp.core.ui.label
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Stateful entry point: binds [SearchScreen] to its [SearchViewModel]. */
 @Composable
 internal fun SearchRoute(
+    onOpenEntry: (EntryId) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SearchViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    SearchScreen(state = state, onQueryChange = viewModel::onQueryChange, modifier = modifier)
+    SearchScreen(
+        state = state,
+        onQueryChange = viewModel::onQueryChange,
+        onOpenEntry = onOpenEntry,
+        modifier = modifier,
+    )
 }
 
 @Composable
 internal fun SearchScreen(
     state: SearchUiState,
     onQueryChange: (String) -> Unit,
+    onOpenEntry: (EntryId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
-        OutlinedTextField(
-            value = state.query,
-            onValueChange = onQueryChange,
-            label = { Text(stringResource(R.string.search_hint)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+    val keyboard = LocalSoftwareKeyboardController.current
+    Column(modifier = modifier.fillMaxSize()) {
+        SearchField(
+            query = state.query,
+            onQueryChange = onQueryChange,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         )
-        ScreenPlaceholder(
-            title = stringResource(R.string.search_title),
-            message = stringResource(R.string.search_placeholder),
+        when (val results = state.results) {
+            SearchResults.Idle -> {
+                ScreenPlaceholder(
+                    title = stringResource(R.string.search_title),
+                    message = stringResource(R.string.search_placeholder),
+                )
+            }
+
+            SearchResults.ContentUnavailable -> {
+                ScreenPlaceholder(
+                    title = stringResource(R.string.search_no_content_title),
+                    message = stringResource(R.string.search_no_content_message),
+                )
+            }
+
+            is SearchResults.NoResults -> {
+                ScreenPlaceholder(
+                    title = stringResource(R.string.search_no_results_title),
+                    message = stringResource(R.string.search_no_results_message, results.query),
+                )
+            }
+
+            is SearchResults.Found -> {
+                SearchResultList(
+                    groups = results.groups,
+                    onOpenEntry = { id ->
+                        keyboard?.hide()
+                        onOpenEntry(id)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val keyboard = LocalSoftwareKeyboardController.current
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        label = { Text(stringResource(R.string.search_hint)) },
+        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.search_clear))
+                }
+            }
+        },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun SearchResultList(
+    groups: List<SearchResultGroup>,
+    onOpenEntry: (EntryId) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(modifier = modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
+        groups.forEach { group ->
+            item(key = "kind-${group.kind.id}", contentType = "header") {
+                Text(
+                    text = group.kind.label(),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).semantics { heading() },
+                )
+            }
+            items(group.entries, key = { it.id.value }, contentType = { "entry" }) { entry ->
+                ListItem(
+                    onClick = { onOpenEntry(entry.id) },
+                    supportingContent = entry.subtitle?.let { { Text(it) } },
+                    trailingContent = { Text(entry.source, style = MaterialTheme.typography.labelMedium) },
+                ) {
+                    Text(entry.name)
+                }
+            }
+        }
+    }
+}
+
+private val previewGroups =
+    listOf(
+        SearchResultGroup(
+            Kind.Spell,
+            listOf(
+                EntrySummary(EntryId("spell:fireball|xphb"), Kind.Spell, "Fireball", "XPHB", "Level 3 Evocation"),
+                EntrySummary(EntryId("spell:fire bolt|xphb"), Kind.Spell, "Fire Bolt", "XPHB", "Evocation Cantrip"),
+            ),
+        ),
+        SearchResultGroup(
+            Kind.Condition,
+            listOf(EntrySummary(EntryId("condition:prone|xphb"), Kind.Condition, "Prone", "XPHB", null)),
+        ),
+    )
+
+@PreviewLightDark
+@Composable
+private fun SearchScreenResultsPreview() {
+    FiveeTheme(dynamicColor = false) {
+        SearchScreen(
+            state = SearchUiState(query = "fire", results = SearchResults.Found(previewGroups)),
+            onQueryChange = {},
+            onOpenEntry = {},
         )
     }
 }
 
 @PreviewLightDark
 @Composable
-private fun SearchScreenPreview() {
+private fun SearchScreenNoResultsPreview() {
     FiveeTheme(dynamicColor = false) {
-        SearchScreen(state = SearchUiState(query = "fire"), onQueryChange = {})
+        SearchScreen(
+            state = SearchUiState(query = "zzz", results = SearchResults.NoResults("zzz")),
+            onQueryChange = {},
+            onOpenEntry = {},
+        )
     }
 }

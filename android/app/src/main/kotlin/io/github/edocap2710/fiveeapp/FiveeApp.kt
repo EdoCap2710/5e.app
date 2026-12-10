@@ -9,7 +9,10 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
+import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
@@ -27,12 +30,17 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.window.core.layout.WindowSizeClass
-import io.github.edocap2710.fiveeapp.feature.browse.browseEntry
+import io.github.edocap2710.fiveeapp.feature.browse.browseEntries
+import io.github.edocap2710.fiveeapp.feature.detail.DetailPanePlaceholder
 import io.github.edocap2710.fiveeapp.feature.detail.detailEntry
 import io.github.edocap2710.fiveeapp.feature.favorites.favoritesEntry
 import io.github.edocap2710.fiveeapp.feature.search.searchEntry
 import io.github.edocap2710.fiveeapp.feature.settings.settingsEntry
 import io.github.edocap2710.fiveeapp.navigation.TopLevelDestination
+import io.github.edocap2710.fiveeapp.navigation.back
+import io.github.edocap2710.fiveeapp.navigation.openFromList
+import io.github.edocap2710.fiveeapp.navigation.openKind
+import io.github.edocap2710.fiveeapp.navigation.openLinked
 
 /**
  * The navigation shell: a bottom bar on compact windows, a rail on medium and expanded ones, and
@@ -40,13 +48,21 @@ import io.github.edocap2710.fiveeapp.navigation.TopLevelDestination
  *
  * Features never navigate to each other directly. A feature that must open another destination
  * (e.g. search -> detail) takes a callback from its `xxxEntry(...)` function, wired here to the
- * relevant back stack (`backStack.add(DetailKey(id))`).
+ * relevant back stack (see `navigation/BackStackActions.kt`).
+ *
+ * Search, browse lists and details are panes of a Material 3 list-detail scene: on wide windows the
+ * list and the open entry are shown side by side; on compact ones one pane at a time.
  */
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 internal fun FiveeApp(modifier: Modifier = Modifier) {
     var selected by rememberSaveable { mutableStateOf(TopLevelDestination.Search) }
     val backStacks = TopLevelDestination.entries.associateWith { rememberNavBackStack(it.key) }
     val backStack = backStacks.getValue(selected)
+
+    // Back pops one entry at a time, so following links inside the detail pane is undone step by step.
+    val listDetailStrategy =
+        rememberListDetailSceneStrategy<NavKey>(backNavigationBehavior = BackNavigationBehavior.PopUntilContentChange)
 
     val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
     val navigationType =
@@ -86,19 +102,31 @@ internal fun FiveeApp(modifier: Modifier = Modifier) {
         ) {
             NavDisplay(
                 backStack = backStack,
-                onBack = { backStack.removeLastOrNull() },
+                onBack = { backStack.back() },
                 entryDecorators =
                     listOf(
                         rememberSaveableStateHolderNavEntryDecorator(),
                         rememberViewModelStoreNavEntryDecorator(),
                     ),
+                sceneStrategies = listOf(listDetailStrategy),
                 entryProvider =
                     entryProvider<NavKey> {
-                        searchEntry()
-                        browseEntry()
+                        searchEntry(
+                            onOpenEntry = { backStack.openFromList(it) },
+                            detailPlaceholder = { DetailPanePlaceholder() },
+                        )
+                        browseEntries(
+                            onOpenKind = { backStack.openKind(it) },
+                            onOpenEntry = { backStack.openFromList(it) },
+                            onBack = { backStack.back() },
+                            detailPlaceholder = { DetailPanePlaceholder() },
+                        )
                         favoritesEntry()
                         settingsEntry()
-                        detailEntry()
+                        detailEntry(
+                            onOpenEntry = { backStack.openLinked(it) },
+                            onBack = { backStack.back() },
+                        )
                     },
             )
         }

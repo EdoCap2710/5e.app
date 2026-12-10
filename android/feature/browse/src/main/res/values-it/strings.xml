@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="browse_title">Sfoglia</string>
+    <string name="browse_empty">Non ci sono voci da sfogliare.</string>
+    <string name="browse_kind_empty">Non ci sono voci di questo tipo.</string>
+    <string name="browse_back">Indietro</string>
+    <string name="browse_no_content_title">Nessun contenuto</string>
+    <string name="browse_no_content_message">Questa versione dell\'app non include il database delle regole.</string>
 </resources>

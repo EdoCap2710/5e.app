@@ -2,5 +2,10 @@
 <resources>
     <string name="search_title">Search</string>
     <string name="search_hint">Search spells, monsters, items…</string>
-    <string name="search_placeholder">Results will appear here.</string>
+    <string name="search_placeholder">Type a name or a few words to find rules, spells and more.</string>
+    <string name="search_clear">Clear search</string>
+    <string name="search_no_results_title">No results</string>
+    <string name="search_no_results_message">Nothing matches “%1$s”. Try fewer or shorter words.</string>
+    <string name="search_no_content_title">No content yet</string>
+    <string name="search_no_content_message">This build of the app does not include the rules database.</string>
 </resources>

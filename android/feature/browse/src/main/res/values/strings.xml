@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="browse_title">Browse</string>
+    <string name="browse_empty">There are no entries to browse.</string>
+    <string name="browse_kind_empty">There are no entries of this kind.</string>
+    <string name="browse_back">Back</string>
+    <string name="browse_no_content_title">No content yet</string>
+    <string name="browse_no_content_message">This build of the app does not include the rules database.</string>
 </resources>
