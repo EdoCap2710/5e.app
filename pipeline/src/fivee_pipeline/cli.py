@@ -14,7 +14,7 @@ from fivee_pipeline.build import run_build
 from fivee_pipeline.fetch import UpstreamFiles, http_get
 from fivee_pipeline.model import BuildError
 
-DEFAULT_DB = Path("android/app/src/main/assets/databases/5e.sqlite")
+DEFAULT_DB = Path("android/core/data/src/main/assets/databases/5e.sqlite")
 DEFAULT_CACHE = Path("pipeline/.cache")
 
 
