@@ -2,10 +2,14 @@
 
 import json
 import shutil
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 
+from fivee_pipeline.assemble import BuildInfo
+from fivee_pipeline.build import BuildResult, run_build
+from fivee_pipeline.fetch import UpstreamFiles
 from fivee_pipeline.jsonutil import Json, JsonObj, as_obj, objects, parse_json
 
 FIXTURES = Path(__file__).parent / "fixtures" / "upstream"
@@ -50,3 +54,13 @@ def upstream_root(tmp_path: Path) -> Path:
         json.dumps({"FX": "fluff-spells-fixture.json"})
     )
     return root
+
+
+BUILD_INFO = BuildInfo("v2.42.0", datetime(2026, 12, 10, 19, 0, tzinfo=UTC), "0.1.0")
+
+
+@pytest.fixture
+def built(upstream_root: Path, tmp_path: Path) -> BuildResult:
+    """A database built from the fixture tree, without network."""
+    reader = UpstreamFiles(upstream_root, "v2.42.0")
+    return run_build(reader, tmp_path / "out" / "5e.sqlite", BUILD_INFO)

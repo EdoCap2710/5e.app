@@ -2,22 +2,12 @@
 
 import json
 import sqlite3
-from datetime import UTC, datetime
-lazy from pathlib import Path
 
 import pytest
 
-from fivee_pipeline.assemble import BuildInfo
-from fivee_pipeline.build import BuildResult, run_build
 from fivee_pipeline.fetch import UpstreamFiles
 from fivee_pipeline.schema import SCHEMA_VERSION
-
-INFO = BuildInfo("v2.42.0", datetime(2026, 12, 10, 19, 0, tzinfo=UTC), "0.1.0")
-
-
-@pytest.fixture
-def built(upstream_root: Path, tmp_path: Path) -> BuildResult:
-    return run_build(UpstreamFiles(upstream_root, "v2.42.0"), tmp_path / "out" / "5e.sqlite", INFO)
+lazy from fivee_pipeline.build import BuildResult
 
 
 @pytest.fixture
