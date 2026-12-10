@@ -9,5 +9,5 @@ def test_parse_latest_tag():
 
 @pytest.mark.parametrize("payload", [{}, {"tag_name": ""}, {"tag_name": None}])
 def test_parse_latest_tag_rejects_missing(payload):
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="no tag_name"):
         parse_latest_tag(payload)
