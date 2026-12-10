@@ -480,6 +480,20 @@ order, each present only if non-empty: *(untitled traits section — no `title`)
 `Bonus Actions`, `Reactions`, `Legendary Actions`, `Mythic Actions`, `Lair Actions`,
 `Regional Effects`, then variant insets. The app may make these collapsible.
 
+Class bodies (port of the class page, `js/classes.js:1174`): first a progression `table`
+(`caption` = class name; columns `Level` (`1st`…), `Proficiency Bonus` (`+2`…), `Features` (links
+to that level's class features, `—` when none), then every `classTableGroups` column; when a group
+has a `title` (*Spell Slots per Spell Level*) the first row holds bold spanning title cells; a `0`
+cell is `—`). Then top-level `sec` blocks (`style:"h"`, `lvl:0`), each present only if non-empty:
+`Hit Points`, `Starting Equipment`, `Multiclassing`, `Class Features` (one `lvl:1` section per
+listed feature, title = link to the `classfeature`, prefixed `Level N: ` in 2024 classes),
+`Subclasses` (bullet list of links). Subclass bodies: a `Level` + `subclassTableGroups` table when
+present, the blocks of the introductory feature (the first feature, named like the subclass)
+inlined, then one `lvl:1` section per further listed feature titled `Level N: <link>`; embedded
+subclass features directly inside those get the same `Level N: ` prefix (upstream
+`getDisplayNamedSubclassFeatureEntry`). An embedded optional feature starts with an italic
+`Prerequisite: …` paragraph when it has one.
+
 ### 4.4 Mapping of upstream entry types
 
 "Unknown" means the pipeline writes the plain text it can extract as a `p`, and logs
@@ -1047,6 +1061,11 @@ Real upstream records (v2.42.0, unmodified, trimmed to the listed objects) live 
 | `bestiary.json` | *Quipper\|MM*, *Spy\|MM*, *Fish\|GoS*, *Vistana Spy\|CoS*, *Ankheg\|XMM*, *Ankheg\|WttHC*, template *Vistana\|CoS* | `_copy` + `_mod` on `"*"` (case-insensitive `replaceTxt`) and `trait` (`removeArr`), `"action": null` deletion, `_templates` with `<$spell_dc__cha$>` variables, `isReprinted` duplicate |
 | `items.json` | base items *Longsword* PHB/XPHB, item properties *V* PHB/XPHB, generic variants *+1 Weapon* DMG/XDMG, items *Wand of Magic Missiles\|DMG* and *Charred Wand of Magic Missiles\|WDH* | edition-matched variant generation, `{=bonusWeapon}`, inherited `reprintedAs`, item `_copy` |
 | `class-cleric-features.json` | class features *Divine Order*, *Protector*, *Thaumaturge* (Cleric, XPHB, level 1) | `options` + `refClassFeature`, `{@filter}` |
+| `class-wizard.json` | class *Wizard\|XPHB* with its 16 class features, subclass *Evoker\|XPHB* with its 6 features, `_copy` subclass *School of Abjuration\|PHB* | progression table with a titled group, `gainSubclassFeature`, `refSubclassFeature`, skipped `_copy` |
+| `fluff-class-wizard.json` | class fluff *Wizard\|XPHB*, subclass fluff *Evoker\|XPHB* | class and subclass fluff lookup |
+| `class-sorcerer-features.json` | class feature *Metamagic Options* (Sorcerer, XPHB, level 2) | `refOptionalfeature` |
+| `optionalfeatures.json` | *Agonizing Blast* PHB/XPHB, *Archery\|PHB*, *Careful Spell\|XPHB* | prerequisites (2014 spell, 2024 level+class), reprint pair, cross-kind `reprintedAs` (→ feat) |
+| `fluff-optionalfeatures.json` | the only optional feature fluff record | fluff images |
 
 Expected results worth asserting: `spell:fireball|phb` → `spell:fireball|xphb` reprint row;
 generated `+1 Longsword|DMG` (from PHB longsword) and `+1 Longsword|XDMG` (from XPHB longsword)
