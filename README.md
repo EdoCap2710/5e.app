@@ -2,7 +2,7 @@
 
 Android app for phones and tablets that brings [5e.tools](https://5e.tools/) content offline, with a mobile-first interface: fast search, readable cards and nothing a phone doesn't need.
 
-> **Status:** phase 0 done (app, pipeline and CI skeleton). The app does not show any content yet.
+> **Status:** phase 1 done — the pipeline builds the content database (spells, conditions, diseases) from 5etools-src and the APK bundles it. The app screens are in progress (phase 2).
 
 ## Planned features
 
@@ -35,7 +35,7 @@ Data comes from the public mirror [5etools-mirror-3/5etools-src](https://github.
 ## Roadmap
 
 - [x] **Phase 0 — Setup:** repo layout, Android project, CI builds
-- [ ] **Phase 1 — Pipeline basics:** database with spells and conditions
+- [x] **Phase 1 — Pipeline basics:** database with spells and conditions
 - [ ] **Phase 2 — App basics:** search, list and detail, phone/tablet layout
 - [ ] **Phase 3 — Content:** monsters, items, classes, species, backgrounds, feats, rules
 - [ ] **Phase 4 — Experience:** filters, edition choice, link previews, dice, favorites
@@ -45,14 +45,19 @@ Data comes from the public mirror [5etools-mirror-3/5etools-src](https://github.
 ## Development
 
 ```
-android/    Android app (Kotlin, Compose) — module :app
+android/    Android app (Kotlin, Compose): app, core/*, feature/* modules
 pipeline/   data conversion (Python, uv)
+docs/       data format contract and coding standards
+scripts/    check.sh: every lint, type check and test in one command
 ```
+
+Run `scripts/check.sh` before committing; CI runs the same checks.
 
 **App** — requires Android Studio (or the Android SDK with JDK 21):
 
 ```bash
-cd android && ./gradlew assembleDebug    # APK in app/build/outputs/apk/debug/
+cd pipeline && uv run fivee build        # generate the bundled database first
+cd ../android && ./gradlew assembleDebug # APK in app/build/outputs/apk/debug/
 ```
 
 **Pipeline:**
@@ -60,6 +65,7 @@ cd android && ./gradlew assembleDebug    # APK in app/build/outputs/apk/debug/
 ```bash
 cd pipeline && uv run pytest
 uv run fivee upstream-version             # latest 5etools-src version
+uv run fivee build                        # build the database into the app assets
 ```
 
 Every push to `main` builds the APK and runs the pipeline tests with GitHub Actions; the debug APK can be downloaded from the artifacts of the **App** workflow.
