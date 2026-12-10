@@ -47,11 +47,15 @@ class BuildResult:
 
 
 def run_build(
-    reader: Reader, db_path: Path, info: BuildInfo, categories: Sequence[Category] | None = None
+    reader: Reader,
+    db_path: Path,
+    report_dir: Path,
+    info: BuildInfo,
+    categories: Sequence[Category] | None = None,
 ) -> BuildResult:
-    """Build the database at `db_path` (plus manifest, build id and report next to it)."""
+    """Build the database at `db_path` (build id beside it, manifest and report in `report_dir`)."""
     catalog = load_catalog(reader)
     entries = build_entries(reader, discover() if categories is None else categories, catalog)
     tables = assemble(entries, catalog, info)
-    report_path = write_outputs(tables, info, db_path)
+    report_path = write_outputs(tables, info, db_path, report_dir)
     return BuildResult(tables, db_path, report_path)

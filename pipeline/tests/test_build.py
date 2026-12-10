@@ -118,15 +118,22 @@ def test_source_and_meta_rows(db):
     assert meta["image_base_url"].endswith("/5etools-img/v2.42.0/")
 
 
-def test_side_files(built):
-    directory = built.db_path.parent
-    manifest = json.loads((directory / "manifest.json").read_text())
+def test_assets_folder_holds_only_the_database_and_build_id(built):
+    names = sorted(p.name for p in built.db_path.parent.iterdir())
+    assert names == ["5e.sqlite", "5e.sqlite.build_id"]
+    assert (built.db_path.parent / "5e.sqlite.build_id").read_text().strip() == "20261210190000"
+
+
+def test_manifest_and_report_go_to_the_report_dir(built):
+    report_dir = built.report_path.parent
+    assert report_dir != built.db_path.parent
+    manifest = json.loads((report_dir / "manifest.json").read_text())
     assert manifest["schema_version"] == SCHEMA_VERSION
     assert manifest["build_id"] == 20261210190000
     assert manifest["db"]["size"] == built.db_path.stat().st_size
     assert len(manifest["db"]["sha256"]) == 64
-    assert (directory / "5e.sqlite.build_id").read_text().strip() == "20261210190000"
     report = json.loads(built.report_path.read_text())
+    assert built.report_path.name == "build-report.json"
     assert report["counts"]["spell"] == 5
     types = {i["type"] for i in report["issues"]}
     assert "unknown_tag" not in types

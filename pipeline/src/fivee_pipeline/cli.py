@@ -16,6 +16,7 @@ from fivee_pipeline.model import BuildError
 
 DEFAULT_DB = Path("android/core/data/src/main/assets/databases/5e.sqlite")
 DEFAULT_CACHE = Path("pipeline/.cache")
+DEFAULT_REPORT_DIR = Path("pipeline/build")
 
 
 def find_repo_root(start: Path) -> Path | None:
@@ -40,11 +41,14 @@ def cmd_build(args: argparse.Namespace) -> int:
     tag = args.tag if isinstance(args.tag, str) else upstream.latest_tag()
     out = args.out if isinstance(args.out, Path) else _default_path(DEFAULT_DB)
     cache = args.cache if isinstance(args.cache, Path) else _default_path(DEFAULT_CACHE)
+    report_dir = (
+        args.report_dir if isinstance(args.report_dir, Path) else _default_path(DEFAULT_REPORT_DIR)
+    )
     info = BuildInfo(tag, datetime.now(UTC), version("fivee-pipeline"))
     reader = UpstreamFiles(cache / tag, tag, http_get)
     print(f"Building {out} from {UPSTREAM_REPO}@{tag} (cache {cache})")
     try:
-        result = run_build(reader, out, info)
+        result = run_build(reader, out, report_dir, info)
     except BuildError as error:
         print(f"build error: {error}", file=sys.stderr)
         return 1
@@ -72,6 +76,11 @@ def main(argv: list[str] | None = None) -> int:
     build.add_argument("--out", type=Path, help=f"database path (default: <repo>/{DEFAULT_DB})")
     build.add_argument(
         "--cache", type=Path, help=f"download cache (default: <repo>/{DEFAULT_CACHE})"
+    )
+    build.add_argument(
+        "--report-dir",
+        type=Path,
+        help=f"where manifest.json and build-report.json go (default: <repo>/{DEFAULT_REPORT_DIR})",
     )
 
     args = parser.parse_args(argv)

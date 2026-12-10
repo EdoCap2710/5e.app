@@ -63,4 +63,4 @@ BUILD_INFO = BuildInfo("v2.42.0", datetime(2026, 12, 10, 19, 0, tzinfo=UTC), "0.
 def built(upstream_root: Path, tmp_path: Path) -> BuildResult:
     """A database built from the fixture tree, without network."""
     reader = UpstreamFiles(upstream_root, "v2.42.0")
-    return run_build(reader, tmp_path / "out" / "5e.sqlite", BUILD_INFO)
+    return run_build(reader, tmp_path / "assets" / "5e.sqlite", tmp_path / "build", BUILD_INFO)

@@ -1,4 +1,4 @@
-"""Writes the SQLite database, `manifest.json`, the build id file and the build report."""
+"""Writes the SQLite database, its build id file, `manifest.json` and the build report."""
 
 import hashlib
 import sqlite3
@@ -75,15 +75,19 @@ def manifest_json(tables: Tables, info: BuildInfo, db_path: Path) -> Json:
     }
 
 
-def write_outputs(tables: Tables, info: BuildInfo, db_path: Path) -> Path:
-    """Write the database and its side files; returns the report path."""
+def write_outputs(tables: Tables, info: BuildInfo, db_path: Path, report_dir: Path) -> Path:
+    """Write the database and its build id file, then the manifest and report to `report_dir`.
+
+    Only the database and `<db>.build_id` belong in the app assets; the manifest and the report
+    stay in the build directory (the release step publishes the manifest). Returns the report path.
+    """
     write_database(tables, db_path)
-    directory = db_path.parent
-    (directory / "manifest.json").write_text(
+    (db_path.parent / f"{db_path.name}.build_id").write_text(f"{info.build_id}\n", encoding="utf-8")
+    report_dir.mkdir(parents=True, exist_ok=True)
+    (report_dir / "manifest.json").write_text(
         dumps_compact(manifest_json(tables, info, db_path)) + "\n", encoding="utf-8"
     )
-    (directory / f"{db_path.name}.build_id").write_text(f"{info.build_id}\n", encoding="utf-8")
-    report_path = directory / "build-report.json"
+    report_path = report_dir / "build-report.json"
     report_path.write_text(
         dumps_compact(report_json(tables, info.upstream_tag)) + "\n", encoding="utf-8"
     )
