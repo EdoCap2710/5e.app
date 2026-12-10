@@ -18,21 +18,28 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** [EntryRepository] backed by the Room content database. */
+/**
+ * [EntryRepository] backed by the Room content database. [dao] returns `null` when no database is
+ * installed; every query then has an empty result.
+ */
 internal class RoomEntryRepository(
-    private val dao: EntryDao,
     private val parseDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val dao: suspend () -> EntryDao?,
 ) : EntryRepository {
+    override suspend fun isContentAvailable(): Boolean = dao() != null
+
     override suspend fun search(
         query: String,
+        edition: Edition,
         limit: Int,
     ): List<EntrySummary> {
+        val dao = dao() ?: return emptyList()
         val fts = FtsQuery.parse(query) ?: return emptyList()
-        val byName = dao.searchNames(match = fts.name, raw = query.trim(), limit = limit)
+        val byName = dao.searchNames(match = fts.name, raw = query.trim(), edition = edition.id, limit = limit)
         val results = LinkedHashMap<String, EntrySummaryRow>()
         byName.forEach { results[it.id] = it }
         if (results.size < limit) {
-            dao.searchAnywhere(match = fts.anywhere, limit = limit).forEach { row ->
+            dao.searchAnywhere(match = fts.anywhere, edition = edition.id, limit = limit).forEach { row ->
                 if (results.size < limit) results.putIfAbsent(row.id, row)
             }
         }
@@ -40,25 +47,53 @@ internal class RoomEntryRepository(
     }
 
     override suspend fun getEntry(id: EntryId): Entry? =
-        dao.getById(id.value)?.let {
+        dao()?.getById(id.value)?.let {
             withContext(parseDispatcher) { it.toEntry() }
         }
 
+    override suspend fun resolveLink(
+        id: EntryId,
+        edition: Edition,
+    ): EntryId {
+        val dao = dao() ?: return id
+        val pk = dao.pkOf(id.value) ?: return id
+        if (dao.isVisible(pk, edition.id) > 0) return id
+        return dao.visibleReprintOf(pk, edition.id)?.let(::EntryId) ?: id
+    }
+
+    override suspend fun referencedBy(
+        id: EntryId,
+        edition: Edition,
+        limit: Int,
+    ): List<EntrySummary> = dao()?.referencedBy(id.value, edition.id, limit)?.map { it.toSummary() }.orEmpty()
+
     override suspend fun listByKind(
         kind: Kind,
+        edition: Edition,
         after: EntrySummary?,
         limit: Int,
     ): List<EntrySummary> {
+        val dao = dao() ?: return emptyList()
         val rows =
             if (after == null) {
-                dao.listByKind(kind.id, limit)
+                dao.listByKind(kind.id, edition.id, limit)
             } else {
-                dao.listByKindAfter(kind.id, afterName = after.name, afterId = after.id.value, limit = limit)
+                dao.listByKindAfter(
+                    kind = kind.id,
+                    afterName = after.name,
+                    afterId = after.id.value,
+                    edition = edition.id,
+                    limit = limit,
+                )
             }
         return rows.map { it.toSummary() }
     }
 
-    override suspend fun countByKind(kind: Kind): Int = dao.countByKind(kind.id)
+    override suspend fun countByKind(edition: Edition): Map<Kind, Int> {
+        val rows = dao()?.countByKind(edition.id).orEmpty()
+        // Kinds unknown to this app version all map to Kind.Unknown: add their counts up.
+        return rows.groupingBy { Kind.fromId(it.kind) }.fold(0) { total, row -> total + row.count }
+    }
 }
 
 internal fun EntrySummaryRow.toSummary(): EntrySummary =

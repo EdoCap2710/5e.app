@@ -46,7 +46,7 @@ class PrepackagedDatabaseContractTest {
                 .createFromFile(seed)
                 .setDriver(BundledSQLiteDriver())
                 .build()
-        repository = RoomEntryRepository(database.entryDao())
+        repository = RoomEntryRepository { database.entryDao() }
     }
 
     @After
@@ -83,7 +83,7 @@ class PrepackagedDatabaseContractTest {
     @Test
     fun searchRanksNameMatchesBeforeBodyMatches() =
         runBlocking {
-            val results = repository.search("fire")
+            val results = repository.search("fire", Edition.Modern)
 
             assertEquals(
                 listOf("spell:fireball|xphb", "spell:fire bolt|xphb", "spell:ice knife|xphb"),
@@ -94,32 +94,38 @@ class PrepackagedDatabaseContractTest {
     @Test
     fun searchSupportsMultiplePrefixTokens() =
         runBlocking {
-            assertEquals(listOf("spell:fire bolt|xphb"), repository.search("fire bo").map { it.id.value })
+            assertEquals(
+                listOf("spell:fire bolt|xphb"),
+                repository.search("fire bo", Edition.Modern).map { it.id.value },
+            )
         }
 
     @Test
     fun searchFoldsDiacritics() =
         runBlocking {
-            assertEquals(listOf("monster:syluné's viper|xmm"), repository.search("sylune").map { it.id.value })
+            assertEquals(
+                listOf("monster:syluné's viper|xmm"),
+                repository.search("sylune", Edition.Modern).map { it.id.value },
+            )
         }
 
     @Test
     fun searchOfSymbolsIsEmpty() =
         runBlocking {
-            assertTrue(repository.search("\"-*\"").isEmpty())
+            assertTrue(repository.search("\"-*\"", Edition.Modern).isEmpty())
         }
 
     @Test
     fun listByKindPagesInCaseInsensitiveNameOrder() =
         runBlocking {
-            val first = repository.listByKind(Kind.Spell, limit = 2)
-            val second = repository.listByKind(Kind.Spell, after = first.last(), limit = 2)
-            val third = repository.listByKind(Kind.Spell, after = second.last(), limit = 2)
+            val first = repository.listByKind(Kind.Spell, Edition.Modern, limit = 2)
+            val second = repository.listByKind(Kind.Spell, Edition.Modern, after = first.last(), limit = 2)
+            val third = repository.listByKind(Kind.Spell, Edition.Modern, after = second.last(), limit = 2)
 
             assertEquals(listOf("Fire Bolt", "Fireball"), first.map { it.name })
             assertEquals(listOf("Ice Knife", "light"), second.map { it.name })
             assertTrue(third.isEmpty())
-            assertEquals(4, repository.countByKind(Kind.Spell))
+            assertEquals(4, repository.countByKind(Edition.Modern)[Kind.Spell])
         }
 
     private fun writeContractDatabase(file: File) {
