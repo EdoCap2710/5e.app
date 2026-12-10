@@ -144,8 +144,8 @@ def test_options_and_ref_class_feature_embed_titles():
     divine_order = record("class-cleric-features.json", "classFeature", "Divine Order", "XPHB")
     embedded = (Para(("embedded",)),)
 
-    def embed(ref: Ref):
-        return embedded if ref.kind == "classfeature" else None
+    def embed(ref: Ref, depth: int):
+        return embedded if ref.kind == "classfeature" and depth == 2 else None
 
     blocks, findings = normalize_entries(divine_order["entries"], 1, NormalizeOptions(embed=embed))
     assert findings == ()

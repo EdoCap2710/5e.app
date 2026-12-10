@@ -53,8 +53,8 @@ from fivee_pipeline.kinds import PROP_TO_KIND, TAG_TO_KIND, link_target
 from fivee_pipeline.model import Edition, Finding, Ref
 from fivee_pipeline.plaintext import inl_text
 
-type Embed = Callable[[Ref], Blocks | None]
-"""Returns the blocks of a referenced record to embed (`ref*` entries), or None."""
+type Embed = Callable[[Ref, int], Blocks | None]
+"""Returns the blocks of a referenced record (`ref*` entries) at the given depth, or None."""
 
 _INLINE_TYPES = frozenset({"inline", "inlineBlock", "bonus", "bonusSpeed", "dice", "link"})
 _GROUP_TYPES = frozenset({"optfeature", "patron", "flowchart", "flowBlock", "actions", "homebrew"})
@@ -490,7 +490,7 @@ class Normalizer:
             return []
         title = (PendingLink(target.ref.kind, target.ref.key, self.inl(target.display), tag),)
         embed = self.options.embed
-        children = embed(target.ref) if embed is not None else None
+        children = embed(target.ref, depth + 1) if embed is not None else None
         return [Sec(children or (), title, _sec_style(depth), _lvl(depth))]
 
     def _statblock(self, obj: JsonObj) -> Inl:
