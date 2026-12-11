@@ -1,0 +1,87 @@
+{
+	"magicvariant": [
+		{
+			"name": "Armor of Psychic Resistance",
+			"type": "GV|XDMG",
+			"requires": [
+				{
+					"type": "LA|XPHB"
+				},
+				{
+					"type": "MA|XPHB"
+				},
+				{
+					"type": "HA|XPHB"
+				}
+			],
+			"inherits": {
+				"nameSuffix": " of Psychic Resistance",
+				"source": "XDMG",
+				"page": 231,
+				"srd52": true,
+				"basicRules2024": true,
+				"resist": [
+					"psychic"
+				],
+				"rarity": "rare",
+				"reqAttune": true,
+				"hasRefs": true,
+				"entries": [
+					"{#itemEntry Armor of Resistance|XDMG}"
+				]
+			}
+		},
+		{
+			"name": "Regal Breastplate of the Tyrant (*)",
+			"source": "AU",
+			"_copy": {
+				"name": "Armor of Psychic Resistance",
+				"source": "XDMG",
+				"_mod": {
+					"inherits.basicRules2024": "remove",
+					"inherits.entries": {
+						"mode": "appendArr",
+						"items": {
+							"type": "entries",
+							"name": "Regal",
+							"entries": [
+								"When the characters travel to an ancient battlefield, the DM decides the armor evolves, becoming Very Rare and gaining the {@table Magic Item Property Tables; Very Rare Magic Item Properties|AU|Regal} property. As the characters explore, they uncover iconography matching that on the armor."
+							]
+						}
+					},
+					"inherits.namePrefix": {
+						"mode": "setProp",
+						"value": "Regal "
+					},
+					"inherits.nameSuffix": {
+						"mode": "setProp",
+						"value": " of the Tyrant"
+					},
+					"inherits.page": {
+						"mode": "setProp",
+						"value": 132
+					},
+					"inherits.propertyAdd": {
+						"mode": "appendIfNotExistsArr",
+						"items": "Evo|AU"
+					},
+					"inherits.rarity": {
+						"mode": "setProp",
+						"value": "very rare"
+					},
+					"inherits.source": {
+						"mode": "setProp",
+						"value": "AU"
+					},
+					"inherits.srd52": "remove"
+				}
+			},
+			"requires": [
+				{
+					"name": "Breastplate",
+					"source": "XPHB"
+				}
+			]
+		}
+	]
+}

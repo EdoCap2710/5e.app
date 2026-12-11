@@ -1,0 +1,347 @@
+{
+	"race": [
+		{
+			"name": "Human",
+			"source": "XPHB",
+			"page": 194,
+			"srd52": true,
+			"basicRules2024": true,
+			"edition": "one",
+			"creatureTypes": [
+				"humanoid"
+			],
+			"size": [
+				"S",
+				"M"
+			],
+			"speed": 30,
+			"feats": [
+				{
+					"anyFromCategory": {
+						"category": [
+							"O"
+						],
+						"count": 1
+					}
+				}
+			],
+			"skillProficiencies": [
+				{
+					"any": 1
+				}
+			],
+			"soundClip": {
+				"type": "internal",
+				"path": "races/human.opus"
+			},
+			"sizeEntry": {
+				"type": "item",
+				"name": "Size:",
+				"entries": [
+					"Medium (about 4-7 feet tall) or Small (about 2-4 feet tall), chosen when you select this species"
+				]
+			},
+			"entries": [
+				{
+					"type": "entries",
+					"name": "Resourceful",
+					"entries": [
+						"You gain {@variantrule Heroic Inspiration|XPHB} whenever you finish a {@variantrule Long Rest|XPHB}."
+					]
+				},
+				{
+					"type": "entries",
+					"name": "Skillful",
+					"entries": [
+						"You gain proficiency in one skill of your choice."
+					]
+				},
+				{
+					"type": "entries",
+					"name": "Versatile",
+					"entries": [
+						"You gain an {@filter Origin feat|feats|category=o} of your choice (see {@book chapter 5|XPHB|5}). {@feat Skilled|XPHB} is recommended."
+					]
+				}
+			],
+			"hasFluff": true,
+			"hasFluffImages": true
+		},
+		{
+			"name": "Human",
+			"source": "WoW",
+			"page": 84,
+			"_copy": {
+				"name": "Human",
+				"source": "XPHB",
+				"_mod": {
+					"entries": {
+						"mode": "replaceArr",
+						"replace": "Versatile",
+						"items": {
+							"type": "entries",
+							"name": "Versatile",
+							"entries": [
+								"You gain an {@filter Origin feat|feats|category=O} of your choice."
+							]
+						}
+					}
+				}
+			},
+			"hasFluff": true,
+			"hasFluffImages": true
+		},
+		{
+			"name": "Hobgoblin",
+			"source": "VGM",
+			"page": 119,
+			"otherSources": [
+				{
+					"source": "EGW",
+					"page": 175
+				}
+			],
+			"reprintedAs": [
+				"Hobgoblin|MPMM"
+			],
+			"size": [
+				"M"
+			],
+			"speed": 30,
+			"ability": [
+				{
+					"con": 2,
+					"int": 1
+				}
+			],
+			"heightAndWeight": {
+				"baseHeight": 56,
+				"heightMod": "2d10",
+				"baseWeight": 110,
+				"weightMod": "2d4"
+			},
+			"age": {
+				"mature": 20,
+				"max": 100
+			},
+			"darkvision": 60,
+			"traitTags": [
+				"Monstrous Race"
+			],
+			"languageProficiencies": [
+				{
+					"common": true,
+					"goblin": true
+				}
+			],
+			"weaponProficiencies": [
+				{
+					"choose": {
+						"fromFilter": "type=martial weapon|miscellaneous=mundane",
+						"count": 2
+					}
+				}
+			],
+			"armorProficiencies": [
+				{
+					"light": true
+				}
+			],
+			"soundClip": {
+				"type": "internal",
+				"path": "races/hobgoblin.opus"
+			},
+			"entries": [
+				{
+					"type": "entries",
+					"name": "Age",
+					"entries": [
+						"Hobgoblins mature at the same rate as humans and have lifespans similar in length to theirs."
+					]
+				},
+				{
+					"type": "entries",
+					"name": "Size",
+					"entries": [
+						"Hobgoblins are between 5 and 6 feet tall and weigh between 150 and 200 pounds. Your size is Medium."
+					]
+				},
+				{
+					"type": "entries",
+					"name": "Darkvision",
+					"entries": [
+						"You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You can't discern color in darkness, only shades of gray."
+					]
+				},
+				{
+					"type": "entries",
+					"name": "Martial Training",
+					"entries": [
+						"You are proficient with two {@filter martial weapons|items|source=phb|category=basic|type=martial weapon} of your choice and with light armor."
+					]
+				},
+				{
+					"type": "entries",
+					"name": "Saving Face",
+					"entries": [
+						"Hobgoblins are careful not to show weakness in front of their allies, for fear of losing status. If you miss with an attack roll or fail an ability check or a saving throw, you can gain a bonus to the roll equal to the number of allies you can see within 30 feet of you (maximum bonus of +5). Once you use this trait, you can't use it again until you finish a short or long rest."
+					]
+				},
+				{
+					"type": "entries",
+					"name": "Languages",
+					"entries": [
+						"You can speak, read, and write Common and Goblin."
+					]
+				}
+			],
+			"hasFluff": true,
+			"hasFluffImages": true
+		},
+		{
+			"name": "Hobgoblin",
+			"source": "ERLW",
+			"page": 26,
+			"_copy": {
+				"name": "Hobgoblin",
+				"source": "VGM",
+				"_mod": {
+					"entries": [
+						{
+							"mode": "appendArr",
+							"items": {
+								"name": "Alignment",
+								"entries": [
+									"Hobgoblin society in Eberron is shaped by the ideal of a strict code of honor and rigid martial discipline. Most hobgoblins are lawful, tending toward harsh enforcement of their laws."
+								],
+								"type": "entries"
+							}
+						},
+						{
+							"mode": "replaceArr",
+							"replace": "Size",
+							"items": {
+								"name": "Size",
+								"entries": [
+									"Your size is Medium."
+								],
+								"type": "entries"
+							}
+						}
+					]
+				},
+				"_preserve": {
+					"reprintedAs": true
+				}
+			},
+			"soundClip": {
+				"type": "internal",
+				"path": "races/hobgoblin.opus"
+			},
+			"hasFluffImages": true
+		}
+	],
+	"subrace": [
+		{
+			"name": "Amonkhet",
+			"source": "PSA",
+			"page": 14,
+			"_copy": {
+				"name": "Variant",
+				"source": "PHB",
+				"raceName": "Human",
+				"raceSource": "PHB",
+				"_mod": {
+					"entries": [
+						{
+							"mode": "appendArr",
+							"items": [
+								{
+									"name": "Age",
+									"type": "entries",
+									"entries": [
+										"Humans reach adulthood in their late teens. Most human initiates have completed the trials and found a glorious or inglorious death before they turn 30. Viziers can enjoy longer service to their gods, in theory living up to a century."
+									],
+									"data": {
+										"overwrite": "Age"
+									}
+								},
+								{
+									"name": "Languages",
+									"entries": [
+										"You can speak, read, and write Common and one extra language of your choice."
+									],
+									"type": "entries",
+									"data": {
+										"overwrite": "Languages"
+									}
+								},
+								{
+									"name": "Alignment",
+									"type": "entries",
+									"entries": [
+										"Humans tend toward no particular alignment. The best and the worst are found among them."
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"hasFluff": true,
+			"hasFluffImages": true
+		},
+		{
+			"name": "Variant",
+			"source": "PHB",
+			"raceName": "Human",
+			"raceSource": "PHB",
+			"page": 31,
+			"basicRules": true,
+			"reprintedAs": [
+				"Human|XPHB"
+			],
+			"ability": [
+				{
+					"choose": {
+						"from": [
+							"str",
+							"dex",
+							"con",
+							"int",
+							"wis",
+							"cha"
+						],
+						"count": 2
+					}
+				}
+			],
+			"feats": [
+				{
+					"any": 1
+				}
+			],
+			"skillProficiencies": [
+				{
+					"any": 1
+				}
+			],
+			"entries": [
+				{
+					"type": "entries",
+					"name": "Skills",
+					"entries": [
+						"You gain proficiency in one skill of your choice."
+					]
+				},
+				{
+					"type": "entries",
+					"name": "Feat",
+					"entries": [
+						"You gain one {@5etools feat|feats.html} of your choice."
+					]
+				}
+			]
+		}
+	]
+}

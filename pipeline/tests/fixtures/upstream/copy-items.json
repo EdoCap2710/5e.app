@@ -1,0 +1,115 @@
+{
+	"item": [
+		{
+			"name": "Staff of Light and Shadow",
+			"source": "WoW",
+			"page": 112,
+			"type": "M|XPHB",
+			"resist": [
+				"necrotic",
+				"radiant"
+			],
+			"rarity": "legendary",
+			"reqAttune": "by a Cleric",
+			"reqAttuneTags": [
+				{
+					"class": "cleric"
+				}
+			],
+			"weight": 4,
+			"weaponCategory": "simple",
+			"property": [
+				"V|XPHB"
+			],
+			"mastery": [
+				"Topple|XPHB"
+			],
+			"dmg1": "1d6",
+			"dmgType": "B",
+			"dmg2": "1d8",
+			"staff": true,
+			"entries": [
+				"This staff has two forms: a shadowy state known as {@item Staff of Light and Shadow (Anathema)|WoW|Anathema} and a holy state known as {@item Staff of Light and Shadow (Benediction)|WoW|Benediction}. While attuned to the staff, you can switch the staff from one state to the other at dawn.",
+				{
+					"type": "entries",
+					"name": "Anathema",
+					"entries": [
+						"As Anathema, the staff grants the following benefits:",
+						{
+							"type": "list",
+							"style": "list-hang-notitle",
+							"items": [
+								{
+									"type": "item",
+									"name": "Necrotic Resistance",
+									"entries": [
+										"While attuned to the staff, you have {@variantrule Resistance|XPHB} to Necrotic damage."
+									]
+								},
+								{
+									"type": "item",
+									"name": "Shadow Mana",
+									"entries": [
+										"While you're holding the staff, when you cast a {@filter level 1-5 spell|spells|level=1;2;3;4;5|school=N} from the Necromancy school that would expend a spell slot, you can roll {@dice 1d6}. If the number on the die exceeds the spell's level, the spell slot isn't expended."
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "entries",
+					"name": "Benediction",
+					"entries": [
+						"As Benediction, the staff grants the following benefits:",
+						{
+							"type": "list",
+							"style": "list-hang-notitle",
+							"items": [
+								{
+									"type": "item",
+									"name": "Radiant Resistance",
+									"entries": [
+										"While attuned to the staff, you have {@variantrule Resistance|XPHB} to Radiant {@variantrule Damage|XPHB}."
+									]
+								},
+								{
+									"type": "item",
+									"name": "Light-Blessed Healing",
+									"entries": [
+										"While you're holding the staff, when you cast a spell that would restore {@variantrule Hit Points|XPHB} to a creature, you can treat the spell as if it had been cast using a spell slot of 1 level higher."
+									]
+								}
+							]
+						}
+					]
+				}
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Staff of Light and Shadow (Benediction)",
+			"source": "WoW",
+			"_copy": {
+				"name": "Staff of Light and Shadow",
+				"source": "WoW",
+				"_mod": {
+					"entries": [
+						{
+							"mode": "removeArr",
+							"names": [
+								"Anathema"
+							]
+						}
+					]
+				},
+				"_preserve": {
+					"page": true
+				}
+			},
+			"resist": [
+				"radiant"
+			]
+		}
+	]
+}
