@@ -1,0 +1,194 @@
+{
+	"baseitem": [
+		{
+			"name": "Longsword",
+			"source": "PHB",
+			"page": 149,
+			"srd": true,
+			"basicRules": true,
+			"referenceSources": [
+				"CM",
+				"CoS",
+				"DSotDQ",
+				"GoS",
+				"IDRotF",
+				"KftGV",
+				"LK",
+				"LoX",
+				"PaBTSO",
+				"QftIS",
+				"RMBRE",
+				"TftYP-TSC",
+				"US",
+				"VEoR",
+				"WDH",
+				"WDMM"
+			],
+			"reprintedAs": [
+				"Longsword|XPHB"
+			],
+			"edition": "classic",
+			"type": "M",
+			"rarity": "none",
+			"weight": 3,
+			"value": 1500,
+			"weaponCategory": "martial",
+			"property": [
+				"V"
+			],
+			"dmg1": "1d8",
+			"dmgType": "S",
+			"dmg2": "1d10",
+			"sword": true,
+			"weapon": true
+		},
+		{
+			"name": "Longsword",
+			"source": "XPHB",
+			"page": 215,
+			"srd52": true,
+			"basicRules2024": true,
+			"referenceSources": [
+				"HotB"
+			],
+			"edition": "one",
+			"type": "M|XPHB",
+			"rarity": "none",
+			"weight": 3,
+			"value": 1500,
+			"weaponCategory": "martial",
+			"property": [
+				"V|XPHB"
+			],
+			"mastery": [
+				"Sap|XPHB"
+			],
+			"dmg1": "1d8",
+			"dmgType": "S",
+			"dmg2": "1d10",
+			"sword": true,
+			"weapon": true,
+			"hasFluffImages": true
+		},
+		{
+			"name": "Plate Armor",
+			"source": "XPHB",
+			"page": 219,
+			"srd52": true,
+			"basicRules2024": true,
+			"edition": "one",
+			"type": "HA|XPHB",
+			"rarity": "none",
+			"weight": 65,
+			"value": 150000,
+			"ac": 18,
+			"strength": "15",
+			"armor": true,
+			"stealth": true,
+			"hasFluffImages": true
+		}
+	],
+	"itemProperty": [
+		{
+			"abbreviation": "V",
+			"source": "PHB",
+			"page": 147,
+			"reprintedAs": [
+				"V|XPHB"
+			],
+			"template": "{{prop_name_lower}} ({{item.dmg2}})",
+			"entries": [
+				{
+					"type": "entries",
+					"name": "Versatile",
+					"entries": [
+						"This weapon can be used with one or two hands. A damage value in parentheses appears with the property—the damage when the weapon is used with two hands to make a melee attack."
+					]
+				}
+			]
+		},
+		{
+			"abbreviation": "V",
+			"source": "XPHB",
+			"page": 214,
+			"basicRules2024": true,
+			"template": "{{prop_name}} ({{item.dmg2}})",
+			"entries": [
+				{
+					"type": "entries",
+					"name": "Versatile",
+					"entries": [
+						"A Versatile weapon can be used with one or two hands. A damage value in parentheses appears with the property. The weapon deals that damage when used with two hands to make a melee attack."
+					]
+				}
+			]
+		}
+	],
+	"itemType": [
+		{
+			"name": "Generic Variant",
+			"abbreviation": "GV",
+			"source": "DMG",
+			"page": 135
+		},
+		{
+			"name": "Generic Variant",
+			"abbreviation": "GV",
+			"source": "XDMG",
+			"page": 216
+		},
+		{
+			"name": "Heavy Armor",
+			"abbreviation": "HA",
+			"source": "XPHB",
+			"page": 219,
+			"basicRules2024": true
+		},
+		{
+			"name": "Melee Weapon",
+			"abbreviation": "M",
+			"source": "PHB",
+			"page": 146,
+			"reprintedAs": [
+				"M|XPHB"
+			]
+		},
+		{
+			"name": "Melee Weapon",
+			"abbreviation": "M",
+			"source": "XPHB",
+			"page": 213,
+			"basicRules2024": true
+		},
+		{
+			"name": "Wand",
+			"abbreviation": "WD",
+			"source": "DMG",
+			"page": 139,
+			"reprintedAs": [
+				"WD|XPHB"
+			]
+		}
+	],
+	"itemEntry": [
+		{
+			"name": "Armor of Resistance",
+			"source": "XDMG",
+			"entriesTemplate": [
+				"You have {@variantrule Resistance|XPHB} to {{getFullImmRes item.resist}} damage while you wear this armor."
+			]
+		}
+	],
+	"itemMastery": [
+		{
+			"name": "Sap",
+			"source": "XPHB",
+			"page": 214,
+			"srd52": true,
+			"basicRules2024": true,
+			"entries": [
+				"If you hit a creature with this weapon, that creature has {@variantrule Disadvantage|XPHB} on its next attack roll before the start of your next turn."
+			]
+		}
+	]
+}

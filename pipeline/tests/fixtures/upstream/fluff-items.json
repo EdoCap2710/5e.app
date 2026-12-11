@@ -1,0 +1,35 @@
+{
+	"itemFluff": [
+		{
+			"name": "+1 Weapon",
+			"source": "DMG",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/DMG/+1 Weapon.webp"
+					},
+					"width": 320,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Longsword",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/XPHB/Longsword.webp"
+					},
+					"width": 665,
+					"height": 135,
+					"credit": "Polar Engine"
+				}
+			]
+		}
+	]
+}

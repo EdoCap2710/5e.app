@@ -1,188 +1,20 @@
 {
-	"baseitem": [
-		{
-			"name": "Longsword",
-			"source": "PHB",
-			"page": 149,
-			"srd": true,
-			"basicRules": true,
-			"referenceSources": [
-				"CM",
-				"CoS",
-				"DSotDQ",
-				"GoS",
-				"IDRotF",
-				"KftGV",
-				"LK",
-				"LoX",
-				"PaBTSO",
-				"QftIS",
-				"RMBRE",
-				"TftYP-TSC",
-				"US",
-				"VEoR",
-				"WDH",
-				"WDMM"
-			],
-			"reprintedAs": [
-				"Longsword|XPHB"
-			],
-			"edition": "classic",
-			"type": "M",
-			"rarity": "none",
-			"weight": 3,
-			"value": 1500,
-			"weaponCategory": "martial",
-			"property": [
-				"V"
-			],
-			"dmg1": "1d8",
-			"dmgType": "S",
-			"dmg2": "1d10",
-			"sword": true,
-			"weapon": true
-		},
-		{
-			"name": "Longsword",
-			"source": "XPHB",
-			"page": 215,
-			"srd52": true,
-			"basicRules2024": true,
-			"referenceSources": [
-				"HotB"
-			],
-			"edition": "one",
-			"type": "M|XPHB",
-			"rarity": "none",
-			"weight": 3,
-			"value": 1500,
-			"weaponCategory": "martial",
-			"property": [
-				"V|XPHB"
-			],
-			"mastery": [
-				"Sap|XPHB"
-			],
-			"dmg1": "1d8",
-			"dmgType": "S",
-			"dmg2": "1d10",
-			"sword": true,
-			"weapon": true,
-			"hasFluffImages": true
-		}
-	],
-	"itemProperty": [
-		{
-			"abbreviation": "V",
-			"source": "PHB",
-			"page": 147,
-			"reprintedAs": [
-				"V|XPHB"
-			],
-			"template": "{{prop_name_lower}} ({{item.dmg2}})",
-			"entries": [
-				{
-					"type": "entries",
-					"name": "Versatile",
-					"entries": [
-						"This weapon can be used with one or two hands. A damage value in parentheses appears with the property—the damage when the weapon is used with two hands to make a melee attack."
-					]
-				}
-			]
-		},
-		{
-			"abbreviation": "V",
-			"source": "XPHB",
-			"page": 214,
-			"basicRules2024": true,
-			"template": "{{prop_name}} ({{item.dmg2}})",
-			"entries": [
-				{
-					"type": "entries",
-					"name": "Versatile",
-					"entries": [
-						"A Versatile weapon can be used with one or two hands. A damage value in parentheses appears with the property. The weapon deals that damage when used with two hands to make a melee attack."
-					]
-				}
-			]
-		}
-	],
-	"magicvariant": [
-		{
-			"name": "+1 Weapon",
-			"referenceSources": [
-				"DIP",
-				"DoSI",
-				"GoS",
-				"LMoP",
-				"NRH-ASS",
-				"PaBTSO",
-				"QftIS",
-				"SjA",
-				"TftYP-DiT",
-				"ToFW"
-			],
-			"edition": "classic",
-			"type": "GV|DMG",
-			"requires": [
-				{
-					"weapon": true
-				}
-			],
-			"excludes": {
-				"net": true
-			},
-			"inherits": {
-				"namePrefix": "+1 ",
-				"source": "DMG",
-				"page": 213,
-				"srd": true,
-				"basicRules": true,
-				"reprintedAs": [
-					"+1 Weapon|XDMG"
-				],
-				"tier": "major",
-				"rarity": "uncommon",
-				"bonusWeapon": "+1",
-				"entries": [
-					"You have a {=bonusWeapon} bonus to attack and damage rolls made with this magic weapon."
-				],
-				"lootTables": [
-					"Magic Item Table F"
-				]
-			},
-			"hasFluffImages": true
-		},
-		{
-			"name": "+1 Weapon",
-			"type": "GV|XDMG",
-			"requires": [
-				{
-					"weapon": true
-				}
-			],
-			"inherits": {
-				"namePrefix": "+1 ",
-				"source": "XDMG",
-				"page": 324,
-				"srd52": true,
-				"basicRules2024": true,
-				"rarity": "uncommon",
-				"bonusWeapon": "+1",
-				"entries": [
-					"You have a {=bonusWeapon} bonus to attack and damage rolls made with this magic weapon."
-				],
-				"classFeatures": [
-					"replicate magic item|artificer|efa|2|efa"
-				],
-				"lootTables": [
-					"Armaments - Uncommon|XDMG"
-				]
-			},
-			"hasFluffImages": true
-		}
-	],
 	"item": [
+		{
+			"name": "Charred Wand of Magic Missiles",
+			"source": "WDH",
+			"page": 77,
+			"_copy": {
+				"name": "Wand of Magic Missiles",
+				"source": "DMG",
+				"_mod": {
+					"entries": {
+						"mode": "appendArr",
+						"items": "Each time you expend a charge from this wand, there is a {@chance 50} chance that nothing happens and the charge is wasted."
+					}
+				}
+			}
+		},
 		{
 			"name": "Wand of Magic Missiles",
 			"source": "DMG",
@@ -230,21 +62,21 @@
 				"Magic Item Table F"
 			],
 			"hasFluffImages": true
-		},
+		}
+	],
+	"itemGroup": [
 		{
-			"name": "Charred Wand of Magic Missiles",
-			"source": "WDH",
-			"page": 77,
-			"_copy": {
-				"name": "Wand of Magic Missiles",
-				"source": "DMG",
-				"_mod": {
-					"entries": {
-						"mode": "appendArr",
-						"items": "Each time you expend a charge from this wand, there is a {@chance 50} chance that nothing happens and the charge is wasted."
-					}
-				}
-			}
+			"name": "Wraps of Unarmed Power",
+			"source": "XDMG",
+			"page": 325,
+			"rarity": "varies",
+			"wondrous": true,
+			"items": [
+				"+1 Wraps of Unarmed Power|XDMG",
+				"+2 Wraps of Unarmed Power|XDMG",
+				"+3 Wraps of Unarmed Power|XDMG"
+			],
+			"hasFluffImages": true
 		}
 	]
 }
