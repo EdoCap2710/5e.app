@@ -1,5 +1,6 @@
 package io.github.edocap2710.fiveeapp.feature.settings
 
+import io.github.edocap2710.fiveeapp.core.data.image.ImageSettingsRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferences
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
@@ -15,6 +16,8 @@ import io.github.edocap2710.fiveeapp.core.model.SourceBook
 import io.github.edocap2710.fiveeapp.core.model.SourceType
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
 import io.github.edocap2710.fiveeapp.core.model.facets.FacetOption
+import io.github.edocap2710.fiveeapp.core.model.image.ImageLoading
+import io.github.edocap2710.fiveeapp.core.model.image.ImageSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -28,6 +31,15 @@ internal class FakePreferences : UserPreferencesRepository {
 
     override suspend fun updateDisabledSources(transform: (Set<String>) -> Set<String>) {
         current.value = current.value.copy(disabledSources = transform(current.value.disabledSources))
+    }
+}
+
+internal class FakeImageSettings : ImageSettingsRepository {
+    override val loading = MutableStateFlow(ImageLoading.Default)
+    override val settings: Flow<ImageSettings> = MutableStateFlow(ImageSettings.Disabled)
+
+    override suspend fun setLoading(loading: ImageLoading) {
+        this.loading.value = loading
     }
 }
 

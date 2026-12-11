@@ -33,6 +33,7 @@ import io.github.edocap2710.fiveeapp.core.data.update.InstalledData
 import io.github.edocap2710.fiveeapp.core.data.update.UpdateOutcome
 import io.github.edocap2710.fiveeapp.core.data.update.UpdateProgress
 import io.github.edocap2710.fiveeapp.core.model.Edition
+import io.github.edocap2710.fiveeapp.core.model.image.ImageLoading
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import org.koin.compose.viewmodel.koinViewModel
 import java.time.Instant
@@ -50,6 +51,7 @@ internal fun SettingsRoute(
         state = state,
         onEditionSelected = viewModel::onEditionSelected,
         onOpenBooks = onOpenBooks,
+        onImageLoadingSelected = viewModel::onImageLoadingSelected,
         dataActions =
             DataUpdateActions(
                 onCheckNow = viewModel::onCheckNow,
@@ -67,6 +69,7 @@ internal fun SettingsScreen(
     onEditionSelected: (Edition) -> Unit,
     modifier: Modifier = Modifier,
     onOpenBooks: () -> Unit = {},
+    onImageLoadingSelected: (ImageLoading) -> Unit = {},
     dataActions: DataUpdateActions = DataUpdateActions(),
 ) {
     Column(
@@ -101,6 +104,7 @@ internal fun SettingsScreen(
             }
         }
         BooksItem(state = state, onClick = onOpenBooks)
+        ImageLoadingItem(selected = state.imageLoading, onSelected = onImageLoadingSelected)
         DataUpdateSection(
             data = state.data,
             status = state.dataStatus,

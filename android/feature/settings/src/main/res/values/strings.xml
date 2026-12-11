@@ -20,6 +20,11 @@
     <string name="settings_books_type_other">Other</string>
     <string name="settings_books_details">%1$s · %2$s</string>
     <string name="settings_books_no_content">This build of the app does not include the rules database.</string>
+    <string name="settings_images">Load images</string>
+    <string name="settings_images_always">Always</string>
+    <string name="settings_images_wifi_only">On Wi‑Fi only</string>
+    <string name="settings_images_never">Never</string>
+    <string name="settings_images_cancel">Cancel</string>
     <string name="settings_data">Rules data</string>
     <string name="settings_data_version">Data version</string>
     <string name="settings_data_upstream">5etools version</string>
