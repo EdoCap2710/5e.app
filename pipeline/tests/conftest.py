@@ -22,6 +22,8 @@ TREE: dict[str, str] = {
     "data/fluff-conditionsdiseases.json": "fluff-conditionsdiseases.json",
     "data/class/class-wizard.json": "class-wizard.json",
     "data/class/fluff-class-wizard.json": "fluff-class-wizard.json",
+    "data/races.json": "races.json",
+    "data/fluff-races.json": "fluff-races.json",
     "data/optionalfeatures.json": "optionalfeatures.json",
     "data/fluff-optionalfeatures.json": "fluff-optionalfeatures.json",
     "data/variantrules.json": "variantrules.json",
