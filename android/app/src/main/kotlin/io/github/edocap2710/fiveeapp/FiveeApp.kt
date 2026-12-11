@@ -31,6 +31,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.window.core.layout.WindowSizeClass
 import io.github.edocap2710.fiveeapp.feature.browse.browseEntries
+import io.github.edocap2710.fiveeapp.feature.detail.DetailKey
 import io.github.edocap2710.fiveeapp.feature.detail.DetailPanePlaceholder
 import io.github.edocap2710.fiveeapp.feature.detail.detailEntry
 import io.github.edocap2710.fiveeapp.feature.favorites.favoritesEntry
@@ -80,6 +81,8 @@ internal fun FiveeApp(modifier: Modifier = Modifier) {
             }
         }
 
+    val selectedEntry = (backStack.lastOrNull() as? DetailKey)?.entryId
+
     NavigationSuiteScaffold(
         navigationItems = {
             TopLevelDestination.entries.forEach { destination ->
@@ -114,12 +117,14 @@ internal fun FiveeApp(modifier: Modifier = Modifier) {
                         searchEntry(
                             onOpenEntry = { backStack.openFromList(it) },
                             detailPlaceholder = { DetailPanePlaceholder() },
+                            selectedEntry = selectedEntry,
                         )
                         browseEntries(
                             onOpenKind = { backStack.openKind(it) },
                             onOpenEntry = { backStack.openFromList(it) },
                             onBack = { backStack.back() },
                             detailPlaceholder = { DetailPanePlaceholder() },
+                            selectedEntry = selectedEntry,
                         )
                         favoritesEntry()
                         settingsEntry()

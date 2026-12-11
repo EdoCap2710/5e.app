@@ -35,7 +35,7 @@ import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
-import io.github.edocap2710.fiveeapp.core.ui.label
+import io.github.edocap2710.fiveeapp.core.ui.pluralLabel
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -49,6 +49,7 @@ internal fun KindListRoute(
     onOpenEntry: (EntryId) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    selectedEntry: EntryId? = null,
     viewModel: KindListViewModel = koinViewModel(parameters = { parametersOf(kind) }),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -58,6 +59,7 @@ internal fun KindListRoute(
         onLoadMore = viewModel::onLoadMore,
         onBack = onBack,
         modifier = modifier,
+        selectedEntry = selectedEntry,
     )
 }
 
@@ -69,10 +71,11 @@ internal fun KindListScreen(
     onLoadMore: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    selectedEntry: EntryId? = null,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text(state.kind.label()) },
+            title = { Text(state.kind.pluralLabel()) },
             navigationIcon = {
                 IconButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.browse_back))
@@ -90,13 +93,18 @@ internal fun KindListScreen(
 
             state.entries.isEmpty() -> {
                 ScreenPlaceholder(
-                    title = state.kind.label(),
+                    title = state.kind.pluralLabel(),
                     message = stringResource(R.string.browse_kind_empty),
                 )
             }
 
             else -> {
-                KindEntryList(state = state, onOpenEntry = onOpenEntry, onLoadMore = onLoadMore)
+                KindEntryList(
+                    state = state,
+                    selectedEntry = selectedEntry,
+                    onOpenEntry = onOpenEntry,
+                    onLoadMore = onLoadMore,
+                )
             }
         }
     }
@@ -105,6 +113,7 @@ internal fun KindListScreen(
 @Composable
 private fun KindEntryList(
     state: KindListUiState,
+    selectedEntry: EntryId?,
     onOpenEntry: (EntryId) -> Unit,
     onLoadMore: () -> Unit,
     modifier: Modifier = Modifier,
@@ -115,6 +124,7 @@ private fun KindEntryList(
         items(state.entries, key = { it.id.value }) { entry ->
             ListItem(
                 onClick = { onOpenEntry(entry.id) },
+                selected = entry.id == selectedEntry,
                 supportingContent = entry.subtitle?.let { { Text(it) } },
                 trailingContent = { Text(entry.source, style = MaterialTheme.typography.labelMedium) },
             ) {

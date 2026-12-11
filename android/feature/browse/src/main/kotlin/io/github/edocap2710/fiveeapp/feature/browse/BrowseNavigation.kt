@@ -29,6 +29,7 @@ data class KindListKey(
  * @param onOpenEntry an entry was tapped in a kind list.
  * @param onBack the kind list asks to go back.
  * @param detailPlaceholder shown in the detail pane on wide windows while no entry is open.
+ * @param selectedEntry the entry open in the detail pane, highlighted in the list.
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.browseEntries(
@@ -36,11 +37,12 @@ fun EntryProviderScope<NavKey>.browseEntries(
     onOpenEntry: (EntryId) -> Unit,
     onBack: () -> Unit,
     detailPlaceholder: @Composable () -> Unit,
+    selectedEntry: EntryId? = null,
 ) {
     val listPane = ListDetailSceneStrategy.listPane(detailPlaceholder = { detailPlaceholder() })
     entry<BrowseKey>(metadata = listPane) { BrowseRoute(onOpenKind = onOpenKind) }
     entry<KindListKey>(metadata = listPane) { key ->
-        KindListRoute(kind = key.kind, onOpenEntry = onOpenEntry, onBack = onBack)
+        KindListRoute(kind = key.kind, onOpenEntry = onOpenEntry, onBack = onBack, selectedEntry = selectedEntry)
     }
 }
 

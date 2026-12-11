@@ -33,7 +33,7 @@ import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
-import io.github.edocap2710.fiveeapp.core.ui.label
+import io.github.edocap2710.fiveeapp.core.ui.pluralLabel
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -42,6 +42,7 @@ import org.koin.compose.viewmodel.koinViewModel
 internal fun SearchRoute(
     onOpenEntry: (EntryId) -> Unit,
     modifier: Modifier = Modifier,
+    selectedEntry: EntryId? = null,
     viewModel: SearchViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -50,6 +51,7 @@ internal fun SearchRoute(
         onQueryChange = viewModel::onQueryChange,
         onOpenEntry = onOpenEntry,
         modifier = modifier,
+        selectedEntry = selectedEntry,
     )
 }
 
@@ -59,6 +61,7 @@ internal fun SearchScreen(
     onQueryChange: (String) -> Unit,
     onOpenEntry: (EntryId) -> Unit,
     modifier: Modifier = Modifier,
+    selectedEntry: EntryId? = null,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     Column(modifier = modifier.fillMaxSize()) {
@@ -92,6 +95,7 @@ internal fun SearchScreen(
             is SearchResults.Found -> {
                 SearchResultList(
                     groups = results.groups,
+                    selectedEntry = selectedEntry,
                     onOpenEntry = { id ->
                         keyboard?.hide()
                         onOpenEntry(id)
@@ -131,6 +135,7 @@ private fun SearchField(
 @Composable
 private fun SearchResultList(
     groups: List<SearchResultGroup>,
+    selectedEntry: EntryId?,
     onOpenEntry: (EntryId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -138,7 +143,7 @@ private fun SearchResultList(
         groups.forEach { group ->
             item(key = "kind-${group.kind.id}", contentType = "header") {
                 Text(
-                    text = group.kind.label(),
+                    text = group.kind.pluralLabel(),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).semantics { heading() },
@@ -147,6 +152,7 @@ private fun SearchResultList(
             items(group.entries, key = { it.id.value }, contentType = { "entry" }) { entry ->
                 ListItem(
                     onClick = { onOpenEntry(entry.id) },
+                    selected = entry.id == selectedEntry,
                     supportingContent = entry.subtitle?.let { { Text(it) } },
                     trailingContent = { Text(entry.source, style = MaterialTheme.typography.labelMedium) },
                 ) {

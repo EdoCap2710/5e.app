@@ -20,14 +20,16 @@ data object SearchKey : NavKey
  *
  * @param onOpenEntry a result was tapped.
  * @param detailPlaceholder shown in the detail pane on wide windows while no entry is open.
+ * @param selectedEntry the entry open in the detail pane, highlighted in the results.
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.searchEntry(
     onOpenEntry: (EntryId) -> Unit,
     detailPlaceholder: @Composable () -> Unit,
+    selectedEntry: EntryId? = null,
 ) {
     entry<SearchKey>(metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { detailPlaceholder() })) {
-        SearchRoute(onOpenEntry = onOpenEntry)
+        SearchRoute(onOpenEntry = onOpenEntry, selectedEntry = selectedEntry)
     }
 }
 

@@ -24,6 +24,7 @@ import io.github.edocap2710.fiveeapp.core.model.HomeGroup
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.label
+import io.github.edocap2710.fiveeapp.core.ui.pluralLabel
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -101,7 +102,7 @@ private fun BrowseGroups(
                     onClick = { onOpenKind(item.kind) },
                     trailingContent = { Text(item.count.toString(), style = MaterialTheme.typography.labelLarge) },
                 ) {
-                    Text(item.kind.label())
+                    Text(item.kind.pluralLabel())
                 }
             }
         }
