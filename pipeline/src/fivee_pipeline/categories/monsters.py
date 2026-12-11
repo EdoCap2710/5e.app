@@ -7,6 +7,7 @@ entry (and every variant with a `_version`) becomes an entry of its own (data-fo
 """
 
 import re
+import unicodedata
 from dataclasses import dataclass, replace
 from functools import cmp_to_key
 lazy from collections.abc import Callable, Mapping, Sequence
@@ -52,6 +53,8 @@ lazy from fivee_pipeline.model import Edition, Entry, FacetValue
 KIND = "monster"
 LEGENDARY_PATH = "data/bestiary/legendarygroups.json"
 TEMPLATE_PATH = "data/bestiary/template.json"
+TOKENS_DIR = "bestiary/tokens"
+"""Directory of monster tokens in the image repository (`Renderer.monster.getTokenUrl`)."""
 ITEM_DEPTH = 2
 """Upstream renders stat block items one level below a depth-1 section: named items run in."""
 LAIR_DEPTH = 1
@@ -598,6 +601,34 @@ class MonsterContext:
     fluff: FluffIndex
 
 
+def _token_name(name: str) -> str:
+    """Port of `Parser.nameToTokenName` (`js/parser.js:2878`): ASCII-folded, quotes removed."""
+    decomposed = unicodedata.normalize("NFD", name)
+    folded = "".join(c for c in decomposed if not "\u0300" <= c <= "\u036f")
+    return folded.replace("Æ", "AE").replace("æ", "ae").replace('"', "")
+
+
+def token_path(mon: JsonObj) -> str | None:
+    """Token image path, port of `Renderer.generic.getTokenUrl` (`js/render.js:16476`).
+
+    An explicit `token` names another monster's token; an internal `tokenHref` gives the path;
+    `hasToken` means the token named after the record itself. Versions have none of their own
+    (`_versions` drop `hasToken`, §2.5).
+    """
+    token = obj_or_none(mon.get("token"))
+    if token is not None:
+        name, source = get_text(token, "name"), get_text(token, "source")
+        return f"{TOKENS_DIR}/{source}/{_token_name(name)}.webp" if name and source else None
+    href = obj_or_none(mon.get("tokenHref"))
+    if href is not None:
+        path = get_text(href, "path")
+        return path if get_text(href, "type") == "internal" and path else None
+    if truthy(mon, "hasToken"):
+        name, source = get_text(mon, "name"), get_text(mon, "source")
+        return f"{TOKENS_DIR}/{source}/{_token_name(name)}.webp"
+    return None
+
+
 def build_monster(mon: JsonObj, mctx: MonsterContext) -> Entry:
     """Build one monster entry from a resolved record."""
     source = get_text(mon, "source")
@@ -618,6 +649,7 @@ def build_monster(mon: JsonObj, mctx: MonsterContext) -> Entry:
         subtitle=parse(mt.type_alignment(mon)),
         fields=tuple(Field(k, parse(v)) for k, v in header_fields(mon, edition)),
         abilities=abilities(mon, parse),
+        token=token_path(mon),
     )
     blocks = (
         *stat_sections(mon, edition, normalizer),

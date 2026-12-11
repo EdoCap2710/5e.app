@@ -201,6 +201,8 @@ class Header:
     fields: tuple[Field, ...] = ()
     abilities: tuple[Ability, ...] = ()
     """Monster ability scores in `str`…`cha` order; empty for other kinds."""
+    token: str | None = None
+    """Monster token image, a path relative to `meta.image_base_url`."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -509,6 +511,8 @@ def header_json(header: Header) -> dict[str, Json]:
         out["fields"] = [{"k": f.k, "v": inl_json(f.v)} for f in header.fields]
     if header.abilities:
         out["abilities"] = {a.key: _ability_json(a) for a in header.abilities}
+    if header.token is not None:
+        out["token"] = header.token
     return out
 
 
