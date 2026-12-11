@@ -1,6 +1,7 @@
 package io.github.edocap2710.fiveeapp.core.ui.theme
 
 import android.os.Build
+import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -39,4 +40,5 @@ fun FiveeTheme(
 }
 
 /** Whether dynamic colour ("Use device colors") is supported: it needs Android 12. */
+@get:ChecksSdkIntAtLeast(api = Build.VERSION_CODES.S)
 val isDynamicColorAvailable: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
