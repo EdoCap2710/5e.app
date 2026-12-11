@@ -50,7 +50,11 @@ class DataUpdaterTest {
         object : DatabaseVerifier {
             override fun inspect(file: File): InstalledDatabaseInfo? = inspected
 
-            override suspend fun passesRoomValidation(file: File): Boolean = roomValid
+            override suspend fun passesRoomValidation(file: File): Boolean {
+                // Like Room 3, which keeps a lock file next to every database it opens.
+                File(file.path + ".lck").writeText("")
+                return roomValid
+            }
         }
 
     private fun updater() =

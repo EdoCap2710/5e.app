@@ -135,15 +135,15 @@ internal class PrepackagedDatabaseInstaller(
     }
 }
 
-/** Journal files SQLite may keep next to a database file. */
-internal val SQLITE_SIDE_FILE_SUFFIXES = listOf("-wal", "-shm", "-journal")
+/** Journal files SQLite may keep next to a database file, and the `.lck` lock file of Room 3. */
+internal val SQLITE_SIDE_FILE_SUFFIXES = listOf("-wal", "-shm", "-journal", ".lck")
 
-/** Deletes the SQLite journal files next to [file], not the file itself. */
+/** Deletes the SQLite journal and Room lock files next to [file], not the file itself. */
 internal fun deleteSideFiles(file: File) {
     SQLITE_SIDE_FILE_SUFFIXES.forEach { File(file.path + it).delete() }
 }
 
-/** Deletes [file] and its SQLite journal files. */
+/** Deletes [file] and its side files. */
 internal fun deleteWithSideFiles(file: File) {
     file.delete()
     deleteSideFiles(file)
