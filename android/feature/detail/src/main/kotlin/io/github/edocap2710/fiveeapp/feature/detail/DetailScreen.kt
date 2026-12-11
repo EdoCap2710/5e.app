@@ -42,6 +42,7 @@ import io.github.edocap2710.fiveeapp.core.model.body.Inline
 import io.github.edocap2710.fiveeapp.core.model.header.Header
 import io.github.edocap2710.fiveeapp.core.model.header.HeaderField
 import io.github.edocap2710.fiveeapp.core.render.BodyContent
+import io.github.edocap2710.fiveeapp.core.render.HeaderCard
 import io.github.edocap2710.fiveeapp.core.render.RenderCallbacks
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.label
@@ -136,7 +137,7 @@ private fun LoadedDetail(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        HeaderPlaceholder(header = content.header)
+        HeaderCard(header = content.header, callbacks = callbacks, kind = content.kind)
         BodyContent(blocks = content.blocks, callbacks = callbacks)
         if (referencedBy.isNotEmpty()) {
             ReferencedBy(entries = referencedBy, onOpen = onLinkClick)
