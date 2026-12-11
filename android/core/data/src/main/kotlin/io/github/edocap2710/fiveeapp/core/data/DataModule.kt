@@ -1,12 +1,17 @@
 package io.github.edocap2710.fiveeapp.core.data
 
 import android.content.Context
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.work.WorkManager
 import io.github.edocap2710.fiveeapp.core.data.db.ContentDatabase
 import io.github.edocap2710.fiveeapp.core.data.db.FiveeDatabaseFactory
 import io.github.edocap2710.fiveeapp.core.data.db.inspectDatabaseFile
+import io.github.edocap2710.fiveeapp.core.data.image.DataStoreImageSettingsRepository
+import io.github.edocap2710.fiveeapp.core.data.image.ImageSettingsRepository
+import io.github.edocap2710.fiveeapp.core.data.image.connectionFlow
 import io.github.edocap2710.fiveeapp.core.data.library.LibraryRepository
 import io.github.edocap2710.fiveeapp.core.data.library.RoomLibraryRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.DataStoreUserPreferencesRepository
@@ -31,8 +36,11 @@ import io.github.edocap2710.fiveeapp.core.data.user.UserDatabaseFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.withContext
 import org.koin.android.ext.koin.androidContext
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import java.io.File
 import java.time.Instant
@@ -62,12 +70,23 @@ val dataModule =
                 lookup = { ids -> content.lookupDao()?.summariesByIds(ids).orEmpty() },
             )
         }
-        single<UserPreferencesRepository> {
+        single<DataStore<Preferences>>(named(USER_PREFERENCES)) {
             val context = androidContext()
-            DataStoreUserPreferencesRepository(
-                PreferenceDataStoreFactory.create(
-                    produceFile = { context.preferencesDataStoreFile("user_preferences") },
-                ),
+            PreferenceDataStoreFactory.create(produceFile = { context.preferencesDataStoreFile(USER_PREFERENCES) })
+        }
+        single<UserPreferencesRepository> { DataStoreUserPreferencesRepository(get(named(USER_PREFERENCES))) }
+        single<ImageSettingsRepository> {
+            val content = get<ContentDatabase>()
+            DataStoreImageSettingsRepository(
+                dataStore = get(named(USER_PREFERENCES)),
+                connection =
+                    connectionFlow(androidContext())
+                        .shareIn(
+                            CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                            SharingStarted.WhileSubscribed(),
+                            1,
+                        ),
+                baseUrl = { content.get()?.metaDao()?.get("image_base_url") },
             )
         }
         single<DataUpdateStore> {
@@ -102,6 +121,9 @@ val dataModule =
             )
         }
     }
+
+/** The DataStore file of the user's settings (backed up with `files/datastore/`). */
+private const val USER_PREFERENCES = "user_preferences"
 
 private fun dataUpdater(context: Context): DataUpdater {
     val installer = FiveeDatabaseFactory.installer(context)
