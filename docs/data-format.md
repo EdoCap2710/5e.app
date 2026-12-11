@@ -906,9 +906,17 @@ Adding keys is additive. Changing a key's meaning or type is a schema bump.
 
 Issue types: `unknown_tag`, `unknown_entry_type`, `unresolved_link`, `unresolved_reprint`,
 `dice_unparsed`, `dropped_content` (external image, wrappedHtml…), `missing_source_date`,
-`fluff_not_found`. Build errors (no DB written): id collision, reprint cycle, leftover
-`{=…}`/`{#…}`/`<$…$>`/`{{…}}` template, `_copy` target missing, JSON that fails the schema
-checks.
+`fluff_not_found`, `unresolved_copy` (a `_copy` that resolved only partly: a `_mod` that
+cannot be applied and was skipped, an unknown mode, an unknown `<$…$>` variable left verbatim,
+an unsupported `_copy` key such as the legacy `_trait`). Build errors (no DB written): id
+collision, reprint cycle, leftover `{=…}`/`{#…}`/`<$…$>`/`{{…}}` template, `_copy` that cannot
+be resolved at all (target missing, self-reference, cycle, unknown `_templates` entry), JSON
+that fails the schema checks.
+
+`_copy` resolution lives in `pipeline/src/fivee_pipeline/copy_resolver.py` (API in its module
+docstring): categories call `resolve_copies(records, prop, templates=…)` once per upstream
+array with the records of every file, then `raise_on_fatal()`, and add
+`findings_for(record)` to each entry's findings.
 Phase gate (PROJECT.md §6): zero `unknown_tag` and `unknown_entry_type` for the kinds in the DB.
 
 ---
@@ -995,7 +1003,14 @@ Concrete cases at v2.42.0 the pipeline must handle (fixtures in §10 cover the s
   `setProp` (dotted `prop` path), `remove` (bare string, not an object), and on target `"_"`:
   `addSpells`, `replaceSpells`, `removeSpells`, `addSkills`. `_preserve` lists props not to copy
   back (`page`, `reprintedAs`, `srd`, `otherSources`…). A `null` prop in the copying record
-  deletes the inherited one (`"action": null`, 15 monsters).
+  deletes the inherited one (`"action": null`, 15 monsters). Monster templates add `addSenses`
+  (44), `scalarAddHit`/`scalarAddDc` (6 each), `scalarAddProp` (2), `scalarMultProp`,
+  `scalarMultXp`, `maxSize` and `prefixSuffixStringProp` (1 each, all in *Reduced Threat*);
+  `replaceSpells` (14) and `removeSpells` (1) appear on monsters. The resolver also implements
+  the upstream modes no v2.42.0 record uses (`appendStr`, `replaceName`, `replaceOrAppendArr`,
+  `calculateProp`, `addSaves`, `addAllSaves`, `addAllSkills`). `subclassFluff` copies are keyed
+  like subclasses (class name and source included): two WoW records copy a same-named record of
+  another class.
 - **Monster templates** ★: `_copy._templates` (187 monsters) apply `monsterTemplate` records
   from `bestiary/template.json` through their `apply._root` (props set on the creature) and
   `apply._mod` (e.g. *Vistana Spy\|CoS* = *Spy\|MM* + template *Vistana\|CoS*, which appends a
@@ -1066,6 +1081,8 @@ Real upstream records (v2.42.0, unmodified, trimmed to the listed objects) live 
 | `class-sorcerer-features.json` | class feature *Metamagic Options* (Sorcerer, XPHB, level 2) | `refOptionalfeature` |
 | `optionalfeatures.json` | *Agonizing Blast* PHB/XPHB, *Archery\|PHB*, *Careful Spell\|XPHB* | prerequisites (2014 spell, 2024 level+class), reprint pair, cross-kind `reprintedAs` (→ feat) |
 | `fluff-optionalfeatures.json` | the only optional feature fluff record | fluff images |
+| `copy-bestiary.json` | monsters *Wight\|MM* → *Reduced-Threat Wight\|TftYP*, *Guard\|MM* → *Shield Dwarf Guard\|SKT*, *Spy\|MM* → *Two Dry Cloaks\|OoW*, *Ultroloth\|MM* → *Jijibisha Manivarshi\|JttRC*, *Archmage\|MM* → *Animated Statue\|WDMM*, *Efreeti\|MM* → *Navid\|JttRC*, *Tribal Warrior\|MM* → *Reghed Warrior\|IDRotF*, *Cat\|MM* → *Cat Skeleton\|CoS*, *Revenant\|MM* → *Knight of the Order\|CoS*, *Nalfeshnee\|MM* → *Archfiend of Ifnir\|PSA*, *Stone Giant\|MM* → *Hill Giant Subchief\|TftYP* and → *Boulderfoot Giant\|PSZ* → *Shatterskull Giant\|PSZ*, *Witchlight Hand* Medium → Small (WBtW), *Celestial Spirit\|TCE*; templates *Reduced Threat\|TftYP*, *Mountain Dwarf\|PHB*, *Shield Dwarf\|PHB* (a `_copy` of Mountain Dwarf), *Tabaxi\|VGM*, *Skeleton\|DMG* | `_copy` chains, `_preserve`, `null` deletion, `remove`, `replaceArr`/`insertArr`, templates with `_root` and every `<$…$>` variable family, scalar modes (`scalarAddHit`/`Dc`/`Prop`, `scalarMultProp`/`Xp`, `maxSize`, `prefixSuffixStringProp`), `addSenses`/`addSkills`, `addSpells`/`replaceSpells`/`removeSpells`, `setProp` after template mods, `_versions` with `renameArr` |
+| `copy-races.json`, `copy-backgrounds.json`, `copy-items.json`, `copy-magicvariants.json` | races *Human* XPHB → WoW, *Hobgoblin* VGM → ERLW; subraces *Variant\|PHB* (Human) → *Amonkhet\|PSA*; backgrounds *Sailor\|PHB* → *Variant Sailor (Pirate)\|PHB*, *Revelry Pirate (Sailor)\|EGW*; items *Staff of Light and Shadow\|WoW* → *(Benediction)*; magic variants *Armor of Psychic Resistance\|XDMG* → *Regal Breastplate of the Tyrant (\*)\|AU* | `_copy` outside the bestiary: `replaceArr`/`appendArr`/`removeArr`, `_preserve`, subrace identity with `raceName`, `inherits.source` identity and dotted `setProp`/`remove` paths |
 
 Expected results worth asserting: `spell:fireball|phb` → `spell:fireball|xphb` reprint row;
 generated `+1 Longsword|DMG` (from PHB longsword) and `+1 Longsword|XDMG` (from XPHB longsword)
