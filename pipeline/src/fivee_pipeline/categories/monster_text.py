@@ -18,6 +18,7 @@ from fivee_pipeline.jsonutil import (
     get_int,
     get_number,
     get_text,
+    js_number,
     list_of,
     number_text,
     obj_or_none,
@@ -249,15 +250,6 @@ def join_conjunct(
 def upper_first(value: str) -> str:
     """`String.prototype.uppercaseFirst`."""
     return value[:1].upper() + value[1:]
-
-
-def js_number(value: Json) -> str:
-    """`String(value)` of a JSON scalar as JavaScript writes it."""
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    if isinstance(value, int | float):
-        return number_text(value)
-    return value if isinstance(value, str) else ""
 
 
 def locale_number(value: float) -> str:

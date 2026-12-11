@@ -3,7 +3,8 @@
 Port of `DataUtil.generic.getVersions` (`js/utils.js:6584`): every version of a record becomes a
 `_copy` of that record with `_preserve: {"*": true}`, so it keeps everything it does not change.
 A version with `_abstract` and `_implementations` is a template: each implementation fills the
-`{{variable}}` placeholders of the abstract and overrides its props.
+`{{variable}}` placeholders of the abstract and overrides its props. Monsters pass the versions
+upstream derives from their variants (`DataUtil.monster.getVersions`) as `extra`.
 """
 
 import re
@@ -12,7 +13,7 @@ from typing import Final
 lazy from collections.abc import Sequence
 
 from fivee_pipeline.copy_resolver import CopyIssue, apply_copy
-from fivee_pipeline.jsonutil import Json, JsonObj, list_of, obj_or_none
+from fivee_pipeline.jsonutil import Json, JsonObj, js_number, list_of, obj_or_none
 from fivee_pipeline.model import BuildError, Finding
 
 _VARIABLE: Final = re.compile(r"\{\{([^}]+)\}\}")
@@ -46,7 +47,7 @@ def _fill_variables(value: Json, variables: JsonObj, what: str) -> Json:
         if name not in variables:
             msg = f"{what}: undefined version variable {{{{{name}}}}}"
             raise BuildError(msg)
-        return str(variables[name])
+        return js_number(variables[name])
 
     if isinstance(value, str):
         return _VARIABLE.sub(replace, value)
@@ -93,16 +94,18 @@ def expand_versions(
     parent: JsonObj,
     prop: str,
     templates: Sequence[JsonObj] = (),
+    extra: Sequence[JsonObj] = (),
 ) -> list[Version]:
     """The versions of `parent` (a record whose own `_copy` is already resolved).
 
-    Each result is a full record: the parent's props (`_versions`, `hasFluff`, `hasFluffImages`
-    and `hasToken` removed) with the version's changes applied. Raises `BuildError` when a version
-    cannot be applied at all.
+    `extra` are further raw versions, applied after the parent's own `_versions`. Each result is a
+    full record: the parent's props (`_versions`, `hasFluff`, `hasFluffImages` and `hasToken`
+    removed) with the version's changes applied. Raises `BuildError` when a version cannot be
+    applied at all.
     """
     versions: list[JsonObj] = []
     label = f"{parent.get('name')}|{parent.get('source')}"
-    for version in list_of(parent.get("_versions")):
+    for version in (*list_of(parent.get("_versions")), *extra):
         obj = obj_or_none(version)
         if obj is None:
             continue

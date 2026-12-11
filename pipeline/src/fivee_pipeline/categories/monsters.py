@@ -24,8 +24,6 @@ from fivee_pipeline.category import (
     read_indexed,
 )
 from fivee_pipeline.copy_resolver import (
-    CopyIssue,
-    apply_copy,
     resolve_copies,
     short_name,
     title_case,
@@ -48,6 +46,7 @@ from fivee_pipeline.normalize import NormalizeOptions, Normalizer
 from fivee_pipeline.plaintext import inl_text
 from fivee_pipeline.records import EntryParts, FluffIndex, files_under, make_entry, records
 from fivee_pipeline.sources import entity_edition
+from fivee_pipeline.versions import expand_versions
 lazy from fivee_pipeline.model import Edition, Entry, FacetValue
 
 KIND = "monster"
@@ -68,7 +67,6 @@ ACTION_SECTIONS = (
 _TRAIT_ORDER = ("temporary statblock", "special equipment", "shapechanger")
 """`SortUtil._MON_TRAIT_ORDER`."""
 _ATTACK = re.compile(r"\{@atkr? ")
-_TEMPLATE_VARIABLE = re.compile(r"\{\{([^}]+)\}\}")
 _ENVIRONMENT_NAMES = {
     "planar, feywild": "Planar (Feywild)",
     "planar, shadowfell": "Planar (Shadowfell)",
@@ -538,37 +536,6 @@ def _key(obj: JsonObj) -> tuple[str, str]:
     return get_text(obj, "name").lower(), get_text(obj, "source").lower()
 
 
-def _expand_template(version: JsonObj) -> list[JsonObj]:
-    """Port of `DataUtil.generic._getVersions_template` (`_abstract` + `_implementations`)."""
-    abstract = obj_or_none(version.get("_abstract")) or {}
-    out: list[JsonObj] = []
-    for impl in objects(version.get("_implementations")):
-        variables = obj_or_none(impl.get("_variables")) or {}
-
-        def fill(value: Json, variables: JsonObj = variables) -> Json:
-            if isinstance(value, str):
-                return _TEMPLATE_VARIABLE.sub(lambda m: mt.js_number(variables.get(m[1])), value)
-            if isinstance(value, list):
-                return [fill(v) for v in value]
-            if isinstance(value, dict):
-                return {k: fill(v) for k, v in value.items()}
-            return value
-
-        filled = obj_or_none(fill(_as_copy(abstract))) or {}
-        out.append({**filled, **{k: v for k, v in impl.items() if k != "_variables"}})
-    return out
-
-
-def _as_copy(version: JsonObj) -> JsonObj:
-    """Port of `DataUtil.generic._getVersions_mutExpandCopy`."""
-    meta: JsonObj = {"_preserve": version.get("_preserve") or {"*": True}}
-    for key in ("_mod", "_templates"):
-        if key in version:
-            meta[key] = version[key]
-    rest = {k: v for k, v in version.items() if k not in {"_mod", "_preserve"}}
-    return {**rest, "_copy": meta}
-
-
 def variant_versions(mon: JsonObj) -> list[JsonObj]:
     """Port of `DataUtil.monster._getAdditionalVersionsData` (variants with a `_version`)."""
     out: list[JsonObj] = []
@@ -601,42 +568,6 @@ def variant_versions(mon: JsonObj) -> list[JsonObj]:
     return out
 
 
-def versions(
-    parent: JsonObj, prop: str, templates: Sequence[JsonObj]
-) -> list[tuple[JsonObj, tuple[CopyIssue, ...]]]:
-    """Port of `DataUtil.generic.getVersions`: every version of `parent`, resolved."""
-    raw = [*objects(parent.get("_versions"))]
-    if prop == KIND:
-        raw.extend(variant_versions(parent))
-    expanded: list[JsonObj] = []
-    for version in raw:
-        if truthy(version, "_abstract") and list_of(version.get("_implementations")):
-            expanded.extend(_expand_template(version))
-        else:
-            expanded.append(_as_copy(version))
-    base = {
-        k: v
-        for k, v in parent.items()
-        if k not in {"_versions", "hasToken", "hasFluff", "hasFluffImages"}
-    }
-    out: list[tuple[JsonObj, tuple[CopyIssue, ...]]] = []
-    for version in expanded:
-        source = get_text(version, "source")
-        trimmed: JsonObj = dict(base)
-        for key in ("additionalSources", "otherSources", "referenceSources"):
-            kept: list[Json] = [
-                s for s in objects(base.get(key)) if get_text(s, "source") != source
-            ]
-            if kept:
-                trimmed[key] = kept
-            else:
-                trimmed.pop(key, None)
-        resolved, issues = apply_copy(trimmed, version, prop, templates)
-        if resolved is not None:
-            out.append((resolved, issues))
-    return out
-
-
 def legendary_groups(files: RawFiles) -> GroupIndex:
     """Legendary groups by (name, source), copies and versions resolved."""
     group_templates = records(files, "legendaryGroupTemplate", [TEMPLATE_PATH])
@@ -650,8 +581,8 @@ def legendary_groups(files: RawFiles) -> GroupIndex:
     index: dict[tuple[str, str], Group] = {}
     for group in result.records:
         index.setdefault(_key(group), Group(group, result.findings_for(group)))
-        for version, issues in versions(group, "legendaryGroup", resolved_templates):
-            index.setdefault(_key(version), Group(version, tuple(i.finding() for i in issues)))
+        for version in expand_versions(group, "legendaryGroup", resolved_templates):
+            index.setdefault(_key(version.record), Group(version.record, version.findings))
     return index
 
 
@@ -737,14 +668,14 @@ def build(files: RawFiles, ctx: BuildContext) -> list[Entry]:
             reprints = (*reprints, target)
         findings = (*entry.findings, *result.findings_for(mon))
         entries.append(replace(entry, findings=findings, reprinted_as=reprints))
-        for version, issues in versions(mon, KIND, resolved_templates):
-            child = build_monster(version, mctx)
+        for version in expand_versions(mon, KIND, resolved_templates, extra=variant_versions(mon)):
+            child = build_monster(version.record, mctx)
             entries.append(
                 replace(
                     child,
                     parent_id=entry.id,
                     flags=child.flags | FLAG_GENERATED,
-                    findings=(*child.findings, *(i.finding() for i in issues)),
+                    findings=(*child.findings, *version.findings),
                 )
             )
     return entries

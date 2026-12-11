@@ -102,3 +102,12 @@ def number_text(value: float) -> str:
     if value.is_integer():
         return str(int(value))
     return repr(value)
+
+
+def js_number(value: Json) -> str:
+    """`String(value)` of a JSON scalar as JavaScript writes it (`""` for anything else)."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, int | float):
+        return number_text(value)
+    return value if isinstance(value, str) else ""
