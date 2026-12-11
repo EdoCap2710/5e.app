@@ -558,7 +558,7 @@ def _roll_text(roll: JsonObj) -> str:
 def _uses_label(prop: str, number: int, suffix: str | None) -> str:
     match prop:
         case "recharge":
-            return f"Recharge {number}" + ("\u20136" if number < 6 else "")  # noqa: PLR2004 - d6
+            return f"{{@recharge {number}|m}}"
         case "legendary":
             return f"{number} legendary action{'' if number == 1 else 's'}"
         case "charges":
