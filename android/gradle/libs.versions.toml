@@ -8,6 +8,8 @@ activityCompose = "1.13.0"
 composeBom = "2026.12.00"
 adaptive = "1.3.0"
 navigation3 = "1.2.2"
+# Pinned above the 1.1.x pulled in transitively: 1.1.1 crashes on a back gesture over a popup (DropdownMenu).
+navigationevent = "1.2.0"
 room3 = "3.0.3"
 sqlite = "2.7.1"
 datastore = "1.3.0"
@@ -40,6 +42,7 @@ androidx-compose-material3-adaptive = { module = "androidx.compose.material3.ada
 androidx-compose-material3-adaptive-layout = { module = "androidx.compose.material3.adaptive:adaptive-layout", version.ref = "adaptive" }
 androidx-compose-material3-adaptive-navigation = { module = "androidx.compose.material3.adaptive:adaptive-navigation", version.ref = "adaptive" }
 androidx-compose-material3-adaptive-navigation3 = { module = "androidx.compose.material3.adaptive:adaptive-navigation3", version.ref = "adaptive" }
+androidx-navigationevent = { module = "androidx.navigationevent:navigationevent", version.ref = "navigationevent" }
 androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
 androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
 androidx-room3-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room3" }
