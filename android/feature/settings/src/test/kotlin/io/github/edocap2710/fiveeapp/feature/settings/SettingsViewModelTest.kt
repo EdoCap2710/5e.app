@@ -1,6 +1,9 @@
 package io.github.edocap2710.fiveeapp.feature.settings
 
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferences
+import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateSettings
+import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateState
+import io.github.edocap2710.fiveeapp.core.data.update.UpdateOutcome
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.SourceType
 import kotlinx.coroutines.Dispatchers
@@ -32,7 +35,7 @@ class SettingsViewModelTest {
     @Test
     fun selectingAnEditionIsStoredAndReflectedInState() =
         runTest(UnconfinedTestDispatcher()) {
-            val viewModel = SettingsViewModel(repository, FakeEntryRepository())
+            val viewModel = SettingsViewModel(repository, FakeEntryRepository(), FakeDataUpdates())
             backgroundScope.launch { viewModel.uiState.collect {} }
 
             assertEquals(Edition.Modern, viewModel.uiState.value.edition)
@@ -48,10 +51,37 @@ class SettingsViewModelTest {
             repository.current.value = UserPreferences(disabledSources = setOf("PHB", "GONE"))
             val books =
                 listOf(book("XPHB", Edition.Modern, SourceType.Core), book("PHB", Edition.Classic, SourceType.Core))
-            val viewModel = SettingsViewModel(repository, FakeEntryRepository(books))
+            val viewModel = SettingsViewModel(repository, FakeEntryRepository(books), FakeDataUpdates())
             backgroundScope.launch { viewModel.uiState.collect {} }
 
             assertEquals(2, viewModel.uiState.value.totalBooks)
             assertEquals(1, viewModel.uiState.value.enabledBooks)
+        }
+
+    @Test
+    fun dataUpdateSettingsAndCheckNowReachTheRepository() =
+        runTest(UnconfinedTestDispatcher()) {
+            val updates = FakeDataUpdates()
+            val viewModel = SettingsViewModel(repository, FakeEntryRepository(), updates)
+            backgroundScope.launch { viewModel.uiState.collect {} }
+
+            viewModel.onAutomaticUpdatesChanged(false)
+            viewModel.onWifiOnlyChanged(false)
+            viewModel.onCheckNow()
+
+            assertEquals(DataUpdateSettings(automatic = false, wifiOnly = false), viewModel.uiState.value.data.settings)
+            assertEquals(1, updates.checks)
+        }
+
+    @Test
+    fun pendingUpdateIsReadyToApply() =
+        runTest(UnconfinedTestDispatcher()) {
+            val updates = FakeDataUpdates()
+            updates.current.value =
+                DataUpdateState(lastOutcome = UpdateOutcome.Staged("v2"), pendingDataVersion = "v2")
+            val viewModel = SettingsViewModel(repository, FakeEntryRepository(), updates)
+            backgroundScope.launch { viewModel.uiState.collect {} }
+
+            assertEquals(DataUpdateStatus.ReadyToApply("v2"), viewModel.uiState.value.dataStatus)
         }
 }

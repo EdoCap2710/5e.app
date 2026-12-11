@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
+import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateRepository
+import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateState
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -19,30 +21,52 @@ data class SettingsUiState(
     val totalBooks: Int? = null,
     /** Books in the content database that are turned on. */
     val enabledBooks: Int? = null,
-)
+    /** Installed data, update settings and the state of the last or running check. */
+    val data: DataUpdateState = DataUpdateState(),
+) {
+    val dataStatus: DataUpdateStatus get() = data.status()
+}
 
 /**
  * State holder of the settings screen.
  *
- * TODO: theme, and (phase 5) data updates.
+ * TODO: theme.
  */
 class SettingsViewModel(
     private val preferences: UserPreferencesRepository,
     repository: EntryRepository,
+    private val dataUpdates: DataUpdateRepository,
 ) : ViewModel() {
     private val sourceIds = flow { emit(repository.sources().map { it.id }.toSet()) }
 
     val uiState: StateFlow<SettingsUiState> =
-        combine(preferences.preferences, sourceIds.onStart { emit(emptySet()) }) { prefs, ids ->
+        combine(
+            preferences.preferences,
+            sourceIds.onStart { emit(emptySet()) },
+            dataUpdates.state.onStart { emit(DataUpdateState()) },
+        ) { prefs, ids, data ->
             SettingsUiState(
                 edition = prefs.edition,
                 totalBooks = ids.size.takeIf { it > 0 },
                 enabledBooks = (ids - prefs.disabledSources).size.takeIf { ids.isNotEmpty() },
+                data = data,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), SettingsUiState())
 
     fun onEditionSelected(edition: Edition) {
         viewModelScope.launch { preferences.setEdition(edition) }
+    }
+
+    fun onAutomaticUpdatesChanged(enabled: Boolean) {
+        viewModelScope.launch { dataUpdates.setAutomatic(enabled) }
+    }
+
+    fun onWifiOnlyChanged(enabled: Boolean) {
+        viewModelScope.launch { dataUpdates.setWifiOnly(enabled) }
+    }
+
+    fun onCheckNow() {
+        dataUpdates.checkNow()
     }
 
     private companion object {

@@ -59,7 +59,10 @@ import io.github.edocap2710.fiveeapp.navigation.openLinked
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
-internal fun FiveeApp(modifier: Modifier = Modifier) {
+internal fun FiveeApp(
+    modifier: Modifier = Modifier,
+    onRestartApp: () -> Unit = {},
+) {
     var selected by rememberSaveable { mutableStateOf(TopLevelDestination.Search) }
     val backStacks = TopLevelDestination.entries.associateWith { rememberNavBackStack(it.key) }
     val backStack = backStacks.getValue(selected)
@@ -139,6 +142,7 @@ internal fun FiveeApp(modifier: Modifier = Modifier) {
                         settingsEntries(
                             onOpenBooks = { if (backStack.lastOrNull() != BooksKey) backStack.add(BooksKey) },
                             onBack = { backStack.back() },
+                            onRestartApp = onRestartApp,
                         )
                         detailEntry(
                             onOpenEntry = { backStack.openLinked(it) },
