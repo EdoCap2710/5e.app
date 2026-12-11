@@ -1,24 +1,48 @@
 package io.github.edocap2710.fiveeapp.core.data
 
+import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStoreFile
+import androidx.work.WorkManager
 import io.github.edocap2710.fiveeapp.core.data.db.ContentDatabase
 import io.github.edocap2710.fiveeapp.core.data.db.FiveeDatabaseFactory
+import io.github.edocap2710.fiveeapp.core.data.db.inspectDatabaseFile
 import io.github.edocap2710.fiveeapp.core.data.library.LibraryRepository
 import io.github.edocap2710.fiveeapp.core.data.library.RoomLibraryRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.DataStoreUserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.RoomEntryRepository
+import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateRepository
+import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateRunner
+import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateScheduler
+import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateStore
+import io.github.edocap2710.fiveeapp.core.data.update.DataUpdater
+import io.github.edocap2710.fiveeapp.core.data.update.HttpUrlConnectionUpdateHttp
+import io.github.edocap2710.fiveeapp.core.data.update.InstalledData
+import io.github.edocap2710.fiveeapp.core.data.update.RoomDatabaseVerifier
+import io.github.edocap2710.fiveeapp.core.data.update.UpdateEndpoint
+import io.github.edocap2710.fiveeapp.core.data.update.WorkManagerDataUpdateRepository
+import io.github.edocap2710.fiveeapp.core.data.update.ZstdDecompressor
+import io.github.edocap2710.fiveeapp.core.data.update.allocatableBytes
+import io.github.edocap2710.fiveeapp.core.data.update.apiBaseUrl
 import io.github.edocap2710.fiveeapp.core.data.user.UserDatabase
 import io.github.edocap2710.fiveeapp.core.data.user.UserDatabaseFactory
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.withContext
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
+import java.io.File
+import java.time.Instant
+import java.time.format.DateTimeParseException
 
 /**
  * Koin bindings of `:core:data`. The content database is installed and opened lazily, off the main
  * thread, on the first repository call; without a bundled asset the repositories return empty results.
  * The user database (favorites, collections) is a separate file that content updates never touch.
+ * The data updater is created at start so its periodic job follows the settings from the first run.
  */
 val dataModule =
     module {
@@ -46,4 +70,66 @@ val dataModule =
                 ),
             )
         }
+        single<DataUpdateStore> {
+            val context = androidContext()
+            DataUpdateStore(
+                PreferenceDataStoreFactory.create(produceFile = { context.preferencesDataStoreFile("data_updates") }),
+            )
+        }
+        single<DataUpdateRunner> {
+            val context = androidContext()
+            DataUpdateRunner(updater = { dataUpdater(context) }, store = get())
+        }
+        single<DataUpdateRepository>(createdAtStart = true) {
+            val context = androidContext()
+            val content = get<ContentDatabase>()
+            WorkManagerDataUpdateRepository(
+                store = get(),
+                runner = get(),
+                scheduler = DataUpdateScheduler { WorkManager.getInstance(context) },
+                installedData = { content.installedData() },
+                pendingDataVersion = {
+                    withContext(Dispatchers.IO) {
+                        FiveeDatabaseFactory
+                            .stagedFile(
+                                context,
+                            ).takeIf(File::exists)
+                            ?.let(::inspectDatabaseFile)
+                            ?.dataVersion
+                    }
+                },
+                scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+            )
+        }
     }
+
+private fun dataUpdater(context: Context): DataUpdater {
+    val installer = FiveeDatabaseFactory.installer(context)
+    return DataUpdater(
+        releasesUrl = UpdateEndpoint.releasesUrl(apiBaseUrl(context)),
+        http = HttpUrlConnectionUpdateHttp(userAgent = "${context.packageName} data updater"),
+        decompressor = ZstdDecompressor,
+        verifier = RoomDatabaseVerifier(context),
+        currentBuildId = installer::currentBuildId,
+        staged = FiveeDatabaseFactory.stagedFile(context),
+        downloadDirectory = File(context.noBackupFilesDir, "data-update"),
+        freeBytes = { directory -> allocatableBytes(context, directory) },
+    )
+}
+
+private suspend fun ContentDatabase.installedData(): InstalledData? {
+    val meta = get()?.metaDao() ?: return null
+    val dataVersion = meta.get("data_version") ?: return null
+    return InstalledData(
+        dataVersion = dataVersion,
+        upstreamTag = meta.get("upstream_tag"),
+        builtAt =
+            meta.get("built_at")?.let {
+                try {
+                    Instant.parse(it)
+                } catch (_: DateTimeParseException) {
+                    null
+                }
+            },
+    )
+}

@@ -30,7 +30,7 @@ internal interface DatabaseVerifier {
     fun inspect(file: File): InstalledDatabaseInfo?
 
     /** Opens [file] with Room, which validates every table against the entities. */
-    fun passesRoomValidation(file: File): Boolean
+    suspend fun passesRoomValidation(file: File): Boolean
 }
 
 /** What a data update check ended with. */
@@ -75,7 +75,8 @@ sealed interface UpdateProgress {
  * current database; nothing here touches the installed file or the user database.
  *
  * [currentBuildId] is the highest `build_id` the app has (installed, staged or bundled): a release
- * must be newer. Blocking I/O: call from a background dispatcher.
+ * must be newer. [freeBytes] is the space the app may still use on the volume of a directory.
+ * Blocking I/O: call from a background dispatcher.
  */
 internal class DataUpdater(
     private val releasesUrl: String,
@@ -85,8 +86,8 @@ internal class DataUpdater(
     private val currentBuildId: () -> Long?,
     private val staged: File,
     private val downloadDirectory: File,
+    private val freeBytes: (File) -> Long,
     private val schemaVersion: Int = SCHEMA_VERSION,
-    private val usableSpace: (File) -> Long = { it.usableSpace },
 ) {
     private val stagingDirectory: File get() = staged.absoluteFile.parentFile ?: error("No parent of $staged")
     private val download: File get() = File(downloadDirectory, DOWNLOAD_NAME)
@@ -118,7 +119,7 @@ internal class DataUpdater(
         val manifest = DataManifest.parse(fetchText(manifestUrl))
         checkManifest(manifest, release, current)
         val asset = release.asset(manifest.file.name) ?: rejectResponse("No asset ${manifest.file.name}")
-        if (usableSpace(stagingDirectory) < manifest.file.size + manifest.db.size + SPACE_MARGIN_BYTES) {
+        if (freeBytes(stagingDirectory) < manifest.file.size + manifest.db.size + SPACE_MARGIN_BYTES) {
             throw UpdateRejectedException(UpdateFailure.Storage, "Not enough free space")
         }
         downloadVerified(asset.downloadUrl, manifest.file, onProgress)
@@ -180,7 +181,7 @@ internal class DataUpdater(
         verifyDigest("database", size, sha256, expected.size, expected.sha256)
     }
 
-    private fun verifyDatabase(
+    private suspend fun verifyDatabase(
         file: File,
         manifest: DataManifest,
     ) {

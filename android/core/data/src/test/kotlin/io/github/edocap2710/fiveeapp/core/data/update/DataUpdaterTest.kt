@@ -50,7 +50,7 @@ class DataUpdaterTest {
         object : DatabaseVerifier {
             override fun inspect(file: File): InstalledDatabaseInfo? = inspected
 
-            override fun passesRoomValidation(file: File): Boolean = roomValid
+            override suspend fun passesRoomValidation(file: File): Boolean = roomValid
         }
 
     private fun updater() =
@@ -63,7 +63,7 @@ class DataUpdaterTest {
             staged = staged,
             downloadDirectory = downloads,
             schemaVersion = schema,
-            usableSpace = { freeSpace },
+            freeBytes = { freeSpace },
         )
 
     private fun publish(

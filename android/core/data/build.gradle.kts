@@ -16,6 +16,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.work.runtime.ktx)
+    // The Android AAR (native decoder per ABI); the default jar carries desktop libraries only.
+    implementation(libs.zstd.jni) { artifact { type = "aar" } }
 
     testImplementation(libs.kotlinx.coroutines.test)
 }
