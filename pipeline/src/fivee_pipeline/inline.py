@@ -311,6 +311,9 @@ class InlineParser:
                 return first or "your spell save DC"
             case "hitYourSpellAttack":
                 return first or "your spell attack modifier"
+            case "area":
+                flags = args[2] if len(args) > 2 else ""  # noqa: PLR2004 - name|id|flags
+                return first if "x" in flags else f"{'A' if 'u' in flags else 'a'}rea {first}"
             case "unit":
                 amount = _int_or_none(first)
                 plural = args[2] if len(args) > 2 and args[2] else f"{second}s"  # noqa: PLR2004

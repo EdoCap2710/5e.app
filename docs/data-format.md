@@ -610,8 +610,10 @@ followed by a `note` span with the note.
 | `actTrigger` | `Trigger:` |
 | `actResponse` [d] | `Response:` (`Response—` when the arg contains `d`) |
 
-Plain-text tags: `dc` (n\|display) → `DC n` (or `DC display`); `dcYourSpellSave` → arg0 or
-`your spell save DC`; `hitYourSpellAttack` → arg0 or `your spell attack modifier`.
+Plain-text tags: `area` (name\|id\|flags; book map reference) → the name when flags contain `x`,
+else `area name` (`Area name` when they contain `u`); `dc` (n\|display) → `DC n` (or
+`DC display`); `dcYourSpellSave` → arg0 or `your spell save DC`; `hitYourSpellAttack` → arg0 or
+`your spell attack modifier`.
 
 **Dice tags** → dice span (§4.7 for `e`):
 
