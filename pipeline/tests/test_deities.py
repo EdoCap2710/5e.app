@@ -18,6 +18,8 @@ def deity_entries() -> dict[str, Entry]:
 def test_deity_id_includes_the_pantheon(deity_entries):
     assert sorted(deity_entries) == [
         "deity:amaunator|faerûnian|frhof",
+        "deity:bahgtru|orc|scag",
+        "deity:bahgtru|orc|vgm",
         "deity:myrkul|faerûnian|scag",
         "deity:myrkul|forgotten realms|phb",
     ]
@@ -54,5 +56,11 @@ def test_deity_extra_attributes_open_the_body(deity_entries):
     )
 
 
-def test_deity_copies_are_skipped(deity_entries):
-    assert not any("bahgtru" in i for i in deity_entries)
+def test_deity_copy_inherits_from_its_target(deity_entries):
+    original = deity_entries["deity:bahgtru|orc|scag"]
+    copy = deity_entries["deity:bahgtru|orc|vgm"]
+    assert copy.header.subtitle == ("the Leg Breaker",)
+    assert fields(copy.header)["alignment"] == fields(original.header)["alignment"] == "Lawful Evil"
+    assert copy.facets["domains"] == ("war",)
+    assert copy.page == 83
+    assert copy.findings == ()

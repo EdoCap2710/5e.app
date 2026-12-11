@@ -1,7 +1,7 @@
 """Deities (kind `deity`, id `deity:name|pantheon|source`; data-format §2.3, §5.1, §6.2).
 
 The pantheon is part of the id because the same god appears in several pantheons. Records with
-`_copy` (the six *VGM* orc gods extending *SCAG*) are skipped until the generic resolver exists.
+`_copy` (the six *VGM* orc gods extending *SCAG*) are resolved by the generic `_copy` resolver.
 Upstream's `symbolImg` and `piety` are not rendered.
 """
 
@@ -10,6 +10,7 @@ from dataclasses import replace
 
 from fivee_pipeline.body import Block, Field, Header, Inl, Para, Styled, join_inl, merge_text, text
 from fivee_pipeline.category import BuildContext, Category, RawFiles, Reader, read_files
+from fivee_pipeline.copy_resolver import resolve_copies
 from fivee_pipeline.jsonutil import JsonObj, get_text, require_str, strings
 from fivee_pipeline.kinds import make_id
 from fivee_pipeline.normalize import NormalizeOptions, Normalizer
@@ -138,7 +139,13 @@ def load(reader: Reader) -> RawFiles:
 
 def build(files: RawFiles, ctx: BuildContext) -> list[Entry]:
     """Build every deity entry."""
-    return [build_deity(r, ctx) for r in records(files, KIND, [DATA_PATH]) if "_copy" not in r]
+    result = resolve_copies(records(files, KIND, [DATA_PATH]), KIND)
+    result.raise_on_fatal()
+    out: list[Entry] = []
+    for record in result.records:
+        entry = build_deity(record, ctx)
+        out.append(replace(entry, findings=(*entry.findings, *result.findings_for(record))))
+    return out
 
 
 CATEGORY = Category(name="deities", kinds=(KIND,), load=load, build=build)

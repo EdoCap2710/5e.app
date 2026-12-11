@@ -87,6 +87,21 @@
 		},
 		{
 			"name": "Bahgtru",
+			"source": "SCAG",
+			"page": 24,
+			"pantheon": "Orc",
+			"alignment": [
+				"L",
+				"E"
+			],
+			"title": "God of strength",
+			"domains": [
+				"War"
+			],
+			"symbol": "Broken thigh bone"
+		},
+		{
+			"name": "Bahgtru",
 			"source": "VGM",
 			"page": 83,
 			"_copy": {

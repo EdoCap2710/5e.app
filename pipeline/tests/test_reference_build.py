@@ -34,7 +34,7 @@ def test_build_counts_per_kind(db):
         "skill": 2,
         "sense": 1,
         "language": 4,
-        "deity": 3,
+        "deity": 5,
         "table": 4,
         "trap": 5,
         "hazard": 4,
