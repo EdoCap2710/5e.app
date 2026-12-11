@@ -9,6 +9,8 @@ import io.github.edocap2710.fiveeapp.core.data.db.FiveeDatabaseFactory
 import io.github.edocap2710.fiveeapp.core.data.db.inspectDatabaseFile
 import io.github.edocap2710.fiveeapp.core.data.library.LibraryRepository
 import io.github.edocap2710.fiveeapp.core.data.library.RoomLibraryRepository
+import io.github.edocap2710.fiveeapp.core.data.prefs.AppearancePreferencesRepository
+import io.github.edocap2710.fiveeapp.core.data.prefs.DataStoreAppearancePreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.DataStoreUserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
@@ -68,6 +70,12 @@ val dataModule =
                 PreferenceDataStoreFactory.create(
                     produceFile = { context.preferencesDataStoreFile("user_preferences") },
                 ),
+            )
+        }
+        single<AppearancePreferencesRepository> {
+            val context = androidContext()
+            DataStoreAppearancePreferencesRepository(
+                PreferenceDataStoreFactory.create(produceFile = { context.preferencesDataStoreFile("appearance") }),
             )
         }
         single<DataUpdateStore> {
