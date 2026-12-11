@@ -1055,6 +1055,11 @@ Concrete cases at v2.42.0 the pipeline must handle (fixtures in §10 cover the s
   `{type, tags, swarmSize}` or `{type: {choose: [...]}}`; `cr` a string or `{cr, lair, coven,
   xp, xpLair, xpMythic}`; `alignment` mixes codes and objects (`{"special": "lawful grumpy"}`);
   `speed` has `alternate` and `choose`; summons have no `cr` and use `pbNote`/`summonedBySpell`.
+- **`disease` as a condition immunity**: four monsters (*Dragonbait\|ToA*, *Hlam\|WDH*, *The Lord
+  of Blades\|ERLW*, *Warforged Soldier\|ERLW*) list `disease` in `conditionImmune`; upstream
+  `Parser.getFullCondImm` turns it into `{@condition disease}`, a link to a condition that does
+  not exist (diseases are separate records, and there is no generic "disease" entry). The
+  pipeline writes it as plain text, without a link or an `unresolved_link` report.
 - **Spellcasting placement**: 2024 monsters put spellcasting under actions via
   `displayAs: "action"`; 2014 ones under traits.
 - **Links omit sources** ★: `{@spell fireball}` means *Fireball\|PHB* even when written in

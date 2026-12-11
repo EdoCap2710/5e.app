@@ -827,9 +827,15 @@ def _is_simple_term(value: Json) -> bool:
     return obj is None or obj.get("special") is not None or _next_imm_prop(obj) is None
 
 
+_NOT_A_CONDITION = frozenset({"disease"})
+"""`conditionImmune` values upstream links with `{@condition}` although no condition has that
+name (the link leads nowhere upstream too): written as plain text (data-format §9)."""
+
+
 def _imm_string(value: str, *, title: bool, condition: bool) -> str:
     text = title_case(value) if title else value
-    return f"{{@condition {text}}}" if condition else text
+    linked = condition and value.lower() not in _NOT_A_CONDITION
+    return f"{{@condition {text}}}" if linked else text
 
 
 def _imm_array(values: Sequence[Json], *, title: bool, group: bool, condition: bool) -> str:

@@ -248,3 +248,15 @@ def test_recharge_spell_group_is_a_recharge_roll():
     spells = sec.b[0]
     assert isinstance(spells, ListBlock)
     assert inl_text(spells.items[0].title or ()) == "Recharge 5\u20136:"
+
+
+@pytest.mark.parametrize(
+    ("values", "title", "expected"),
+    [
+        # Dragonbait|ToA and Hlam|WDH: upstream writes `{@condition disease}`, a link to nothing.
+        (["disease"], False, "disease"),
+        (["poisoned", "disease"], True, "{@condition Poisoned}, Disease"),
+    ],
+)
+def test_disease_condition_immunity_is_plain_text(values, title, expected):
+    assert monster_text.condition_immunities(values, title=title) == expected
