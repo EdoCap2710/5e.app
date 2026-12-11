@@ -1,12 +1,10 @@
 package io.github.edocap2710.fiveeapp.feature.settings
 
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferences
-import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.model.Edition
+import io.github.edocap2710.fiveeapp.core.model.SourceType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -34,7 +32,7 @@ class SettingsViewModelTest {
     @Test
     fun selectingAnEditionIsStoredAndReflectedInState() =
         runTest(UnconfinedTestDispatcher()) {
-            val viewModel = SettingsViewModel(repository)
+            val viewModel = SettingsViewModel(repository, FakeEntryRepository())
             backgroundScope.launch { viewModel.uiState.collect {} }
 
             assertEquals(Edition.Modern, viewModel.uiState.value.edition)
@@ -44,12 +42,16 @@ class SettingsViewModelTest {
             assertEquals(Edition.Classic, viewModel.uiState.value.edition)
         }
 
-    private class FakePreferences : UserPreferencesRepository {
-        val current = MutableStateFlow(UserPreferences())
-        override val preferences: Flow<UserPreferences> = current
+    @Test
+    fun booksSummaryCountsTheEnabledBooks() =
+        runTest(UnconfinedTestDispatcher()) {
+            repository.current.value = UserPreferences(disabledSources = setOf("PHB", "GONE"))
+            val books =
+                listOf(book("XPHB", Edition.Modern, SourceType.Core), book("PHB", Edition.Classic, SourceType.Core))
+            val viewModel = SettingsViewModel(repository, FakeEntryRepository(books))
+            backgroundScope.launch { viewModel.uiState.collect {} }
 
-        override suspend fun setEdition(edition: Edition) {
-            current.value = current.value.copy(edition = edition)
+            assertEquals(2, viewModel.uiState.value.totalBooks)
+            assertEquals(1, viewModel.uiState.value.enabledBooks)
         }
-    }
 }

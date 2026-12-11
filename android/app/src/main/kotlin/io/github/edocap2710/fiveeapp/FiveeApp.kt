@@ -36,7 +36,8 @@ import io.github.edocap2710.fiveeapp.feature.detail.DetailPanePlaceholder
 import io.github.edocap2710.fiveeapp.feature.detail.detailEntry
 import io.github.edocap2710.fiveeapp.feature.favorites.favoritesEntries
 import io.github.edocap2710.fiveeapp.feature.search.searchEntry
-import io.github.edocap2710.fiveeapp.feature.settings.settingsEntry
+import io.github.edocap2710.fiveeapp.feature.settings.BooksKey
+import io.github.edocap2710.fiveeapp.feature.settings.settingsEntries
 import io.github.edocap2710.fiveeapp.navigation.TopLevelDestination
 import io.github.edocap2710.fiveeapp.navigation.back
 import io.github.edocap2710.fiveeapp.navigation.backToRoot
@@ -135,7 +136,10 @@ internal fun FiveeApp(modifier: Modifier = Modifier) {
                             detailPlaceholder = { DetailPanePlaceholder() },
                             selectedEntry = selectedEntry,
                         )
-                        settingsEntry()
+                        settingsEntries(
+                            onOpenBooks = { if (backStack.lastOrNull() != BooksKey) backStack.add(BooksKey) },
+                            onBack = { backStack.back() },
+                        )
                         detailEntry(
                             onOpenEntry = { backStack.openLinked(it) },
                             onBack = { backStack.back() },

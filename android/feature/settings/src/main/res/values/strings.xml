@@ -4,4 +4,28 @@
     <string name="settings_edition">Rules edition</string>
     <string name="settings_edition_2014">2014 rules</string>
     <string name="settings_edition_2024">2024 rules</string>
+    <string name="settings_books">Books</string>
+    <string name="settings_books_summary_all">All books enabled</string>
+    <string name="settings_books_back">Back</string>
+    <string name="settings_books_select_all">All</string>
+    <string name="settings_books_select_none">None</string>
+    <string name="settings_books_only_core_2024">Only 2024 core</string>
+    <string name="settings_books_hint">Entries from turned-off books are hidden from lists, search and counts. Links to them still open.</string>
+    <string name="settings_books_section">%1$s · %2$s</string>
+    <string name="settings_books_type_core">Core rulebooks</string>
+    <string name="settings_books_type_supplement">Supplements</string>
+    <string name="settings_books_type_setting">Campaign settings</string>
+    <string name="settings_books_type_adventure">Adventures</string>
+    <string name="settings_books_type_screen">DM screens</string>
+    <string name="settings_books_type_other">Other</string>
+    <string name="settings_books_details">%1$s · %2$s</string>
+    <string name="settings_books_no_content">This build of the app does not include the rules database.</string>
+    <plurals name="settings_books_entries">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <plurals name="settings_books_summary">
+        <item quantity="one">%1$d of %2$d book enabled</item>
+        <item quantity="other">%1$d of %2$d books enabled</item>
+    </plurals>
 </resources>

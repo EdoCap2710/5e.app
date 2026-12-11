@@ -7,15 +7,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -29,11 +32,17 @@ import org.koin.compose.viewmodel.koinViewModel
 /** Stateful entry point: binds [SettingsScreen] to its [SettingsViewModel]. */
 @Composable
 internal fun SettingsRoute(
+    onOpenBooks: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    SettingsScreen(state = state, onEditionSelected = viewModel::onEditionSelected, modifier = modifier)
+    SettingsScreen(
+        state = state,
+        onEditionSelected = viewModel::onEditionSelected,
+        onOpenBooks = onOpenBooks,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -41,6 +50,7 @@ internal fun SettingsScreen(
     state: SettingsUiState,
     onEditionSelected: (Edition) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenBooks: () -> Unit = {},
 ) {
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp),
@@ -73,6 +83,36 @@ internal fun SettingsScreen(
                 )
             }
         }
+        BooksItem(state = state, onClick = onOpenBooks)
+    }
+}
+
+@Composable
+private fun BooksItem(
+    state: SettingsUiState,
+    onClick: () -> Unit,
+) {
+    val enabled = state.enabledBooks
+    val total = state.totalBooks
+    ListItem(
+        onClick = onClick,
+        supportingContent =
+            if (enabled != null && total != null) {
+                {
+                    Text(
+                        if (enabled == total) {
+                            stringResource(R.string.settings_books_summary_all)
+                        } else {
+                            pluralStringResource(R.plurals.settings_books_summary, total, enabled, total)
+                        },
+                    )
+                }
+            } else {
+                null
+            },
+        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+    ) {
+        Text(stringResource(R.string.settings_books))
     }
 }
 
@@ -87,6 +127,9 @@ private val Edition.labelRes: Int
 @Composable
 private fun SettingsScreenPreview() {
     FiveeTheme(dynamicColor = false) {
-        SettingsScreen(state = SettingsUiState(edition = Edition.Modern), onEditionSelected = {})
+        SettingsScreen(
+            state = SettingsUiState(edition = Edition.Modern, totalBooks = 140, enabledBooks = 3),
+            onEditionSelected = {},
+        )
     }
 }

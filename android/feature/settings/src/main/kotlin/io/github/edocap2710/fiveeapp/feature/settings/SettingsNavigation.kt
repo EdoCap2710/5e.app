@@ -10,13 +10,27 @@ import org.koin.dsl.module
 @Serializable
 data object SettingsKey : NavKey
 
-/** Registers the settings destination; call it inside the app's `entryProvider { }`. */
-fun EntryProviderScope<NavKey>.settingsEntry() {
-    entry<SettingsKey> { SettingsRoute() }
+/** Navigation 3 key of the enabled-books screen, opened from the settings. */
+@Serializable
+data object BooksKey : NavKey
+
+/**
+ * Registers the settings destinations; call it inside the app's `entryProvider { }`.
+ *
+ * @param onOpenBooks the "Books" item was tapped.
+ * @param onBack the books screen asks to go back.
+ */
+fun EntryProviderScope<NavKey>.settingsEntries(
+    onOpenBooks: () -> Unit,
+    onBack: () -> Unit,
+) {
+    entry<SettingsKey> { SettingsRoute(onOpenBooks = onOpenBooks) }
+    entry<BooksKey> { BooksRoute(onBack = onBack) }
 }
 
 /** Koin bindings of the settings feature; add it to the app's module list. */
 val settingsModule =
     module {
         viewModelOf(::SettingsViewModel)
+        viewModelOf(::BooksViewModel)
     }

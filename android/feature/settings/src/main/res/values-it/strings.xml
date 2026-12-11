@@ -4,4 +4,30 @@
     <string name="settings_edition">Edizione delle regole</string>
     <string name="settings_edition_2014">Regole 2014</string>
     <string name="settings_edition_2024">Regole 2024</string>
+    <string name="settings_books">Manuali</string>
+    <string name="settings_books_summary_all">Tutti i manuali attivi</string>
+    <string name="settings_books_back">Indietro</string>
+    <string name="settings_books_select_all">Tutti</string>
+    <string name="settings_books_select_none">Nessuno</string>
+    <string name="settings_books_only_core_2024">Solo base 2024</string>
+    <string name="settings_books_hint">Le voci dei manuali disattivati non compaiono in elenchi, ricerca e conteggi. I collegamenti ad esse si aprono comunque.</string>
+    <string name="settings_books_section">%1$s · %2$s</string>
+    <string name="settings_books_type_core">Manuali base</string>
+    <string name="settings_books_type_supplement">Supplementi</string>
+    <string name="settings_books_type_setting">Ambientazioni</string>
+    <string name="settings_books_type_adventure">Avventure</string>
+    <string name="settings_books_type_screen">Schermi del DM</string>
+    <string name="settings_books_type_other">Altro</string>
+    <string name="settings_books_details">%1$s · %2$s</string>
+    <string name="settings_books_no_content">Questa build dell\'app non include il database delle regole.</string>
+    <plurals name="settings_books_entries">
+        <item quantity="one">%1$d voce</item>
+        <item quantity="many">%1$d voci</item>
+        <item quantity="other">%1$d voci</item>
+    </plurals>
+    <plurals name="settings_books_summary">
+        <item quantity="one">%1$d di %2$d manuale attivo</item>
+        <item quantity="many">%1$d di %2$d manuali attivi</item>
+        <item quantity="other">%1$d di %2$d manuali attivi</item>
+    </plurals>
 </resources>
