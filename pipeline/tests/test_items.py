@@ -44,6 +44,7 @@ def test_built_ids_by_origin(built):
         "item:longsword|xphb": "base",
         "item:plate armor|xphb": "base",
         "item:wand of magic missiles|dmg": "item",
+        "item:charred wand of magic missiles|wdh": "item",
         "item:wraps of unarmed power|xdmg": "group",
         "item:+1 weapon|dmg": "generic",
         "item:+1 weapon|xdmg": "generic",
@@ -54,8 +55,11 @@ def test_built_ids_by_origin(built):
     }
 
 
-def test_copy_records_are_skipped(built):
-    assert "item:charred wand of magic missiles|wdh" not in built
+def test_copy_records_are_resolved(built):
+    charred = built["item:charred wand of magic missiles|wdh"]
+    assert charred.edition == "2014"
+    assert "magic missile" in body_text(charred)
+    assert charred.findings == ()
 
 
 @pytest.mark.parametrize(
