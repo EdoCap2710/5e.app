@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Cloud backup and device-to-device transfer on API 31+ (android:dataExtractionRules). Same files
+    as backup_rules.xml (see there): the user database and the DataStore preferences, never the
+    content database.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="database" path="user.sqlite" />
+        <include domain="database" path="user.sqlite-wal" />
+        <include domain="file" path="datastore/" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="database" path="user.sqlite" />
+        <include domain="database" path="user.sqlite-wal" />
+        <include domain="file" path="datastore/" />
+    </device-transfer>
+</data-extraction-rules>

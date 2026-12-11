@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Auto Backup on API 26-30 (android:fullBackupContent). Keep in sync with data_extraction_rules.xml.
+
+    Only what the user created is backed up: the user database (favorites, collections) and the
+    DataStore preferences. With <include> rules nothing else is copied, so the content database
+    (5e.sqlite, its side files, a staged update or a temporary copy) stays out: it is rebuilt from
+    the APK asset or downloaded again. The -wal file holds committed changes not yet checkpointed
+    into user.sqlite; -shm and the Room .lck file are recreated by SQLite and Room.
+-->
+<full-backup-content>
+    <include domain="database" path="user.sqlite" />
+    <include domain="database" path="user.sqlite-wal" />
+    <include domain="file" path="datastore/" />
+</full-backup-content>
