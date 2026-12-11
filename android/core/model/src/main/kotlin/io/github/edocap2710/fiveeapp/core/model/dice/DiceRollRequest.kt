@@ -35,7 +35,7 @@ enum class DiceMode {
  *
  * @param variant index into [variants] (the span's expression, then its alternatives).
  * @param level one of [levels] to roll the scaled expression of (`base` plus one `step` per level
- *   reached), or `null` to roll the span's own expression.
+ *   above the first of [levels], the level `base` is written for), or `null` to roll the span's own expression.
  * @param advantage applies to d20 spans only (see [canAdvantage]).
  */
 data class DiceRollRequest(
@@ -65,7 +65,7 @@ data class DiceRollRequest(
         get() {
             val index = level?.let { levels.indexOf(it) } ?: -1
             if (index >= 0 && scaleBase != null && scaleStep != null) {
-                return scaleBase.plus(scaleStep, times = index + 1)
+                return scaleBase.plus(scaleStep, times = index)
             }
             return variants.getOrNull(variant) ?: variants.firstOrNull()
         }

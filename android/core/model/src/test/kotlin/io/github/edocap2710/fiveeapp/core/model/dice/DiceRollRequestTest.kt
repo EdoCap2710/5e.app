@@ -144,11 +144,12 @@ class DiceRollRequestTest {
 
     @Test
     fun scalingSpanOffersLevelsAndRollsBasePlusSteps() {
-        val scale = DiceScale(base = "8d6", levels = listOf(4, 5, 6), step = "1d6")
+        val scale = DiceScale(base = "8d6", levels = listOf(3, 4, 5, 6), step = "1d6")
         val request = DiceRollRequest(span("1d6", scale = scale))
 
-        assertEquals(listOf(4, 5, 6), request.levels)
+        assertEquals(listOf(3, 4, 5, 6), request.levels)
         assertEquals("1d6", request.expression.toString())
+        assertEquals("8d6", request.copy(level = 3).expression.toString())
         assertEquals("9d6", request.copy(level = 4).expression.toString())
         assertEquals("11d6", request.copy(level = 6).expression.toString())
     }
@@ -173,6 +174,6 @@ class DiceRollRequestTest {
     fun cantripScalingAddsOneStepPerTier() {
         val scale = DiceScale(base = "1d10", levels = listOf(5, 11, 17), step = "1d10")
 
-        assertEquals("3d10", DiceRollRequest(span("1d10", scale = scale), level = 11).expression.toString())
+        assertEquals("2d10", DiceRollRequest(span("1d10", scale = scale), level = 11).expression.toString())
     }
 }
