@@ -12,7 +12,19 @@ from fivee_pipeline import UPSTREAM_REPO, upstream
 from fivee_pipeline.assemble import BuildInfo
 from fivee_pipeline.build import run_build
 from fivee_pipeline.fetch import UpstreamFiles, http_get
+from fivee_pipeline.gates import (
+    GateResult,
+    artifact_failures,
+    count_failures,
+    integrity_failures,
+    load_json,
+    manifest_counts,
+    report_failures,
+)
+from fivee_pipeline.jsonutil import as_obj, get_int, get_str
 from fivee_pipeline.model import BuildError
+from fivee_pipeline.release import DB_ASSET, MANIFEST_ASSET, release_prefix, release_tag
+from fivee_pipeline.schema import SCHEMA_VERSION
 
 DEFAULT_DB = Path("android/core/data/src/main/assets/databases/5e.sqlite")
 DEFAULT_CACHE = Path("pipeline/.cache")
@@ -66,11 +78,58 @@ def cmd_build(args: argparse.Namespace) -> int:
     return 0
 
 
+def _path_arg(value: object, relative: Path) -> Path:
+    return value if isinstance(value, Path) else _default_path(relative)
+
+
+def cmd_release_tag(args: argparse.Namespace) -> int:
+    """Print the release tag of the build in the build directory."""
+    manifest = as_obj(
+        load_json(_path_arg(args.build_dir, DEFAULT_REPORT_DIR) / MANIFEST_ASSET), "manifest"
+    )
+    schema_version = get_int(manifest, "schema_version")
+    build_id = get_int(manifest, "build_id")
+    upstream_tag = get_str(manifest, "upstream_tag")
+    if schema_version is None or build_id is None or upstream_tag is None:
+        print(f"{MANIFEST_ASSET} lacks schema_version, upstream_tag or build_id", file=sys.stderr)
+        return 1
+    print(release_tag(schema_version, upstream_tag, build_id))
+    return 0
+
+
+def cmd_verify(args: argparse.Namespace) -> int:
+    """Run the publish gates on the last build; exit 1 when any of them fails."""
+    db = _path_arg(args.db, DEFAULT_DB)
+    build_dir = _path_arg(args.build_dir, DEFAULT_REPORT_DIR)
+    manifest = load_json(build_dir / MANIFEST_ASSET)
+    results = [
+        GateResult("database integrity", tuple(integrity_failures(db))),
+        GateResult(
+            "build report", tuple(report_failures(load_json(build_dir / "build-report.json")))
+        ),
+        GateResult("release files", tuple(artifact_failures(manifest, db, build_dir / DB_ASSET))),
+    ]
+    if isinstance(args.previous_manifest, Path):
+        previous = manifest_counts(load_json(args.previous_manifest))
+        failures = count_failures(manifest_counts(manifest), previous)
+        results.append(GateResult("entry counts", tuple(failures)))
+    else:
+        print("entry counts: skipped (no previous manifest)")
+    for result in results:
+        print(f"{result.name}: {'FAILED' if result.failures else 'ok'}")
+        for failure in result.failures:
+            print(f"  - {failure}")
+    return 1 if any(result.failures for result in results) else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the command line interface and return the process exit code."""
     parser = argparse.ArgumentParser(prog="fivee", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("upstream-version", help="print the latest 5etools-src release tag")
+    build_dir_help = (
+        f"where the release files and reports are (default: <repo>/{DEFAULT_REPORT_DIR})"
+    )
     build = commands.add_parser("build", help="build the SQLite database")
     build.add_argument("--tag", help="upstream release tag (default: latest release)")
     build.add_argument("--out", type=Path, help=f"database path (default: <repo>/{DEFAULT_DB})")
@@ -80,14 +139,38 @@ def main(argv: list[str] | None = None) -> int:
     build.add_argument(
         "--report-dir",
         type=Path,
-        help=f"where manifest.json and build-report.json go (default: <repo>/{DEFAULT_REPORT_DIR})",
+        help="where 5e.sqlite.zst, manifest.json and build-report.json go "
+        f"(default: <repo>/{DEFAULT_REPORT_DIR})",
+    )
+    prefix = commands.add_parser(
+        "release-prefix", help="print the release tag prefix of an upstream version"
+    )
+    prefix.add_argument("--upstream-tag", required=True, help="upstream release tag")
+    tag = commands.add_parser("release-tag", help="print the release tag of the last build")
+    tag.add_argument("--build-dir", type=Path, help=build_dir_help)
+    verify = commands.add_parser("verify", help="run the publish gates on the last build")
+    verify.add_argument("--db", type=Path, help=f"database path (default: <repo>/{DEFAULT_DB})")
+    verify.add_argument("--build-dir", type=Path, help=build_dir_help)
+    verify.add_argument(
+        "--previous-manifest",
+        type=Path,
+        help="manifest.json of the previous release, for the entry count guard",
     )
 
     args = parser.parse_args(argv)
-    if args.command == "upstream-version":
-        print(upstream.latest_tag())
-        return 0
-    return cmd_build(args)
+    match args.command:
+        case "upstream-version":
+            print(upstream.latest_tag())
+            return 0
+        case "release-prefix":
+            print(release_prefix(SCHEMA_VERSION, args.upstream_tag))
+            return 0
+        case "release-tag":
+            return cmd_release_tag(args)
+        case "verify":
+            return cmd_verify(args)
+        case _:
+            return cmd_build(args)  # "build": the only command left
 
 
 if __name__ == "__main__":
