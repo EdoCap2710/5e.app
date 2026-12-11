@@ -2,10 +2,32 @@ package io.github.edocap2710.fiveeapp.core.model.dice
 
 import io.github.edocap2710.fiveeapp.core.model.body.Inline
 
-/** Contract §4.5 `mode` values that change how a roll is read. */
-private const val MODE_D20 = "d20"
-private const val MODE_CHANCE = "chance"
-private const val MODE_RECHARGE = "recharge"
+/** How a dice span's roll is read (contract §4.5 `mode`). */
+enum class DiceMode {
+    /** A plain sum (the default; the key is omitted). */
+    Sum,
+
+    /** A d20 test: the natural roll matters and advantage applies. */
+    D20,
+
+    /** Success when the roll is at or below the target (`chance`). */
+    Chance,
+
+    /** Success when the roll is at or above the target (`recharge`). */
+    Recharge,
+    ;
+
+    companion object {
+        /** Maps a span's `mode`; absent or unknown values read as [Sum]. */
+        fun fromId(id: String?): DiceMode =
+            when (id) {
+                "d20" -> D20
+                "chance" -> Chance
+                "recharge" -> Recharge
+                else -> Sum
+            }
+    }
+}
 
 /**
  * A roll of a dice span (contract §4.2, §4.7) together with the choices the user can make before
@@ -25,6 +47,8 @@ data class DiceRollRequest(
     /** The span's expression followed by its alternatives; entries that do not parse are left out. */
     val variants: List<DiceExpression> =
         (listOfNotNull(span.expression) + span.alternatives).mapNotNull { DiceExpression.parseOrNull(it) }
+
+    val mode: DiceMode get() = DiceMode.fromId(span.mode)
 
     /** False when the span is shown but not rollable (no parsable expression). */
     val isRollable: Boolean get() = variants.isNotEmpty()
@@ -47,7 +71,7 @@ data class DiceRollRequest(
         }
 
     /** True for a d20 roll that advantage or disadvantage can be applied to. */
-    val canAdvantage: Boolean get() = span.mode == MODE_D20 && baseExpression?.supportsAdvantage == true
+    val canAdvantage: Boolean get() = mode == DiceMode.D20 && baseExpression?.supportsAdvantage == true
 
     /** The expression that [roll] rolls, with [advantage] applied; `null` when not [isRollable]. */
     val expression: DiceExpression?
@@ -60,7 +84,7 @@ data class DiceRollRequest(
         return DiceOutcome(
             request = this,
             result = result,
-            natural = if (span.mode == MODE_D20) naturalRoll(result) else null,
+            natural = if (mode == DiceMode.D20) naturalRoll(result) else null,
             success = successOf(result),
         )
     }
@@ -75,10 +99,10 @@ data class DiceRollRequest(
 
     private fun successOf(result: RollResult): Boolean? {
         val target = span.target ?: return null
-        return when (span.mode) {
-            MODE_CHANCE -> result.sum <= target
-            MODE_RECHARGE -> result.sum >= target
-            else -> null
+        return when (mode) {
+            DiceMode.Chance -> result.sum <= target
+            DiceMode.Recharge -> result.sum >= target
+            DiceMode.Sum, DiceMode.D20 -> null
         }
     }
 }
