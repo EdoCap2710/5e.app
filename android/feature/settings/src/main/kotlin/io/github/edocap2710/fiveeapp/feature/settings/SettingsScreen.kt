@@ -28,12 +28,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.edocap2710.fiveeapp.core.data.prefs.AppearancePreferences
+import io.github.edocap2710.fiveeapp.core.data.prefs.ThemeMode
 import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateState
 import io.github.edocap2710.fiveeapp.core.data.update.InstalledData
 import io.github.edocap2710.fiveeapp.core.data.update.UpdateOutcome
 import io.github.edocap2710.fiveeapp.core.data.update.UpdateProgress
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
+import io.github.edocap2710.fiveeapp.core.ui.theme.isDynamicColorAvailable
 import org.koin.compose.viewmodel.koinViewModel
 import java.time.Instant
 
@@ -44,12 +47,20 @@ internal fun SettingsRoute(
     onRestartApp: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = koinViewModel(),
+    appearanceViewModel: AppearanceViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val appearance by appearanceViewModel.uiState.collectAsStateWithLifecycle()
     SettingsScreen(
         state = state,
         onEditionSelected = viewModel::onEditionSelected,
         onOpenBooks = onOpenBooks,
+        appearance = appearance,
+        appearanceActions =
+            AppearanceActions(
+                onThemeModeSelected = appearanceViewModel::onThemeModeSelected,
+                onUseDeviceColorsChanged = appearanceViewModel::onUseDeviceColorsChanged,
+            ),
         dataActions =
             DataUpdateActions(
                 onCheckNow = viewModel::onCheckNow,
@@ -67,6 +78,8 @@ internal fun SettingsScreen(
     onEditionSelected: (Edition) -> Unit,
     modifier: Modifier = Modifier,
     onOpenBooks: () -> Unit = {},
+    appearance: AppearancePreferences = AppearancePreferences(),
+    appearanceActions: AppearanceActions = AppearanceActions(),
     dataActions: DataUpdateActions = DataUpdateActions(),
 ) {
     Column(
@@ -101,6 +114,12 @@ internal fun SettingsScreen(
             }
         }
         BooksItem(state = state, onClick = onOpenBooks)
+        AppearanceSection(
+            appearance = appearance,
+            deviceColorsAvailable = isDynamicColorAvailable,
+            onThemeModeSelected = appearanceActions.onThemeModeSelected,
+            onUseDeviceColorsChanged = appearanceActions.onUseDeviceColorsChanged,
+        )
         DataUpdateSection(
             data = state.data,
             status = state.dataStatus,
@@ -111,6 +130,12 @@ internal fun SettingsScreen(
         )
     }
 }
+
+/** Events of the appearance section, bundled to keep [SettingsScreen]'s signature short. */
+internal data class AppearanceActions(
+    val onThemeModeSelected: (ThemeMode) -> Unit = {},
+    val onUseDeviceColorsChanged: (Boolean) -> Unit = {},
+)
 
 /** Events of the data section, bundled to keep [SettingsScreen]'s signature short. */
 internal data class DataUpdateActions(

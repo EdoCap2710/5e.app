@@ -137,17 +137,19 @@ private fun DataUpdateStatus.text(): String? =
         DataUpdateStatus.None -> null
     }
 
+/** A settings row with a title, a summary and a switch; the whole row toggles it. */
 @Composable
-private fun SwitchRow(
+internal fun SwitchRow(
     title: String,
     summary: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
     ListItem(
         modifier =
-            Modifier.toggleable(
+            modifier.toggleable(
                 value = checked,
                 enabled = enabled,
                 role = Role.Switch,

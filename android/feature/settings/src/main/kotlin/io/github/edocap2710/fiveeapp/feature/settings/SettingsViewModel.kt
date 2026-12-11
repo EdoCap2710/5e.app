@@ -27,11 +27,7 @@ data class SettingsUiState(
     val dataStatus: DataUpdateStatus get() = data.status()
 }
 
-/**
- * State holder of the settings screen.
- *
- * TODO: theme.
- */
+/** State holder of the settings screen; the appearance section has its own [AppearanceViewModel]. */
 class SettingsViewModel(
     private val preferences: UserPreferencesRepository,
     repository: EntryRepository,

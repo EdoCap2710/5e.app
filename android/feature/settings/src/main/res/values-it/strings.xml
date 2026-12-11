@@ -20,6 +20,14 @@
     <string name="settings_books_type_other">Altro</string>
     <string name="settings_books_details">%1$s · %2$s</string>
     <string name="settings_books_no_content">Questa build dell\'app non include il database delle regole.</string>
+    <string name="settings_appearance">Aspetto</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_system">Sistema</string>
+    <string name="settings_theme_light">Chiaro</string>
+    <string name="settings_theme_dark">Scuro</string>
+    <string name="settings_device_colors">Usa i colori del dispositivo</string>
+    <string name="settings_device_colors_summary">Segui i colori dello sfondo invece della palette dell\'app</string>
+    <string name="settings_device_colors_unavailable">Richiede Android 12 o versioni successive</string>
     <string name="settings_data">Dati delle regole</string>
     <string name="settings_data_version">Versione dei dati</string>
     <string name="settings_data_upstream">Versione di 5etools</string>

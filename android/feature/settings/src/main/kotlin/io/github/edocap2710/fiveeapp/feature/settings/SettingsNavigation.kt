@@ -35,4 +35,5 @@ val settingsModule =
     module {
         viewModelOf(::SettingsViewModel)
         viewModelOf(::BooksViewModel)
+        viewModelOf(::AppearanceViewModel)
     }
