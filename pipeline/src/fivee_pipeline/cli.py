@@ -23,7 +23,13 @@ from fivee_pipeline.gates import (
 )
 from fivee_pipeline.jsonutil import as_obj, get_int, get_str
 from fivee_pipeline.model import BuildError
-from fivee_pipeline.release import DB_ASSET, MANIFEST_ASSET, release_prefix, release_tag
+from fivee_pipeline.release import (
+    DB_ASSET,
+    MANIFEST_ASSET,
+    release_prefix,
+    release_tag,
+    schema_prefix,
+)
 from fivee_pipeline.schema import SCHEMA_VERSION
 
 DEFAULT_DB = Path("android/core/data/src/main/assets/databases/5e.sqlite")
@@ -80,6 +86,13 @@ def cmd_build(args: argparse.Namespace) -> int:
 
 def _path_arg(value: object, relative: Path) -> Path:
     return value if isinstance(value, Path) else _default_path(relative)
+
+
+def cmd_release_prefix(args: argparse.Namespace) -> str:
+    """The tag prefix of the current schema, narrowed to one upstream version when given."""
+    if isinstance(args.upstream_tag, str):
+        return release_prefix(SCHEMA_VERSION, args.upstream_tag)
+    return schema_prefix(SCHEMA_VERSION)
 
 
 def cmd_release_tag(args: argparse.Namespace) -> int:
@@ -143,9 +156,10 @@ def main(argv: list[str] | None = None) -> int:
         f"(default: <repo>/{DEFAULT_REPORT_DIR})",
     )
     prefix = commands.add_parser(
-        "release-prefix", help="print the release tag prefix of an upstream version"
+        "release-prefix",
+        help="print the release tag prefix (narrowed by --upstream-tag)",
     )
-    prefix.add_argument("--upstream-tag", required=True, help="upstream release tag")
+    prefix.add_argument("--upstream-tag", help="upstream release tag (default: any version)")
     tag = commands.add_parser("release-tag", help="print the release tag of the last build")
     tag.add_argument("--build-dir", type=Path, help=build_dir_help)
     verify = commands.add_parser("verify", help="run the publish gates on the last build")
@@ -163,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
             print(upstream.latest_tag())
             return 0
         case "release-prefix":
-            print(release_prefix(SCHEMA_VERSION, args.upstream_tag))
+            print(cmd_release_prefix(args))
             return 0
         case "release-tag":
             return cmd_release_tag(args)

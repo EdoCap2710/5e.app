@@ -249,3 +249,10 @@ def test_release_tag_command_rejects_an_incomplete_manifest(
 def test_release_prefix_command_prints_the_current_schema(capsys: pytest.CaptureFixture[str]):
     assert main(["release-prefix", "--upstream-tag", "v2.42.0"]) == 0
     assert capsys.readouterr().out == f"data-s{SCHEMA_VERSION}-v2.42.0-\n"
+
+
+def test_release_prefix_command_without_a_tag_prints_the_schema_prefix(
+    capsys: pytest.CaptureFixture[str],
+):
+    assert main(["release-prefix"]) == 0
+    assert capsys.readouterr().out == f"data-s{SCHEMA_VERSION}-\n"

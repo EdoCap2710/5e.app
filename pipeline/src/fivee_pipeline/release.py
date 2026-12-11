@@ -29,6 +29,11 @@ class FileDigest:
     sha256: str
 
 
+def schema_prefix(schema_version: int) -> str:
+    """`data-s<schema>-`: the tag prefix of every release the app of that schema accepts."""
+    return f"{RELEASE_TAG_PREFIX}{schema_version}-"
+
+
 def release_prefix(schema_version: int, upstream_tag: str) -> str:
     """The tag prefix shared by every release of one schema and upstream version.
 
@@ -37,7 +42,7 @@ def release_prefix(schema_version: int, upstream_tag: str) -> str:
     if not _SAFE_TAG.fullmatch(upstream_tag):
         msg = f"upstream tag {upstream_tag!r} is not usable in a release tag"
         raise ValueError(msg)
-    return f"{RELEASE_TAG_PREFIX}{schema_version}-{upstream_tag}-"
+    return f"{schema_prefix(schema_version)}{upstream_tag}-"
 
 
 def release_tag(schema_version: int, upstream_tag: str, build_id: int) -> str:
