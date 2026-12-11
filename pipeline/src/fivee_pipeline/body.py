@@ -183,11 +183,24 @@ class Field:
 
 
 @dataclass(frozen=True, slots=True)
+class Ability:
+    """One monster ability score (§5.2): a number with its modifier, or special text."""
+
+    key: str
+    score: int | None = None
+    mod: int | None = None
+    save: str | None = None
+    special: Inl | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class Header:
     """Card header (§5)."""
 
     subtitle: Inl | None = None
     fields: tuple[Field, ...] = ()
+    abilities: tuple[Ability, ...] = ()
+    """Monster ability scores in `str`…`cha` order; empty for other kinds."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -290,6 +303,7 @@ def map_header_inl(header: Header, fn: InlMap) -> Header:
     return Header(
         subtitle=_map_opt(header.subtitle, fn),
         fields=tuple(Field(f.k, fn(f.v)) for f in header.fields),
+        abilities=tuple(replace(a, special=_map_opt(a.special, fn)) for a in header.abilities),
     )
 
 
@@ -493,4 +507,15 @@ def header_json(header: Header) -> dict[str, Json]:
         out["subtitle"] = inl_json(header.subtitle)
     if header.fields:
         out["fields"] = [{"k": f.k, "v": inl_json(f.v)} for f in header.fields]
+    if header.abilities:
+        out["abilities"] = {a.key: _ability_json(a) for a in header.abilities}
+    return out
+
+
+def _ability_json(ability: Ability) -> Json:
+    if ability.special is not None:
+        return {"special": inl_json(ability.special)}
+    out: dict[str, Json] = {"score": ability.score, "mod": ability.mod}
+    if ability.save is not None:
+        out["save"] = ability.save
     return out
