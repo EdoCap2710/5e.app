@@ -1,0 +1,809 @@
+{
+	"background": [
+		{
+			"name": "Acolyte",
+			"source": "PHB",
+			"page": 127,
+			"srd": true,
+			"basicRules": true,
+			"reprintedAs": [
+				"Acolyte|XPHB"
+			],
+			"skillProficiencies": [
+				{
+					"insight": true,
+					"religion": true
+				}
+			],
+			"languageProficiencies": [
+				{
+					"anyStandard": 2
+				}
+			],
+			"startingEquipment": [
+				{
+					"_": [
+						{
+							"item": "holy symbol|phb",
+							"displayName": "holy symbol (a gift to you when you entered the priesthood)"
+						},
+						{
+							"special": "sticks of incense",
+							"quantity": 5
+						},
+						{
+							"special": "vestments"
+						},
+						"common clothes|phb",
+						{
+							"item": "pouch|phb",
+							"containsValue": 1500
+						}
+					]
+				},
+				{
+					"a": [
+						{
+							"item": "book|phb",
+							"displayName": "prayer book"
+						}
+					],
+					"b": [
+						{
+							"special": "prayer wheel"
+						}
+					]
+				}
+			],
+			"entries": [
+				{
+					"type": "list",
+					"style": "list-hang-notitle",
+					"items": [
+						{
+							"type": "item",
+							"name": "Skill Proficiencies:",
+							"entry": "{@skill Insight}, {@skill Religion}"
+						},
+						{
+							"type": "item",
+							"name": "Languages:",
+							"entry": "Two of your choice"
+						},
+						{
+							"type": "item",
+							"name": "Equipment:",
+							"entry": "A {@item holy symbol|phb} (a gift to you when you entered the priesthood), a prayer {@item book|phb} or prayer wheel, 5 sticks of incense, vestments, a set of {@item common clothes|phb}, and a belt {@item pouch|phb} containing 15 gp"
+						}
+					]
+				},
+				{
+					"type": "entries",
+					"name": "Feature: Shelter of the Faithful",
+					"entries": [
+						"As an acolyte, you command the respect of those who share your faith, and you can perform the religious ceremonies of your deity. You and your adventuring companions can expect to receive free healing and care at a temple, shrine, or other established presence of your faith, though you must provide any material components needed for spells. Those who share your religion will support you (but only you) at a modest lifestyle.",
+						"You might also have ties to a specific temple dedicated to your chosen deity or pantheon, and you have a residence there. This could be the temple where you used to serve, if you remain on good terms with it, or a temple where you have found a new home. While near your temple, you can call upon the priests for assistance, provided the assistance you ask for is not hazardous and you remain in good standing with your temple."
+					],
+					"data": {
+						"isFeature": true
+					}
+				},
+				{
+					"type": "entries",
+					"name": "Suggested Characteristics",
+					"entries": [
+						"Acolytes are shaped by their experience in temples or other religious communities. Their study of the history and tenets of their faith and their relationships to temples, shrines, or hierarchies affect their mannerisms and ideals. Their flaws might be some hidden hypocrisy or heretical idea, or an ideal or bond taken to an extreme.",
+						{
+							"type": "table",
+							"colLabels": [
+								"d8",
+								"Personality Trait"
+							],
+							"colStyles": [
+								"col-1 text-center",
+								"col-11"
+							],
+							"rows": [
+								[
+									"1",
+									"I idolize a particular hero of my faith, and constantly refer to that person's deeds and example."
+								],
+								[
+									"2",
+									"I can find common ground between the fiercest enemies, empathizing with them and always working toward peace."
+								],
+								[
+									"3",
+									"I see omens in every event and action. The gods try to speak to us, we just need to listen."
+								],
+								[
+									"4",
+									"Nothing can shake my optimistic attitude."
+								],
+								[
+									"5",
+									"I quote (or misquote) sacred texts and proverbs in almost every situation."
+								],
+								[
+									"6",
+									"I am tolerant (or intolerant) of other faiths and respect (or condemn) the worship of other gods."
+								],
+								[
+									"7",
+									"I've enjoyed fine food, drink, and high society among my temple's elite. Rough living grates on me."
+								],
+								[
+									"8",
+									"I've spent so long in the temple that I have little practical experience dealing with people in the outside world."
+								]
+							]
+						},
+						{
+							"type": "table",
+							"colLabels": [
+								"d6",
+								"Ideal"
+							],
+							"colStyles": [
+								"col-1 text-center",
+								"col-11"
+							],
+							"rows": [
+								[
+									"1",
+									"Tradition. The ancient traditions of worship and sacrifice must be preserved and upheld. (Lawful)"
+								],
+								[
+									"2",
+									"Charity. I always try to help those in need, no matter what the personal cost. (Good)"
+								],
+								[
+									"3",
+									"Change. We must help bring about the changes the gods are constantly working in the world. (Chaotic)"
+								],
+								[
+									"4",
+									"Power. I hope to one day rise to the top of my faith's religious hierarchy. (Lawful)"
+								],
+								[
+									"5",
+									"Faith. I trust that my deity will guide my actions. I have faith that if I work hard, things will go well. (Lawful)"
+								],
+								[
+									"6",
+									"Aspiration. I seek to prove myself worthy of my god's favor by matching my actions against his or her teachings. (Any)"
+								]
+							]
+						},
+						{
+							"type": "table",
+							"colLabels": [
+								"d6",
+								"Bond"
+							],
+							"colStyles": [
+								"col-1 text-center",
+								"col-11"
+							],
+							"rows": [
+								[
+									"1",
+									"I would die to recover an ancient relic of my faith that was lost long ago."
+								],
+								[
+									"2",
+									"I will someday get revenge on the corrupt temple hierarchy who branded me a heretic."
+								],
+								[
+									"3",
+									"I owe my life to the priest who took me in when my parents died."
+								],
+								[
+									"4",
+									"Everything I do is for the common people."
+								],
+								[
+									"5",
+									"I will do anything to protect the temple where I served."
+								],
+								[
+									"6",
+									"I seek to preserve a sacred text that my enemies consider heretical and seek to destroy."
+								]
+							]
+						},
+						{
+							"type": "table",
+							"colLabels": [
+								"d6",
+								"Flaw"
+							],
+							"colStyles": [
+								"col-1 text-center",
+								"col-11"
+							],
+							"rows": [
+								[
+									"1",
+									"I judge others harshly, and myself even more severely."
+								],
+								[
+									"2",
+									"I put too much trust in those who wield power within my temple's hierarchy."
+								],
+								[
+									"3",
+									"My piety sometimes leads me to blindly trust those that profess faith in my god."
+								],
+								[
+									"4",
+									"I am inflexible in my thinking."
+								],
+								[
+									"5",
+									"I am suspicious of strangers and expect the worst of them."
+								],
+								[
+									"6",
+									"Once I pick a goal, I become obsessed with it to the detriment of everything else in my life."
+								]
+							]
+						}
+					]
+				}
+			],
+			"hasFluff": true
+		},
+		{
+			"name": "Acolyte",
+			"source": "XPHB",
+			"page": 178,
+			"srd52": true,
+			"basicRules2024": true,
+			"edition": "one",
+			"ability": [
+				{
+					"choose": {
+						"weighted": {
+							"from": [
+								"int",
+								"wis",
+								"cha"
+							],
+							"weights": [
+								2,
+								1
+							]
+						}
+					}
+				},
+				{
+					"choose": {
+						"weighted": {
+							"from": [
+								"int",
+								"wis",
+								"cha"
+							],
+							"weights": [
+								1,
+								1,
+								1
+							]
+						}
+					}
+				}
+			],
+			"feats": [
+				{
+					"magic initiate; cleric|xphb": true
+				}
+			],
+			"skillProficiencies": [
+				{
+					"insight": true,
+					"religion": true
+				}
+			],
+			"toolProficiencies": [
+				{
+					"calligrapher's supplies": true
+				}
+			],
+			"startingEquipment": [
+				{
+					"A": [
+						{
+							"item": "book|xphb",
+							"displayName": "Book (Prayers)"
+						},
+						{
+							"item": "calligrapher's supplies|xphb"
+						},
+						{
+							"item": "holy symbol|xphb"
+						},
+						{
+							"item": "parchment|xphb",
+							"quantity": 10
+						},
+						{
+							"item": "robe|xphb"
+						},
+						{
+							"value": 800
+						}
+					],
+					"B": [
+						{
+							"value": 5000
+						}
+					]
+				}
+			],
+			"entries": [
+				{
+					"type": "list",
+					"style": "list-hang-notitle",
+					"items": [
+						{
+							"type": "item",
+							"name": "Ability Scores:",
+							"entry": "Intelligence, Wisdom, Charisma"
+						},
+						{
+							"type": "item",
+							"name": "Feat:",
+							"entry": "{@feat Magic Initiate|XPHB} (Cleric)"
+						},
+						{
+							"type": "item",
+							"name": "Skill Proficiencies:",
+							"entry": "{@skill Insight|XPHB}, {@skill Religion|XPHB}"
+						},
+						{
+							"type": "item",
+							"name": "Tool Proficiency:",
+							"entry": "{@item Calligrapher's Supplies|XPHB}"
+						},
+						{
+							"type": "item",
+							"name": "Equipment:",
+							"entry": "Choose A or B: (A) {@item Calligrapher's Supplies|XPHB}, {@item Book|XPHB|Book (prayers)}, {@item Holy Symbol|XPHB}, {@item Parchment|XPHB} (10 sheets), {@item Robe|xphb}, 8 GP; or (B) 50 GP"
+						}
+					]
+				}
+			],
+			"hasFluff": true,
+			"hasFluffImages": true
+		},
+		{
+			"name": "Sailor",
+			"source": "PHB",
+			"page": 139,
+			"reprintedAs": [
+				"Sailor|XPHB"
+			],
+			"skillProficiencies": [
+				{
+					"athletics": true,
+					"perception": true
+				}
+			],
+			"toolProficiencies": [
+				{
+					"navigator's tools": true,
+					"vehicles (water)": true
+				}
+			],
+			"startingEquipment": [
+				{
+					"_": [
+						{
+							"item": "club|phb",
+							"displayName": "belaying pin"
+						},
+						"silk rope (50 feet)|phb",
+						{
+							"item": "trinket|phb",
+							"displayName": "lucky charm"
+						},
+						"common clothes|phb",
+						{
+							"item": "pouch|phb",
+							"containsValue": 1000
+						}
+					]
+				}
+			],
+			"entries": [
+				{
+					"type": "list",
+					"style": "list-hang-notitle",
+					"items": [
+						{
+							"type": "item",
+							"name": "Skill Proficiencies:",
+							"entry": "{@skill Athletics}, {@skill Perception}"
+						},
+						{
+							"type": "item",
+							"name": "Tool Proficiencies:",
+							"entry": "{@item Navigator's tools|phb}, {@filter vehicles (water)|items|source=phb;dmg|miscellaneous=mundane|type=vehicle (water)}"
+						},
+						{
+							"type": "item",
+							"name": "Equipment:",
+							"entry": "A belaying pin ({@item club|phb}), {@item silk rope (50 feet)|phb}, a lucky charm such as a rabbit foot or a small stone with a hole in the center (or you may roll for a random {@item trinket|phb} on the Trinkets table in chapter 5), a set of {@item common clothes|phb}, and a belt {@item pouch|phb} containing 10 gp"
+						}
+					]
+				},
+				{
+					"type": "entries",
+					"name": "Feature: Ship's Passage",
+					"entries": [
+						"When you need to, you can secure free passage on a sailing ship for yourself and your adventuring companions. You might sail on the ship you served on, or another ship you have good relations with (perhaps one captained by a former crewmate). Because you're calling in a favor, you can't be certain of a schedule or route that will meet your every need. Your Dungeon Master will determine how long it takes to get where you need to go. In return for your free passage, you and your companions are expected to assist the crew during the voyage."
+					],
+					"data": {
+						"isFeature": true
+					}
+				},
+				{
+					"type": "entries",
+					"name": "Suggested Characteristics",
+					"entries": [
+						"Sailors can be a rough lot, but the responsibilities of life on a ship make them generally reliable as well. Life aboard a ship shapes their outlook and forms their most important attachments.",
+						{
+							"type": "table",
+							"colLabels": [
+								"d8",
+								"Personality Trait"
+							],
+							"colStyles": [
+								"col-1 text-center",
+								"col-11"
+							],
+							"rows": [
+								[
+									"1",
+									"My friends know they can rely on me, no matter what."
+								],
+								[
+									"2",
+									"I work hard so that I can play hard when the work is done."
+								],
+								[
+									"3",
+									"I enjoy sailing into new ports and making new friends over a flagon of ale."
+								],
+								[
+									"4",
+									"I stretch the truth for the sake of a good story."
+								],
+								[
+									"5",
+									"To me, a tavern brawl is a nice way to get to know a new city."
+								],
+								[
+									"6",
+									"I never pass up a friendly wager."
+								],
+								[
+									"7",
+									"My language is as foul as an otyugh nest."
+								],
+								[
+									"8",
+									"I like a job well done, especially if I can convince someone else to do it."
+								]
+							]
+						},
+						{
+							"type": "table",
+							"colLabels": [
+								"d6",
+								"Ideal"
+							],
+							"colStyles": [
+								"col-1 text-center",
+								"col-11"
+							],
+							"rows": [
+								[
+									"1",
+									"Respect. The thing that keeps a ship together is mutual respect between captain and crew. (Good)"
+								],
+								[
+									"2",
+									"Fairness. We all do the work, so we all share in the rewards. (Lawful)"
+								],
+								[
+									"3",
+									"Freedom. The sea is freedom—the freedom to go anywhere and do anything. (Chaotic)"
+								],
+								[
+									"4",
+									"Mastery. I'm a predator, and the other ships on the sea are my prey. (Evil)"
+								],
+								[
+									"5",
+									"People. I'm committed to my crewmates, not to ideals. (Neutral)"
+								],
+								[
+									"6",
+									"Aspiration. Someday, I'll own my own ship and chart my own destiny. (Any)"
+								]
+							]
+						},
+						{
+							"type": "table",
+							"colLabels": [
+								"d6",
+								"Bond"
+							],
+							"colStyles": [
+								"col-1 text-center",
+								"col-11"
+							],
+							"rows": [
+								[
+									"1",
+									"I'm loyal to my captain first, everything else second."
+								],
+								[
+									"2",
+									"The ship is most important—crewmates and captains come and go."
+								],
+								[
+									"3",
+									"I'll always remember my first ship."
+								],
+								[
+									"4",
+									"In a harbor town, I have a paramour whose eyes nearly stole me from the sea."
+								],
+								[
+									"5",
+									"I was cheated out of my fair share of the profits, and I want to get my due."
+								],
+								[
+									"6",
+									"Ruthless pirates murdered my captain and crewmates, plundered our ship, and left me to die. Vengeance will be mine."
+								]
+							]
+						},
+						{
+							"type": "table",
+							"colLabels": [
+								"d6",
+								"Flaw"
+							],
+							"colStyles": [
+								"col-1 text-center",
+								"col-11"
+							],
+							"rows": [
+								[
+									"1",
+									"I follow orders, even if I think they're wrong."
+								],
+								[
+									"2",
+									"I'll say anything to avoid having to do extra work."
+								],
+								[
+									"3",
+									"Once someone questions my courage, I never back down no matter how dangerous the situation."
+								],
+								[
+									"4",
+									"Once I start drinking, it's hard for me to stop."
+								],
+								[
+									"5",
+									"I can't help but pocket loose coins and other trinkets I come across."
+								],
+								[
+									"6",
+									"My pride will probably lead to my destruction."
+								]
+							]
+						}
+					]
+				}
+			],
+			"hasFluff": true
+		},
+		{
+			"name": "Variant Sailor (Pirate)",
+			"source": "PHB",
+			"page": 139,
+			"_copy": {
+				"name": "Sailor",
+				"source": "PHB",
+				"_mod": {
+					"entries": {
+						"mode": "replaceArr",
+						"replace": "Feature: Ship's Passage",
+						"items": {
+							"name": "Feature: Bad Reputation",
+							"type": "entries",
+							"entries": [
+								"No matter where you go, people are afraid of you due to your reputation. When you are in a civilized settlement, you can get away with minor criminal offenses, such as refusing to pay for food at a tavern or breaking down doors at a local shop, since most people will not report your activity to the authorities."
+							],
+							"data": {
+								"isFeature": true
+							}
+						}
+					}
+				}
+			},
+			"hasFluff": true
+		},
+		{
+			"name": "Revelry Pirate (Sailor)",
+			"source": "EGW",
+			"page": 203,
+			"_copy": {
+				"name": "Sailor",
+				"source": "PHB"
+			},
+			"hasFluff": true
+		},
+		{
+			"name": "Gate Warden",
+			"source": "SatO",
+			"page": 7,
+			"prerequisite": [
+				{
+					"campaign": [
+						"Planescape"
+					]
+				}
+			],
+			"feats": [
+				{
+					"scion of the outer planes|sato": true
+				}
+			],
+			"skillProficiencies": [
+				{
+					"persuasion": true,
+					"survival": true
+				}
+			],
+			"languageProficiencies": [
+				{
+					"anyStandard": 2
+				}
+			],
+			"startingEquipment": [
+				{
+					"_": [
+						{
+							"special": "ring of keys to unknown locks"
+						},
+						{
+							"item": "book|phb",
+							"displayName": "blank book"
+						},
+						{
+							"special": "bottle of black ink"
+						},
+						"traveler's clothes|phb",
+						{
+							"item": "pouch|phb",
+							"containsValue": 1000
+						}
+					]
+				},
+				{
+					"a": [
+						"ink pen|phb"
+					],
+					"b": [
+						{
+							"special": "quill"
+						}
+					]
+				}
+			],
+			"fromFeature": {
+				"feats": true
+			},
+			"entries": [
+				{
+					"type": "list",
+					"style": "list-hang-notitle",
+					"items": [
+						{
+							"type": "item",
+							"name": "Skill Proficiencies:",
+							"entry": "{@skill Persuasion}, {@skill Survival}"
+						},
+						{
+							"type": "item",
+							"name": "Languages:",
+							"entry": "Two of your choice (Abyssal, Celestial, or Infernal recommended)"
+						},
+						{
+							"type": "item",
+							"name": "Equipment:",
+							"entry": "A ring of keys to unknown locks, a blank {@item book|PHB}, an {@item ink pen|PHB} or quill, a bottle of black ink, a set of {@item traveler's clothes|PHB}, and a {@item pouch|PHB} containing 10 gp"
+						}
+					]
+				},
+				{
+					"type": "entries",
+					"name": "Feature: Planar Infusion",
+					"entries": [
+						"Living in a gate-town or a similar location steeped you in planar energy. You gain the {@feat Scion of the Outer Planes|SatO} feat. In addition, you know where to find free, modest lodging and food in the community you grew up in."
+					],
+					"data": {
+						"isFeature": true
+					}
+				},
+				{
+					"type": "entries",
+					"name": "Suggested Characteristics",
+					"entries": [
+						"The influence of an Outer Plane shapes your perspective. The Gate Warden Personality Traits table suggests traits you might adopt for your character.",
+						{
+							"type": "table",
+							"colLabels": [
+								"d6",
+								"Personality Trait"
+							],
+							"colStyles": [
+								"col-2 text-center",
+								"col-10"
+							],
+							"rows": [
+								[
+									"1",
+									"Strange events and otherworldly creatures don't faze me."
+								],
+								[
+									"2",
+									"I think in terms of exchange: something for something, nothing for nothing."
+								],
+								[
+									"3",
+									"I speak with an unusual cadence."
+								],
+								[
+									"4",
+									"I pepper my speech with words or curses borrowed from planar languages."
+								],
+								[
+									"5",
+									"I've seen enough to know that you can't take anyone at face value, so I scrutinize everyone."
+								],
+								[
+									"6",
+									"I have a superstitious habit I picked up from my gate-town, such as touching iron when I'm nervous or arranging objects in a specific order."
+								]
+							]
+						}
+					]
+				},
+				{
+					"type": "entries",
+					"name": "Building a Gate Warden Character",
+					"entries": [
+						"Those who dwell for an extended time near a permanent portal to another plane absorb the essence radiating from the realm beyond. Those influenced by the same plane share similarities in behavior and even physical appearance.",
+						{
+							"type": "entries",
+							"name": "Gate Warden Trinkets",
+							"entries": [
+								"When you make your character, you can roll once on the {@item Gate Warden Trinket|SatO|Gate Warden Trinkets} table, instead of on the {@item Trinket|PHB|Trinkets} table in the Player's Handbook, for your starting trinket."
+							]
+						}
+					]
+				}
+			],
+			"hasFluff": true,
+			"hasFluffImages": true
+		}
+	]
+}

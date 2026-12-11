@@ -1,0 +1,46 @@
+{
+	"featFluff": [
+		{
+			"name": "Abjuration Adept",
+			"source": "AU",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "feats/AU/Abjuration Adept.webp"
+					},
+					"width": 850,
+					"height": 898,
+					"title": "Any hero can use magic to enhance their skills.",
+					"credit": "Hendry Iwanaga"
+				}
+			]
+		},
+		{
+			"name": "Adept of the Black Robes",
+			"source": "DSotDQ",
+			"_copy": {
+				"name": "Initiate of High Sorcery",
+				"source": "DSotDQ"
+			}
+		},
+		{
+			"name": "Initiate of High Sorcery",
+			"source": "DSotDQ",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "feats/DSotDQ/Mage of High Sorcery.webp"
+					},
+					"width": 1700,
+					"height": 1223,
+					"title": "Mages of High Sorcery of the Orders of the Black, Red, and White Robes",
+					"credit": "Linda Lithén"
+				}
+			]
+		}
+	]
+}
