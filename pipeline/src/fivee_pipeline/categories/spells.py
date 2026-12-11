@@ -104,7 +104,8 @@ def level_school(record: JsonObj, style: Edition) -> str:
     return f"{level_school_text} ({extra.lower() if classic else extra})"
 
 
-def _time_to_full(time: JsonObj, style: Edition) -> str:
+def time_to_full(time: JsonObj, style: Edition) -> str:
+    """Port of `Parser.getTimeToFull` for one `{number, unit}` time."""
     number = get_int(time, "number") or 0
     unit = get_text(time, "unit")
     if not number:
@@ -127,7 +128,7 @@ def casting_time(record: JsonObj, style: Edition) -> str:
         times.append({"number": 1, "unit": "ritual"})
     parts: list[str] = []
     for time in times:
-        out = _time_to_full(time, style)
+        out = time_to_full(time, style)
         if condition := get_text(time, "condition"):
             out += f", {condition}"
         if note := get_text(time, "note"):
