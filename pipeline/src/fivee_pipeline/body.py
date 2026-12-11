@@ -302,7 +302,8 @@ def map_blocks_inl(blocks: Blocks, fn: InlMap) -> Blocks:
 
 def map_header_inl(header: Header, fn: InlMap) -> Header:
     """Apply `fn` to every inline sequence of a header."""
-    return Header(
+    return replace(
+        header,
         subtitle=_map_opt(header.subtitle, fn),
         fields=tuple(Field(f.k, fn(f.v)) for f in header.fields),
         abilities=tuple(replace(a, special=_map_opt(a.special, fn)) for a in header.abilities),
