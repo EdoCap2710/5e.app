@@ -48,11 +48,28 @@ def section(blocks: Blocks, title: str) -> Sec:
     raise KeyError(msg)
 
 
-def test_build_skips_copy_records_and_builds_every_kind(entries):
+def test_build_resolves_copy_records_and_builds_every_kind(entries):
     kinds = sorted({e.kind for e in entries.values()})
     assert kinds == ["class", "classfeature", "subclass", "subclassfeature"]
-    assert len(entries) == 1 + 1 + 16 + 6
-    assert not any("abjuration" in entry_id for entry_id in entries)
+    assert len(entries) == 1 + 3 + 16 + 8
+    assert all(e.findings == () for e in entries.values())
+
+
+def test_copied_subclass_keeps_its_own_identity_and_features(entries):
+    original = entries["subclass:abjuration|wizard|phb|phb"]
+    copy = entries["subclass:abjuration|wizard|xphb|phb"]
+    assert copy.parent_id == "class:wizard|xphb"
+    assert original.parent_id == "class:wizard|phb"
+    assert copy.page == original.page == 115
+    assert copy.reprinted_as == original.reprinted_as
+    feature = entries["subclassfeature:school of abjuration|wizard|xphb|abjuration|phb|3|phb"]
+    assert feature.parent_id == "subclass:abjuration|wizard|xphb|phb"
+    assert (
+        feature.body.blocks
+        == entries[
+            "subclassfeature:school of abjuration|wizard|phb|abjuration|phb|2|phb"
+        ].body.blocks
+    )
 
 
 def test_entry_ids_and_parents(entries):
@@ -135,10 +152,21 @@ def test_class_lists_its_subclasses(entries):
     listing = section(entries["class:wizard|xphb"].body.blocks, "Subclasses")
     (lst,) = listing.b
     assert isinstance(lst, ListBlock)
-    (item,) = lst.items
-    assert item.b == (
-        Para((PendingLink("subclass", "evoker|wizard|xphb|xphb", ("Evoker",), "subclass"),)),
-    )
+    assert [item.b for item in lst.items] == [
+        (Para((PendingLink("subclass", "evoker|wizard|xphb|xphb", ("Evoker",), "subclass"),)),),
+        (
+            Para(
+                (
+                    PendingLink(
+                        "subclass",
+                        "abjuration|wizard|xphb|phb",
+                        ("School of Abjuration",),
+                        "subclass",
+                    ),
+                )
+            ),
+        ),
+    ]
 
 
 def test_class_sidebar_sections(entries):
@@ -212,6 +240,39 @@ def test_embedder_stops_cycles(ctx):
     assert embedder.within(ref.id)(ref, 1) is None
 
 
+DEATH_KNIGHT_FILES = {
+    "data/class/class-deathknight.json": fixture("class-deathknight.json"),
+    "data/class/fluff-class-deathknight.json": fixture("fluff-class-deathknight.json"),
+}
+
+
+def test_copied_class_gets_copy_edits_page_and_fluff(ctx):
+    built = {e.id: e for e in classes.build(DEATH_KNIGHT_FILES, ctx)}
+    knight = built["class:death knight|wow"]
+    paladin = built["class:paladin|xphb"]
+    assert knight.edition == "2024"
+    assert knight.page == 11
+    assert knight.facets == paladin.facets
+    assert knight.body.fluff
+    assert knight.findings == ()
+    table = next(b for b in knight.body.blocks if isinstance(b, Table))
+    labels = [inl_text(c.label) for c in table.cols]
+    assert "Prepared Spells" in labels
+    level_one = table.rows[1][2].c
+    assert level_one is not None
+    assert inl_text(level_one) == "Death Coil, Spellcasting, Weapon Mastery"
+
+
+def test_prepared_spells_template_text_is_not_rendered(ctx):
+    files = {"data/class/class-deathknight.json": fixture("class-deathknight.json")}
+    built = {e.id: e for e in classes.build(files, ctx)}
+    old_paladin = built["class:paladin|phb"]
+    assert "preparedSpells" in record("class-deathknight.json", "class", "Paladin", "PHB")
+    dumped = repr((old_paladin.header, old_paladin.body))
+    assert "<$" not in dumped
+    assert "preparedSpells" not in dumped
+
+
 def test_database_links_class_to_features_and_subclass(built: BuildResult):
     with closing(sqlite3.connect(built.db_path)) as db:
         rows = db.execute(
@@ -224,7 +285,7 @@ def test_database_links_class_to_features_and_subclass(built: BuildResult):
     targets = {r[0] for r in rows}
     assert "classfeature:arcane recovery|wizard|xphb|1|xphb" in targets
     assert "subclass:evoker|wizard|xphb|xphb" in targets
-    assert children == (17,)
+    assert children == (18,)
 
 
 # --- wording ports --------------------------------------------------------------------------

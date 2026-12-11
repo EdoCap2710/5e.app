@@ -17,8 +17,8 @@ CORE_KINDS = {
     "optfeature": 4,
     "spell": 5,
     "status": 2,
-    "subclass": 1,
-    "subclassfeature": 6,
+    "subclass": 3,
+    "subclassfeature": 8,
 }
 """Entry counts of the kinds this test file's fixtures were chosen for."""
 CORE_SOURCES = {"DMG": "2014", "PHB": "2014", "XGE": "2014", "XPHB": "2024"}

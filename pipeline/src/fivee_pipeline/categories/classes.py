@@ -4,7 +4,7 @@ Kinds `class`, `subclass`, `classfeature`, `subclassfeature`; `ref*` entries emb
 referenced feature or optional feature (data-format §2.5).
 
 Records with `_copy` (WoW classes, subclasses re-attached to the 2024 classes, some subclass
-features) are skipped until the generic `_copy` resolver exists.
+features and fluff records) are resolved with the generic `_copy` resolver before building.
 """
 
 import math
@@ -40,6 +40,7 @@ from fivee_pipeline.category import (
     read_files,
     read_indexed,
 )
+from fivee_pipeline.copy_resolver import CopyResult, resolve_copies
 from fivee_pipeline.inline import ordinal_suffix
 from fivee_pipeline.jsonutil import (
     Json,
@@ -57,7 +58,7 @@ from fivee_pipeline.kinds import link_target, make_id
 from fivee_pipeline.normalize import NormalizeOptions, Normalizer
 from fivee_pipeline.records import EntryParts, FluffIndex, make_entry, records
 from fivee_pipeline.sources import entity_edition
-lazy from fivee_pipeline.model import Edition, Entry, FacetValue, Ref
+lazy from fivee_pipeline.model import Edition, Entry, FacetValue, Finding, Ref
 lazy from fivee_pipeline.sources import SourceCatalog
 
 KINDS = ("class", "subclass", "classfeature", "subclassfeature")
@@ -136,8 +137,15 @@ def _bold(value: str) -> Styled:
     return Styled("b", text(value))
 
 
-def _no_copy(items: Sequence[JsonObj]) -> list[JsonObj]:
-    return [r for r in items if "_copy" not in r]
+def _resolve(files: RawFiles, prop: str) -> CopyResult:
+    """Resolve the `_copy` of every `prop` record; an unresolvable copy fails the build."""
+    result = resolve_copies(records(files, prop), prop)
+    result.raise_on_fatal()
+    return result
+
+
+def _with_findings(entry: Entry, findings: Sequence[Finding]) -> Entry:
+    return replace(entry, findings=(*entry.findings, *findings)) if findings else entry
 
 
 # --- embedding ------------------------------------------------------------------------------
@@ -709,27 +717,37 @@ def load(reader: Reader) -> RawFiles:
 
 def build(files: RawFiles, ctx: BuildContext) -> list[Entry]:
     """Build every class, subclass, class feature and subclass feature entry."""
-    classes = _no_copy(records(files, "class"))
-    subclasses = _no_copy(records(files, "subclass"))
-    class_features = _no_copy(records(files, "classFeature"))
-    subclass_features = _no_copy(records(files, "subclassFeature"))
+    class_copies = _resolve(files, "class")
+    subclass_copies = _resolve(files, "subclass")
+    class_feature_copies = _resolve(files, "classFeature")
+    subclass_feature_copies = _resolve(files, "subclassFeature")
+    classes = class_copies.records
+    subclasses = subclass_copies.records
+    class_features = class_feature_copies.records
+    subclass_features = subclass_feature_copies.records
     targets = target_index(class_features, subclass_features, optfeatures.optfeature_records(files))
     embedder = Embedder(targets, ctx.sources)
-    class_fluff = FluffIndex.of(_no_copy(records(files, "classFluff")))
-    subclass_fluff = {subclass_fluff_key(f): f for f in _no_copy(records(files, "subclassFluff"))}
+    class_fluff = FluffIndex.of(_resolve(files, "classFluff").records)
+    subclass_fluff = {subclass_fluff_key(f): f for f in _resolve(files, "subclassFluff").records}
     by_key = {_class_key(get_text(c, "name"), get_text(c, "source")): c for c in classes}
     entries: list[Entry] = []
     for record in classes:
         data = ClassData(targets, subclasses_of(record, subclasses), embedder)
-        entries.append(build_class(record, ctx, data, class_fluff))
+        entry = build_class(record, ctx, data, class_fluff)
+        entries.append(_with_findings(entry, class_copies.findings_for(record)))
     base = ClassData(targets, (), embedder)
     for record in subclasses:
         parent = by_key.get(
             _class_key(get_text(record, "className"), get_text(record, "classSource"))
         )
-        entries.append(build_subclass(record, ctx, base, parent, subclass_fluff))
-    entries.extend(build_feature("classfeature", r, ctx, embedder) for r in class_features)
-    entries.extend(build_feature("subclassfeature", r, ctx, embedder) for r in subclass_features)
+        entry = build_subclass(record, ctx, base, parent, subclass_fluff)
+        entries.append(_with_findings(entry, subclass_copies.findings_for(record)))
+    for record in class_features:
+        entry = build_feature("classfeature", record, ctx, embedder)
+        entries.append(_with_findings(entry, class_feature_copies.findings_for(record)))
+    for record in subclass_features:
+        entry = build_feature("subclassfeature", record, ctx, embedder)
+        entries.append(_with_findings(entry, subclass_feature_copies.findings_for(record)))
     return entries
 
 
