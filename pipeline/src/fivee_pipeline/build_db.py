@@ -1,6 +1,5 @@
 """Writes the SQLite database, its build id file, `manifest.json` and the build report."""
 
-import hashlib
 import sqlite3
 from dataclasses import astuple
 lazy from collections.abc import Iterator
@@ -8,7 +7,8 @@ lazy from pathlib import Path
 
 from fivee_pipeline.assemble import BuildInfo, EntryRow, Tables, report_json
 from fivee_pipeline.jsoncolumns import compress, dictionary_text, train_dictionary
-from fivee_pipeline.jsonutil import Json, dumps_compact
+from fivee_pipeline.jsonutil import dumps_compact
+from fivee_pipeline.package import write_release_files
 from fivee_pipeline.schema import JSON_DICTIONARY_KEY, SCHEMA_VERSION, STATEMENTS
 
 type _StoredEntry = tuple[
@@ -83,41 +83,16 @@ def write_database(tables: Tables, path: Path) -> None:
     tmp.replace(path)
 
 
-def sha256_of(path: Path) -> str:
-    """Hex SHA-256 of a file."""
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def manifest_json(tables: Tables, info: BuildInfo, db_path: Path) -> Json:
-    """`manifest.json` for a local build (§8.1); the `file` part is added when publishing."""
-    counts: dict[str, Json] = dict(tables.counts.items())
-    return {
-        "schema_version": SCHEMA_VERSION,
-        "build_id": info.build_id,
-        "data_version": info.data_version,
-        "upstream_tag": info.upstream_tag,
-        "built_at": info.built_at_iso,
-        "db": {"size": db_path.stat().st_size, "sha256": sha256_of(db_path)},
-        "counts": counts,
-    }
-
-
 def write_outputs(tables: Tables, info: BuildInfo, db_path: Path, report_dir: Path) -> Path:
-    """Write the database and its build id file, then the manifest and report to `report_dir`.
+    """Write the database and its build id file, then the release files and report.
 
-    Only the database and `<db>.build_id` belong in the app assets; the manifest and the report
-    stay in the build directory (the release step publishes the manifest). Returns the report path.
+    Only the database and `<db>.build_id` belong in the app assets. `report_dir` receives the
+    release assets (`5e.sqlite.zst`, `manifest.json`)
+    and `build-report.json`. Returns the report path.
     """
     write_database(tables, db_path)
     (db_path.parent / f"{db_path.name}.build_id").write_text(f"{info.build_id}\n", encoding="utf-8")
-    report_dir.mkdir(parents=True, exist_ok=True)
-    (report_dir / "manifest.json").write_text(
-        dumps_compact(manifest_json(tables, info, db_path)) + "\n", encoding="utf-8"
-    )
+    write_release_files(db_path, report_dir, info, tables.counts)
     report_path = report_dir / "build-report.json"
     report_path.write_text(
         dumps_compact(report_json(tables, info.upstream_tag)) + "\n", encoding="utf-8"

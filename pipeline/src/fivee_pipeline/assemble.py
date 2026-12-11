@@ -7,7 +7,7 @@ from typing import Final
 lazy from collections.abc import Mapping, Sequence
 lazy from datetime import datetime
 
-from fivee_pipeline import UPSTREAM_REPO
+from fivee_pipeline import RELEASE_REPO, UPSTREAM_REPO
 from fivee_pipeline.body import body_json, header_json
 from fivee_pipeline.jsonutil import Json, dumps_compact, number_text
 from fivee_pipeline.links import build_link_index, resolve_entry
@@ -77,6 +77,8 @@ class BuildInfo:
     upstream_tag: str
     built_at: datetime
     pipeline_version: str
+    release_repo: str = RELEASE_REPO
+    """GitHub repository whose release will hold the assets (the manifest's download URL)."""
 
     @property
     def build_id(self) -> int:
