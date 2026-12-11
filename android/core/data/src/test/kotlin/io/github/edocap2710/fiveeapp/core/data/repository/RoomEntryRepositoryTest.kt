@@ -3,16 +3,19 @@ package io.github.edocap2710.fiveeapp.core.data.repository
 import io.github.edocap2710.fiveeapp.core.data.db.EntryDao
 import io.github.edocap2710.fiveeapp.core.data.db.EntryEntity
 import io.github.edocap2710.fiveeapp.core.data.db.EntrySummaryRow
+import io.github.edocap2710.fiveeapp.core.data.db.JsonColumnCodec
 import io.github.edocap2710.fiveeapp.core.data.db.KindCountRow
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.Kind
+import io.github.edocap2710.fiveeapp.core.model.body.plainText
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Base64
 
 class RoomEntryRepositoryTest {
     private val dao = FakeEntryDao()
@@ -97,10 +100,46 @@ class RoomEntryRepositoryTest {
         }
 
     @Test
+    fun getEntryDecodesTheCompressedJsonColumns() =
+        runTest {
+            val codec = JsonColumnCodec(DICTIONARY)
+            dao.dictionary = Base64.getEncoder().encodeToString(DICTIONARY)
+            dao.entity =
+                EntryEntity(
+                    pk = 1,
+                    id = "spell:fireball|xphb",
+                    kind = "spell",
+                    name = "Fireball",
+                    source = "XPHB",
+                    page = 241,
+                    edition = "2024",
+                    parentId = null,
+                    subtitle = "Level 3 Evocation",
+                    flags = 0,
+                    header = codec.encode("""{"subtitle":["Level 3 Evocation"]}"""),
+                    facets = codec.encode("""{"level":3}"""),
+                    body = codec.encode("""{"blocks":[{"t":"p","c":["A bright streak."]}]}"""),
+                )
+
+            val entry = repository.getEntry(EntryId("spell:fireball|xphb"))
+
+            assertEquals("Level 3 Evocation", entry?.header?.subtitle?.plainText())
+            assertEquals(3.0, entry?.facets?.number("level"))
+            assertEquals(1, entry?.body?.blocks?.size)
+            assertEquals(1, dao.dictionaryReads)
+            repository.getEntry(EntryId("spell:fireball|xphb"))
+            assertEquals("the dictionary is read once per database", 1, dao.dictionaryReads)
+        }
+
+    @Test
     fun withADatabaseContentIsAvailable() =
         runTest {
             assertTrue(repository.isContentAvailable())
         }
+
+    private companion object {
+        val DICTIONARY = """{"blocks":[{"t":"p","c":["""".toByteArray()
+    }
 
     private fun row(id: String) = EntrySummaryRow(id = id, kind = "spell", name = id, source = "XPHB", subtitle = null)
 
@@ -111,8 +150,16 @@ class RoomEntryRepositoryTest {
         var reprint: String? = null
         var counts: List<KindCountRow> = emptyList()
         val searchCalls = mutableListOf<String>()
+        var entity: EntryEntity? = null
+        var dictionary: String? = null
+        var dictionaryReads = 0
 
-        override suspend fun getById(id: String): EntryEntity? = null
+        override suspend fun getById(id: String): EntryEntity? = entity
+
+        override suspend fun jsonDictionary(): String? {
+            dictionaryReads++
+            return dictionary
+        }
 
         override suspend fun pkOf(id: String): Long = 7L
 

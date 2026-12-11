@@ -3,6 +3,7 @@ package io.github.edocap2710.fiveeapp.core.data.repository
 import io.github.edocap2710.fiveeapp.core.data.db.EntryDao
 import io.github.edocap2710.fiveeapp.core.data.db.EntryEntity
 import io.github.edocap2710.fiveeapp.core.data.db.EntrySummaryRow
+import io.github.edocap2710.fiveeapp.core.data.db.JsonColumnCodec
 import io.github.edocap2710.fiveeapp.core.data.search.FtsQuery
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.Entry
@@ -26,6 +27,10 @@ internal class RoomEntryRepository(
     private val parseDispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val dao: suspend () -> EntryDao?,
 ) : EntryRepository {
+    /** The codec of the database behind the DAO it was read from; a replaced database gets a new DAO. */
+    @Volatile
+    private var codec: Pair<EntryDao, JsonColumnCodec>? = null
+
     override suspend fun isContentAvailable(): Boolean = dao() != null
 
     override suspend fun search(
@@ -46,10 +51,18 @@ internal class RoomEntryRepository(
         return results.values.map { it.toSummary() }
     }
 
-    override suspend fun getEntry(id: EntryId): Entry? =
-        dao()?.getById(id.value)?.let {
-            withContext(parseDispatcher) { it.toEntry() }
-        }
+    override suspend fun getEntry(id: EntryId): Entry? {
+        val dao = dao() ?: return null
+        val entity = dao.getById(id.value) ?: return null
+        val codec = codecOf(dao)
+        return withContext(parseDispatcher) { entity.toEntry(codec) }
+    }
+
+    private suspend fun codecOf(dao: EntryDao): JsonColumnCodec {
+        codec?.let { (owner, codec) -> if (owner === dao) return codec }
+        val dictionary = checkNotNull(dao.jsonDictionary()) { "The content database has no meta.json_dictionary" }
+        return JsonColumnCodec.fromBase64(dictionary).also { codec = dao to it }
+    }
 
     override suspend fun resolveLink(
         id: EntryId,
@@ -105,7 +118,7 @@ internal fun EntrySummaryRow.toSummary(): EntrySummary =
         subtitle = subtitle,
     )
 
-internal fun EntryEntity.toEntry(): Entry =
+internal fun EntryEntity.toEntry(codec: JsonColumnCodec): Entry =
     Entry(
         id = EntryId(id),
         kind = Kind.fromId(kind),
@@ -116,7 +129,7 @@ internal fun EntryEntity.toEntry(): Entry =
         parentId = parentId?.let(::EntryId),
         subtitle = subtitle,
         flags = EntryFlags(flags),
-        header = FiveeJson.decodeFromString(Header.serializer(), header),
-        facets = FiveeJson.decodeFromString(Facets.serializer(), facets),
-        body = FiveeJson.decodeFromString(Body.serializer(), body),
+        header = FiveeJson.decodeFromString(Header.serializer(), codec.decode(header)),
+        facets = FiveeJson.decodeFromString(Facets.serializer(), codec.decode(facets)),
+        body = FiveeJson.decodeFromString(Body.serializer(), codec.decode(body)),
     )

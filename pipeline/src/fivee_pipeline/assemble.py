@@ -1,7 +1,9 @@
 """Pure assembly of all entries into database rows: links, reprints, facets, search text, meta."""
 
+import re
 from collections import Counter
 from dataclasses import dataclass
+from typing import Final
 lazy from collections.abc import Mapping, Sequence
 lazy from datetime import datetime
 
@@ -16,6 +18,8 @@ from fivee_pipeline.schema import SCHEMA_VERSION
 from fivee_pipeline.sources import EDITION_CUTOFF, SourceCatalog
 
 IMAGE_BASE_URL = "https://raw.githubusercontent.com/5etools-mirror-3/5etools-img/{tag}/"
+_NUMERIC_TOKEN: Final = re.compile(r"(?<![^\W_])\d+(?:d\d+)?(?![^\W_])")
+"""A number or dice token (`19`, `2d6`) standing alone, as the `unicode61` tokenizer splits text."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,12 +114,13 @@ def facet_json(facets: Mapping[str, FacetValue]) -> Json:
 def facet_rows(
     pk: int, facets: Mapping[str, FacetValue]
 ) -> list[tuple[int, str, str, float | None]]:
-    """Flatten facets into `entry_facet` rows (§6.1)."""
+    """Flatten facets into `entry_facet` rows (§6.1); a false boolean has no row."""
     rows: list[tuple[int, str, str, float | None]] = []
     for key, value in facets.items():
         match value:
             case bool():
-                rows.append((pk, key, "true" if value else "false", 1.0 if value else 0.0))
+                if value:
+                    rows.append((pk, key, "true", 1.0))
             case int() | float():
                 rows.append((pk, key, number_text(value), float(value)))
             case str():
@@ -126,10 +131,10 @@ def facet_rows(
 
 
 def search_text(entry: Entry) -> tuple[str, str]:
-    """`entry_fts` columns: names (with aliases) and plain text of header and blocks."""
+    """Text indexed in `entry_fts` (§3.3): names with aliases; header and blocks without numbers."""
     names = "\n".join((entry.name, *entry.aliases))
     body = "\n".join((*header_lines(entry.header), *blocks_lines(entry.body.blocks)))
-    return names, body
+    return names, _NUMERIC_TOKEN.sub("", body)
 
 
 def source_rows(entries: Sequence[Entry], catalog: SourceCatalog) -> list[SourceRow]:

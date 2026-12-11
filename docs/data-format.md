@@ -260,8 +260,20 @@ preferring the newest); it shows the original if none is visible.
     `createSql` (with `${TABLE_NAME}` substituted) and each index with `sqlite_master`.
 - Write the file with `PRAGMA page_size = 4096`, `journal_mode = DELETE` (no `-wal` file in the
   release), then `INSERT INTO entry_fts(entry_fts) VALUES('optimize')`, `ANALYZE`, `VACUUM`.
+- **Size** (the APK carries the file and the app copies it to internal storage, so every byte
+  counts twice): the JSON columns are compressed (§3.5), `entry_fts` keeps only its index
+  (external content, §3.3), `entry_facet` and `link` are `WITHOUT ROWID` tables whose primary
+  key order serves their queries without a second index, and `entry_facet` has no rows for false
+  booleans (§6.1). At v2.42.0 this took the file from 150.6 MB (schema 1) to 41.4 MB.
+- **`WITHOUT ROWID` tables have no secondary index**: Room 3.0.3 reads such an index with the
+  primary key columns SQLite appends to it (`index_xinfo`) and then refuses the prepackaged file.
+  `reprint` (both directions are queried, and it is small) stays an ordinary table.
+- `PRAGMA integrity_check` / `quick_check` and the FTS `'integrity-check'` command report
+  `entry_fts` as malformed **by design**: they compare the index with `entry.name`/`entry.body`,
+  which are not the indexed texts (§3.3). Check the ordinary tables one by one instead
+  (`PRAGMA integrity_check(entry)`, …).
 
-### 3.2 DDL (schema_version 1)
+### 3.2 DDL (schema_version 2)
 
 ```sql
 CREATE TABLE IF NOT EXISTS `entry` (
@@ -275,9 +287,9 @@ CREATE TABLE IF NOT EXISTS `entry` (
   `parent_id` TEXT,               -- §2.5, NULL for top-level entries
   `subtitle` TEXT,                -- plain-text second line for lists (§5.1)
   `flags` INTEGER NOT NULL,       -- bit set, see below
-  `header` TEXT NOT NULL,         -- JSON §5
-  `facets` TEXT NOT NULL,         -- JSON §6, '{}' when empty
-  `body` TEXT NOT NULL,           -- JSON §4
+  `header` BLOB NOT NULL,         -- compressed (§3.5) JSON §5
+  `facets` BLOB NOT NULL,         -- compressed (§3.5) JSON §6, '{}' when empty
+  `body` BLOB NOT NULL,           -- compressed (§3.5) JSON §4
   PRIMARY KEY(`pk`)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS `index_entry_id` ON `entry` (`id`);
@@ -285,19 +297,18 @@ CREATE INDEX IF NOT EXISTS `index_entry_kind_name` ON `entry` (`kind`, `name`);
 CREATE INDEX IF NOT EXISTS `index_entry_source` ON `entry` (`source`);
 CREATE INDEX IF NOT EXISTS `index_entry_parent_id` ON `entry` (`parent_id`);
 
--- Full-text search. rowid = entry.pk.
-CREATE VIRTUAL TABLE IF NOT EXISTS `entry_fts` USING FTS4(`name` TEXT NOT NULL, `body_text` TEXT NOT NULL, tokenize=unicode61);
+-- Full-text search, index only (external content, §3.3). rowid = entry.pk.
+CREATE VIRTUAL TABLE IF NOT EXISTS `entry_fts` USING FTS4(`name` TEXT NOT NULL, `body` TEXT NOT NULL, tokenize=unicode61, content=`entry`, matchinfo=fts3);
 
 -- Filter index: one row per (entry, facet key, value). Generated from entry.facets (§6.1).
+-- Keyed (key, entry_pk, value): serves "this entry's values of a key" and "all values of a key".
 CREATE TABLE IF NOT EXISTS `entry_facet` (
   `entry_pk` INTEGER NOT NULL,
   `key` TEXT NOT NULL,
   `value` TEXT NOT NULL,
   `num` REAL,
-  PRIMARY KEY(`entry_pk`, `key`, `value`)
-);
-CREATE INDEX IF NOT EXISTS `index_entry_facet_key_value` ON `entry_facet` (`key`, `value`);
-CREATE INDEX IF NOT EXISTS `index_entry_facet_key_num` ON `entry_facet` (`key`, `num`);
+  PRIMARY KEY(`key`, `entry_pk`, `value`)
+) WITHOUT ROWID;
 
 -- Transitive closure of reprints (§2.6).
 CREATE TABLE IF NOT EXISTS `reprint` (
@@ -307,13 +318,13 @@ CREATE TABLE IF NOT EXISTS `reprint` (
 );
 CREATE INDEX IF NOT EXISTS `index_reprint_new_pk` ON `reprint` (`new_pk`);
 
--- Resolved links between entries (body + header), deduplicated. For "referenced by".
+-- Resolved links between entries (body + header), deduplicated. For "referenced by", so keyed
+-- by target first.
 CREATE TABLE IF NOT EXISTS `link` (
   `from_pk` INTEGER NOT NULL,
   `to_pk` INTEGER NOT NULL,
-  PRIMARY KEY(`from_pk`, `to_pk`)
-);
-CREATE INDEX IF NOT EXISTS `index_link_to_pk` ON `link` (`to_pk`);
+  PRIMARY KEY(`to_pk`, `from_pk`)
+) WITHOUT ROWID;
 
 CREATE TABLE IF NOT EXISTS `source` (
   `id` TEXT NOT NULL,             -- upstream source id, e.g. 'XPHB', 'AitFR-AVT'
@@ -333,7 +344,7 @@ CREATE TABLE IF NOT EXISTS `meta` (
   `value` TEXT NOT NULL,
   PRIMARY KEY(`key`)
 );
-PRAGMA user_version = 1;
+PRAGMA user_version = 2;
 ```
 
 `entry.flags` bits: `1` in SRD 5.1 (`srd`), `2` in SRD 5.2 (`srd52`), `4` in Basic Rules 2014
@@ -343,24 +354,47 @@ string (the SRD name, e.g. *Instant Fortress* for *Daern's Instant Fortress*): t
 the bit.
 
 Room mapping: `pk`, `page`, `flags`, `entry_pk`, … → `Long`/`Int` (nullable for nullable
-columns); `TEXT` → `String`; `num` → `Double?`. The FTS entity:
+columns); `TEXT` → `String`; `BLOB` → `ByteArray`; `num` → `Double?`; `WITHOUT ROWID` →
+`@Entity(withoutRowId = true)`. The FTS entity:
 
 ```kotlin
-@Fts4(tokenizer = FtsOptions.TOKENIZER_UNICODE61)
+@Fts4(
+    contentEntity = EntryEntity::class,
+    tokenizer = FtsOptions.TOKENIZER_UNICODE61,
+    matchInfo = FtsOptions.MatchInfo.FTS3,
+)
 @Entity(tableName = "entry_fts")
-data class EntryFts(
+data class EntryFtsEntity(
     @PrimaryKey @ColumnInfo(name = "rowid") val rowid: Long,
     val name: String,
-    @ColumnInfo(name = "body_text") val bodyText: String,
+    val body: String,
 )
 ```
 
+Room adds four `room_fts_content_sync_entry_fts_*` triggers on `entry` when it opens the file
+(`CREATE TRIGGER IF NOT EXISTS`); the pipeline does not create them. They only fire on writes to
+`entry`, which never happen in the read-only content database.
+
+Changes from schema 1: JSON columns `TEXT` → compressed `BLOB` (§3.5) with `meta.json_dictionary`;
+`entry_fts` is external-content with columns `name`, `body` (was `body_text`) and
+`matchinfo=fts3`, and its body text has no number tokens; `entry_facet` is `WITHOUT ROWID`
+keyed `(key, entry_pk, value)` and has no secondary index; `link` is `WITHOUT ROWID` keyed
+`(to_pk, from_pk)` without `index_link_to_pk`; false booleans have no `entry_facet` row.
+
 ### 3.3 `entry_fts` content and queries
+
+`entry_fts` is an FTS4 **external-content** table (`content=entry`): it stores only the full-text
+index, built from the texts below, and no copy of them (schema 1 stored both, 28 MB). Only `rowid`
+and `MATCH` may be used: reading a column (`SELECT name FROM entry_fts`, `snippet()`,
+`offsets()`) returns `entry`'s column of the same name instead, which for `body` is compressed
+JSON. The app shows `entry.name`/`entry.subtitle` and never needs snippets.
 
 - `name`: `entry.name` plus, separated by `\n`, any `alias`/`altNames` upstream gives
   (e.g. spell *Fire Bolt* alias *Firebolt*).
-- `body_text`: plain text (§4.8) of `header.subtitle`, every header field value, and `body.blocks`.
-  `body.fluff` is not indexed.
+- `body`: plain text (§4.8) of `header.subtitle`, every header field value, and `body.blocks`,
+  without standalone number and dice tokens (`19`, `2d6`; ordinals such as `3rd` stay): they
+  never help a text search and took 9% of the index. `body.fluff` is not indexed. Names keep
+  their numbers (`+1 Longsword`), and query 2 matches names too.
 
 Recommended search: split the user input into tokens, keep only `[\p{L}\p{N}]+` runs, suffix each
 with `*` (prefix match), join with spaces (implicit AND). Run two queries and concatenate,
@@ -393,8 +427,28 @@ requested context"), hence two queries; `name:` column filters work. Apply the d
 | `image_base_url` | `https://raw.githubusercontent.com/5etools-mirror-3/5etools-img/<upstream_tag>/` — prefix for every image `path` (§4.3) |
 | `edition_cutoff` | `2024-09-17` |
 | `entry_count` | total entries, as text |
+| `json_dictionary` | standard base64 of the preset dictionary of the compressed JSON columns (§3.5) |
 
 Unknown keys must be ignored by the app.
+
+### 3.5 Compressed JSON columns
+
+`entry.header`, `entry.facets` and `entry.body` hold the UTF-8 JSON of §5, §6 and §4 compressed
+as **raw DEFLATE** (RFC 1951: no zlib header or checksum, `wbits = -15`) with the **preset
+dictionary** `meta.json_dictionary` (base64, at most 32 KiB, one per database file). Every value is
+its own stream, so one row is decoded without touching the others; the shared dictionary makes
+the short values compress almost as well as the whole column would (header, facets and body
+together: 58 MB of JSON → 14 MB at v2.42.0, against 23 MB without a dictionary).
+
+- Decode (Kotlin): `Inflater(nowrap = true)`, `setDictionary(dictionary)` before the first
+  `inflate`, then inflate until `finished()`; decode the bytes as UTF-8. No dependency beyond
+  `java.util.zip`.
+- Encode (pipeline, `jsoncolumns.py`): `zlib.compressobj(9, DEFLATED, -15, zdict=dictionary)`.
+  The dictionary is trained with zstd's trainer on the database's own values (2 KiB from facets,
+  then 6 KiB from headers, then 24 KiB from bodies: the end of a deflate dictionary stays in reach
+  longest, and bodies are the long values); only the trained content is kept.
+- Raw deflate has no checksum: a value read with the wrong dictionary decodes to garbage or fails.
+  The dictionary always comes from the same file as the value.
 
 ---
 
@@ -410,7 +464,7 @@ Unknown keys must be ignored by the app.
 }
 ```
 
-`fluff` and `images` are omitted when empty. JSON is compact (no spaces), UTF-8, no HTML.
+`fluff` and `images` are omitted when empty. JSON is compact (no spaces), UTF-8, no HTML, and stored compressed (§3.5).
 
 Deserialization (kotlinx.serialization, `Json { ignoreUnknownKeys = true }`):
 - `Block` is a sealed interface discriminated by the `"t"` key
@@ -682,7 +736,7 @@ shows the natural roll; `chance`/`recharge` compare with `tgt`.
 
 Plain text of an `Inl` = concatenation of strings and the plain text of every span's `c`.
 Of blocks: paragraphs joined by `\n`, section titles on their own line, list items prefixed by
-nothing, table cells joined by `\t` and rows by `\n`. Used for `entry_fts.body_text` and
+nothing, table cells joined by `\t` and rows by `\n`. Used for `entry_fts.body` and
 `entry.subtitle`.
 
 ---
@@ -802,8 +856,12 @@ values are lowercase unless noted. Codes listed as "upstream code" keep upstream
 ### 6.1 Flattening into `entry_facet`
 
 For each key: string → one row (`value` = the string, `num` NULL); number → one row (`value` =
-shortest decimal text, e.g. `"0.125"`, `num` = the number); boolean → one row (`value` `"true"` /
-`"false"`, `num` 1/0); array → one row per distinct element. Filter queries:
+shortest decimal text, e.g. `"0.125"`, `num` = the number); boolean `true` → one row (`value`
+`"true"`, `num` 1), boolean `false` → **no row** (filter "not X" with `NOT EXISTS (… value =
+'true')`; schema 1 stored 94 000 `false` rows); array → one row per distinct element. The JSON
+`entry.facets` keeps false booleans. Every query below is a seek on the primary key
+`(key, entry_pk, value)`: per entry (`key` + `entry_pk`), or per key for chip options (`key`).
+Filter queries:
 
 ```sql
 -- spells of level 1–3 that are on the wizard list and are rituals
@@ -960,7 +1018,7 @@ Published next to the compressed DB in each data release:
 
 ```json
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "build_id": 20261210190000,
   "data_version": "v2.42.0+20261210190000",
   "upstream_tag": "v2.42.0",

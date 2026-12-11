@@ -13,6 +13,10 @@ ROOM_SCHEMA = (
     / "android/core/data/schemas/io.github.edocap2710.fiveeapp.core.data.db.FiveeDatabase"
     / f"{SCHEMA_VERSION}.json"
 )
+CONTRACT_SQL = (
+    Path(__file__).resolve().parents[2]
+    / f"android/core/data/src/androidTest/assets/contract-schema-v{SCHEMA_VERSION}.sql"
+)
 
 
 def room_statements() -> list[tuple[str, str, str]]:
@@ -37,6 +41,12 @@ def stored(sql: str) -> str:
 
 def test_schema_statements_equal_room_create_sql():
     assert sorted(STATEMENTS) == sorted(sql for _, _, sql in room_statements())
+
+
+def test_app_contract_sql_is_the_pipeline_ddl():
+    """The androidTest asset that builds contract databases on a device uses this DDL."""
+    expected = [*STATEMENTS, f"PRAGMA user_version = {SCHEMA_VERSION}"]
+    assert CONTRACT_SQL.read_text().rstrip(";\n").split(";\n") == expected
 
 
 @pytest.fixture

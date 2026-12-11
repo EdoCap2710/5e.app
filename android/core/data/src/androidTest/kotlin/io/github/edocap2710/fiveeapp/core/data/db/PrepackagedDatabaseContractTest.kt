@@ -22,10 +22,11 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.util.Base64
 
 /**
  * Builds a database with the exact DDL of `docs/data-format.md` §3.2 (the asset
- * `contract-schema-v1.sql`, as the pipeline writes it), opens it through Room's prepackaged-database
+ * `contract-schema-v2.sql`, as the pipeline writes it), opens it through Room's prepackaged-database
  * path and exercises the DAO queries. Room refuses the file when entities and DDL disagree, so this
  * test is the app-side proof that the contract and the Room entities match.
  */
@@ -133,9 +134,10 @@ class PrepackagedDatabaseContractTest {
             InstrumentationRegistry
                 .getInstrumentation()
                 .context.assets
-                .open("contract-schema-v1.sql")
+                .open("contract-schema-v$SCHEMA_VERSION.sql")
                 .bufferedReader()
                 .use { it.readText() }
+        val codec = JsonColumnCodec(DICTIONARY)
         BundledSQLiteDriver().open(file.absolutePath).use { connection ->
             schema
                 .split(";\n")
@@ -143,21 +145,31 @@ class PrepackagedDatabaseContractTest {
                 .filter { it.isNotEmpty() }
                 .forEach(connection::execSQL)
             ENTRIES.forEachIndexed { index, e ->
-                val pk = index + 1
+                val pk = index + 1L
+                connection
+                    .prepare(
+                        "INSERT INTO entry VALUES(?, ?, ?, ?, ?, NULL, ?, NULL, NULL, 0, ?, ?, ?)",
+                    ).use { statement ->
+                        statement.bindLong(1, pk)
+                        listOf(e.id, e.kind, e.name, e.source, e.edition).forEachIndexed { i, text ->
+                            statement.bindText(i + 2, text)
+                        }
+                        statement.bindBlob(7, codec.encode(e.header))
+                        statement.bindBlob(8, codec.encode(e.facets))
+                        statement.bindBlob(9, codec.encode(BODY))
+                        statement.step()
+                    }
+                // External content: the index is built from these texts, not from `entry`.
                 connection.execSQL(
-                    "INSERT INTO entry VALUES($pk, ${q(
-                        e.id,
-                    )}, ${q(e.kind)}, ${q(e.name)}, ${q(e.source)}, NULL, ${q(e.edition)}, " +
-                        "NULL, NULL, 0, ${q(e.header)}, ${q(e.facets)}, ${q(BODY)})",
-                )
-                connection.execSQL(
-                    "INSERT INTO entry_fts(rowid, name, body_text) VALUES($pk, ${q(e.ftsName)}, ${q(e.text)})",
+                    "INSERT INTO entry_fts(docid, name, body) VALUES($pk, ${q(e.ftsName)}, ${q(e.text)})",
                 )
             }
             connection.execSQL(
                 "INSERT INTO source VALUES('XPHB', 'Player''s Handbook (2024)', 'PHB''24', '2024', '2024-09-17', 'core', 0, 4)",
             )
             connection.execSQL("INSERT INTO meta VALUES('data_version', 'v-test')")
+            val dictionary = Base64.getEncoder().encodeToString(DICTIONARY)
+            connection.execSQL("INSERT INTO meta VALUES('${JsonColumnCodec.META_KEY}', '$dictionary')")
         }
     }
 
@@ -176,6 +188,9 @@ class PrepackagedDatabaseContractTest {
 
     private companion object {
         const val BODY = """{"blocks":[{"t":"p","c":["Some text."]}]}"""
+
+        /** Any bytes are a valid preset dictionary; JSON-like ones also shorten the values. */
+        val DICTIONARY = """{"fields":[{"k":"time","v":["Action"]}],"blocks":[{"t":"p","c":["""".toByteArray()
 
         fun q(value: String): String = "'" + value.replace("'", "''") + "'"
 

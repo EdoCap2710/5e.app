@@ -10,6 +10,7 @@ import io.github.edocap2710.fiveeapp.core.data.db.BundledDatabase
 import io.github.edocap2710.fiveeapp.core.data.db.FiveeDatabase
 import io.github.edocap2710.fiveeapp.core.data.db.InstalledDatabaseInfo
 import io.github.edocap2710.fiveeapp.core.data.db.PrepackagedDatabaseInstaller
+import io.github.edocap2710.fiveeapp.core.data.db.SCHEMA_VERSION
 import io.github.edocap2710.fiveeapp.core.data.user.UserDatabase
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import kotlinx.coroutines.flow.first
@@ -128,7 +129,7 @@ class ContentUpdateKeepsUserDataTest {
             InstrumentationRegistry
                 .getInstrumentation()
                 .context.assets
-                .open("contract-schema-v1.sql")
+                .open("contract-schema-v$SCHEMA_VERSION.sql")
                 .bufferedReader()
                 .use { it.readText() }
         BundledSQLiteDriver().open(file.absolutePath).use { connection ->
@@ -140,7 +141,7 @@ class ContentUpdateKeepsUserDataTest {
             ids.forEachIndexed { index, (id, name) ->
                 connection.execSQL(
                     "INSERT INTO entry VALUES(${index + 1}, '$id', 'spell', '$name', 'XPHB', NULL, '2024', " +
-                        "NULL, NULL, 0, '{}', '{}', '{\"blocks\":[]}')",
+                        "NULL, NULL, 0, X'', X'', X'')",
                 )
             }
             connection.execSQL("INSERT INTO meta VALUES('build_id', '$buildId')")
@@ -153,6 +154,6 @@ class ContentUpdateKeepsUserDataTest {
                 connection.prepare("SELECT value FROM meta WHERE key = 'build_id'").use { statement ->
                     if (statement.step()) statement.getText(0).toLongOrNull() else null
                 }
-            InstalledDatabaseInfo(schemaVersion = 1, buildId = buildId)
+            InstalledDatabaseInfo(schemaVersion = SCHEMA_VERSION, buildId = buildId)
         }
 }

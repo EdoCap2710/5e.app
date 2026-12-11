@@ -4,7 +4,7 @@ import androidx.room3.Database
 import androidx.room3.RoomDatabase
 
 /** Schema version of the prepackaged database; equals `PRAGMA user_version` (contract §8.2). */
-const val SCHEMA_VERSION = 1
+const val SCHEMA_VERSION = 2
 
 /**
  * Read-only content database shipped as the `databases/5e.sqlite` asset. Favorites and other user

@@ -1,11 +1,13 @@
 """Integration: build a database from the fixture tree (no network) and query it."""
 
+import base64
 import json
 import sqlite3
 
 import pytest
 
 from fivee_pipeline.fetch import UpstreamFiles
+from fivee_pipeline.jsoncolumns import DICTIONARY_SIZE, decompress
 from fivee_pipeline.schema import SCHEMA_VERSION
 lazy from fivee_pipeline.build import BuildResult
 
@@ -96,15 +98,39 @@ def test_links_resolve_to_built_kinds(db):
     assert ("spell:earthquake|phb", "status:concentration|phb") in rows
 
 
-def test_body_and_header_json(db):
-    header, body, subtitle = db.execute(
-        "SELECT header, body, subtitle FROM entry WHERE id = 'spell:fireball|xphb'"
+def dictionary(db: sqlite3.Connection) -> bytes:
+    (text,) = db.execute("SELECT value FROM meta WHERE key = 'json_dictionary'").fetchone()
+    return base64.b64decode(text)
+
+
+def test_json_dictionary_fills_the_deflate_window(db):
+    assert len(dictionary(db)) == DICTIONARY_SIZE
+
+
+def test_body_header_and_facets_are_compressed_json(db):
+    header, facets, body, subtitle = db.execute(
+        "SELECT header, facets, body, subtitle FROM entry WHERE id = 'spell:fireball|xphb'"
     ).fetchone()
+    zdict = dictionary(db)
     assert subtitle == "Level 3 Evocation"
-    assert json.loads(header)["fields"][0] == {"k": "time", "v": ["Action"]}
-    blocks = json.loads(body)["blocks"]
+    assert all(isinstance(v, bytes) for v in (header, facets, body))
+    assert json.loads(decompress(header, zdict))["fields"][0] == {"k": "time", "v": ["Action"]}
+    assert json.loads(decompress(facets, zdict))["ritual"] is False
+    blocks = json.loads(decompress(body, zdict))["blocks"]
     assert {"t": "dice", "c": ["8d6"], "e": "8d6"} in blocks[0]["c"]
-    assert json.loads(body)["images"][0]["path"] == "spells/XPHB/Fireball.webp"
+    assert json.loads(decompress(body, zdict))["images"][0]["path"] == "spells/XPHB/Fireball.webp"
+
+
+def test_fts_stores_no_content(db):
+    tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    assert "entry_fts_content" not in tables
+    assert "entry_fts_docsize" not in tables
+
+
+def test_fts_body_skips_numbers_but_names_keep_them(db):
+    # Fireball deals 8d6 damage; numbers are not indexed in the body.
+    assert "spell:fireball|xphb" not in name_search(db, "body:8d6")
+    assert "spell:fireball|xphb" in name_search(db, "body:evocation")
 
 
 def test_facet_rows(db):
@@ -119,8 +145,13 @@ def test_facet_rows(db):
         ("classes", "sorcerer", None),
         ("classes", "wizard", None),
         ("level", "3", 3.0),
-        ("ritual", "false", 0.0),
     ]
+
+
+def test_only_true_booleans_have_facet_rows(db):
+    values = {r[0] for r in db.execute("SELECT DISTINCT value FROM entry_facet WHERE num = 1")}
+    assert "true" in values
+    assert db.execute("SELECT count(*) FROM entry_facet WHERE value = 'false'").fetchone() == (0,)
 
 
 def test_source_and_meta_rows(built, db):
@@ -160,3 +191,16 @@ def test_offline_reader_refuses_missing_files(tmp_path):
     reader = UpstreamFiles(tmp_path, "v2.42.0")
     with pytest.raises(FileNotFoundError, match="not available offline"):
         reader.read_json("data/missing.json")
+
+
+def test_ordinary_tables_pass_integrity_check(db):
+    # The whole-file check flags the external-content FTS index by design (§3.1).
+    tables = [
+        r[0]
+        for r in db.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND sql NOT LIKE 'CREATE VIRTUAL%'"
+        )
+    ]
+    assert "entry" in tables
+    for table in tables:
+        assert db.execute(f"PRAGMA integrity_check({table})").fetchall() == [("ok",)], table

@@ -48,6 +48,10 @@ interface EntryDao {
     @Query("SELECT * FROM entry WHERE id = :id LIMIT 1")
     suspend fun getById(id: String): EntryEntity?
 
+    /** `meta.json_dictionary`: the base64 dictionary of the compressed JSON columns ([JsonColumnCodec]). */
+    @Query("SELECT value FROM meta WHERE key = 'json_dictionary'")
+    suspend fun jsonDictionary(): String?
+
     @Query("SELECT pk FROM entry WHERE id = :id LIMIT 1")
     suspend fun pkOf(id: String): Long?
 

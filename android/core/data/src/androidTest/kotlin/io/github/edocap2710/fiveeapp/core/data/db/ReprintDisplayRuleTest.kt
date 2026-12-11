@@ -131,7 +131,7 @@ class ReprintDisplayRuleTest {
             InstrumentationRegistry
                 .getInstrumentation()
                 .context.assets
-                .open("contract-schema-v1.sql")
+                .open("contract-schema-v$SCHEMA_VERSION.sql")
                 .bufferedReader()
                 .use { it.readText() }
         BundledSQLiteDriver().open(file.absolutePath).use { connection ->
@@ -144,9 +144,9 @@ class ReprintDisplayRuleTest {
                 val kind = id.substringBefore(':')
                 connection.execSQL(
                     "INSERT INTO entry VALUES($pk, '$id', '$kind', '$name', '$source', NULL, '$edition', " +
-                        "NULL, NULL, 0, '{}', '{}', '{\"blocks\":[]}')",
+                        "NULL, NULL, 0, X'', X'', X'')",
                 )
-                connection.execSQL("INSERT INTO entry_fts(rowid, name, body_text) VALUES($pk, '$name', '')")
+                connection.execSQL("INSERT INTO entry_fts(docid, name, body) VALUES($pk, '$name', '')")
             }
             REPRINTS.forEach { (old, new) -> connection.execSQL("INSERT INTO reprint VALUES($old, $new)") }
             LINKS.forEach { (from, to) -> connection.execSQL("INSERT INTO link VALUES($from, $to)") }

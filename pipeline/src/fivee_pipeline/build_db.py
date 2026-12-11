@@ -3,15 +3,45 @@
 import hashlib
 import sqlite3
 from dataclasses import astuple
+lazy from collections.abc import Iterator
 lazy from pathlib import Path
 
-from fivee_pipeline.assemble import BuildInfo, Tables, report_json
+from fivee_pipeline.assemble import BuildInfo, EntryRow, Tables, report_json
+from fivee_pipeline.jsoncolumns import compress, dictionary_text, train_dictionary
 from fivee_pipeline.jsonutil import Json, dumps_compact
-from fivee_pipeline.schema import SCHEMA_VERSION, STATEMENTS
+from fivee_pipeline.schema import JSON_DICTIONARY_KEY, SCHEMA_VERSION, STATEMENTS
+
+type _StoredEntry = tuple[
+    int, str, str, str, str, int | None, str, str | None, str | None, int, bytes, bytes, bytes
+]
+
+
+def _stored_entries(rows: list[EntryRow], dictionary: bytes) -> Iterator[_StoredEntry]:
+    """`entry` rows with the JSON columns compressed (§3.5)."""
+    for r in rows:
+        yield (
+            r.pk, r.id, r.kind, r.name, r.source, r.page, r.edition, r.parent_id, r.subtitle,
+            r.flags,
+            compress(r.header, dictionary),
+            compress(r.facets, dictionary),
+            compress(r.body, dictionary),
+        )  # fmt: skip
+
+
+def entry_dictionary(rows: list[EntryRow]) -> bytes:
+    """The shared dictionary of the JSON columns, trained on the rows in `pk` order."""
+    return train_dictionary(
+        [r.header.encode() for r in rows],
+        [r.facets.encode() for r in rows],
+        [r.body.encode() for r in rows],
+    )
 
 
 def write_database(tables: Tables, path: Path) -> None:
-    """Create the database at `path` atomically (written to a temporary file, then renamed)."""
+    """Create the database at `path` atomically (written to a temporary file, then renamed).
+
+    The JSON columns are compressed here, and their dictionary is added to `meta` (§3.5).
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f"{path.name}.tmp")
     tmp.unlink(missing_ok=True)
@@ -22,14 +52,14 @@ def write_database(tables: Tables, path: Path) -> None:
         conn.execute("BEGIN")
         for statement in STATEMENTS:
             conn.execute(statement)
+        dictionary = entry_dictionary(tables.entries)
         conn.executemany(
             "INSERT INTO entry (pk, id, kind, name, source, page, edition, parent_id, subtitle, "
             "flags, header, facets, body) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (astuple(row) for row in tables.entries),
+            _stored_entries(tables.entries, dictionary),
         )
-        conn.executemany(
-            "INSERT INTO entry_fts (rowid, name, body_text) VALUES (?, ?, ?)", tables.fts
-        )
+        # External content (`content=entry`): only the index is stored, from these texts.
+        conn.executemany("INSERT INTO entry_fts (docid, name, body) VALUES (?, ?, ?)", tables.fts)
         conn.executemany(
             "INSERT INTO entry_facet (entry_pk, key, value, num) VALUES (?, ?, ?, ?)",
             tables.facets,
@@ -41,7 +71,8 @@ def write_database(tables: Tables, path: Path) -> None:
             "is_adventure, entry_count) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             (astuple(row) for row in tables.sources),
         )
-        conn.executemany("INSERT INTO meta (key, value) VALUES (?, ?)", tables.meta.items())
+        meta = {**tables.meta, JSON_DICTIONARY_KEY: dictionary_text(dictionary)}
+        conn.executemany("INSERT INTO meta (key, value) VALUES (?, ?)", meta.items())
         conn.execute("INSERT INTO entry_fts(entry_fts) VALUES('optimize')")
         conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION:d}")
         conn.execute("COMMIT")
