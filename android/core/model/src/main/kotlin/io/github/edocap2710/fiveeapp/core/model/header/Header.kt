@@ -15,6 +15,8 @@ data class Header(
     val fields: List<HeaderField> = emptyList(),
     /** Monsters only. */
     val abilities: Abilities? = null,
+    /** Monsters only: the token image, a path relative to `meta.image_base_url` (contract §5.3). */
+    val token: String? = null,
 ) {
     companion object {
         val Empty = Header()
