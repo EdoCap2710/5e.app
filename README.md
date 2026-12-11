@@ -2,7 +2,7 @@
 
 Android app for phones and tablets that brings [5e.tools](https://5e.tools/) content offline, with a mobile-first interface: fast search, readable cards and nothing a phone doesn't need.
 
-> **Status:** phase 1 done — the pipeline builds the content database (spells, conditions, diseases) from 5etools-src and the APK bundles it. The app screens are in progress (phase 2).
+> **Status:** phase 2 done — the app searches and browses the bundled database (spells, conditions, classes and their features so far), shows entries with readable cards and tappable links, switches between 2024 and 2014 rules, and uses side-by-side panes on tablets. More content is in progress (phase 3).
 
 ## Planned features
 
@@ -36,7 +36,7 @@ Data comes from the public mirror [5etools-mirror-3/5etools-src](https://github.
 
 - [x] **Phase 0 — Setup:** repo layout, Android project, CI builds
 - [x] **Phase 1 — Pipeline basics:** database with spells and conditions
-- [ ] **Phase 2 — App basics:** search, list and detail, phone/tablet layout
+- [x] **Phase 2 — App basics:** search, list and detail, phone/tablet layout
 - [ ] **Phase 3 — Content:** monsters, items, classes, species, backgrounds, feats, rules
 - [ ] **Phase 4 — Experience:** filters, edition choice, link previews, dice, favorites
 - [ ] **Phase 5 — Automatic data updates**
