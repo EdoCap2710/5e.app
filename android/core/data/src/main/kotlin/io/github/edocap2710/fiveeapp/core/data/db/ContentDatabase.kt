@@ -30,4 +30,6 @@ internal class ContentDatabase(
         }
 
     suspend fun entryDao(): EntryDao? = get()?.entryDao()
+
+    suspend fun lookupDao(): EntryLookupDao? = get()?.lookupDao()
 }

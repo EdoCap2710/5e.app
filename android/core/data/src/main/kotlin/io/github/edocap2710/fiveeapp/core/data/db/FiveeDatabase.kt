@@ -27,4 +27,6 @@ abstract class FiveeDatabase : RoomDatabase() {
     abstract fun entryDao(): EntryDao
 
     abstract fun metaDao(): MetaDao
+
+    abstract fun lookupDao(): EntryLookupDao
 }
