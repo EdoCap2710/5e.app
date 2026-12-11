@@ -72,18 +72,64 @@ internal fun DetailRoute(
             currentOnOpenEntry(target)
         }
     }
-    DetailScreen(state = state, onLinkClick = viewModel::onLinkClick, onBack = onBack, modifier = modifier)
+    val previewActions =
+        remember(viewModel) {
+            PreviewActions(
+                onBack = viewModel::onPreviewBack,
+                onOpen = viewModel::onPreviewOpen,
+                onDismiss = viewModel::onPreviewDismiss,
+            )
+        }
+    val diceActions =
+        remember(viewModel) {
+            DiceActions(
+                onReroll = viewModel::onDiceReroll,
+                onAdvantage = viewModel::onDiceAdvantage,
+                onVariant = viewModel::onDiceVariant,
+                onLevel = viewModel::onDiceLevel,
+                onDismiss = viewModel::onDiceDismiss,
+            )
+        }
+    DetailScreen(
+        state = state,
+        onLinkClick = viewModel::onLinkClick,
+        onDiceSpanClick = viewModel::onDiceSpanClick,
+        onBack = onBack,
+        modifier = modifier,
+        previewActions = previewActions,
+        diceActions = diceActions,
+    )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun DetailScreen(
     state: DetailUiState,
     onLinkClick: (EntryId) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onDiceSpanClick: (Inline.Dice) -> Unit = {},
+    previewActions: PreviewActions = PreviewActions(),
+    diceActions: DiceActions = DiceActions(),
 ) {
-    Column(modifier = modifier.fillMaxSize()) {
+    val callbacks =
+        remember(onLinkClick, onDiceSpanClick) {
+            RenderCallbacks(onLinkClick = onLinkClick, onDiceSpanClick = onDiceSpanClick)
+        }
+    Box(modifier = modifier.fillMaxSize()) {
+        DetailPage(state = state, callbacks = callbacks, onLinkClick = onLinkClick, onBack = onBack)
+        DetailOverlays(state = state, callbacks = callbacks, previewActions = previewActions, diceActions = diceActions)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DetailPage(
+    state: DetailUiState,
+    callbacks: RenderCallbacks,
+    onLinkClick: (EntryId) -> Unit,
+    onBack: () -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
             title = {},
             navigationIcon = {
@@ -109,7 +155,12 @@ internal fun DetailScreen(
             }
 
             is DetailContent.Loaded -> {
-                LoadedDetail(content = content, referencedBy = state.referencedBy, onLinkClick = onLinkClick)
+                LoadedDetail(
+                    content = content,
+                    referencedBy = state.referencedBy,
+                    callbacks = callbacks,
+                    onOpenReference = onLinkClick,
+                )
             }
         }
     }
@@ -119,10 +170,10 @@ internal fun DetailScreen(
 private fun LoadedDetail(
     content: DetailContent.Loaded,
     referencedBy: List<EntrySummary>,
-    onLinkClick: (EntryId) -> Unit,
+    callbacks: RenderCallbacks,
+    onOpenReference: (EntryId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val callbacks = remember(onLinkClick) { RenderCallbacks(onLinkClick = onLinkClick) }
     Column(
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -140,13 +191,13 @@ private fun LoadedDetail(
         HeaderCard(header = content.header, callbacks = callbacks, kind = content.kind)
         BodyContent(blocks = content.blocks, callbacks = callbacks)
         if (referencedBy.isNotEmpty()) {
-            ReferencedBy(entries = referencedBy, onOpen = onLinkClick)
+            ReferencedBy(entries = referencedBy, onOpen = onOpenReference)
         }
     }
 }
 
 @Composable
-private fun sourceLine(content: DetailContent.Loaded): String =
+internal fun sourceLine(content: DetailContent.Loaded): String =
     if (content.page == null) {
         content.source
     } else {

@@ -5,10 +5,16 @@ import androidx.lifecycle.viewModelScope
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
 import io.github.edocap2710.fiveeapp.core.model.Edition
+import io.github.edocap2710.fiveeapp.core.model.Entry
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.body.Block
+import io.github.edocap2710.fiveeapp.core.model.body.Inline
+import io.github.edocap2710.fiveeapp.core.model.dice.Advantage
+import io.github.edocap2710.fiveeapp.core.model.dice.DiceOutcome
+import io.github.edocap2710.fiveeapp.core.model.dice.DiceRollRequest
+import io.github.edocap2710.fiveeapp.core.model.dice.DiceRoller
 import io.github.edocap2710.fiveeapp.core.model.header.Header
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,9 +31,13 @@ data class DetailUiState(
     val content: DetailContent = DetailContent.Loading,
     /** Visible entries that link to this one. */
     val referencedBy: List<EntrySummary> = emptyList(),
+    /** The link preview sheet, or `null` while it is closed. */
+    val preview: LinkPreview? = null,
+    /** The last dice roll, shown in a card until dismissed. */
+    val dice: DiceOutcome? = null,
     /**
-     * An entry the screen must open (a tapped link, resolved per contract §2.6). The screen
-     * navigates and then calls [DetailViewModel.onNavigationHandled].
+     * An entry the screen must open (the "Open" action of the preview, resolved per contract §2.6).
+     * The screen navigates and then calls [DetailViewModel.onNavigationHandled].
      */
     val pendingNavigation: EntryId? = null,
 )
@@ -54,27 +64,14 @@ class DetailViewModel(
     private val entryId: EntryId,
     private val repository: EntryRepository,
     private val preferences: UserPreferencesRepository,
+    private val diceRoller: DiceRoller = DiceRoller(),
 ) : ViewModel() {
     private val mutableUiState = MutableStateFlow(DetailUiState(entryId = entryId))
     val uiState: StateFlow<DetailUiState> = mutableUiState.asStateFlow()
 
     init {
         viewModelScope.launch {
-            val entry = repository.getEntry(entryId)
-            val content =
-                if (entry == null) {
-                    DetailContent.NotFound
-                } else {
-                    DetailContent.Loaded(
-                        name = entry.name,
-                        kind = entry.kind,
-                        source = entry.source,
-                        page = entry.page,
-                        edition = entry.edition,
-                        header = entry.header,
-                        blocks = entry.body.blocks,
-                    )
-                }
+            val content = repository.getEntry(entryId)?.toLoadedContent() ?: DetailContent.NotFound
             mutableUiState.update { it.copy(content = content) }
         }
         viewModelScope.launch {
@@ -85,16 +82,98 @@ class DetailViewModel(
         }
     }
 
-    /** A link to [target] was tapped; opens it, or its visible reprint when it is hidden. */
+    /**
+     * A link to [target] was tapped, in the page or in the preview sheet: opens the preview (or, when
+     * it is already open, adds a page to it) for the entry [target] resolves to per contract §2.6.
+     */
     fun onLinkClick(target: EntryId) {
         viewModelScope.launch {
             val edition = preferences.preferences.first().edition
             val resolved = repository.resolveLink(target, edition)
-            mutableUiState.update { it.copy(pendingNavigation = resolved) }
+            val page = previewPage(resolved)
+            mutableUiState.update { it.copy(preview = LinkPreview(it.preview?.pages.orEmpty() + page), dice = null) }
+        }
+    }
+
+    /** The back arrow of the sheet: returns to the previous page of the preview. */
+    fun onPreviewBack() {
+        mutableUiState.update { state ->
+            val preview = state.preview
+            state.copy(
+                preview =
+                    if (preview != null &&
+                        preview.canGoBack
+                    ) {
+                        LinkPreview(preview.pages.dropLast(1))
+                    } else {
+                        preview
+                    },
+            )
+        }
+    }
+
+    fun onPreviewDismiss() {
+        mutableUiState.update { it.copy(preview = null, dice = null) }
+    }
+
+    /** The "Open" action of the sheet: closes it and asks the screen to show the previewed entry in full. */
+    fun onPreviewOpen() {
+        mutableUiState.update { state ->
+            state.copy(pendingNavigation = state.preview?.current?.entryId, preview = null, dice = null)
         }
     }
 
     fun onNavigationHandled() {
         mutableUiState.update { it.copy(pendingNavigation = null) }
     }
+
+    /** A rollable dice span was tapped: rolls it and shows the result. */
+    fun onDiceSpanClick(span: Inline.Dice) {
+        roll(DiceRollRequest(span))
+    }
+
+    fun onDiceReroll() {
+        mutableUiState.value.dice?.let { roll(it.request) }
+    }
+
+    /** Re-rolls the shown span with advantage, disadvantage or neither (d20 spans only). */
+    fun onDiceAdvantage(advantage: Advantage) {
+        mutableUiState.value.dice?.let { roll(it.request.copy(advantage = advantage)) }
+    }
+
+    /** Re-rolls the shown span with another of its `;`-separated alternatives. */
+    fun onDiceVariant(variant: Int) {
+        mutableUiState.value.dice?.let { roll(it.request.copy(variant = variant, level = null)) }
+    }
+
+    /** Re-rolls the shown scaling span at [level] (an upcast slot or a character level), or as written for `null`. */
+    fun onDiceLevel(level: Int?) {
+        mutableUiState.value.dice?.let { roll(it.request.copy(level = level)) }
+    }
+
+    fun onDiceDismiss() {
+        mutableUiState.update { it.copy(dice = null) }
+    }
+
+    private fun roll(request: DiceRollRequest) {
+        val outcome = request.roll(diceRoller) ?: return
+        mutableUiState.update { it.copy(dice = outcome) }
+    }
+
+    private suspend fun previewPage(id: EntryId): PreviewPage {
+        val entry = repository.getEntry(id) ?: return PreviewPage(id, DetailContent.NotFound)
+        val body = previewBlocks(entry.body.blocks)
+        return PreviewPage(id, entry.toLoadedContent(body.blocks), truncated = body.truncated)
+    }
+
+    private fun Entry.toLoadedContent(blocks: List<Block> = body.blocks) =
+        DetailContent.Loaded(
+            name = name,
+            kind = kind,
+            source = source,
+            page = page,
+            edition = edition,
+            header = header,
+            blocks = blocks,
+        )
 }

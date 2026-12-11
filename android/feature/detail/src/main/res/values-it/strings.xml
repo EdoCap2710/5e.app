@@ -7,4 +7,27 @@
     <string name="detail_not_found_message">Questa voce non è presente nel database delle regole installato.</string>
     <string name="detail_empty_title">Nessuna selezione</string>
     <string name="detail_empty_message">Scegli una voce dall\'elenco per leggerla qui.</string>
+
+    <!-- Link preview sheet -->
+    <string name="preview_open">Apri</string>
+    <string name="preview_back">Torna all\'anteprima precedente</string>
+    <string name="preview_truncated">Apri la voce per leggere il resto.</string>
+
+    <!-- Dice roll card -->
+    <string name="dice_title">Tiro %1$s</string>
+    <string name="dice_dismiss">Chiudi il tiro</string>
+    <string name="dice_total_description">Totale %1$d</string>
+    <string name="dice_multiplied">× %1$d</string>
+    <string name="dice_die_dropped">%1$d, scartato</string>
+    <string name="dice_roll_again">Tira di nuovo</string>
+    <string name="dice_natural_20">20 naturale</string>
+    <string name="dice_natural_1">1 naturale</string>
+    <string name="dice_success">Successo</string>
+    <string name="dice_failure">Fallimento</string>
+    <string name="dice_target_at_most">Riesce con %1$d o meno</string>
+    <string name="dice_target_at_least">Riesce con %1$d o più</string>
+    <string name="dice_advantage_normal">Normale</string>
+    <string name="dice_advantage">Vantaggio</string>
+    <string name="dice_disadvantage">Svantaggio</string>
+    <string name="dice_levels_label">Al livello</string>
 </resources>

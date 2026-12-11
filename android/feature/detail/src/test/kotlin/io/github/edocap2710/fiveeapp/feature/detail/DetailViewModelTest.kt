@@ -12,6 +12,9 @@ import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.body.Block
 import io.github.edocap2710.fiveeapp.core.model.body.Body
 import io.github.edocap2710.fiveeapp.core.model.body.Inline
+import io.github.edocap2710.fiveeapp.core.model.dice.Advantage
+import io.github.edocap2710.fiveeapp.core.model.dice.DiceRoller
+import io.github.edocap2710.fiveeapp.core.model.dice.DieRoller
 import io.github.edocap2710.fiveeapp.core.model.facets.Facets
 import io.github.edocap2710.fiveeapp.core.model.header.Header
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +27,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -75,17 +79,20 @@ class DetailViewModelTest {
         }
 
     @Test
-    fun linkClickNavigatesToTheResolvedEntryOnce() =
+    fun linkClickOpensThePreviewOfTheResolvedEntryWithoutNavigating() =
         runTest {
-            repository.entry = entry(fireball)
-            repository.resolved = EntryId("condition:prone|xphb")
+            val prone = EntryId("condition:prone|xphb")
+            repository.entries[fireball] = entry(fireball)
+            repository.entries[prone] = entry(prone, name = "Prone")
+            repository.resolved = prone
             val viewModel = DetailViewModel(fireball, repository, preferences)
 
             viewModel.onLinkClick(EntryId("condition:prone|phb"))
-            assertEquals(EntryId("condition:prone|xphb"), viewModel.uiState.value.pendingNavigation)
-            assertEquals(listOf(EntryId("condition:prone|phb") to Edition.Modern), repository.resolveCalls)
 
-            viewModel.onNavigationHandled()
+            val preview = requireNotNull(viewModel.uiState.value.preview)
+            assertEquals(listOf(prone), preview.pages.map { it.entryId })
+            assertEquals("Prone", (preview.current.content as DetailContent.Loaded).name)
+            assertEquals(listOf(EntryId("condition:prone|phb") to Edition.Modern), repository.resolveCalls)
             assertNull(viewModel.uiState.value.pendingNavigation)
         }
 
@@ -99,6 +106,190 @@ class DetailViewModelTest {
 
             assertEquals(Edition.Classic, repository.resolveCalls.single().second)
         }
+
+    @Test
+    fun linkToAMissingEntryPreviewsNotFound() =
+        runTest {
+            val viewModel = DetailViewModel(fireball, repository, preferences)
+
+            viewModel.onLinkClick(EntryId("condition:nope|xphb"))
+
+            assertEquals(
+                DetailContent.NotFound,
+                viewModel.uiState.value.preview
+                    ?.current
+                    ?.content,
+            )
+        }
+
+    @Test
+    fun linkInsideThePreviewOpensInTheSameSheetAndBackReturns() =
+        runTest {
+            val prone = EntryId("condition:prone|xphb")
+            val grappled = EntryId("condition:grappled|xphb")
+            repository.entries[prone] = entry(prone, name = "Prone")
+            repository.entries[grappled] = entry(grappled, name = "Grappled")
+            val viewModel = DetailViewModel(fireball, repository, preferences)
+
+            viewModel.onLinkClick(prone)
+            viewModel.onLinkClick(grappled)
+            assertEquals(
+                listOf(prone, grappled),
+                viewModel.uiState.value.preview
+                    ?.pages
+                    ?.map { it.entryId },
+            )
+            assertEquals(
+                true,
+                viewModel.uiState.value.preview
+                    ?.canGoBack,
+            )
+
+            viewModel.onPreviewBack()
+            assertEquals(
+                listOf(prone),
+                viewModel.uiState.value.preview
+                    ?.pages
+                    ?.map { it.entryId },
+            )
+
+            viewModel.onPreviewBack()
+            assertEquals(
+                listOf(prone),
+                viewModel.uiState.value.preview
+                    ?.pages
+                    ?.map { it.entryId },
+            )
+        }
+
+    @Test
+    fun openNavigatesToThePreviewedEntryOnceAndClosesTheSheet() =
+        runTest {
+            val prone = EntryId("condition:prone|xphb")
+            repository.entries[prone] = entry(prone, name = "Prone")
+            val viewModel = DetailViewModel(fireball, repository, preferences)
+            viewModel.onLinkClick(prone)
+
+            viewModel.onPreviewOpen()
+
+            assertEquals(prone, viewModel.uiState.value.pendingNavigation)
+            assertNull(viewModel.uiState.value.preview)
+
+            viewModel.onNavigationHandled()
+            assertNull(viewModel.uiState.value.pendingNavigation)
+        }
+
+    @Test
+    fun dismissClosesThePreviewWithoutNavigating() =
+        runTest {
+            val viewModel = DetailViewModel(fireball, repository, preferences)
+            viewModel.onLinkClick(EntryId("condition:prone|xphb"))
+
+            viewModel.onPreviewDismiss()
+
+            assertNull(viewModel.uiState.value.preview)
+            assertNull(viewModel.uiState.value.pendingNavigation)
+        }
+
+    @Test
+    fun previewShowsOnlyTheStartOfALongBody() =
+        runTest {
+            val long = EntryId("class:fighter|xphb")
+            val paragraphs = List(40) { Block.Paragraph(listOf(Inline.Text("Paragraph $it ".repeat(20)))) }
+            repository.entries[long] = entry(long, name = "Fighter", blocks = paragraphs)
+            val viewModel = DetailViewModel(fireball, repository, preferences)
+
+            viewModel.onLinkClick(long)
+
+            val page = requireNotNull(viewModel.uiState.value.preview).current
+            assertTrue(page.truncated)
+            assertTrue((page.content as DetailContent.Loaded).blocks.size < paragraphs.size)
+        }
+
+    @Test
+    fun diceSpanClickRollsAndShowsTheOutcome() =
+        runTest {
+            val viewModel = DetailViewModel(fireball, repository, preferences, DiceRoller(ScriptedDieRoller(3, 4)))
+
+            viewModel.onDiceSpanClick(diceSpan("2d6"))
+
+            assertEquals(
+                7,
+                viewModel.uiState.value.dice
+                    ?.result
+                    ?.total,
+            )
+        }
+
+    @Test
+    fun rerollRollsAgain() =
+        runTest {
+            val viewModel =
+                DetailViewModel(fireball, repository, preferences, DiceRoller(ScriptedDieRoller(3, 4, 6, 6)))
+            viewModel.onDiceSpanClick(diceSpan("2d6"))
+
+            viewModel.onDiceReroll()
+
+            assertEquals(
+                12,
+                viewModel.uiState.value.dice
+                    ?.result
+                    ?.total,
+            )
+        }
+
+    @Test
+    fun advantageRerollsTheSameSpanWithTwoD20() =
+        runTest {
+            val viewModel = DetailViewModel(fireball, repository, preferences, DiceRoller(ScriptedDieRoller(10, 5, 17)))
+            viewModel.onDiceSpanClick(diceSpan("1d20+5", mode = "d20"))
+            assertEquals(
+                15,
+                viewModel.uiState.value.dice
+                    ?.result
+                    ?.total,
+            )
+
+            viewModel.onDiceAdvantage(Advantage.Advantage)
+
+            val dice = requireNotNull(viewModel.uiState.value.dice)
+            assertEquals(22, dice.result.total)
+            assertEquals(Advantage.Advantage, dice.request.advantage)
+        }
+
+    @Test
+    fun spanWithoutExpressionDoesNotRoll() =
+        runTest {
+            val viewModel = DetailViewModel(fireball, repository, preferences)
+
+            viewModel.onDiceSpanClick(diceSpan(null))
+
+            assertNull(viewModel.uiState.value.dice)
+        }
+
+    @Test
+    fun dismissingTheRollClearsIt() =
+        runTest {
+            val viewModel = DetailViewModel(fireball, repository, preferences, DiceRoller(ScriptedDieRoller(1)))
+            viewModel.onDiceSpanClick(diceSpan("1d4"))
+
+            viewModel.onDiceDismiss()
+
+            assertNull(viewModel.uiState.value.dice)
+        }
+
+    private fun diceSpan(
+        expression: String?,
+        mode: String? = null,
+    ) = Inline.Dice(content = listOf(Inline.Text(expression.orEmpty())), expression = expression, mode = mode)
+
+    private class ScriptedDieRoller(
+        vararg values: Int,
+    ) : DieRoller {
+        private val queue = ArrayDeque(values.toList())
+
+        override fun roll(faces: Int): Int = queue.removeFirst()
+    }
 
     @Test
     fun referencedByFollowsTheEdition() =
@@ -119,21 +310,24 @@ class DetailViewModelTest {
             )
         }
 
-    private fun entry(id: EntryId) =
-        Entry(
-            id = id,
-            kind = Kind.Spell,
-            name = "Fireball",
-            source = "XPHB",
-            page = 241,
-            edition = Edition.Modern,
-            parentId = null,
-            subtitle = null,
-            flags = EntryFlags(0),
-            header = Header.Empty,
-            facets = Facets(),
-            body = Body(blocks = blocks),
-        )
+    private fun entry(
+        id: EntryId,
+        name: String = "Fireball",
+        blocks: List<Block> = this.blocks,
+    ) = Entry(
+        id = id,
+        kind = Kind.Spell,
+        name = name,
+        source = "XPHB",
+        page = 241,
+        edition = Edition.Modern,
+        parentId = null,
+        subtitle = null,
+        flags = EntryFlags(0),
+        header = Header.Empty,
+        facets = Facets(),
+        body = Body(blocks = blocks),
+    )
 
     private class FakePreferences : UserPreferencesRepository {
         override val preferences = MutableStateFlow(UserPreferences())
@@ -145,6 +339,7 @@ class DetailViewModelTest {
 
     private class FakeEntryRepository : EntryRepository {
         var entry: Entry? = null
+        val entries = mutableMapOf<EntryId, Entry>()
         var resolved: EntryId? = null
         val resolveCalls = mutableListOf<Pair<EntryId, Edition>>()
 
@@ -156,7 +351,7 @@ class DetailViewModelTest {
             limit: Int,
         ): List<EntrySummary> = emptyList()
 
-        override suspend fun getEntry(id: EntryId): Entry? = entry?.takeIf { it.id == id }
+        override suspend fun getEntry(id: EntryId): Entry? = entries[id] ?: entry?.takeIf { it.id == id }
 
         override suspend fun resolveLink(
             id: EntryId,

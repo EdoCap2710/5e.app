@@ -8,4 +8,27 @@
     <string name="detail_not_found_message">This entry is not in the installed rules database.</string>
     <string name="detail_empty_title">Nothing selected</string>
     <string name="detail_empty_message">Pick an entry from the list to read it here.</string>
+
+    <!-- Link preview sheet -->
+    <string name="preview_open">Open</string>
+    <string name="preview_back">Back to the previous preview</string>
+    <string name="preview_truncated">Open the entry to read the rest.</string>
+
+    <!-- Dice roll card -->
+    <string name="dice_title">Roll %1$s</string>
+    <string name="dice_dismiss">Close the roll</string>
+    <string name="dice_total_description">Total %1$d</string>
+    <string name="dice_multiplied">× %1$d</string>
+    <string name="dice_die_dropped">%1$d, dropped</string>
+    <string name="dice_roll_again">Roll again</string>
+    <string name="dice_natural_20">Natural 20</string>
+    <string name="dice_natural_1">Natural 1</string>
+    <string name="dice_success">Success</string>
+    <string name="dice_failure">Failure</string>
+    <string name="dice_target_at_most">Succeeds on %1$d or lower</string>
+    <string name="dice_target_at_least">Succeeds on %1$d or higher</string>
+    <string name="dice_advantage_normal">Normal</string>
+    <string name="dice_advantage">Advantage</string>
+    <string name="dice_disadvantage">Disadvantage</string>
+    <string name="dice_levels_label">At level</string>
 </resources>
