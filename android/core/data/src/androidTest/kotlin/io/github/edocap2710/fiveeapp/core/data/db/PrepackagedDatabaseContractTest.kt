@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.RoomEntryRepository
+import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.Kind
@@ -59,7 +60,7 @@ class PrepackagedDatabaseContractTest {
     fun roomAcceptsTheContractSchema() =
         runBlocking {
             assertEquals("v-test", database.metaDao().get("data_version"))
-            assertEquals(1, database.metaDao().sources().size)
+            assertEquals(1, database.entryDao().sources().size)
         }
 
     @Test
@@ -84,7 +85,7 @@ class PrepackagedDatabaseContractTest {
     @Test
     fun searchRanksNameMatchesBeforeBodyMatches() =
         runBlocking {
-            val results = repository.search("fire", Edition.Modern)
+            val results = repository.search("fire", ContentVisibility(Edition.Modern))
 
             assertEquals(
                 listOf("spell:fireball|xphb", "spell:fire bolt|xphb", "spell:ice knife|xphb"),
@@ -97,7 +98,7 @@ class PrepackagedDatabaseContractTest {
         runBlocking {
             assertEquals(
                 listOf("spell:fire bolt|xphb"),
-                repository.search("fire bo", Edition.Modern).map { it.id.value },
+                repository.search("fire bo", ContentVisibility(Edition.Modern)).map { it.id.value },
             )
         }
 
@@ -106,27 +107,39 @@ class PrepackagedDatabaseContractTest {
         runBlocking {
             assertEquals(
                 listOf("monster:syluné's viper|xmm"),
-                repository.search("sylune", Edition.Modern).map { it.id.value },
+                repository.search("sylune", ContentVisibility(Edition.Modern)).map { it.id.value },
             )
         }
 
     @Test
     fun searchOfSymbolsIsEmpty() =
         runBlocking {
-            assertTrue(repository.search("\"-*\"", Edition.Modern).isEmpty())
+            assertTrue(repository.search("\"-*\"", ContentVisibility(Edition.Modern)).isEmpty())
         }
 
     @Test
     fun listByKindPagesInCaseInsensitiveNameOrder() =
         runBlocking {
-            val first = repository.listByKind(Kind.Spell, Edition.Modern, limit = 2)
-            val second = repository.listByKind(Kind.Spell, Edition.Modern, after = first.last(), limit = 2)
-            val third = repository.listByKind(Kind.Spell, Edition.Modern, after = second.last(), limit = 2)
+            val first = repository.listByKind(Kind.Spell, ContentVisibility(Edition.Modern), limit = 2)
+            val second =
+                repository.listByKind(
+                    Kind.Spell,
+                    ContentVisibility(Edition.Modern),
+                    after = first.last(),
+                    limit = 2,
+                )
+            val third =
+                repository.listByKind(
+                    Kind.Spell,
+                    ContentVisibility(Edition.Modern),
+                    after = second.last(),
+                    limit = 2,
+                )
 
             assertEquals(listOf("Fire Bolt", "Fireball"), first.map { it.name })
             assertEquals(listOf("Ice Knife", "light"), second.map { it.name })
             assertTrue(third.isEmpty())
-            assertEquals(4, repository.countByKind(Edition.Modern)[Kind.Spell])
+            assertEquals(4, repository.countByKind(ContentVisibility(Edition.Modern))[Kind.Spell])
         }
 
     private fun writeContractDatabase(file: File) {

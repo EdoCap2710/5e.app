@@ -2,37 +2,45 @@ package io.github.edocap2710.fiveeapp.core.data.db
 
 import android.content.Context
 import androidx.room3.Room
+import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.RoomEntryRepository
+import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
 import io.github.edocap2710.fiveeapp.core.model.Kind
+import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
+import io.github.edocap2710.fiveeapp.core.model.facets.NumRange
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 
 /**
- * The reprint display rule of `docs/data-format.md` §2.6, run as SQL on a database built from the
- * contract DDL, with the examples the contract gives (Fireball, Aasimar).
+ * The reprint display rule of `docs/data-format.md` §2.6 with the enabled books, and the facet filters
+ * of §6.1, run as SQL on a database built from the contract DDL, with the examples the contract gives
+ * (Fireball, Aasimar).
  */
 @RunWith(AndroidJUnit4::class)
 class ReprintDisplayRuleTest {
     private val context: Context get() = InstrumentationRegistry.getInstrumentation().targetContext
     private lateinit var database: FiveeDatabase
     private lateinit var repository: EntryRepository
+    private val seedFile: File get() = File(context.cacheDir, "reprint-seed.sqlite")
 
     @Before
     fun setUp() {
-        val seed = File(context.cacheDir, "reprint-seed.sqlite").apply { delete() }
+        val seed = seedFile.apply { delete() }
         writeDatabase(seed)
         val installed = context.getDatabasePath("reprint-test.sqlite").apply { delete() }
         database =
@@ -54,9 +62,12 @@ class ReprintDisplayRuleTest {
         runBlocking {
             assertEquals(
                 listOf("spell:fireball|xphb", "spell:light|phb"),
-                repository.listByKind(Kind.Spell, Edition.Modern).ids(),
+                repository.listByKind(Kind.Spell, ContentVisibility(Edition.Modern)).ids(),
             )
-            assertEquals(listOf("race:aasimar|xphb"), repository.listByKind(Kind.Race, Edition.Modern).ids())
+            assertEquals(
+                listOf("race:aasimar|xphb"),
+                repository.listByKind(Kind.Race, ContentVisibility(Edition.Modern)).ids(),
+            )
         }
 
     @Test
@@ -64,22 +75,34 @@ class ReprintDisplayRuleTest {
         runBlocking {
             assertEquals(
                 listOf("spell:fireball|phb", "spell:light|phb"),
-                repository.listByKind(Kind.Spell, Edition.Classic).ids(),
+                repository.listByKind(Kind.Spell, ContentVisibility(Edition.Classic)).ids(),
             )
-            assertEquals(listOf("race:aasimar|mpmm"), repository.listByKind(Kind.Race, Edition.Classic).ids())
+            assertEquals(
+                listOf("race:aasimar|mpmm"),
+                repository.listByKind(Kind.Race, ContentVisibility(Edition.Classic)).ids(),
+            )
         }
 
     @Test
     fun searchAppliesTheRule() =
         runBlocking {
-            assertEquals(listOf("spell:fireball|xphb"), repository.search("fireball", Edition.Modern).ids())
-            assertEquals(listOf("spell:fireball|phb"), repository.search("fireball", Edition.Classic).ids())
+            assertEquals(
+                listOf("spell:fireball|xphb"),
+                repository.search("fireball", ContentVisibility(Edition.Modern)).ids(),
+            )
+            assertEquals(
+                listOf("spell:fireball|phb"),
+                repository.search("fireball", ContentVisibility(Edition.Classic)).ids(),
+            )
         }
 
     @Test
     fun countsApplyTheRule() =
         runBlocking {
-            assertEquals(mapOf(Kind.Spell to 2, Kind.Race to 1), repository.countByKind(Edition.Modern))
+            assertEquals(
+                mapOf(Kind.Spell to 2, Kind.Race to 1),
+                repository.countByKind(ContentVisibility(Edition.Modern)),
+            )
         }
 
     @Test
@@ -87,27 +110,33 @@ class ReprintDisplayRuleTest {
         runBlocking {
             assertEquals(
                 EntryId("spell:fireball|xphb"),
-                repository.resolveLink(EntryId("spell:fireball|phb"), Edition.Modern),
+                repository.resolveLink(EntryId("spell:fireball|phb"), ContentVisibility(Edition.Modern)),
             )
             assertEquals(
                 EntryId("spell:fireball|phb"),
-                repository.resolveLink(EntryId("spell:fireball|xphb"), Edition.Classic),
+                repository.resolveLink(EntryId("spell:fireball|xphb"), ContentVisibility(Edition.Classic)),
             )
             assertEquals(
                 EntryId("race:aasimar|mpmm"),
-                repository.resolveLink(EntryId("race:aasimar|vgm"), Edition.Classic),
+                repository.resolveLink(EntryId("race:aasimar|vgm"), ContentVisibility(Edition.Classic)),
             )
             assertEquals(
                 EntryId("race:aasimar|xphb"),
-                repository.resolveLink(EntryId("race:aasimar|vgm"), Edition.Modern),
+                repository.resolveLink(EntryId("race:aasimar|vgm"), ContentVisibility(Edition.Modern)),
             )
         }
 
     @Test
     fun linksToVisibleOrUnknownEntriesAreUnchanged() =
         runBlocking {
-            assertEquals(EntryId("spell:light|phb"), repository.resolveLink(EntryId("spell:light|phb"), Edition.Modern))
-            assertEquals(EntryId("spell:nope|phb"), repository.resolveLink(EntryId("spell:nope|phb"), Edition.Modern))
+            assertEquals(
+                EntryId("spell:light|phb"),
+                repository.resolveLink(EntryId("spell:light|phb"), ContentVisibility(Edition.Modern)),
+            )
+            assertEquals(
+                EntryId("spell:nope|phb"),
+                repository.resolveLink(EntryId("spell:nope|phb"), ContentVisibility(Edition.Modern)),
+            )
         }
 
     @Test
@@ -116,12 +145,140 @@ class ReprintDisplayRuleTest {
             // Both Fireball versions link to Light; only the visible one is listed.
             assertEquals(
                 listOf("spell:fireball|xphb"),
-                repository.referencedBy(EntryId("spell:light|phb"), Edition.Modern).ids(),
+                repository.referencedBy(EntryId("spell:light|phb"), ContentVisibility(Edition.Modern)).ids(),
             )
             assertEquals(
                 listOf("spell:fireball|phb"),
-                repository.referencedBy(EntryId("spell:light|phb"), Edition.Classic).ids(),
+                repository.referencedBy(EntryId("spell:light|phb"), ContentVisibility(Edition.Classic)).ids(),
             )
+        }
+
+    @Test
+    fun disabledBooksHideTheirEntriesAndNoLongerHideOlderVersions() =
+        runBlocking {
+            val noXphb = ContentVisibility(Edition.Modern, setOf("XPHB"))
+            assertEquals(
+                listOf("spell:fireball|phb", "spell:light|phb"),
+                repository.listByKind(Kind.Spell, noXphb).ids(),
+            )
+            assertEquals(listOf("race:aasimar|mpmm"), repository.listByKind(Kind.Race, noXphb).ids())
+            assertEquals(listOf("spell:fireball|phb"), repository.search("fireball", noXphb).ids())
+            assertEquals(mapOf(Kind.Spell to 2, Kind.Race to 1), repository.countByKind(noXphb))
+        }
+
+    @Test
+    fun disablingEveryVersionHidesTheEntry() =
+        runBlocking {
+            val visibility = ContentVisibility(Edition.Modern, setOf("PHB", "XPHB"))
+
+            assertTrue(repository.listByKind(Kind.Spell, visibility).isEmpty())
+            assertEquals(mapOf(Kind.Race to 1), repository.countByKind(visibility))
+        }
+
+    @Test
+    fun linksToADisabledBookOpenAnEnabledVersionOrTheOriginal() =
+        runBlocking {
+            val noXphb = ContentVisibility(Edition.Modern, setOf("XPHB"))
+            assertEquals(EntryId("spell:fireball|phb"), repository.resolveLink(EntryId("spell:fireball|xphb"), noXphb))
+            val noBooks = ContentVisibility(Edition.Modern, setOf("PHB", "XPHB"))
+            assertEquals(EntryId("spell:light|phb"), repository.resolveLink(EntryId("spell:light|phb"), noBooks))
+        }
+
+    @Test
+    fun searchCanBeRestrictedToKinds() =
+        runBlocking {
+            val modern = ContentVisibility(Edition.Modern)
+            assertEquals(
+                listOf("race:aasimar|xphb"),
+                repository.search("aasimar", modern, kinds = setOf(Kind.Race)).ids(),
+            )
+            assertTrue(repository.search("aasimar", modern, kinds = setOf(Kind.Spell)).isEmpty())
+        }
+
+    @Test
+    fun facetFiltersCombineValuesAndRangesUnderTheDisplayRule() =
+        runBlocking {
+            val level3Wizard =
+                EntryFilter(values = mapOf("classes" to setOf("wizard")), ranges = mapOf("level" to NumRange(3.0, 3.0)))
+
+            assertEquals(
+                listOf("spell:fireball|xphb"),
+                repository.listByKind(Kind.Spell, ContentVisibility(Edition.Modern), level3Wizard).ids(),
+            )
+            assertEquals(
+                listOf("spell:fireball|phb"),
+                repository.listByKind(Kind.Spell, ContentVisibility(Edition.Classic), level3Wizard).ids(),
+            )
+            assertEquals(1, repository.countMatching(Kind.Spell, ContentVisibility(Edition.Modern), level3Wizard))
+            val clericOrBard = EntryFilter(values = mapOf("classes" to setOf("cleric", "bard")))
+            assertEquals(
+                listOf("spell:light|phb"),
+                repository.listByKind(Kind.Spell, ContentVisibility(), clericOrBard).ids(),
+            )
+        }
+
+    @Test
+    fun facetOptionsCountVisibleEntriesIgnoringTheirOwnCondition() =
+        runBlocking {
+            val filter =
+                EntryFilter(values = mapOf("classes" to setOf("wizard")), ranges = mapOf("level" to NumRange(3.0, 3.0)))
+
+            val options =
+                repository.facetOptions(Kind.Spell, setOf("classes", "level", "ritual"), ContentVisibility(), filter)
+
+            // Classes are counted among level-3 spells, where only Fireball|XPHB is visible.
+            assertEquals(mapOf("wizard" to 1, "sorcerer" to 1), options["classes"]?.associate { it.value to it.count })
+            // Levels are counted among wizard spells, without the level range.
+            assertEquals(mapOf(0.0 to 1, 3.0 to 1), options["level"]?.associate { it.num to it.count })
+            assertNull(options["ritual"])
+        }
+
+    @Test
+    fun facetQueriesSeekTheFacetTableByKey() {
+        val queries =
+            listOf(
+                ContentQueries.listByKind(
+                    "spell",
+                    ContentVisibility(),
+                    EntryFilter(
+                        values = mapOf("classes" to setOf("wizard")),
+                        ranges =
+                            mapOf("level" to NumRange(1.0, 3.0)),
+                    ),
+                    after = null,
+                    limit = 50,
+                ),
+                ContentQueries.facetOptions("spell", setOf("classes", "school"), ContentVisibility(), EntryFilter.None),
+            )
+        BundledSQLiteDriver().open(seedFile.absolutePath).use { connection ->
+            queries.forEach { query ->
+                val plan = explain(connection, query)
+                val facetSteps =
+                    plan.lines().filter {
+                        it.contains("entry_facet") || it.contains(" f ") ||
+                            it.endsWith(" f")
+                    }
+                assertTrue(plan, facetSteps.isNotEmpty())
+                assertTrue(plan, facetSteps.all { it.startsWith("SEARCH") && it.contains("key=?") })
+            }
+        }
+    }
+
+    private fun explain(
+        connection: SQLiteConnection,
+        query: SqlQuery,
+    ): String =
+        connection.prepare("EXPLAIN QUERY PLAN ${query.sql}").use { statement ->
+            query.args.forEachIndexed { index, arg ->
+                when (arg) {
+                    is String -> statement.bindText(index + 1, arg)
+                    is Double -> statement.bindDouble(index + 1, arg)
+                    is Number -> statement.bindLong(index + 1, arg.toLong())
+                }
+            }
+            buildString {
+                while (statement.step()) appendLine(statement.getText(3))
+            }
         }
 
     private fun List<EntrySummary>.ids() = map { it.id.value }
@@ -150,6 +307,9 @@ class ReprintDisplayRuleTest {
             }
             REPRINTS.forEach { (old, new) -> connection.execSQL("INSERT INTO reprint VALUES($old, $new)") }
             LINKS.forEach { (from, to) -> connection.execSQL("INSERT INTO link VALUES($from, $to)") }
+            FACETS.forEach { (pk, key, value, num) ->
+                connection.execSQL("INSERT INTO entry_facet VALUES($pk, '$key', '$value', ${num ?: "NULL"})")
+            }
         }
     }
 
@@ -159,6 +319,13 @@ class ReprintDisplayRuleTest {
         val name: String,
         val source: String,
         val edition: String,
+    )
+
+    private data class Facet(
+        val pk: Int,
+        val key: String,
+        val value: String,
+        val num: Double? = null,
     )
 
     private companion object {
@@ -176,5 +343,19 @@ class ReprintDisplayRuleTest {
         val REPRINTS = listOf(1 to 2, 4 to 5, 4 to 6, 5 to 6)
 
         val LINKS = listOf(1 to 3, 2 to 3)
+
+        /** `entry_facet` rows; false booleans have no rows. */
+        val FACETS =
+            listOf(
+                Facet(1, "level", "3", 3.0),
+                Facet(1, "classes", "wizard"),
+                Facet(1, "classes", "sorcerer"),
+                Facet(2, "level", "3", 3.0),
+                Facet(2, "classes", "wizard"),
+                Facet(2, "classes", "sorcerer"),
+                Facet(3, "level", "0", 0.0),
+                Facet(3, "classes", "wizard"),
+                Facet(3, "classes", "cleric"),
+            )
     }
 }

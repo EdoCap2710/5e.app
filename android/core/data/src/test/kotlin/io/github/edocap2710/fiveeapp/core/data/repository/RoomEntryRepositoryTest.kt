@@ -1,14 +1,24 @@
 package io.github.edocap2710.fiveeapp.core.data.repository
 
+import androidx.room3.RoomRawQuery
+import io.github.edocap2710.fiveeapp.core.data.db.CountRow
 import io.github.edocap2710.fiveeapp.core.data.db.EntryDao
 import io.github.edocap2710.fiveeapp.core.data.db.EntryEntity
 import io.github.edocap2710.fiveeapp.core.data.db.EntrySummaryRow
+import io.github.edocap2710.fiveeapp.core.data.db.FacetOptionRow
+import io.github.edocap2710.fiveeapp.core.data.db.IdRow
 import io.github.edocap2710.fiveeapp.core.data.db.JsonColumnCodec
 import io.github.edocap2710.fiveeapp.core.data.db.KindCountRow
+import io.github.edocap2710.fiveeapp.core.data.db.RecordingStatement
+import io.github.edocap2710.fiveeapp.core.data.db.SourceEntity
+import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.Kind
+import io.github.edocap2710.fiveeapp.core.model.SourceType
 import io.github.edocap2710.fiveeapp.core.model.body.plainText
+import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
+import io.github.edocap2710.fiveeapp.core.model.facets.FacetOption
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -21,6 +31,7 @@ class RoomEntryRepositoryTest {
     private val dao = FakeEntryDao()
     private val repository = RoomEntryRepository { dao }
     private val missing = RoomEntryRepository { null }
+    private val modern = ContentVisibility(Edition.Modern)
 
     @Test
     fun searchPutsNameHitsFirstWithoutDuplicates() =
@@ -28,17 +39,19 @@ class RoomEntryRepositoryTest {
             dao.nameHits = listOf(row("spell:fireball|xphb"), row("spell:fire bolt|xphb"))
             dao.anywhereHits = listOf(row("spell:fire bolt|xphb"), row("spell:ice knife|xphb"))
 
-            val ids = repository.search("fire", Edition.Modern).map { it.id.value }
+            val ids = repository.search("fire", modern).map { it.id.value }
 
             assertEquals(listOf("spell:fireball|xphb", "spell:fire bolt|xphb", "spell:ice knife|xphb"), ids)
         }
 
     @Test
-    fun searchPassesTheFtsQueriesAndTheEdition() =
+    fun searchBindsTheFtsQueriesAndTheKinds() =
         runTest {
-            repository.search("  Fire bo ", Edition.Classic)
+            repository.search("  Fire bo ", modern, kinds = setOf(Kind.Spell))
 
-            assertEquals(listOf("name:Fire* name:bo*", "Fire bo", "2014", "Fire* bo*", "2014"), dao.searchCalls)
+            assertEquals(2, dao.queries.size)
+            assertEquals(listOf("name:Fire* name:bo*", "spell", "Fire bo", 50L), dao.queries[0].args)
+            assertEquals(listOf("Fire* bo*", "spell", 50L), dao.queries[1].args)
         }
 
     @Test
@@ -47,23 +60,23 @@ class RoomEntryRepositoryTest {
             dao.nameHits = listOf(row("a"), row("b"))
             dao.anywhereHits = listOf(row("c"))
 
-            assertEquals(2, repository.search("x", Edition.Modern, limit = 2).size)
-            assertEquals(listOf("name:x*", "x", "2024"), dao.searchCalls)
+            assertEquals(2, repository.search("x", modern, limit = 2).size)
+            assertEquals(1, dao.queries.size)
         }
 
     @Test
     fun symbolOnlySearchDoesNotQuery() =
         runTest {
-            assertTrue(repository.search("\"*", Edition.Modern).isEmpty())
-            assertTrue(dao.searchCalls.isEmpty())
+            assertTrue(repository.search("\"*", modern).isEmpty())
+            assertTrue(dao.queries.isEmpty())
         }
 
     @Test
     fun resolveLinkKeepsVisibleEntries() =
         runTest {
-            dao.visible = setOf(7L)
+            dao.visible = true
 
-            assertEquals(EntryId("spell:x|phb"), repository.resolveLink(EntryId("spell:x|phb"), Edition.Modern))
+            assertEquals(EntryId("spell:x|phb"), repository.resolveLink(EntryId("spell:x|phb"), modern))
         }
 
     @Test
@@ -71,13 +84,13 @@ class RoomEntryRepositoryTest {
         runTest {
             dao.reprint = "spell:x|xphb"
 
-            assertEquals(EntryId("spell:x|xphb"), repository.resolveLink(EntryId("spell:x|phb"), Edition.Modern))
+            assertEquals(EntryId("spell:x|xphb"), repository.resolveLink(EntryId("spell:x|phb"), modern))
         }
 
     @Test
     fun resolveLinkKeepsHiddenEntriesWithoutAVisibleReprint() =
         runTest {
-            assertEquals(EntryId("spell:x|phb"), repository.resolveLink(EntryId("spell:x|phb"), Edition.Modern))
+            assertEquals(EntryId("spell:x|phb"), repository.resolveLink(EntryId("spell:x|phb"), modern))
         }
 
     @Test
@@ -85,18 +98,56 @@ class RoomEntryRepositoryTest {
         runTest {
             dao.counts = listOf(KindCountRow("spell", 3), KindCountRow("newkind", 2), KindCountRow("otherkind", 1))
 
-            assertEquals(mapOf(Kind.Spell to 3, Kind.Unknown to 3), repository.countByKind(Edition.Modern))
+            assertEquals(mapOf(Kind.Spell to 3, Kind.Unknown to 3), repository.countByKind(modern))
+        }
+
+    @Test
+    fun facetOptionsCountInactiveKeysTogetherAndActiveKeysWithoutTheirOwnCondition() =
+        runTest {
+            dao.options =
+                listOf(
+                    FacetOptionRow("school", "evocation", null, 4, null, null),
+                    FacetOptionRow("level", "3", 3.0, 2, null, null),
+                )
+            val filter = EntryFilter(values = mapOf("school" to setOf("evocation")))
+
+            val options = repository.facetOptions(Kind.Spell, setOf("school", "level"), modern, filter)
+
+            // One query for "level" under the whole filter, one for "school" without its own condition.
+            assertEquals(2, dao.queries.size)
+            assertTrue(dao.queries[0].sql.contains("f.key IN (?)") && "level" in dao.queries[0].args)
+            assertTrue("evocation" in dao.queries[0].args)
+            assertFalse("evocation" in dao.queries[1].args)
+            assertEquals(listOf(FacetOption("evocation", null, 4)), options["school"])
+        }
+
+    @Test
+    fun sourcesMapGroupsToTypes() =
+        runTest {
+            dao.sourceRows =
+                listOf(
+                    SourceEntity("XPHB", "Player's Handbook (2024)", "PHB'24", "2024", "2024-09-17", "core", 0, 1777),
+                    SourceEntity("HotB", "Heroes of the Borderlands", "HotB", "2024", null, "supplement", 1, 13),
+                )
+
+            val books = repository.sources()
+
+            assertEquals(listOf(SourceType.Core, SourceType.Adventure), books.map { it.type })
+            assertEquals(Edition.Modern, books.first().edition)
         }
 
     @Test
     fun withoutADatabaseEverythingIsEmpty() =
         runTest {
             assertFalse(missing.isContentAvailable())
-            assertTrue(missing.search("fire", Edition.Modern).isEmpty())
+            assertTrue(missing.search("fire", modern).isEmpty())
             assertNull(missing.getEntry(EntryId("spell:x|phb")))
-            assertTrue(missing.listByKind(Kind.Spell, Edition.Modern).isEmpty())
-            assertTrue(missing.countByKind(Edition.Modern).isEmpty())
-            assertEquals(EntryId("spell:x|phb"), missing.resolveLink(EntryId("spell:x|phb"), Edition.Modern))
+            assertTrue(missing.listByKind(Kind.Spell, modern).isEmpty())
+            assertEquals(0, missing.countMatching(Kind.Spell, modern))
+            assertTrue(missing.facetOptions(Kind.Spell, setOf("level"), modern).isEmpty())
+            assertTrue(missing.countByKind(modern).isEmpty())
+            assertTrue(missing.sources().isEmpty())
+            assertEquals(EntryId("spell:x|phb"), missing.resolveLink(EntryId("spell:x|phb"), modern))
         }
 
     @Test
@@ -143,16 +194,24 @@ class RoomEntryRepositoryTest {
 
     private fun row(id: String) = EntrySummaryRow(id = id, kind = "spell", name = id, source = "XPHB", subtitle = null)
 
+    /** A raw query as the fake DAO received it: its SQL and its bound values in order. */
+    private data class Received(
+        val sql: String,
+        val args: List<Any?>,
+    )
+
     private class FakeEntryDao : EntryDao {
         var nameHits: List<EntrySummaryRow> = emptyList()
         var anywhereHits: List<EntrySummaryRow> = emptyList()
-        var visible: Set<Long> = emptySet()
+        var visible = false
         var reprint: String? = null
         var counts: List<KindCountRow> = emptyList()
-        val searchCalls = mutableListOf<String>()
         var entity: EntryEntity? = null
         var dictionary: String? = null
         var dictionaryReads = 0
+        var options: List<FacetOptionRow> = emptyList()
+        var sourceRows: List<SourceEntity> = emptyList()
+        val queries = mutableListOf<Received>()
 
         override suspend fun getById(id: String): EntryEntity? = entity
 
@@ -163,55 +222,34 @@ class RoomEntryRepositoryTest {
 
         override suspend fun pkOf(id: String): Long = 7L
 
-        override suspend fun isVisible(
-            pk: Long,
-            edition: String,
-        ): Int = if (pk in visible) 1 else 0
-
-        override suspend fun visibleReprintOf(
-            pk: Long,
-            edition: String,
-        ): String? = reprint
-
-        override suspend fun listByKind(
-            kind: String,
-            edition: String,
-            limit: Int,
-        ): List<EntrySummaryRow> = emptyList()
-
-        override suspend fun listByKindAfter(
-            kind: String,
-            afterName: String,
-            afterId: String,
-            edition: String,
-            limit: Int,
-        ): List<EntrySummaryRow> = emptyList()
-
-        override suspend fun countByKind(edition: String): List<KindCountRow> = counts
-
-        override suspend fun searchNames(
-            match: String,
-            raw: String,
-            edition: String,
-            limit: Int,
-        ): List<EntrySummaryRow> {
-            searchCalls += listOf(match, raw, edition)
-            return nameHits.take(limit)
+        override suspend fun summaries(query: RoomRawQuery): List<EntrySummaryRow> {
+            val received = record(query)
+            return when {
+                "length(e.name)" in received.sql -> nameHits
+                "entry_fts" in received.sql -> anywhereHits
+                else -> emptyList()
+            }
         }
 
-        override suspend fun searchAnywhere(
-            match: String,
-            edition: String,
-            limit: Int,
-        ): List<EntrySummaryRow> {
-            searchCalls += listOf(match, edition)
-            return anywhereHits.take(limit)
+        override suspend fun kindCounts(query: RoomRawQuery): List<KindCountRow> = counts.also { record(query) }
+
+        override suspend fun count(query: RoomRawQuery): CountRow =
+            CountRow(if (visible) 1 else 0).also { record(query) }
+
+        override suspend fun ids(query: RoomRawQuery): List<IdRow> =
+            listOfNotNull(reprint?.let(::IdRow)).also { record(query) }
+
+        override suspend fun facetOptions(query: RoomRawQuery): List<FacetOptionRow> {
+            val received = record(query)
+            return options.filter { it.key == received.args.first() }
         }
 
-        override suspend fun referencedBy(
-            id: String,
-            edition: String,
-            limit: Int,
-        ): List<EntrySummaryRow> = emptyList()
+        override suspend fun sources(): List<SourceEntity> = sourceRows
+
+        private fun record(query: RoomRawQuery): Received =
+            Received(query.sql, RecordingStatement.bind(query)).also {
+                queries +=
+                    it
+            }
     }
 }
