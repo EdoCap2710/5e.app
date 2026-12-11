@@ -12,8 +12,8 @@ import java.io.IOException
 import java.io.InputStream
 
 /**
- * Opens the content database, installing the bundled asset first when needed (contract §8.2, see
- * [PrepackagedDatabaseInstaller]).
+ * Opens the content database, first installing a downloaded update or the bundled asset when it is
+ * newer (contract §8.2, see [PrepackagedDatabaseInstaller]).
  *
  * The asset `databases/5e.sqlite` is produced by the pipeline and is not committed: without it (and
  * without an installed copy) [open] returns `null` and the app shows an empty state instead of
@@ -32,18 +32,16 @@ object FiveeDatabaseFactory {
     /** File name of the installed copy inside the app's database directory. */
     const val DATABASE_NAME = "5e.sqlite"
 
+    /** File name of a verified downloaded update waiting for the next start, next to the installed copy. */
+    const val STAGED_DATABASE_NAME = "$DATABASE_NAME.staged"
+
     private const val TAG = "FiveeDatabase"
 
     fun open(context: Context): FiveeDatabase? {
         val appContext = context.applicationContext
         val target = appContext.getDatabasePath(DATABASE_NAME)
         val started = SystemClock.elapsedRealtime()
-        val result =
-            PrepackagedDatabaseInstaller(
-                bundled = AssetBundledDatabase(appContext.assets),
-                target = target,
-                inspect = ::inspectInstalledDatabase,
-            ).installIfNeeded()
+        val result = installer(appContext).installIfNeeded()
         Log.i(TAG, "Content database: $result in ${SystemClock.elapsedRealtime() - started} ms")
         if (result == PrepackagedDatabaseInstaller.Result.Missing) return null
         return Room
@@ -52,6 +50,20 @@ object FiveeDatabaseFactory {
             .setDriver(BundledSQLiteDriver())
             .build()
     }
+
+    /** The installer of the app's content database: installed file, staged update and bundled asset. */
+    internal fun installer(context: Context): PrepackagedDatabaseInstaller {
+        val appContext = context.applicationContext
+        return PrepackagedDatabaseInstaller(
+            bundled = AssetBundledDatabase(appContext.assets),
+            target = appContext.getDatabasePath(DATABASE_NAME),
+            inspect = ::inspectDatabaseFile,
+            staged = stagedFile(appContext),
+        )
+    }
+
+    /** Where the data updater leaves a verified download for [PrepackagedDatabaseInstaller]. */
+    internal fun stagedFile(context: Context): File = context.applicationContext.getDatabasePath(STAGED_DATABASE_NAME)
 }
 
 private class AssetBundledDatabase(
@@ -74,8 +86,8 @@ private class AssetBundledDatabase(
         }
 }
 
-/** Reads `PRAGMA user_version` and `meta.build_id`; `null` when the file is not a readable content database. */
-private fun inspectInstalledDatabase(file: File): InstalledDatabaseInfo? =
+/** Reads `PRAGMA user_version` and `meta`; `null` when the file is not a readable content database. */
+internal fun inspectDatabaseFile(file: File): InstalledDatabaseInfo? =
     try {
         BundledSQLiteDriver().open(file.absolutePath).use { connection ->
             val schemaVersion =
@@ -83,11 +95,19 @@ private fun inspectInstalledDatabase(file: File): InstalledDatabaseInfo? =
                     statement.step()
                     statement.getLong(0).toInt()
                 }
-            val buildId =
-                connection.prepare("SELECT value FROM meta WHERE key = 'build_id'").use { statement ->
-                    if (statement.step()) statement.getText(0).trim().toLongOrNull() else null
+            val meta =
+                connection.prepare("SELECT key, value FROM meta WHERE key IN (?, ?, ?)").use { statement ->
+                    statement.bindText(1, "build_id")
+                    statement.bindText(2, "schema_version")
+                    statement.bindText(3, "data_version")
+                    buildMap { while (statement.step()) put(statement.getText(0), statement.getText(1)) }
                 }
-            InstalledDatabaseInfo(schemaVersion = schemaVersion, buildId = buildId)
+            InstalledDatabaseInfo(
+                schemaVersion = schemaVersion,
+                buildId = meta["build_id"]?.trim()?.toLongOrNull(),
+                metaSchemaVersion = meta["schema_version"]?.trim()?.toIntOrNull(),
+                dataVersion = meta["data_version"],
+            )
         }
     } catch (_: SQLiteException) {
         null
