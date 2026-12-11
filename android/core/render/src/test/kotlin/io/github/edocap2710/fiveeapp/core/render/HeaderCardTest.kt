@@ -65,6 +65,13 @@ class HeaderCardTest {
                 "domains",
                 "province",
                 "symbol",
+                "subtype",
+                "tier",
+                "pb",
+                "carryingCapacity",
+                "vehicle",
+                "dimensions",
+                "repeatable",
             )
         keys.forEach { assertNotNull("label of $it", fieldLabelRes(it)) }
     }

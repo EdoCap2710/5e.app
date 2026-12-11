@@ -77,4 +77,11 @@
     <string name="header_field_domains">Domains</string>
     <string name="header_field_province">Province</string>
     <string name="header_field_symbol">Symbol</string>
+    <string name="header_field_subtype">Type</string>
+    <string name="header_field_tier">Tier</string>
+    <string name="header_field_pb">Proficiency Bonus</string>
+    <string name="header_field_carrying_capacity">Carrying Capacity</string>
+    <string name="header_field_vehicle">Vehicle</string>
+    <string name="header_field_dimensions">Dimensions</string>
+    <string name="header_field_repeatable">Repeatable</string>
 </resources>

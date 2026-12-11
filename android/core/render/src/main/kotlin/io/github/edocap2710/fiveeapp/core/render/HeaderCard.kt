@@ -63,6 +63,18 @@ fun HeaderCard(
         header.fields
             .indexOfFirst { it.key == "speed" }
             .takeIf { it >= 0 } ?: header.fields.lastIndex
+    if (header.fields.isEmpty() && header.abilities == null) {
+        // A subtitle alone (a class feature's "Wizard Feature, Level 1") needs no card around it.
+        if (header.subtitle.plainText().isNotBlank()) {
+            InlineText(
+                header.subtitle,
+                ctx,
+                modifier.widthIn(max = RenderDefaults.MaxContentWidth).fillMaxWidth(),
+                style = MaterialTheme.typography.titleMedium.copy(fontStyle = FontStyle.Italic),
+            )
+        }
+        return
+    }
     Surface(
         modifier = modifier.widthIn(max = RenderDefaults.MaxContentWidth).fillMaxWidth(),
         shape = CardShape,
@@ -264,5 +276,12 @@ internal fun fieldLabelRes(
         "domains" -> R.string.header_field_domains
         "province" -> R.string.header_field_province
         "symbol" -> R.string.header_field_symbol
+        "subtype" -> R.string.header_field_subtype
+        "tier" -> R.string.header_field_tier
+        "pb" -> R.string.header_field_pb
+        "carryingCapacity" -> R.string.header_field_carrying_capacity
+        "vehicle" -> R.string.header_field_vehicle
+        "dimensions" -> R.string.header_field_dimensions
+        "repeatable" -> R.string.header_field_repeatable
         else -> null
     }

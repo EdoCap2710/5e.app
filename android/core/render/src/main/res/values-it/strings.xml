@@ -77,4 +77,11 @@
     <string name="header_field_domains">Domini</string>
     <string name="header_field_province">Ambito</string>
     <string name="header_field_symbol">Simbolo</string>
+    <string name="header_field_subtype">Tipo</string>
+    <string name="header_field_tier">Livello di potere</string>
+    <string name="header_field_pb">Bonus di Competenza</string>
+    <string name="header_field_carrying_capacity">Capacità di carico</string>
+    <string name="header_field_vehicle">Veicolo</string>
+    <string name="header_field_dimensions">Dimensioni</string>
+    <string name="header_field_repeatable">Ripetibile</string>
 </resources>
