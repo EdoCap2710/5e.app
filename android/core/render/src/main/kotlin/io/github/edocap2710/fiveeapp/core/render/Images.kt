@@ -1,5 +1,6 @@
 package io.github.edocap2710.fiveeapp.core.render
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
+import coil3.compose.rememberAsyncImagePainter
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.crossfade
@@ -167,7 +170,14 @@ private fun RemoteImage(
     failedNote: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    var state by remember(url, access) { mutableStateOf(LoadState.Loading) }
+    val painter = rememberAsyncImagePainter(rememberImageRequest(url, access), contentScale = ContentScale.Fit)
+    val painterState by painter.state.collectAsState()
+    val state =
+        when (painterState) {
+            is AsyncImagePainter.State.Success -> LoadState.Shown
+            is AsyncImagePainter.State.Error -> LoadState.Failed
+            else -> LoadState.Loading
+        }
     val shown = state == LoadState.Shown
     val openLabel = stringResource(R.string.body_image_open)
     Box(
@@ -183,18 +193,10 @@ private fun RemoteImage(
                     },
                 ).semantics { contentDescription = description },
     ) {
-        AsyncImage(
-            model = rememberImageRequest(url, access),
+        Image(
+            painter = painter,
             contentDescription = null,
             contentScale = ContentScale.Fit,
-            onState = { painterState ->
-                state =
-                    when (painterState) {
-                        is AsyncImagePainter.State.Success -> LoadState.Shown
-                        is AsyncImagePainter.State.Error -> LoadState.Failed
-                        else -> LoadState.Loading
-                    }
-            },
             modifier = Modifier.fillMaxSize(),
         )
         if (failedNote && state == LoadState.Failed) {
