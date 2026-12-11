@@ -40,6 +40,11 @@ TREE: dict[str, str] = {
     "data/items-base.json": "items-base.json",
     "data/magicvariants.json": "magicvariants.json",
     "data/fluff-items.json": "fluff-items.json",
+    "data/bestiary/bestiary-fixture.json": "bestiary.json",
+    "data/bestiary/bestiary-monsters.json": "bestiary-monsters.json",
+    "data/bestiary/fluff-bestiary-fixture.json": "fluff-bestiary.json",
+    "data/bestiary/legendarygroups.json": "legendarygroups.json",
+    "data/bestiary/template.json": "bestiary-template.json",
     "data/books.json": "books.json",
     "data/adventures.json": "adventures.json",
     "js/parser.js": "parser.js",
@@ -76,6 +81,12 @@ def upstream_root(tmp_path: Path) -> Path:
     (root / "data/class/index.json").write_text(json.dumps({"wizard": "class-wizard.json"}))
     (root / "data/class/fluff-index.json").write_text(
         json.dumps({"wizard": "fluff-class-wizard.json"})
+    )
+    (root / "data/bestiary/index.json").write_text(
+        json.dumps({"FX": "bestiary-fixture.json", "MON": "bestiary-monsters.json"})
+    )
+    (root / "data/bestiary/fluff-index.json").write_text(
+        json.dumps({"FX": "fluff-bestiary-fixture.json"})
     )
     return root
 

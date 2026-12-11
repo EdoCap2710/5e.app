@@ -61,6 +61,31 @@
 			},
 			"published": "2024-11-12",
 			"author": "Wizards RPG Team"
+		},
+		{
+			"name": "Monster Manual (2014)",
+			"id": "MM",
+			"source": "MM",
+			"group": "core",
+			"cover": {
+				"type": "internal",
+				"path": "covers/MM.webp"
+			},
+			"coverCredit": "Raymond Swanland",
+			"published": "2014-09-30",
+			"author": "Wizards RPG Team"
+		},
+		{
+			"name": "Monster Manual (2025)",
+			"id": "XMM",
+			"source": "XMM",
+			"group": "core",
+			"cover": {
+				"type": "internal",
+				"path": "covers/XMM.webp"
+			},
+			"published": "2025-02-18",
+			"author": "Wizards RPG Team"
 		}
 	]
 }

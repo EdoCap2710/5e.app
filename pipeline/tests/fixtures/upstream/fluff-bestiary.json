@@ -1,0 +1,80 @@
+{
+	"monsterFluff": [
+		{
+			"name": "Adult Red Dragon",
+			"source": "XMM",
+			"_copy": {
+				"name": "Red Dragons",
+				"source": "XMM",
+				"_mod": {
+					"entries": {
+						"mode": "prependArr",
+						"items": [
+							{
+								"type": "section",
+								"entries": [
+									"Adult red dragons are tyrants that claim vast domains and might command armies of followers or significant magical resources. Red dragons rarely pay attention to the nations and claims of smaller creatures, and they might consider entire cities part of their realm. Most red dragons are inattentive rulers, though, spending decades focused on their own comforts, hoards, or magical concerns within their lairs. But when their attention returns to their territories, if they find matters not to their liking, whole lands might burn."
+								]
+							}
+						]
+					},
+					"images": {
+						"mode": "prependArr",
+						"items": [
+							{
+								"type": "image",
+								"href": {
+									"type": "internal",
+									"path": "bestiary/XMM/Red Dragon.webp"
+								},
+								"title": "An adult red dragon unleashes its fury, reducing a city to ruin",
+								"credit": "Joshua Raphael",
+								"width": 2560,
+								"height": 1657
+							}
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "Red Dragons",
+			"source": "XMM",
+			"entries": [
+				{
+					"type": "section",
+					"name": "Red Dragons",
+					"entries": [
+						"{@i Dragons of Greed and Devastation}",
+						{
+							"type": "list",
+							"style": "list-hang-notitle",
+							"items": [
+								{
+									"type": "item",
+									"name": "Habitat:",
+									"entry": "{@filter Hill|bestiary|environment=hill}, {@filter Mountain|bestiary|environment=mountain}"
+								},
+								{
+									"type": "item",
+									"name": "Treasure:",
+									"entry": "Any"
+								}
+							]
+						},
+						"Red dragons take whatever they desire and burn to ash anything that stands in their way. These chromatic dragons endlessly desire more—more magic, territory, treasure, or whatever else inflames their cruel ambitions.",
+						"Red dragons make their lairs amid perilous cliffs and volcanoes. Within, they amass and fiercely protect hoards of treasure, and many have perfect recall of the hoards' contents and the locations of all they've collected. Should anything go missing, red dragons fly into rages. They don't rest until their treasures are returned and the thieves have burned.",
+						"Red dragons believe themselves to be the greatest of all dragons and, by extension, the greatest of all creatures. To them, pillaging and conquering are their right—treasures can find no more honored place than in their hoards, and other creatures are privileged to serve them.",
+						{
+							"type": "entries",
+							"name": "Red Dragon Lairs",
+							"entries": [
+								"Red dragons make their lairs in smoldering, unapproachable places such as volcanic mountains, burning wastelands, and ruins they've stolen from other creatures."
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

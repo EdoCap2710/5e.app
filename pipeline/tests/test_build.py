@@ -59,7 +59,8 @@ def test_entry_counts(built, db):
 
 
 def test_fts_prefix_search_finds_fireball(db):
-    assert name_search(db, "name:fire*") == ["spell:fireball|phb", "spell:fireball|xphb"]
+    spells = [i for i in name_search(db, "name:fire*") if i.startswith("spell:")]
+    assert spells == ["spell:fireball|phb", "spell:fireball|xphb"]
 
 
 def test_fts_body_search_and_diacritics(db):
