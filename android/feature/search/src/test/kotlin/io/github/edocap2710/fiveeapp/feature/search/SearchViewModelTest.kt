@@ -3,11 +3,15 @@ package io.github.edocap2710.fiveeapp.feature.search
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferences
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
+import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.Entry
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
 import io.github.edocap2710.fiveeapp.core.model.Kind
+import io.github.edocap2710.fiveeapp.core.model.SourceBook
+import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
+import io.github.edocap2710.fiveeapp.core.model.facets.FacetOption
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -140,6 +144,43 @@ class SearchViewModelTest {
         }
 
     @Test
+    fun kindChipsRestrictTheResultsAndKeepEveryKindOffered() =
+        runTest(dispatcher) {
+            repository.hits = listOf(spell("Fireball"), condition("Prone"))
+            val viewModel = viewModel()
+            viewModel.onQueryChange("fire")
+            advanceTimeBy(301)
+            runCurrent()
+
+            viewModel.onKindToggle(Kind.Condition)
+            runCurrent()
+
+            val results = viewModel.uiState.value.results as SearchResults.Found
+            assertEquals(listOf(Kind.Condition), results.groups.map { it.kind })
+            assertEquals(listOf(Kind.Spell, Kind.Condition), results.kinds)
+            assertEquals(setOf(Kind.Condition), repository.kindQueries.last())
+
+            viewModel.onKindToggle(Kind.Condition)
+            runCurrent()
+
+            assertEquals(2, (viewModel.uiState.value.results as SearchResults.Found).groups.size)
+        }
+
+    @Test
+    fun disabledBooksRepeatTheSearch() =
+        runTest(dispatcher) {
+            val viewModel = viewModel()
+            viewModel.onQueryChange("fire")
+            advanceTimeBy(301)
+            runCurrent()
+
+            preferences.updateDisabledSources { it + "XPHB" }
+            runCurrent()
+
+            assertEquals(2, repository.queries.size)
+        }
+
+    @Test
     fun groupsFollowTheRankOfTheirBestHit() {
         val hits = listOf(spell("Fireball"), condition("Prone"), spell("Fire Bolt"))
 
@@ -159,7 +200,11 @@ class SearchViewModelTest {
         override val preferences = MutableStateFlow(UserPreferences())
 
         override suspend fun setEdition(edition: Edition) {
-            preferences.value = UserPreferences(edition = edition)
+            preferences.value = preferences.value.copy(edition = edition)
+        }
+
+        override suspend fun updateDisabledSources(transform: (Set<String>) -> Set<String>) {
+            preferences.value = preferences.value.copy(disabledSources = transform(preferences.value.disabledSources))
         }
     }
 
@@ -167,38 +212,58 @@ class SearchViewModelTest {
         var available = true
         var hits: List<EntrySummary> = emptyList()
         val queries = mutableListOf<Pair<String, Edition>>()
+        val kindQueries = mutableListOf<Set<Kind>>()
 
         override suspend fun isContentAvailable(): Boolean = available
 
         override suspend fun search(
             query: String,
-            edition: Edition,
+            visibility: ContentVisibility,
+            kinds: Set<Kind>,
             limit: Int,
         ): List<EntrySummary> {
-            queries += query to edition
-            return if (available) hits else emptyList()
+            queries += query to visibility.edition
+            kindQueries += kinds
+            val found = if (available) hits else emptyList()
+            return if (kinds.isEmpty()) found else found.filter { it.kind in kinds }
         }
 
         override suspend fun getEntry(id: EntryId): Entry? = null
 
         override suspend fun resolveLink(
             id: EntryId,
-            edition: Edition,
+            visibility: ContentVisibility,
         ): EntryId = id
 
         override suspend fun referencedBy(
             id: EntryId,
-            edition: Edition,
+            visibility: ContentVisibility,
             limit: Int,
         ): List<EntrySummary> = emptyList()
 
         override suspend fun listByKind(
             kind: Kind,
-            edition: Edition,
+            visibility: ContentVisibility,
+            filter: EntryFilter,
             after: EntrySummary?,
             limit: Int,
         ): List<EntrySummary> = emptyList()
 
-        override suspend fun countByKind(edition: Edition): Map<Kind, Int> = emptyMap()
+        override suspend fun countMatching(
+            kind: Kind,
+            visibility: ContentVisibility,
+            filter: EntryFilter,
+        ): Int = 0
+
+        override suspend fun facetOptions(
+            kind: Kind,
+            keys: Set<String>,
+            visibility: ContentVisibility,
+            filter: EntryFilter,
+        ): Map<String, List<FacetOption>> = emptyMap()
+
+        override suspend fun countByKind(visibility: ContentVisibility): Map<Kind, Int> = emptyMap()
+
+        override suspend fun sources(): List<SourceBook> = emptyList()
     }
 }

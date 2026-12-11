@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
-import io.github.edocap2710.fiveeapp.core.model.Edition
+import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -23,6 +23,8 @@ import kotlinx.coroutines.launch
 /** Everything the search screen shows. */
 data class SearchUiState(
     val query: String = "",
+    /** Kinds the results are restricted to; empty means every kind. */
+    val selectedKinds: Set<Kind> = emptySet(),
     val results: SearchResults = SearchResults.Idle,
 )
 
@@ -39,9 +41,13 @@ sealed interface SearchResults {
         val query: String,
     ) : SearchResults
 
-    /** Hits grouped by kind; groups are ordered by their best hit. */
+    /**
+     * Hits grouped by kind; groups are ordered by their best hit. [kinds] are the kinds offered as
+     * filter chips: those of the unfiltered hits, plus any selected one.
+     */
     data class Found(
         val groups: List<SearchResultGroup>,
+        val kinds: List<Kind> = groups.map { it.kind },
     ) : SearchResults
 }
 
@@ -52,7 +58,7 @@ data class SearchResultGroup(
 
 /**
  * State holder of the search screen: debounces the query, runs the FTS search (contract §3.3) with
- * the edition setting, and groups the hits by kind.
+ * the edition and enabled-books settings, optionally restricted to some kinds, and groups the hits by kind.
  */
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class SearchViewModel(
@@ -69,10 +75,11 @@ class SearchViewModel(
                 .map { it.query.trim() }
                 .distinctUntilChanged()
                 .debounce { if (it.isEmpty()) 0L else debounceMillis }
-        val edition = preferences.preferences.map { it.edition }.distinctUntilChanged()
+        val visibility = preferences.preferences.map { it.visibility }.distinctUntilChanged()
+        val kinds = mutableUiState.map { it.selectedKinds }.distinctUntilChanged()
         viewModelScope.launch {
-            combine(query, edition, ::Pair)
-                .mapLatest { (text, ed) -> search(text, ed) }
+            combine(query, visibility, kinds, ::Triple)
+                .mapLatest { (text, vis, selected) -> search(text, vis, selected) }
                 .collect { results -> mutableUiState.update { it.copy(results = results) } }
         }
     }
@@ -81,17 +88,38 @@ class SearchViewModel(
         mutableUiState.update { it.copy(query = query) }
     }
 
+    /** A kind filter chip was tapped: adds or removes [kind] from the restriction. */
+    fun onKindToggle(kind: Kind) {
+        mutableUiState.update {
+            it.copy(selectedKinds = if (kind in it.selectedKinds) it.selectedKinds - kind else it.selectedKinds + kind)
+        }
+    }
+
+    fun onClearKinds() {
+        mutableUiState.update { it.copy(selectedKinds = emptySet()) }
+    }
+
     private suspend fun search(
         query: String,
-        edition: Edition,
+        visibility: ContentVisibility,
+        selected: Set<Kind>,
     ): SearchResults {
         if (query.isEmpty()) return SearchResults.Idle
-        val hits = repository.search(query, edition, limit = RESULT_LIMIT)
-        return when {
-            hits.isNotEmpty() -> SearchResults.Found(groupByKind(hits))
-            !repository.isContentAvailable() -> SearchResults.ContentUnavailable
-            else -> SearchResults.NoResults(query)
+        val hits = repository.search(query, visibility, limit = RESULT_LIMIT)
+        if (hits.isEmpty()) {
+            return if (repository.isContentAvailable()) {
+                SearchResults.NoResults(
+                    query,
+                )
+            } else {
+                SearchResults.ContentUnavailable
+            }
         }
+        val kinds = (hits.map { it.kind } + selected).distinct()
+        if (selected.isEmpty()) return SearchResults.Found(groupByKind(hits), kinds)
+        // Search again within the selected kinds, so they get up to RESULT_LIMIT hits of their own.
+        val filtered = repository.search(query, visibility, kinds = selected, limit = RESULT_LIMIT)
+        return SearchResults.Found(groupByKind(filtered), kinds)
     }
 
     internal companion object {

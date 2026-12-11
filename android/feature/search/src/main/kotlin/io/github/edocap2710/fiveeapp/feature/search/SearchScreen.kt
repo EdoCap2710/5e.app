@@ -1,17 +1,20 @@
 package io.github.edocap2710.fiveeapp.feature.search
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -49,6 +52,7 @@ internal fun SearchRoute(
     SearchScreen(
         state = state,
         onQueryChange = viewModel::onQueryChange,
+        onKindToggle = viewModel::onKindToggle,
         onOpenEntry = onOpenEntry,
         modifier = modifier,
         selectedEntry = selectedEntry,
@@ -61,6 +65,7 @@ internal fun SearchScreen(
     onQueryChange: (String) -> Unit,
     onOpenEntry: (EntryId) -> Unit,
     modifier: Modifier = Modifier,
+    onKindToggle: (Kind) -> Unit = {},
     selectedEntry: EntryId? = null,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
@@ -93,6 +98,9 @@ internal fun SearchScreen(
             }
 
             is SearchResults.Found -> {
+                if (results.kinds.size > 1 || state.selectedKinds.isNotEmpty()) {
+                    KindFilterRow(kinds = results.kinds, selected = state.selectedKinds, onKindToggle = onKindToggle)
+                }
                 SearchResultList(
                     groups = results.groups,
                     selectedEntry = selectedEntry,
@@ -102,6 +110,29 @@ internal fun SearchScreen(
                     },
                 )
             }
+        }
+    }
+}
+
+/** Filter chips restricting the results to some kinds. */
+@Composable
+private fun KindFilterRow(
+    kinds: List<Kind>,
+    selected: Set<Kind>,
+    onKindToggle: (Kind) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(kinds, key = { it.id }) { kind ->
+            FilterChip(
+                selected = kind in selected,
+                onClick = { onKindToggle(kind) },
+                label = { Text(kind.pluralLabel()) },
+            )
         }
     }
 }
@@ -183,7 +214,12 @@ private val previewGroups =
 private fun SearchScreenResultsPreview() {
     FiveeTheme(dynamicColor = false) {
         SearchScreen(
-            state = SearchUiState(query = "fire", results = SearchResults.Found(previewGroups)),
+            state =
+                SearchUiState(
+                    query = "fire",
+                    selectedKinds = setOf(Kind.Spell),
+                    results = SearchResults.Found(previewGroups, listOf(Kind.Spell, Kind.Condition)),
+                ),
             onQueryChange = {},
             onOpenEntry = {},
         )
