@@ -2,4 +2,40 @@
 <resources>
     <string name="favorites_title">Preferiti</string>
     <string name="favorites_empty">Le voci che contrassegni come preferite appariranno qui.</string>
+    <string name="favorites_tab_favorites">Preferiti</string>
+    <string name="favorites_tab_collections">Raccolte</string>
+    <string name="favorites_remove">Rimuovi dai preferiti</string>
+    <string name="favorites_unavailable">Voce non disponibile</string>
+    <string name="favorites_unavailable_message">%1$s non è presente nei dati delle regole installati.</string>
+    <string name="favorites_collections_empty_title">Nessuna raccolta</string>
+    <string name="favorites_collections_empty">Crea una raccolta per raggruppare le voci, ad esempio gli incantesimi di un personaggio.</string>
+    <string name="favorites_new_collection">Nuova raccolta</string>
+    <string name="favorites_collection_name">Nome</string>
+    <string name="favorites_rename_collection">Rinomina raccolta</string>
+    <string name="favorites_create">Crea</string>
+    <string name="favorites_save">Salva</string>
+    <string name="favorites_cancel">Annulla</string>
+    <string name="favorites_delete">Elimina</string>
+    <string name="favorites_rename">Rinomina</string>
+    <string name="favorites_delete_collection">Elimina raccolta</string>
+    <string name="favorites_delete_collection_title">Eliminare la raccolta?</string>
+    <string name="favorites_delete_collection_message">\"%1$s\" e il suo elenco di voci verranno eliminati. Le voci in sé non vengono toccate.</string>
+    <string name="favorites_more_options">Altre opzioni</string>
+    <string name="favorites_back">Indietro</string>
+    <plurals name="favorites_collection_entries">
+        <item quantity="one">%d voce</item>
+        <item quantity="many">%d voci</item>
+        <item quantity="other">%d voci</item>
+    </plurals>
+    <string name="collection_edit">Riordina e modifica</string>
+    <string name="collection_done">Fine</string>
+    <string name="collection_move_up">Sposta %1$s su</string>
+    <string name="collection_move_down">Sposta %1$s giù</string>
+    <string name="collection_remove">Rimuovi %1$s dalla raccolta</string>
+    <string name="collection_note">Nota</string>
+    <string name="collection_edit_note">Modifica nota</string>
+    <string name="collection_empty_title">Raccolta vuota</string>
+    <string name="collection_empty_message">Apri una voce e usa «Aggiungi a una raccolta» per inserirla qui.</string>
+    <string name="collection_not_found_title">Raccolta non trovata</string>
+    <string name="collection_not_found_message">Questa raccolta non esiste più.</string>
 </resources>

@@ -5,6 +5,7 @@ import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.feature.browse.KindListKey
 import io.github.edocap2710.fiveeapp.feature.detail.DetailKey
+import io.github.edocap2710.fiveeapp.feature.favorites.CollectionKey
 
 /*
  * Back stack edits shared by every top-level destination. On a wide window the list and the last
@@ -28,6 +29,12 @@ internal fun MutableList<NavKey>.openLinked(id: EntryId) {
 internal fun MutableList<NavKey>.openKind(kind: Kind) {
     while (size > 1) removeAt(lastIndex)
     add(KindListKey(kind))
+}
+
+/** A collection was picked on the favorites screen: show it above the root, dropping older lists and details. */
+internal fun MutableList<NavKey>.openCollection(collectionId: Long) {
+    while (size > 1) removeAt(lastIndex)
+    add(CollectionKey(collectionId))
 }
 
 /** Back from a screen: pop, but never the root of the destination. */

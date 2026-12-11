@@ -1,3 +1,8 @@
 plugins {
     alias(libs.plugins.fivee.android.feature)
 }
+
+dependencies {
+    implementation(libs.androidx.compose.material3.adaptive.navigation3)
+    implementation(libs.androidx.compose.material.icons.core)
+}

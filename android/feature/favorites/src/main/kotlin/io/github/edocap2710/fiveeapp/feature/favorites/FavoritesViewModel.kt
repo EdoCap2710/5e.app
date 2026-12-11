@@ -1,22 +1,110 @@
 package io.github.edocap2710.fiveeapp.feature.favorites
 
 import androidx.lifecycle.ViewModel
-import io.github.edocap2710.fiveeapp.core.model.EntrySummary
+import androidx.lifecycle.viewModelScope
+import io.github.edocap2710.fiveeapp.core.data.library.CollectionSummary
+import io.github.edocap2710.fiveeapp.core.data.library.FavoriteItem
+import io.github.edocap2710.fiveeapp.core.data.library.LibraryRepository
+import io.github.edocap2710.fiveeapp.core.model.EntryId
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+enum class FavoritesTab { Favorites, Collections }
+
+/** The dialog the screen shows above the lists, if any. */
+sealed interface FavoritesDialog {
+    data object None : FavoritesDialog
+
+    data object Create : FavoritesDialog
+
+    data class Rename(
+        val collectionId: Long,
+        val currentName: String,
+    ) : FavoritesDialog
+
+    data class ConfirmDelete(
+        val collectionId: Long,
+        val name: String,
+    ) : FavoritesDialog
+}
 
 data class FavoritesUiState(
-    val favorites: List<EntrySummary> = emptyList(),
+    val tab: FavoritesTab = FavoritesTab.Favorites,
+    /** Most recently starred first; entries missing from the content database have a `null` entry. */
+    val favorites: List<FavoriteItem> = emptyList(),
+    val collections: List<CollectionSummary> = emptyList(),
+    val dialog: FavoritesDialog = FavoritesDialog.None,
 )
 
-/**
- * State holder of the favorites screen.
- *
- * TODO(phase 4): favorites and collections live in a separate user database (so they survive
- *  content updates) that stores entry ids; add it to `:core:data` and expose the list here.
- */
-class FavoritesViewModel : ViewModel() {
-    private val mutableUiState = MutableStateFlow(FavoritesUiState())
-    val uiState: StateFlow<FavoritesUiState> = mutableUiState.asStateFlow()
+/** State holder of the favorites screen: the starred entries and the list of collections. */
+class FavoritesViewModel(
+    private val library: LibraryRepository,
+) : ViewModel() {
+    private data class Local(
+        val tab: FavoritesTab = FavoritesTab.Favorites,
+        val dialog: FavoritesDialog = FavoritesDialog.None,
+    )
+
+    private val local = MutableStateFlow(Local())
+
+    val uiState: StateFlow<FavoritesUiState> =
+        combine(library.favorites(), library.collections(), local) { favorites, collections, local ->
+            FavoritesUiState(
+                tab = local.tab,
+                favorites = favorites,
+                collections = collections,
+                dialog = local.dialog,
+            )
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), FavoritesUiState())
+
+    fun onSelectTab(tab: FavoritesTab) = local.update { it.copy(tab = tab) }
+
+    fun onRemoveFavorite(id: EntryId) {
+        viewModelScope.launch { library.setFavorite(id, false) }
+    }
+
+    fun onNewCollection() = local.update { it.copy(dialog = FavoritesDialog.Create) }
+
+    fun onRenameCollection(collection: CollectionSummary) =
+        local.update { it.copy(dialog = FavoritesDialog.Rename(collection.id, collection.name)) }
+
+    fun onDeleteCollection(collection: CollectionSummary) =
+        local.update { it.copy(dialog = FavoritesDialog.ConfirmDelete(collection.id, collection.name)) }
+
+    fun onDismissDialog() = local.update { it.copy(dialog = FavoritesDialog.None) }
+
+    /** Confirms the open dialog; a blank name keeps a naming dialog open. */
+    fun onConfirmDialog(text: String = "") {
+        when (val dialog = local.value.dialog) {
+            FavoritesDialog.None -> {}
+
+            FavoritesDialog.Create -> {
+                if (text.isNotBlank()) {
+                    viewModelScope.launch { library.createCollection(text) }
+                    onDismissDialog()
+                }
+            }
+
+            is FavoritesDialog.Rename -> {
+                if (text.isNotBlank()) {
+                    viewModelScope.launch { library.renameCollection(dialog.collectionId, text) }
+                    onDismissDialog()
+                }
+            }
+
+            is FavoritesDialog.ConfirmDelete -> {
+                viewModelScope.launch { library.deleteCollection(dialog.collectionId) }
+                onDismissDialog()
+            }
+        }
+    }
+
+    private companion object {
+        const val STOP_TIMEOUT_MS = 5_000L
+    }
 }

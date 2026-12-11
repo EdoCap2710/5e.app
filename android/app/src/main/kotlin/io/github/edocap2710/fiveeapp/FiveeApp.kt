@@ -34,11 +34,12 @@ import io.github.edocap2710.fiveeapp.feature.browse.browseEntries
 import io.github.edocap2710.fiveeapp.feature.detail.DetailKey
 import io.github.edocap2710.fiveeapp.feature.detail.DetailPanePlaceholder
 import io.github.edocap2710.fiveeapp.feature.detail.detailEntry
-import io.github.edocap2710.fiveeapp.feature.favorites.favoritesEntry
+import io.github.edocap2710.fiveeapp.feature.favorites.favoritesEntries
 import io.github.edocap2710.fiveeapp.feature.search.searchEntry
 import io.github.edocap2710.fiveeapp.feature.settings.settingsEntry
 import io.github.edocap2710.fiveeapp.navigation.TopLevelDestination
 import io.github.edocap2710.fiveeapp.navigation.back
+import io.github.edocap2710.fiveeapp.navigation.openCollection
 import io.github.edocap2710.fiveeapp.navigation.openFromList
 import io.github.edocap2710.fiveeapp.navigation.openKind
 import io.github.edocap2710.fiveeapp.navigation.openLinked
@@ -51,7 +52,7 @@ import io.github.edocap2710.fiveeapp.navigation.openLinked
  * (e.g. search -> detail) takes a callback from its `xxxEntry(...)` function, wired here to the
  * relevant back stack (see `navigation/BackStackActions.kt`).
  *
- * Search, browse lists and details are panes of a Material 3 list-detail scene: on wide windows the
+ * Search, browse and favorites lists and details are panes of a Material 3 list-detail scene: on wide windows the
  * list and the open entry are shown side by side; on compact ones one pane at a time.
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
@@ -126,7 +127,13 @@ internal fun FiveeApp(modifier: Modifier = Modifier) {
                             detailPlaceholder = { DetailPanePlaceholder() },
                             selectedEntry = selectedEntry,
                         )
-                        favoritesEntry()
+                        favoritesEntries(
+                            onOpenCollection = { backStack.openCollection(it) },
+                            onOpenEntry = { backStack.openFromList(it) },
+                            onBack = { backStack.back() },
+                            detailPlaceholder = { DetailPanePlaceholder() },
+                            selectedEntry = selectedEntry,
+                        )
                         settingsEntry()
                         detailEntry(
                             onOpenEntry = { backStack.openLinked(it) },

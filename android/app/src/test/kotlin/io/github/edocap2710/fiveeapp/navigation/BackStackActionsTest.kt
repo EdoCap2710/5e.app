@@ -6,6 +6,8 @@ import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.feature.browse.BrowseKey
 import io.github.edocap2710.fiveeapp.feature.browse.KindListKey
 import io.github.edocap2710.fiveeapp.feature.detail.DetailKey
+import io.github.edocap2710.fiveeapp.feature.favorites.CollectionKey
+import io.github.edocap2710.fiveeapp.feature.favorites.FavoritesKey
 import io.github.edocap2710.fiveeapp.feature.search.SearchKey
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -48,6 +50,15 @@ class BackStackActionsTest {
         stack.openKind(Kind.Condition)
 
         assertEquals(listOf(BrowseKey, KindListKey(Kind.Condition)), stack)
+    }
+
+    @Test
+    fun openingACollectionDropsEverythingAboveTheRoot() {
+        val stack = mutableListOf<NavKey>(FavoritesKey, CollectionKey(1), DetailKey(fireball))
+
+        stack.openCollection(2)
+
+        assertEquals(listOf(FavoritesKey, CollectionKey(2)), stack)
     }
 
     @Test

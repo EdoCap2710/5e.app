@@ -2,4 +2,40 @@
 <resources>
     <string name="favorites_title">Favorites</string>
     <string name="favorites_empty">Entries you mark as favorite will appear here.</string>
+    <string name="favorites_tab_favorites">Favorites</string>
+    <string name="favorites_tab_collections">Collections</string>
+    <string name="favorites_kind_source" translatable="false">%1$s · %2$s</string>
+    <string name="favorites_remove">Remove from favorites</string>
+    <string name="favorites_unavailable">Unavailable entry</string>
+    <string name="favorites_unavailable_message">%1$s is not in the installed rules data.</string>
+    <string name="favorites_collections_empty_title">No collections</string>
+    <string name="favorites_collections_empty">Create a collection to group entries, for example the spells of a character.</string>
+    <string name="favorites_new_collection">New collection</string>
+    <string name="favorites_collection_name">Name</string>
+    <string name="favorites_rename_collection">Rename collection</string>
+    <string name="favorites_create">Create</string>
+    <string name="favorites_save">Save</string>
+    <string name="favorites_cancel">Cancel</string>
+    <string name="favorites_delete">Delete</string>
+    <string name="favorites_rename">Rename</string>
+    <string name="favorites_delete_collection">Delete collection</string>
+    <string name="favorites_delete_collection_title">Delete collection?</string>
+    <string name="favorites_delete_collection_message">\"%1$s\" and its list of entries will be deleted. The entries themselves are not affected.</string>
+    <string name="favorites_more_options">More options</string>
+    <string name="favorites_back">Back</string>
+    <plurals name="favorites_collection_entries">
+        <item quantity="one">%d entry</item>
+        <item quantity="other">%d entries</item>
+    </plurals>
+    <string name="collection_edit">Reorder and edit</string>
+    <string name="collection_done">Done</string>
+    <string name="collection_move_up">Move %1$s up</string>
+    <string name="collection_move_down">Move %1$s down</string>
+    <string name="collection_remove">Remove %1$s from the collection</string>
+    <string name="collection_note">Note</string>
+    <string name="collection_edit_note">Edit note</string>
+    <string name="collection_empty_title">Empty collection</string>
+    <string name="collection_empty_message">Open an entry and use Add to collection to put it here.</string>
+    <string name="collection_not_found_title">Collection not found</string>
+    <string name="collection_not_found_message">This collection no longer exists.</string>
 </resources>
