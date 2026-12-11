@@ -3,18 +3,22 @@ package io.github.edocap2710.fiveeapp.feature.detail
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferences
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
+import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.Entry
 import io.github.edocap2710.fiveeapp.core.model.EntryFlags
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
 import io.github.edocap2710.fiveeapp.core.model.Kind
+import io.github.edocap2710.fiveeapp.core.model.SourceBook
 import io.github.edocap2710.fiveeapp.core.model.body.Block
 import io.github.edocap2710.fiveeapp.core.model.body.Body
 import io.github.edocap2710.fiveeapp.core.model.body.Inline
 import io.github.edocap2710.fiveeapp.core.model.dice.Advantage
 import io.github.edocap2710.fiveeapp.core.model.dice.DiceRoller
 import io.github.edocap2710.fiveeapp.core.model.dice.DieRoller
+import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
+import io.github.edocap2710.fiveeapp.core.model.facets.FacetOption
 import io.github.edocap2710.fiveeapp.core.model.facets.Facets
 import io.github.edocap2710.fiveeapp.core.model.header.Header
 import kotlinx.coroutines.Dispatchers
@@ -94,6 +98,22 @@ class DetailViewModelTest {
             assertEquals("Prone", (preview.current.content as DetailContent.Loaded).name)
             assertEquals(listOf(EntryId("condition:prone|phb") to Edition.Modern), repository.resolveCalls)
             assertNull(viewModel.uiState.value.pendingNavigation)
+        }
+
+    @Test
+    fun previewOfADisabledBookSaysSoButStillOpens() =
+        runTest {
+            val prone = EntryId("condition:prone|xphb")
+            repository.entries[prone] = entry(prone, name = "Prone")
+            preferences.preferences.value = UserPreferences(disabledSources = setOf("XPHB"))
+            val viewModel = DetailViewModel(fireball, repository, preferences)
+
+            viewModel.onLinkClick(prone)
+            val page = requireNotNull(viewModel.uiState.value.preview).current
+            viewModel.onPreviewOpen()
+
+            assertTrue(page.sourceDisabled)
+            assertEquals(prone, viewModel.uiState.value.pendingNavigation)
         }
 
     @Test
@@ -333,7 +353,11 @@ class DetailViewModelTest {
         override val preferences = MutableStateFlow(UserPreferences())
 
         override suspend fun setEdition(edition: Edition) {
-            preferences.value = UserPreferences(edition = edition)
+            preferences.value = preferences.value.copy(edition = edition)
+        }
+
+        override suspend fun updateDisabledSources(transform: (Set<String>) -> Set<String>) {
+            preferences.value = preferences.value.copy(disabledSources = transform(preferences.value.disabledSources))
         }
     }
 
@@ -347,7 +371,8 @@ class DetailViewModelTest {
 
         override suspend fun search(
             query: String,
-            edition: Edition,
+            visibility: ContentVisibility,
+            kinds: Set<Kind>,
             limit: Int,
         ): List<EntrySummary> = emptyList()
 
@@ -355,25 +380,42 @@ class DetailViewModelTest {
 
         override suspend fun resolveLink(
             id: EntryId,
-            edition: Edition,
+            visibility: ContentVisibility,
         ): EntryId {
-            resolveCalls += id to edition
+            resolveCalls += id to visibility.edition
             return resolved ?: id
         }
 
         override suspend fun referencedBy(
             id: EntryId,
-            edition: Edition,
+            visibility: ContentVisibility,
             limit: Int,
-        ): List<EntrySummary> = listOf(EntrySummary(EntryId("spell:x|phb"), Kind.Spell, edition.name, "PHB", null))
+        ): List<EntrySummary> =
+            listOf(EntrySummary(EntryId("spell:x|phb"), Kind.Spell, visibility.edition.name, "PHB", null))
 
         override suspend fun listByKind(
             kind: Kind,
-            edition: Edition,
+            visibility: ContentVisibility,
+            filter: EntryFilter,
             after: EntrySummary?,
             limit: Int,
         ): List<EntrySummary> = emptyList()
 
-        override suspend fun countByKind(edition: Edition): Map<Kind, Int> = emptyMap()
+        override suspend fun countMatching(
+            kind: Kind,
+            visibility: ContentVisibility,
+            filter: EntryFilter,
+        ): Int = 0
+
+        override suspend fun facetOptions(
+            kind: Kind,
+            keys: Set<String>,
+            visibility: ContentVisibility,
+            filter: EntryFilter,
+        ): Map<String, List<FacetOption>> = emptyMap()
+
+        override suspend fun countByKind(visibility: ContentVisibility): Map<Kind, Int> = emptyMap()
+
+        override suspend fun sources(): List<SourceBook> = emptyList()
     }
 }

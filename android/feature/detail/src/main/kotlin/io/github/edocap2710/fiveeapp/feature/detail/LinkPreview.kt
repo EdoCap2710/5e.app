@@ -11,6 +11,8 @@ data class PreviewPage(
     val content: DetailContent,
     /** True when [content] shows only the start of the body. */
     val truncated: Boolean = false,
+    /** The entry's book is turned off in the settings: the sheet says so, but it still opens. */
+    val sourceDisabled: Boolean = false,
 )
 
 /**

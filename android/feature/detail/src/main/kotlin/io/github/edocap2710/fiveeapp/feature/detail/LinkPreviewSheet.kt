@@ -148,6 +148,13 @@ private fun PreviewPageContent(
                 modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (page.sourceDisabled) {
+                    Text(
+                        text = stringResource(R.string.preview_source_disabled, content.source),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
                 HeaderCard(header = content.header, callbacks = callbacks, kind = content.kind)
                 BodyContent(blocks = content.blocks, callbacks = callbacks)
                 if (page.truncated) {

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
+import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.Entry
 import io.github.edocap2710.fiveeapp.core.model.EntryId
@@ -75,8 +76,8 @@ class DetailViewModel(
             mutableUiState.update { it.copy(content = content) }
         }
         viewModelScope.launch {
-            preferences.preferences.map { it.edition }.distinctUntilChanged().collectLatest { edition ->
-                val referencedBy = repository.referencedBy(entryId, edition)
+            preferences.preferences.map { it.visibility }.distinctUntilChanged().collectLatest { visibility ->
+                val referencedBy = repository.referencedBy(entryId, visibility)
                 mutableUiState.update { it.copy(referencedBy = referencedBy) }
             }
         }
@@ -88,9 +89,9 @@ class DetailViewModel(
      */
     fun onLinkClick(target: EntryId) {
         viewModelScope.launch {
-            val edition = preferences.preferences.first().edition
-            val resolved = repository.resolveLink(target, edition)
-            val page = previewPage(resolved)
+            val visibility = preferences.preferences.first().visibility
+            val resolved = repository.resolveLink(target, visibility)
+            val page = previewPage(resolved, visibility)
             mutableUiState.update { it.copy(preview = LinkPreview(it.preview?.pages.orEmpty() + page), dice = null) }
         }
     }
@@ -160,10 +161,18 @@ class DetailViewModel(
         mutableUiState.update { it.copy(dice = outcome) }
     }
 
-    private suspend fun previewPage(id: EntryId): PreviewPage {
+    private suspend fun previewPage(
+        id: EntryId,
+        visibility: ContentVisibility,
+    ): PreviewPage {
         val entry = repository.getEntry(id) ?: return PreviewPage(id, DetailContent.NotFound)
         val body = previewBlocks(entry.body.blocks)
-        return PreviewPage(id, entry.toLoadedContent(body.blocks), truncated = body.truncated)
+        return PreviewPage(
+            id,
+            entry.toLoadedContent(body.blocks),
+            truncated = body.truncated,
+            sourceDisabled = !visibility.isEnabled(entry.source),
+        )
     }
 
     private fun Entry.toLoadedContent(blocks: List<Block> = body.blocks) =

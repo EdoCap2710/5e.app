@@ -39,4 +39,5 @@
     <string name="detail_cancel">Annulla</string>
     <string name="detail_collections_empty">Non hai ancora raccolte. Crea la prima.</string>
     <string name="detail_collection_contains">Già in questa raccolta</string>
+    <string name="preview_source_disabled">%1$s è disattivato in Impostazioni → Manuali. Puoi comunque aprire questa voce.</string>
 </resources>

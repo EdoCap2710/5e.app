@@ -40,4 +40,5 @@
     <string name="detail_cancel">Cancel</string>
     <string name="detail_collections_empty">You have no collections yet. Create the first one.</string>
     <string name="detail_collection_contains">Already in this collection</string>
+    <string name="preview_source_disabled">%1$s is turned off in Settings → Books. You can still open this entry.</string>
 </resources>
