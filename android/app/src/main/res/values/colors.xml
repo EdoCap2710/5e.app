@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window and splash background before Compose draws: the brand surface of the core/ui theme. -->
+    <color name="brand_background">#FCF7EE</color>
+    <!-- Circle behind the splash icon: the launcher icon's red. -->
+    <color name="brand_icon_background">#8C1D18</color>
+</resources>

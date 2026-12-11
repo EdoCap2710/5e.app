@@ -12,7 +12,9 @@
         android:theme="@style/Theme.FiveeApp">
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:configChanges="uiMode"
+            android:exported="true"
+            android:theme="@style/Theme.FiveeApp.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

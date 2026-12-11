@@ -1,3 +1,16 @@
 <resources>
-    <style name="Theme.FiveeApp" parent="android:Theme.Material.NoActionBar" />
+    <!--
+        Launch theme, shown before the first frame (by the system on API 31+, by core-splashscreen
+        below): the brand background in light and dark (values-night), never a blank white window.
+    -->
+    <style name="Theme.FiveeApp.Starting" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/brand_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/brand_icon_background</item>
+        <item name="postSplashScreenTheme">@style/Theme.FiveeApp</item>
+    </style>
+
+    <style name="Theme.FiveeApp" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/brand_background</item>
+    </style>
 </resources>
