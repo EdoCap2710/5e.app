@@ -1043,6 +1043,11 @@ Published next to the compressed DB in each data release:
 `schema_version`, `build_id` and `data_version` equal the DB's `meta` values. Unknown keys are
 ignored by the app.
 
+`fivee build` writes the plain DB and its `.build_id` to the app assets, and `5e.sqlite.zst`
+(zstd level 19, Python `compression.zstd`), `manifest.json` and `build-report.json` to
+`pipeline/build/`. `file.url` is the download URL of the asset of the release tag of this build
+(§8.3); `file.size` and `file.sha256` describe the compressed file, `db.*` the decompressed one.
+
 ### 8.2 Compatibility rule
 
 - The app has one compiled `SCHEMA_VERSION` (= Room database version). It **accepts a DB only if
@@ -1063,6 +1068,44 @@ ignored by the app.
   from browse lists and opens them with the generic renderer), new values of open string sets.
 - **Everything else bumps it**: any DDL change (Room validates exactly), new block or inline
   `t` values, removed or renamed JSON keys, changed meaning or type of a key, changed id format.
+
+### 8.3 Releases and discovery
+
+Every data build is one GitHub Release of `EdoCap2710/5e.app`, created by
+`.github/workflows/data.yml` (daily, or on demand with `force`):
+
+- Tag: **`data-s<schema_version>-<upstream_tag>-<build_id>`**, e.g.
+  `data-s2-v2.42.0-20261211120000` (`fivee release-tag`). Assets: `5e.sqlite.zst` and
+  `manifest.json` (§8.1). The release is never marked "latest" (`--latest=false`): that belongs to
+  the app's own releases.
+- Skip rule: the workflow builds only when no release whose tag starts with
+  `data-s<SCHEMA_VERSION>-<upstream_tag>-` exists (`fivee release-prefix --upstream-tag <tag>`),
+  unless `force` is set. A schema bump therefore triggers a rebuild of the current upstream
+  version.
+- Discovery (app): an unauthenticated `GET
+  https://api.github.com/repos/EdoCap2710/5e.app/releases?per_page=30`; the newest release that is
+  neither a draft nor a prerelease and whose `tag_name` starts with `data-s<SCHEMA_VERSION>-`
+  (`fivee release-prefix`) is the candidate. The app downloads its `manifest.json` asset, applies
+  §8.2, then downloads `file.url`. Releases of other schemas and the app's own releases are
+  ignored.
+
+### 8.4 Publish gates
+
+`fivee verify` runs these on the build; any failure stops the workflow before a release is
+created, so the app keeps the data it has:
+
+1. **Database integrity**: `PRAGMA integrity_check(<table>)` for every ordinary table (the
+   whole-file check and the FTS4 `'integrity-check'` command always fail on `entry_fts`, §3.1),
+   and for `entry_fts` itself: the whole index is read through `fts4aux`, and every entry must
+   be found by a prefix query on the first letter or digit of its name.
+2. **Build report**: no `unknown_tag`, `unknown_entry_type` or `unresolved_link` issue (§7).
+3. **Release files**: the compressed file matches `file.size` and `file.sha256`, decompresses to
+   `db.size` / `db.sha256` and to the DB the checks ran on, `file.url` ends with
+   `/<release tag>/5e.sqlite.zst`, and `schema_version`, `build_id`, `data_version`,
+   `upstream_tag`, `PRAGMA user_version` and the per-kind counts agree with the DB.
+4. **Entry counts** (`--previous-manifest`): against the `counts` of the newest published release
+   of the same schema, a kind that disappears or loses more than 10% fails. Without a release of
+   this schema the guard is skipped.
 
 ---
 

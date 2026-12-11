@@ -65,10 +65,12 @@ cd ../android && ./gradlew assembleDebug # APK in app/build/outputs/apk/debug/
 ```bash
 cd pipeline && uv run pytest
 uv run fivee upstream-version             # latest 5etools-src version
-uv run fivee build                        # build the database into the app assets
+uv run fivee build                        # build the database into the app assets (+ release files in pipeline/build/)
+uv run fivee verify                       # publish gates on the last build
 ```
 
 Every push to `main` builds the APK and runs the pipeline tests with GitHub Actions; the debug APK can be downloaded from the artifacts of the **App** workflow.
+The **Data** workflow builds the database daily and publishes it as a GitHub Release (`data-s<schema>-<upstream tag>-<build id>`), the source of the in-app data updates.
 
 ## Legal
 

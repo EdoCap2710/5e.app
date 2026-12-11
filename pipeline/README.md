@@ -4,5 +4,7 @@ Downloads data from [5etools-src](https://github.com/5etools-mirror-3/5etools-sr
 
 ```bash
 uv run fivee upstream-version   # latest upstream version
+uv run fivee build               # build the database (and the release files in build/)
+uv run fivee verify              # publish gates on the last build
 uv run pytest                   # tests
 ```
