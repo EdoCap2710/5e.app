@@ -42,6 +42,7 @@ import io.github.edocap2710.fiveeapp.core.model.body.Block
 import io.github.edocap2710.fiveeapp.core.model.body.Inline
 import io.github.edocap2710.fiveeapp.core.model.header.Header
 import io.github.edocap2710.fiveeapp.core.model.header.HeaderField
+import io.github.edocap2710.fiveeapp.core.model.image.ImageSettings
 import io.github.edocap2710.fiveeapp.core.render.BodyContent
 import io.github.edocap2710.fiveeapp.core.render.HeaderCard
 import io.github.edocap2710.fiveeapp.core.render.RenderCallbacks
@@ -162,6 +163,7 @@ private fun DetailPage(
             is DetailContent.Loaded -> {
                 LoadedDetail(
                     content = content,
+                    images = state.images,
                     referencedBy = state.referencedBy,
                     callbacks = callbacks,
                     onOpenReference = onLinkClick,
@@ -174,6 +176,7 @@ private fun DetailPage(
 @Composable
 private fun LoadedDetail(
     content: DetailContent.Loaded,
+    images: ImageSettings,
     referencedBy: List<EntrySummary>,
     callbacks: RenderCallbacks,
     onOpenReference: (EntryId) -> Unit,
@@ -193,11 +196,36 @@ private fun LoadedDetail(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        HeaderCard(header = content.header, callbacks = callbacks, kind = content.kind)
-        BodyContent(blocks = content.blocks, callbacks = callbacks)
+        HeaderCard(header = content.header, callbacks = callbacks, kind = content.kind, images = images)
+        BodyContent(blocks = content.blocks, callbacks = callbacks, images = images)
+        Lore(content = content, images = images, callbacks = callbacks)
         if (referencedBy.isNotEmpty()) {
             ReferencedBy(entries = referencedBy, onOpen = onOpenReference)
         }
+    }
+}
+
+/**
+ * The entry's lore (contract §4.1 `fluff`) under its own heading, its pictures first. Hidden when there
+ * is no lore text and the pictures cannot be shown.
+ */
+@Composable
+private fun Lore(
+    content: DetailContent.Loaded,
+    images: ImageSettings,
+    callbacks: RenderCallbacks,
+    modifier: Modifier = Modifier,
+) {
+    val pictures = if (images.enabled) content.images else emptyList()
+    if (content.fluff.isEmpty() && pictures.isEmpty()) return
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        HorizontalDivider()
+        Text(
+            text = stringResource(R.string.detail_lore),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { heading() },
+        )
+        BodyContent(blocks = pictures + content.fluff, callbacks = callbacks, images = images)
     }
 }
 

@@ -31,6 +31,7 @@ internal fun BoxScope.DetailOverlays(
             actions = previewActions,
             dice = state.dice,
             diceActions = diceActions,
+            images = state.images,
         )
     } else if (state.dice != null) {
         DiceRollCard(

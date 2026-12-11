@@ -38,6 +38,7 @@ import io.github.edocap2710.fiveeapp.core.model.body.Block
 import io.github.edocap2710.fiveeapp.core.model.body.Inline
 import io.github.edocap2710.fiveeapp.core.model.dice.DiceOutcome
 import io.github.edocap2710.fiveeapp.core.model.header.Header
+import io.github.edocap2710.fiveeapp.core.model.image.ImageSettings
 import io.github.edocap2710.fiveeapp.core.render.BodyContent
 import io.github.edocap2710.fiveeapp.core.render.HeaderCard
 import io.github.edocap2710.fiveeapp.core.render.RenderCallbacks
@@ -66,6 +67,7 @@ internal fun LinkPreviewSheet(
     dice: DiceOutcome?,
     diceActions: DiceActions,
     modifier: Modifier = Modifier,
+    images: ImageSettings = ImageSettings.Disabled,
 ) {
     ModalBottomSheet(
         onDismissRequest = actions.onDismiss,
@@ -78,7 +80,7 @@ internal fun LinkPreviewSheet(
         Box(modifier = Modifier.weight(1f, fill = false)) {
             // A new page starts at the top.
             key(preview.pages.size, preview.current.entryId) {
-                PreviewPageContent(page = preview.current, callbacks = callbacks)
+                PreviewPageContent(page = preview.current, callbacks = callbacks, images = images)
             }
         }
         if (dice != null) {
@@ -128,6 +130,7 @@ private fun PreviewHeaderRow(
 private fun PreviewPageContent(
     page: PreviewPage,
     callbacks: RenderCallbacks,
+    images: ImageSettings = ImageSettings.Disabled,
 ) {
     when (val content = page.content) {
         DetailContent.Loading -> {
@@ -155,8 +158,8 @@ private fun PreviewPageContent(
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
-                HeaderCard(header = content.header, callbacks = callbacks, kind = content.kind)
-                BodyContent(blocks = content.blocks, callbacks = callbacks)
+                HeaderCard(header = content.header, callbacks = callbacks, kind = content.kind, images = images)
+                BodyContent(blocks = content.blocks, callbacks = callbacks, images = images)
                 if (page.truncated) {
                     Text(
                         text = stringResource(R.string.preview_truncated),
