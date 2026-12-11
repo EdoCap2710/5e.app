@@ -2,7 +2,7 @@
 
 Android app for phones and tablets that brings [5e.tools](https://5e.tools/) content offline, with a mobile-first interface: fast search, readable cards and nothing a phone doesn't need.
 
-> **Status:** phase 4 done — every planned category is in the app (about 20,000 entries, 41 MB database), with global search, per-category filters, 2024/2014 edition and book selection, link previews, tappable dice, and favorites and collections, on phones and tablets. Next: automatic data updates (phase 5).
+> **Status:** phase 5 done — every planned category is in the app (about 20,000 entries), with global search, per-category filters, 2024/2014 edition and book selection, link previews, tappable dice, and favorites and collections, on phones and tablets. A daily GitHub Action publishes a new data release when 5etools-src changes, and the app downloads, verifies and installs it by itself. Next: polish and a release APK (phase 6).
 
 ## Planned features
 
@@ -39,7 +39,7 @@ Data comes from the public mirror [5etools-mirror-3/5etools-src](https://github.
 - [x] **Phase 2 — App basics:** search, list and detail, phone/tablet layout
 - [x] **Phase 3 — Content:** monsters, items, classes, species, backgrounds, feats, rules
 - [x] **Phase 4 — Experience:** filters, edition choice, link previews, dice, favorites
-- [ ] **Phase 5 — Automatic data updates**
+- [x] **Phase 5 — Automatic data updates:** daily data releases, in-app download and install
 - [ ] **Phase 6 — Polish:** images, theme, release APK
 
 ## Development
