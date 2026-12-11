@@ -2,48 +2,41 @@ package io.github.edocap2710.fiveeapp.core.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
-private val DarkColors =
-    darkColorScheme(
-        primary = Color(0xFFFFB4A8),
-        secondary = Color(0xFFE7BDB6),
-    )
-
-private val LightColors =
-    lightColorScheme(
-        primary = Color(0xFF7A1F1F),
-        secondary = Color(0xFF775651),
-    )
-
-/** App-wide Material 3 theme: dynamic colour on Android 12+, a fixed red palette otherwise. */
+/**
+ * App-wide Material 3 theme: the brand palette ([BrandLightColors], [BrandDarkColors]) unless
+ * [dynamicColor] asks for the device's wallpaper colours (Android 12+ only); brand typography and
+ * shapes either way.
+ */
 @Composable
 fun FiveeTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme =
+    val colorScheme: ColorScheme =
         when {
-            dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+            dynamicColor && isDynamicColorAvailable -> {
                 val context = LocalContext.current
                 if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
             }
 
             darkTheme -> {
-                DarkColors
+                BrandDarkColors
             }
 
             else -> {
-                LightColors
+                BrandLightColors
             }
         }
-    MaterialTheme(colorScheme = colorScheme, content = content)
+    MaterialTheme(colorScheme = colorScheme, typography = FiveeTypography, shapes = FiveeShapes, content = content)
 }
+
+/** Whether dynamic colour ("Use device colors") is supported: it needs Android 12. */
+val isDynamicColorAvailable: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
