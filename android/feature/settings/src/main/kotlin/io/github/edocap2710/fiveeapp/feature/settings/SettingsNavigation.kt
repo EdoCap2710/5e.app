@@ -19,12 +19,14 @@ data object BooksKey : NavKey
  *
  * @param onOpenBooks the "Books" item was tapped.
  * @param onBack the books screen asks to go back.
+ * @param onRestartApp a downloaded data update waits for the next start; restart the app now.
  */
 fun EntryProviderScope<NavKey>.settingsEntries(
     onOpenBooks: () -> Unit,
     onBack: () -> Unit,
+    onRestartApp: () -> Unit,
 ) {
-    entry<SettingsKey> { SettingsRoute(onOpenBooks = onOpenBooks) }
+    entry<SettingsKey> { SettingsRoute(onOpenBooks = onOpenBooks, onRestartApp = onRestartApp) }
     entry<BooksKey> { BooksRoute(onBack = onBack) }
 }
 

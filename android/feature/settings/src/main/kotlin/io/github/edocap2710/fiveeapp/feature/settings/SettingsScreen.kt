@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
@@ -22,17 +24,24 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateState
+import io.github.edocap2710.fiveeapp.core.data.update.InstalledData
+import io.github.edocap2710.fiveeapp.core.data.update.UpdateOutcome
+import io.github.edocap2710.fiveeapp.core.data.update.UpdateProgress
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import org.koin.compose.viewmodel.koinViewModel
+import java.time.Instant
 
 /** Stateful entry point: binds [SettingsScreen] to its [SettingsViewModel]. */
 @Composable
 internal fun SettingsRoute(
     onOpenBooks: () -> Unit,
+    onRestartApp: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
@@ -41,6 +50,13 @@ internal fun SettingsRoute(
         state = state,
         onEditionSelected = viewModel::onEditionSelected,
         onOpenBooks = onOpenBooks,
+        dataActions =
+            DataUpdateActions(
+                onCheckNow = viewModel::onCheckNow,
+                onRestart = onRestartApp,
+                onAutomaticChanged = viewModel::onAutomaticUpdatesChanged,
+                onWifiOnlyChanged = viewModel::onWifiOnlyChanged,
+            ),
         modifier = modifier,
     )
 }
@@ -51,9 +67,10 @@ internal fun SettingsScreen(
     onEditionSelected: (Edition) -> Unit,
     modifier: Modifier = Modifier,
     onOpenBooks: () -> Unit = {},
+    dataActions: DataUpdateActions = DataUpdateActions(),
 ) {
     Column(
-        modifier = modifier.fillMaxSize().padding(16.dp),
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
@@ -84,8 +101,24 @@ internal fun SettingsScreen(
             }
         }
         BooksItem(state = state, onClick = onOpenBooks)
+        DataUpdateSection(
+            data = state.data,
+            status = state.dataStatus,
+            onCheckNow = dataActions.onCheckNow,
+            onRestart = dataActions.onRestart,
+            onAutomaticChanged = dataActions.onAutomaticChanged,
+            onWifiOnlyChanged = dataActions.onWifiOnlyChanged,
+        )
     }
 }
+
+/** Events of the data section, bundled to keep [SettingsScreen]'s signature short. */
+internal data class DataUpdateActions(
+    val onCheckNow: () -> Unit = {},
+    val onRestart: () -> Unit = {},
+    val onAutomaticChanged: (Boolean) -> Unit = {},
+    val onWifiOnlyChanged: (Boolean) -> Unit = {},
+)
 
 @Composable
 private fun BooksItem(
@@ -128,8 +161,53 @@ private val Edition.labelRes: Int
 private fun SettingsScreenPreview() {
     FiveeTheme(dynamicColor = false) {
         SettingsScreen(
-            state = SettingsUiState(edition = Edition.Modern, totalBooks = 140, enabledBooks = 3),
+            state = SettingsUiState(edition = Edition.Modern, totalBooks = 140, enabledBooks = 3, data = sampleData),
             onEditionSelected = {},
         )
     }
 }
+
+@PreviewLightDark
+@Composable
+private fun SettingsScreenUpdateReadyPreview() {
+    FiveeTheme(dynamicColor = false) {
+        SettingsScreen(
+            state =
+                SettingsUiState(
+                    totalBooks = 140,
+                    enabledBooks = 140,
+                    data = sampleData.copy(pendingDataVersion = "v2.43.0+20261218120000"),
+                ),
+            onEditionSelected = {},
+        )
+    }
+}
+
+@Preview(widthDp = 900, heightDp = 700)
+@Composable
+private fun SettingsScreenDownloadingWidePreview() {
+    FiveeTheme(dynamicColor = false) {
+        SettingsScreen(
+            state =
+                SettingsUiState(
+                    data =
+                        sampleData.copy(
+                            progress = UpdateProgress.Downloading(bytesRead = 6_000_000, totalBytes = 19_000_000),
+                        ),
+                ),
+            onEditionSelected = {},
+        )
+    }
+}
+
+private val sampleData =
+    DataUpdateState(
+        installed =
+            InstalledData(
+                dataVersion = "v2.42.0+20261211120000",
+                upstreamTag = "v2.42.0",
+                builtAt = Instant.parse("2026-12-11T12:00:00Z"),
+            ),
+        lastCheckAt = Instant.parse("2026-12-12T08:30:00Z"),
+        lastOutcome = UpdateOutcome.UpToDate,
+    )
