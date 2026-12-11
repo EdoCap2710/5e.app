@@ -265,6 +265,11 @@ preferring the newest); it shows the original if none is visible.
   (external content, §3.3), `entry_facet` and `link` are `WITHOUT ROWID` tables whose primary
   key order serves their queries without a second index, and `entry_facet` has no rows for false
   booleans (§6.1). At v2.42.0 this took the file from 150.6 MB (schema 1) to 41.4 MB.
+- **In the APK** the asset is a plain `.sqlite` that aapt stores deflated (22.6 MB of a 45.5 MB
+  debug APK at v2.42.0, against 38.8 MB of 61.6 MB with schema 1); `PrepackagedDatabaseInstaller`
+  streams it out of the APK in one pass (about 175 ms on the phone emulator, 500 ms with
+  schema 1). A zstd asset would be 3.2 MB smaller but needs a zstd decoder in the app, which
+  only pays off once the app downloads zstd releases (§8.1) and ships one anyway.
 - **`WITHOUT ROWID` tables have no secondary index**: Room 3.0.3 reads such an index with the
   primary key columns SQLite appends to it (`index_xinfo`) and then refuses the prepackaged file.
   `reprint` (both directions are queried, and it is small) stays an ordinary table.

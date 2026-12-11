@@ -2,6 +2,7 @@ package io.github.edocap2710.fiveeapp.core.data.db
 
 import android.content.Context
 import android.content.res.AssetManager
+import android.os.SystemClock
 import android.util.Log
 import androidx.room3.Room
 import androidx.sqlite.SQLiteException
@@ -36,13 +37,14 @@ object FiveeDatabaseFactory {
     fun open(context: Context): FiveeDatabase? {
         val appContext = context.applicationContext
         val target = appContext.getDatabasePath(DATABASE_NAME)
+        val started = SystemClock.elapsedRealtime()
         val result =
             PrepackagedDatabaseInstaller(
                 bundled = AssetBundledDatabase(appContext.assets),
                 target = target,
                 inspect = ::inspectInstalledDatabase,
             ).installIfNeeded()
-        Log.i(TAG, "Content database: $result")
+        Log.i(TAG, "Content database: $result in ${SystemClock.elapsedRealtime() - started} ms")
         if (result == PrepackagedDatabaseInstaller.Result.Missing) return null
         return Room
             .databaseBuilder<FiveeDatabase>(context = appContext, name = target.absolutePath)
