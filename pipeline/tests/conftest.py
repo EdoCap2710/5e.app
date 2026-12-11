@@ -9,6 +9,7 @@ import pytest
 
 from fivee_pipeline.assemble import BuildInfo
 from fivee_pipeline.build import BuildResult, run_build
+from fivee_pipeline.build_db import OutputPaths
 from fivee_pipeline.fetch import UpstreamFiles
 from fivee_pipeline.jsonutil import Json, JsonObj, as_obj, objects, parse_json
 
@@ -104,4 +105,5 @@ BUILD_INFO = BuildInfo("v2.42.0", datetime(2026, 12, 10, 19, 0, tzinfo=UTC), "0.
 def built(upstream_root: Path, tmp_path: Path) -> BuildResult:
     """A database built from the fixture tree, without network."""
     reader = UpstreamFiles(upstream_root, "v2.42.0")
-    return run_build(reader, tmp_path / "assets" / "5e.sqlite", tmp_path / "build", BUILD_INFO)
+    paths = OutputPaths(tmp_path / "build" / "5e.sqlite", tmp_path / "build", tmp_path / "assets")
+    return run_build(reader, paths, BUILD_INFO)

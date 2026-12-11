@@ -19,5 +19,6 @@ docs/PROJECT.md
 __pycache__/
 .pytest_cache/
 
-# Pipeline download cache (the generated database is ignored in android/.gitignore)
+# Pipeline download cache (the build output in pipeline/build/ is ignored by build/ above,
+# the app asset in android/.gitignore)
 pipeline/.cache/

@@ -11,6 +11,7 @@ from pathlib import Path
 from fivee_pipeline import UPSTREAM_REPO, upstream
 from fivee_pipeline.assemble import BuildInfo
 from fivee_pipeline.build import run_build
+from fivee_pipeline.build_db import OutputPaths
 from fivee_pipeline.fetch import UpstreamFiles, http_get
 from fivee_pipeline.gates import (
     GateResult,
@@ -32,9 +33,10 @@ from fivee_pipeline.release import (
 )
 from fivee_pipeline.schema import SCHEMA_VERSION
 
-DEFAULT_DB = Path("android/core/data/src/main/assets/databases/5e.sqlite")
+DEFAULT_DB = Path("pipeline/build/5e.sqlite")
 DEFAULT_CACHE = Path("pipeline/.cache")
 DEFAULT_REPORT_DIR = Path("pipeline/build")
+DEFAULT_ASSETS_DIR = Path("android/core/data/src/main/assets/databases")
 
 
 def find_repo_root(start: Path) -> Path | None:
@@ -62,11 +64,12 @@ def cmd_build(args: argparse.Namespace) -> int:
     report_dir = (
         args.report_dir if isinstance(args.report_dir, Path) else _default_path(DEFAULT_REPORT_DIR)
     )
+    assets_dir = _path_arg(args.assets_dir, DEFAULT_ASSETS_DIR)
     info = BuildInfo(tag, datetime.now(UTC), version("fivee-pipeline"))
     reader = UpstreamFiles(cache / tag, tag, http_get)
     print(f"Building {out} from {UPSTREAM_REPO}@{tag} (cache {cache})")
     try:
-        result = run_build(reader, out, report_dir, info)
+        result = run_build(reader, OutputPaths(out, report_dir, assets_dir), info)
     except BuildError as error:
         print(f"build error: {error}", file=sys.stderr)
         return 1
@@ -80,6 +83,8 @@ def cmd_build(args: argparse.Namespace) -> int:
         print(f"  {issue_type}: {count}")
     size = result.db_path.stat().st_size
     print(f"Database: {result.db_path} ({size / 1_000_000:.1f} MB)")
+    bundled = assets_dir / DB_ASSET
+    print(f"App asset: {bundled} ({bundled.stat().st_size / 1_000_000:.1f} MB)")
     print(f"Done in {time.monotonic() - started:.1f} s")
     return 0
 
@@ -154,6 +159,12 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         help="where 5e.sqlite.zst, manifest.json and build-report.json go "
         f"(default: <repo>/{DEFAULT_REPORT_DIR})",
+    )
+    build.add_argument(
+        "--assets-dir",
+        type=Path,
+        help="where the app assets 5e.sqlite.zst and 5e.sqlite.build_id go "
+        f"(default: <repo>/{DEFAULT_ASSETS_DIR})",
     )
     prefix = commands.add_parser(
         "release-prefix",

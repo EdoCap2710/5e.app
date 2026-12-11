@@ -3,6 +3,7 @@
 import base64
 import json
 import sqlite3
+from compression import zstd
 
 import pytest
 
@@ -165,15 +166,21 @@ def test_source_and_meta_rows(built, db):
     assert meta["image_base_url"].endswith("/5etools-img/v2.42.0/")
 
 
-def test_assets_folder_holds_only_the_database_and_build_id(built):
-    names = sorted(p.name for p in built.db_path.parent.iterdir())
-    assert names == ["5e.sqlite", "5e.sqlite.build_id"]
-    assert (built.db_path.parent / "5e.sqlite.build_id").read_text().strip() == "20261210190000"
+@pytest.mark.usefixtures("built")
+def test_assets_folder_holds_only_the_compressed_database_and_build_id(tmp_path):
+    assets = tmp_path / "assets"
+    assert sorted(p.name for p in assets.iterdir()) == ["5e.sqlite.build_id", "5e.sqlite.zst"]
+    assert (assets / "5e.sqlite.build_id").read_text().strip() == "20261210190000"
+
+
+def test_bundled_asset_is_the_release_file(built, tmp_path):
+    bundled = (tmp_path / "assets" / "5e.sqlite.zst").read_bytes()
+    assert bundled == (built.report_path.parent / "5e.sqlite.zst").read_bytes()
+    assert zstd.decompress(bundled) == built.db_path.read_bytes()
 
 
 def test_manifest_and_report_go_to_the_report_dir(built):
     report_dir = built.report_path.parent
-    assert report_dir != built.db_path.parent
     manifest = json.loads((report_dir / "manifest.json").read_text())
     assert manifest["schema_version"] == SCHEMA_VERSION
     assert manifest["build_id"] == 20261210190000

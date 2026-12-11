@@ -65,7 +65,7 @@ cd ../android && ./gradlew assembleDebug # APK in app/build/outputs/apk/debug/
 ```bash
 cd pipeline && uv run pytest
 uv run fivee upstream-version             # latest 5etools-src version
-uv run fivee build                        # build the database into the app assets (+ release files in pipeline/build/)
+uv run fivee build                        # build the database and release files into pipeline/build/ (+ the app asset)
 uv run fivee verify                       # publish gates on the last build
 ```
 

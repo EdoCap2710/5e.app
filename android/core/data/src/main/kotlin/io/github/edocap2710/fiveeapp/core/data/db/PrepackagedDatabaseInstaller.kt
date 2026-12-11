@@ -1,17 +1,22 @@
 package io.github.edocap2710.fiveeapp.core.data.db
 
+import io.github.edocap2710.fiveeapp.core.data.update.Decompressor
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.io.InputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
-/** The content database bundled in the APK (`assets/databases/5e.sqlite` + `.build_id`). */
+/**
+ * The content database bundled in the APK: `assets/databases/5e.sqlite.zst`, zstd-compressed, and
+ * `5e.sqlite.build_id` (contract §8.2).
+ */
 internal interface BundledDatabase {
     /** The bundled `build_id` (contract §8.2), or `null` when the file is absent or not a number. */
     fun buildId(): Long?
 
-    /** Opens the bundled database file, or returns `null` when the APK carries none. */
+    /** Opens the bundled file as stored (compressed), or returns `null` when the APK carries none. */
     fun open(): InputStream?
 }
 
@@ -39,12 +44,14 @@ internal data class InstalledDatabaseInfo(
  * - otherwise the bundled copy replaces the installed one only when its `build_id` is greater (Room
  *   copies an asset only when no file exists, so an app update with newer data needs this).
  *
- * Copies are written next to [target] and moved over it in one atomic rename, so a crash mid-copy
- * leaves the previous database intact. [inspect] reads a database file and returns `null` when it
- * cannot (corrupt file, no `meta` table).
+ * The bundled copy is streamed through [decompressor] into a temporary file next to [target], which
+ * is then moved over it in one atomic rename, so a crash or a decoding error mid-copy leaves the
+ * previous database intact. [inspect] reads a database file and returns `null` when it cannot
+ * (corrupt file, no `meta` table).
  */
 internal class PrepackagedDatabaseInstaller(
     private val bundled: BundledDatabase,
+    private val decompressor: Decompressor,
     private val target: File,
     private val inspect: (File) -> InstalledDatabaseInfo?,
     private val staged: File? = null,
@@ -83,7 +90,7 @@ internal class PrepackagedDatabaseInstaller(
             }
         if (!replace) return Result.Kept
         val input = bundled.open() ?: return if (installed != null) Result.Kept else Result.Missing
-        input.use(::copyIntoPlace)
+        input.use { decompressor.decompress(it).use(::copyIntoPlace) }
         return Result.Installed
     }
 
@@ -111,9 +118,14 @@ internal class PrepackagedDatabaseInstaller(
         val directory = target.absoluteFile.parentFile ?: error("No parent directory for $target")
         directory.mkdirs()
         val temporary = File(directory, "${target.name}$TEMPORARY_SUFFIX")
-        FileOutputStream(temporary).use { output ->
-            input.copyTo(output)
-            output.fd.sync()
+        try {
+            FileOutputStream(temporary).use { output ->
+                input.copyTo(output, COPY_BUFFER_BYTES)
+                output.fd.sync()
+            }
+        } catch (e: IOException) {
+            temporary.delete()
+            throw e
         }
         moveIntoPlace(temporary)
     }
@@ -132,6 +144,9 @@ internal class PrepackagedDatabaseInstaller(
 
     private companion object {
         const val TEMPORARY_SUFFIX = ".installing"
+
+        /** Large enough that the JNI zstd stream is not called once per 8 KiB. */
+        const val COPY_BUFFER_BYTES = 256 * 1024
     }
 }
 

@@ -6,11 +6,13 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.github.luben.zstd.Zstd
 import io.github.edocap2710.fiveeapp.core.data.db.BundledDatabase
 import io.github.edocap2710.fiveeapp.core.data.db.FiveeDatabase
 import io.github.edocap2710.fiveeapp.core.data.db.InstalledDatabaseInfo
 import io.github.edocap2710.fiveeapp.core.data.db.PrepackagedDatabaseInstaller
 import io.github.edocap2710.fiveeapp.core.data.db.SCHEMA_VERSION
+import io.github.edocap2710.fiveeapp.core.data.update.ZstdDecompressor
 import io.github.edocap2710.fiveeapp.core.data.user.UserDatabase
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import kotlinx.coroutines.flow.first
@@ -21,6 +23,7 @@ import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.InputStream
 
@@ -113,10 +116,15 @@ class ContentUpdateKeepsUserDataTest {
             object : BundledDatabase {
                 override fun buildId(): Long = buildId
 
-                override fun open(): InputStream = seed.inputStream()
+                override fun open(): InputStream = ByteArrayInputStream(Zstd.compress(seed.readBytes()))
             }
         val result =
-            PrepackagedDatabaseInstaller(bundled = bundled, target = contentFile, inspect = ::inspect).installIfNeeded()
+            PrepackagedDatabaseInstaller(
+                bundled = bundled,
+                decompressor = ZstdDecompressor,
+                target = contentFile,
+                inspect = ::inspect,
+            ).installIfNeeded()
         assertEquals(PrepackagedDatabaseInstaller.Result.Installed, result)
     }
 

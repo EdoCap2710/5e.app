@@ -7,8 +7,8 @@ import androidx.room3.RoomDatabase
 const val SCHEMA_VERSION = 2
 
 /**
- * Read-only content database shipped as the `databases/5e.sqlite` asset. Favorites and other user
- * data live in a separate database so they survive content updates.
+ * Read-only content database shipped as the `databases/5e.sqlite.zst` asset. Favorites and other
+ * user data live in a separate database so they survive content updates.
  */
 @Database(
     entities = [

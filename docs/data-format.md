@@ -265,11 +265,13 @@ preferring the newest); it shows the original if none is visible.
   (external content, §3.3), `entry_facet` and `link` are `WITHOUT ROWID` tables whose primary
   key order serves their queries without a second index, and `entry_facet` has no rows for false
   booleans (§6.1). At v2.42.0 this took the file from 150.6 MB (schema 1) to 41.4 MB.
-- **In the APK** the asset is a plain `.sqlite` that aapt stores deflated (22.6 MB of a 45.5 MB
-  debug APK at v2.42.0, against 38.8 MB of 61.6 MB with schema 1); `PrepackagedDatabaseInstaller`
-  streams it out of the APK in one pass (about 175 ms on the phone emulator, 500 ms with
-  schema 1). A zstd asset would be 3.2 MB smaller but needs a zstd decoder in the app, which
-  only pays off once the app downloads zstd releases (§8.1) and ships one anyway.
+- **In the APK** the asset is `assets/databases/5e.sqlite.zst`, a byte-for-byte copy of the
+  release file (§8.1, zstd level 19), stored without deflate (`noCompress "zst"`), plus
+  `5e.sqlite.build_id` (§8.2). The app already ships zstd-jni for downloads, so the asset costs no
+  extra decoder. `PrepackagedDatabaseInstaller` streams it through the decoder into a temporary
+  file and renames it into place. At v2.42.0 the asset is 19.4 MB, against 22.6 MB for the plain
+  `.sqlite` deflated by aapt: the debug APK went from 47.9 to 44.7 MB, the release APK from 31.2
+  to 28.8 MB, and the first-run install from about 145 ms to 75 ms on the phone emulator.
 - **`WITHOUT ROWID` tables have no secondary index**: Room 3.0.3 reads such an index with the
   primary key columns SQLite appends to it (`index_xinfo`) and then refuses the prepackaged file.
   `reprint` (both directions are queried, and it is small) stays an ordinary table.
@@ -1043,9 +1045,9 @@ Published next to the compressed DB in each data release:
 `schema_version`, `build_id` and `data_version` equal the DB's `meta` values. Unknown keys are
 ignored by the app.
 
-`fivee build` writes the plain DB and its `.build_id` to the app assets, and `5e.sqlite.zst`
-(zstd level 19, Python `compression.zstd`), `manifest.json` and `build-report.json` to
-`pipeline/build/`. `file.url` is the download URL of the asset of the release tag of this build
+`fivee build` writes the plain DB, `5e.sqlite.zst` (zstd level 19, Python `compression.zstd`),
+`manifest.json` and `build-report.json` to `pipeline/build/`, and the app assets (a copy of
+`5e.sqlite.zst` and `5e.sqlite.build_id`, §3.1) to `android/core/data/src/main/assets/databases/`. `file.url` is the download URL of the asset of the release tag of this build
 (§8.3); `file.size` and `file.sha256` describe the compressed file, `db.*` the decompressed one.
 
 ### 8.2 Compatibility rule
@@ -1060,8 +1062,9 @@ ignored by the app.
 - Room copies the asset only when no database file exists yet (or on a destructive fallback
   migration to the asset's version). An app update that bundles a newer DB with the same
   `schema_version` is therefore **not** picked up by `createFromAsset` alone: at startup the app
-  compares the bundled DB's `build_id` (also shipped as `assets/<db>.build_id`, a one-line text
-  file written by the pipeline) with the installed DB's `meta.build_id` and swaps in the bundled
+  compares the bundled DB's `build_id` (shipped next to it as
+  `assets/databases/5e.sqlite.build_id`, a one-line text file written by the pipeline, so the
+  check needs no decompression) with the installed DB's `meta.build_id` and swaps in the bundled
   file when it is newer, using the same atomic swap as downloads.
 - **Additive changes do not bump `schema_version`**: new `meta` keys, new optional JSON keys,
   new facet keys, new header field keys, new `kind` values (unknown kinds: the app hides them

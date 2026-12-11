@@ -2,13 +2,19 @@ package io.github.edocap2710.fiveeapp.core.data.db
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
+import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
 
+/** Gzip stands in for zstd: the codec is injected, and zstd-jni needs its Android native library. */
 class PrepackagedDatabaseInstallerTest {
     @get:Rule
     val folder = TemporaryFolder()
@@ -26,15 +32,24 @@ class PrepackagedDatabaseInstallerTest {
     private fun bundled(
         content: String?,
         buildId: Long?,
+    ) = bundledBytes(content?.let { gzip(it.toByteArray()) }, buildId)
+
+    private fun bundledBytes(
+        stored: ByteArray?,
+        buildId: Long?,
     ) = object : BundledDatabase {
         override fun buildId(): Long? = buildId
 
-        override fun open(): InputStream? = content?.let { ByteArrayInputStream(it.toByteArray()) }
+        override fun open(): InputStream? = stored?.let(::ByteArrayInputStream)
     }
+
+    private fun gzip(bytes: ByteArray): ByteArray =
+        ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(bytes) } }.toByteArray()
 
     private fun installer(bundled: BundledDatabase) =
         PrepackagedDatabaseInstaller(
             bundled = bundled,
+            decompressor = { input -> GZIPInputStream(input) },
             target = target,
             inspect = ::inspect,
             staged = staged,
@@ -59,6 +74,16 @@ class PrepackagedDatabaseInstallerTest {
 
         assertEquals(PrepackagedDatabaseInstaller.Result.Installed, result)
         assertEquals("1 200", target.readText())
+    }
+
+    @Test
+    fun corruptAssetLeavesTheInstalledDatabaseAndNoTemporaryFile() {
+        installed("1 100")
+        val truncated = gzip("1 200".repeat(1000).toByteArray()).let { it.copyOf(it.size / 2) }
+
+        assertThrows(IOException::class.java) { install(bundledBytes(truncated, buildId = 200)) }
+        assertEquals("1 100", target.readText())
+        assertEquals(listOf("5e.sqlite"), target.parentFile?.list()?.toList())
     }
 
     @Test

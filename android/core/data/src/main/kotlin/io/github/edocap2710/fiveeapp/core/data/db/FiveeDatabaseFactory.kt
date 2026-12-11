@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.room3.Room
 import androidx.sqlite.SQLiteException
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import io.github.edocap2710.fiveeapp.core.data.update.ZstdDecompressor
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -15,22 +16,23 @@ import java.io.InputStream
  * Opens the content database, first installing a downloaded update or the bundled asset when it is
  * newer (contract §8.2, see [PrepackagedDatabaseInstaller]).
  *
- * The asset `databases/5e.sqlite` is produced by the pipeline and is not committed: without it (and
+ * The asset `databases/5e.sqlite.zst` (the release file of contract §8.1, zstd-compressed) is produced
+ * by the pipeline and is not committed: without it (and
  * without an installed copy) [open] returns `null` and the app shows an empty state instead of
  * crashing. Room validates the installed file against the entities on first open (the pipeline does
  * not write `room_master_table`), exactly as it would for `createFromAsset`.
  *
- * Call [open] off the main thread: it may copy tens of megabytes.
+ * Call [open] off the main thread: it may decompress tens of megabytes.
  */
 object FiveeDatabaseFactory {
-    /** Asset path of the prepackaged database. */
-    const val ASSET_PATH = "databases/5e.sqlite"
-
-    /** Asset path of the one-line `build_id` of the prepackaged database. */
-    const val BUILD_ID_ASSET_PATH = "$ASSET_PATH.build_id"
-
     /** File name of the installed copy inside the app's database directory. */
     const val DATABASE_NAME = "5e.sqlite"
+
+    /** Asset path of the prepackaged database, zstd-compressed. */
+    const val ASSET_PATH = "databases/$DATABASE_NAME.zst"
+
+    /** Asset path of the one-line `build_id` of the prepackaged database. */
+    const val BUILD_ID_ASSET_PATH = "databases/$DATABASE_NAME.build_id"
 
     /** File name of a verified downloaded update waiting for the next start, next to the installed copy. */
     const val STAGED_DATABASE_NAME = "$DATABASE_NAME.staged"
@@ -56,6 +58,7 @@ object FiveeDatabaseFactory {
         val appContext = context.applicationContext
         return PrepackagedDatabaseInstaller(
             bundled = AssetBundledDatabase(appContext.assets),
+            decompressor = ZstdDecompressor,
             target = appContext.getDatabasePath(DATABASE_NAME),
             inspect = ::inspectDatabaseFile,
             staged = stagedFile(appContext),

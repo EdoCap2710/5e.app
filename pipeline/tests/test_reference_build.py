@@ -7,6 +7,7 @@ import pytest
 
 from conftest import BUILD_INFO
 from fivee_pipeline.build import run_build
+from fivee_pipeline.build_db import OutputPaths
 from fivee_pipeline.categories import deities, languages, rules, tables, traps
 from fivee_pipeline.fetch import UpstreamFiles
 
@@ -22,7 +23,8 @@ CATEGORIES = (
 @pytest.fixture
 def db(upstream_root: Path, tmp_path: Path) -> sqlite3.Connection:
     reader = UpstreamFiles(upstream_root, "v2.42.0")
-    result = run_build(reader, tmp_path / "5e.sqlite", tmp_path / "report", BUILD_INFO, CATEGORIES)
+    paths = OutputPaths(tmp_path / "5e.sqlite", tmp_path / "report")
+    result = run_build(reader, paths, BUILD_INFO, CATEGORIES)
     return sqlite3.connect(result.db_path)
 
 

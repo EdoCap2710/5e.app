@@ -18,6 +18,9 @@ DB_ASSET: Final = "5e.sqlite.zst"
 MANIFEST_ASSET: Final = "manifest.json"
 """Release asset describing the database asset (§8.1)."""
 
+BUNDLED_BUILD_ID: Final = "5e.sqlite.build_id"
+"""App asset next to the bundled `DB_ASSET`: its `build_id` on one line (§8.2)."""
+
 _SAFE_TAG: Final = re.compile(r"[A-Za-z0-9._+]+")
 
 

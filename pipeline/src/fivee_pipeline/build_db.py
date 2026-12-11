@@ -1,14 +1,14 @@
 """Writes the SQLite database, its build id file, `manifest.json` and the build report."""
 
 import sqlite3
-from dataclasses import astuple
+from dataclasses import astuple, dataclass
 lazy from collections.abc import Iterator
 lazy from pathlib import Path
 
 from fivee_pipeline.assemble import BuildInfo, EntryRow, Tables, report_json
 from fivee_pipeline.jsoncolumns import compress, dictionary_text, train_dictionary
 from fivee_pipeline.jsonutil import dumps_compact
-from fivee_pipeline.package import write_release_files
+from fivee_pipeline.package import write_app_assets, write_release_files
 from fivee_pipeline.schema import JSON_DICTIONARY_KEY, SCHEMA_VERSION, STATEMENTS
 
 type _StoredEntry = tuple[
@@ -83,16 +83,28 @@ def write_database(tables: Tables, path: Path) -> None:
     tmp.replace(path)
 
 
-def write_outputs(tables: Tables, info: BuildInfo, db_path: Path, report_dir: Path) -> Path:
-    """Write the database and its build id file, then the release files and report.
+@dataclass(frozen=True, slots=True)
+class OutputPaths:
+    """Where a build writes its files."""
 
-    Only the database and `<db>.build_id` belong in the app assets. `report_dir` receives the
-    release assets (`5e.sqlite.zst`, `manifest.json`)
-    and `build-report.json`. Returns the report path.
+    db: Path
+    """The plain database."""
+    report_dir: Path
+    """Release assets (`5e.sqlite.zst`, `manifest.json`) and `build-report.json`."""
+    assets_dir: Path | None = None
+    """App assets: a copy of `5e.sqlite.zst` and `5e.sqlite.build_id`; `None` skips them."""
+
+
+def write_outputs(tables: Tables, info: BuildInfo, paths: OutputPaths) -> Path:
+    """Write the database, the release files and the report, then the app assets.
+
+    Returns the report path.
     """
-    write_database(tables, db_path)
-    (db_path.parent / f"{db_path.name}.build_id").write_text(f"{info.build_id}\n", encoding="utf-8")
-    write_release_files(db_path, report_dir, info, tables.counts)
+    write_database(tables, paths.db)
+    report_dir = paths.report_dir
+    packed_path = write_release_files(paths.db, report_dir, info, tables.counts)
+    if paths.assets_dir is not None:
+        write_app_assets(packed_path, info.build_id, paths.assets_dir)
     report_path = report_dir / "build-report.json"
     report_path.write_text(
         dumps_compact(report_json(tables, info.upstream_tag)) + "\n", encoding="utf-8"
