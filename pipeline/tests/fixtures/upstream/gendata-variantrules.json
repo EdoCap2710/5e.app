@@ -1,0 +1,25 @@
+{
+	"variantrule": [
+		{
+			"type": "entries",
+			"name": "Alien Technology",
+			"page": 73,
+			"entries": [
+				"When adventurers find a piece of technology that isn't from their world or time period, they can deduce what it is with a successful Intelligence ({@skill Investigation|XPHB}) check, with the DC depending on the complexity of the item: {@dc 10} for a relatively simple item like a calculator or a lighter, or {@dc 20} for a complex item such as a computer, a chainsaw, or a hovercraft. You may require a separate Intelligence ({@skill Investigation|XPHB}) check to determine whether a character can activate or operate the technology; a character who has observed the item in use or has operated a similar item either has {@variantrule Advantage|XPHB} on the check or succeeds on the check automatically (your choice)."
+			],
+			"ruleType": "C",
+			"source": "XDMG"
+		},
+		{
+			"type": "entries",
+			"name": "Diagonal Movement",
+			"page": 45,
+			"entries": [
+				"The {@book Player's Handbook|XPHB} presents a simple method for counting movement and measuring range on a grid of squares: count every square as 5 feet, even if the creature is moving or counting diagonally. While fast in play, this rule breaks the laws of geometry.",
+				"If you want more accuracy, use the following rule: the first diagonal square counts as 5 feet, but the second diagonal square counts as 10 feet. This pattern of 5 feet and then 10 feet continues whenever you're counting diagonally, even if the creature moves straight between different bits of diagonal movement. For example, a character might move 1 square diagonally (5 feet), then 3 squares straight (15 feet), and then another square diagonally (10 feet) for a total movement of 30 feet."
+			],
+			"ruleType": "V",
+			"source": "XDMG"
+		}
+	]
+}

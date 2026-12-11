@@ -1,0 +1,126 @@
+{
+	"_meta": {
+		"internalCopies": [
+			"deity"
+		]
+	},
+	"deity": [
+		{
+			"name": "Myrkul",
+			"source": "PHB",
+			"page": 294,
+			"basicRules": true,
+			"pantheon": "Forgotten Realms",
+			"alignment": [
+				"N",
+				"E"
+			],
+			"title": "God of death",
+			"domains": [
+				"Death"
+			],
+			"symbol": "White human skull"
+		},
+		{
+			"name": "Myrkul",
+			"altNames": [
+				"The Lord of Bones",
+				"Old Lord Skull",
+				"The Reaper"
+			],
+			"source": "SCAG",
+			"page": 21,
+			"pantheon": "Faerûnian",
+			"alignment": [
+				"N",
+				"E"
+			],
+			"title": "God of death",
+			"domains": [
+				"Death"
+			],
+			"symbol": "White human skull",
+			"symbolImg": {
+				"type": "image",
+				"href": {
+					"type": "internal",
+					"path": "deities/SCAG/Symbol of Myrkul.webp"
+				}
+			},
+			"entries": [
+				"Myrkul is an ancient god, one of three former mortals who were raised to deityhood when Jergal grew weary of his divine duties and distributed his influence between them. Myrkul became the god of death and the dead, and ruled over the City of the Dead for centuries until he, in turn, was slain. In time Myrkul returned, for can death itself truly ever die? Myrkul's faithful see him as the Reaper, who lays claim to souls and brings them to Kelemvor to be judged.",
+				"Myrkul is a deity of death, decay, old age, exhaustion, dusk, and autumn. He's the god of the ending of things and hopelessness, as much as Lathander is the god of beginnings and hope. Folk don't pray to Myrkul so much as dread him and blame him for aching bones and fading vision. Myrkul is thought to be passionless and uncaring even of his most devout worshipers. Those who take Myrkul as a patron tend to be morose, taciturn, and obsessed with the dead and the undead. Like many followers of Kelemvor and Jergal, priests of Myrkul serve as undertakers and typically keep their patron's identity secret.",
+				"Shrines to Myrkul or engravings of his holy symbol appear in many places where humans bury their dead, but full-fledged temples are rare. The few that exist are hallowed places where the dead from hundreds of miles around are brought for internment, even if they were not of Myrkul's faith. There is little space set aside for the living in such a location, usually a single modest shrine, but its catacombs and ossuaries are vast. In the deepest chamber of each temple rests a throne, and upon that throne sits the doomwarden - the preserved corpse of the most revered saint in the history of the temple (often its founder). Initiates to the faith are brought to kneel before a temple's doomwarden, where they must spend a night and a day fasting and meditating in complete darkness."
+			]
+		},
+		{
+			"name": "Amaunator",
+			"altNames": [
+				"The Keeper of the Eternal Sun",
+				"The Light of Law",
+				"The Yellow God"
+			],
+			"source": "FRHoF",
+			"page": 100,
+			"pantheon": "Faerûnian",
+			"title": "God of the sun",
+			"worshipers": "Farmers, lawmakers, travelers",
+			"plane": "Mechanus",
+			"symbolImg": {
+				"type": "image",
+				"href": {
+					"type": "internal",
+					"path": "deities/FRHoF/Amaunator.webp"
+				},
+				"width": 850,
+				"height": 895,
+				"credit": "Helder Almeida"
+			},
+			"entries": [
+				"The rule of law and the glory of the sun both fall in Amaunator's dominion. He is a stern and unforgiving god, concerned with keeping promises and maintaining order.",
+				"Amaunator's followers believe he has died and been reborn time and again. They quarrel with followers of Lathander over whether Lathander is an aspect of Amaunator or is a separate deity. Either way, Lathander represents the optimistic light of dawn, while Amaunator represents the sun in all aspects. At times, the sun is warm and encouraging; at others, harsh and unforgiving. What matters most is that it reliably rises each day and sets each night.",
+				"When Amaunator sends a messenger, its presence is unmistakable: a {@creature Couatl|XMM} or a seemingly ordinary bird with gleaming eyes like miniature suns descends from the heavens in a shaft of bright light. Amaunator also communicates with his followers via dreams in which the darkness of night is suddenly vanquished by the broad daylight.",
+				"The folk of Faerûn invoke Amaunator's name when praying for sunny weather, swearing oaths, signing contracts, and declaring laws. The connection between a solemn oath and the light of the sun is ingrained in the people of Faerûn; those closing deals or issuing edicts often pause and wait for a passing cloud to clear the sun before completing the transaction or pronouncement.",
+				"Amaunator's priests help establish bureaucracies and order in communities. They witness contracts and signed agreements, signifying these documents' validity by stamping them with the god's sun symbol. Temples to Amaunator feature courtyards and skylights to invite the god's bright gaze. In underground settlements or places plagued by cloud cover, his temples mount a torch with a {@spell Continual Flame|XPHB} spell cast on it over their doorway to symbolize the sun. Amaunator's temples keep extensive records of their surrounding community's laws and legal proceedings. Most temples make these records available to the public for transparency. In places where corruption has spread even to Amaunator's temples, access to these records cost a hefty sum.",
+				"The Chosen of Amaunator master magic that dispels darkness and unveils hidden truths. Some work to enforce the law across the land; others become magistrates in Faerûn's highest courts."
+			]
+		},
+		{
+			"name": "Bahgtru",
+			"source": "VGM",
+			"page": 83,
+			"_copy": {
+				"name": "Bahgtru",
+				"source": "SCAG",
+				"pantheon": "Orc"
+			},
+			"pantheon": "Orc",
+			"customExtensionOf": "Bahgtru|Orc|SCAG",
+			"title": "the Leg Breaker",
+			"entries": [
+				"Despite the influence of Ilneval, orcs are and will forever be brutal and feral in how they wage war. Bahgtru is the deity who epitomizes the physical might and ruthlessness that orcs use to overwhelm their foes. He is the one who drives every thrust of an orc's weapon, so that it does as much harm as possible.",
+				{
+					"type": "entries",
+					"name": "Fearless and Mighty",
+					"entries": [
+						"In the myths, it is said that Bahgtru was out hunting when he was surprised by the mightiest of the behirs, one with hundreds of legs. In a flash, Bahgtru was wrapped in the creature's coils and gripped by its legs. No one had ever escaped the grasp of the behir, but Bahgtru saw this as the ultimate test of his strength, and laughed at his good fortune. One by one, Bahgtru broke the behir's legs, and freed himself from its clutches. The creature's shrieks became the lightning of the storm, and its broken femur became the symbol of Bahgtru's followers, reminding them that anything can be broken and defeated by superior strength."
+					]
+				},
+				{
+					"type": "entries",
+					"name": "Competing in Cruelty",
+					"entries": [
+						"Most young orcs that an explorer or an adventurer might encounters are followers of Bahgtru. Orcs of Bahgtru continually try to prove their superior strength and endurance through cruel contests against their tribe mates, acts of unprovoked belligerence, and great success in battle. It is through these tests of strength that Bahgtru's followers prove which among them will eventually be worthy of Gruumsh's unwavering gaze."
+					]
+				},
+				{
+					"type": "entries",
+					"name": "The Sacred Bull",
+					"entries": [
+						"Orcs of Bahgtru sometimes enter battle astride {@creature aurochs|vgm}, large creatures that resemble oxen or cattle but are much more ferocious. By doing so they honor the creatures as well as their deity, because legends tell that Bahgtru also rode a great bull into battle. No orc will eat or harm one of these sacred beasts, which are believed to be imbued with Bahgtru's spirit."
+					]
+				}
+			]
+		}
+	]
+}

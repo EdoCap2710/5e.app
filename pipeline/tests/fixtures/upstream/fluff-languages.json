@@ -1,0 +1,19 @@
+{
+	"languageFluff": [
+		{
+			"name": "Alzhedo",
+			"source": "SCAG",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "languages/SCAG/Thorass Common.webp"
+					},
+					"width": 850,
+					"height": 278
+				}
+			]
+		}
+	]
+}

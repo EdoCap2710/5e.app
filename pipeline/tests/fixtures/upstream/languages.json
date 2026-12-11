@@ -1,0 +1,101 @@
+{
+	"language": [
+		{
+			"name": "Common",
+			"source": "PHB",
+			"page": 123,
+			"srd": true,
+			"basicRules": true,
+			"reprintedAs": [
+				"Common|XPHB"
+			],
+			"type": "standard",
+			"typicalSpeakers": [
+				"{@filter humans|bestiary|type=humanoid|tag=any race;human}"
+			],
+			"script": "Common",
+			"fonts": [
+				"fonts/languages/PHB/Human/Harpers.ttf"
+			]
+		},
+		{
+			"name": "Gith",
+			"dialects": [
+				"Githzerai",
+				"Githyanki"
+			],
+			"source": "MM",
+			"page": 160,
+			"additionalSources": [
+				{
+					"source": "MTF",
+					"page": 90
+				}
+			],
+			"reprintedAs": [
+				"Gith|XMM"
+			],
+			"typicalSpeakers": [
+				"{@creature Githzerai Monk||githzerai monks}",
+				"{@creature Githyanki Warrior||githyanki warriors}",
+				"{@creature Githzerai Zerth||githzerai zerths}",
+				"{@creature Githyanki Knight||githyanki knights}"
+			],
+			"script": "Tir'su",
+			"entries": [
+				{
+					"type": "inset",
+					"name": "The Gith Alphabet",
+					"entries": [
+						"The gith use a written language composed of alphabetic symbols arranged in circular clusters called tir'su. Each \"spoke\" on the wheel corresponds to a letter of the alphabet. Each cluster of characters represents a single word, and multiple tir'su connect to form phrases and sentences.",
+						"Githyanki and githzerai both speak Gith, but each race has a distinct dialect and accent. Similarly, the two races of gith differentiate their language by how they write it. Githyanki write a tir'su clockwise, starting at the top. Githzerai use the same letter symbols but write their tir'su counterclockwise, starting from the bottom."
+					]
+				}
+			]
+		},
+		{
+			"name": "Abyssal",
+			"source": "XPHB",
+			"page": 37,
+			"srd52": true,
+			"basicRules2024": true,
+			"type": "rare",
+			"origin": "Demons of the Abyss"
+		},
+		{
+			"name": "Alzhedo",
+			"source": "SCAG",
+			"page": 112,
+			"reprintedAs": [
+				"Alzhedo|FRHoF"
+			],
+			"typicalSpeakers": [
+				"Calishite ethnic group"
+			],
+			"script": "Thorass",
+			"entries": [
+				{
+					"type": "inset",
+					"name": "Option: Human Languages",
+					"entries": [
+						"Many human ethnicities and nations in Faerûn have their own language, in addition to Common. Most human languages are written in Thorass, the alphabet of Old Common, derived from the Chondathan language that traders used as their common tongue. A few human languages use other alphabets, including Draconic, Dethek, and Espruar.",
+						"If your Dungeon Master allows this option, then any human from an ethnic group that has its own language is assumed to know that language as well as Common. This ethnic language is treated as a free additional language for such individuals."
+					]
+				}
+			],
+			"hasFluffImages": true
+		}
+	],
+	"languageScript": [
+		{
+			"name": "Draconic",
+			"source": "PHB",
+			"fonts": [
+				"fonts/languages/PHB/Draconic/Iokharic.otf",
+				"fonts/languages/PHB/Draconic/Iokharic Bold.otf",
+				"fonts/languages/PHB/Draconic/Iokharic Italic.otf",
+				"fonts/languages/PHB/Draconic/Iokharic Bold Italic.otf"
+			]
+		}
+	]
+}

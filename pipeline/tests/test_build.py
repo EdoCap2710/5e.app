@@ -9,6 +9,20 @@ from fivee_pipeline.fetch import UpstreamFiles
 from fivee_pipeline.schema import SCHEMA_VERSION
 lazy from fivee_pipeline.build import BuildResult
 
+CORE_KINDS = {
+    "class": 1,
+    "classfeature": 16,
+    "condition": 2,
+    "disease": 1,
+    "optfeature": 4,
+    "spell": 5,
+    "status": 2,
+    "subclass": 1,
+    "subclassfeature": 6,
+}
+"""Entry counts of the kinds this test file's fixtures were chosen for."""
+CORE_SOURCES = {"DMG": "2014", "PHB": "2014", "XGE": "2014", "XPHB": "2024"}
+
 
 @pytest.fixture
 def db(built: BuildResult):
@@ -39,18 +53,9 @@ def test_schema_has_contract_tables_and_no_room_master(db):
 
 
 def test_entry_counts(built, db):
-    assert built.tables.counts == {
-        "class": 1,
-        "classfeature": 16,
-        "condition": 2,
-        "disease": 1,
-        "optfeature": 4,
-        "spell": 5,
-        "status": 2,
-        "subclass": 1,
-        "subclassfeature": 6,
-    }
-    assert db.execute("SELECT count(*) FROM entry").fetchone() == (38,)
+    counts = built.tables.counts
+    assert {kind: counts[kind] for kind in CORE_KINDS} == CORE_KINDS
+    assert db.execute("SELECT count(*) FROM entry").fetchone() == (sum(counts.values()),)
 
 
 def test_fts_prefix_search_finds_fireball(db):
@@ -117,14 +122,14 @@ def test_facet_rows(db):
     ]
 
 
-def test_source_and_meta_rows(db):
+def test_source_and_meta_rows(built, db):
     sources = dict(db.execute("SELECT id, edition FROM source").fetchall())
-    assert sources == {"DMG": "2014", "PHB": "2014", "XGE": "2014", "XPHB": "2024"}
+    assert {s: sources[s] for s in CORE_SOURCES} == CORE_SOURCES
     meta = dict(db.execute("SELECT key, value FROM meta").fetchall())
     assert meta["schema_version"] == str(SCHEMA_VERSION)
     assert meta["build_id"] == "20261210190000"
     assert meta["data_version"] == "v2.42.0+20261210190000"
-    assert meta["entry_count"] == "38"
+    assert meta["entry_count"] == str(sum(built.tables.counts.values()))
     assert meta["image_base_url"].endswith("/5etools-img/v2.42.0/")
 
 

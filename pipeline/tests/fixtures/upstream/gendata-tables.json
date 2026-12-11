@@ -1,0 +1,208 @@
+{
+	"table": [
+		{
+			"caption": "Ability Score Point Cost",
+			"srd": true,
+			"basicRules": true,
+			"colLabels": [
+				"Score",
+				"Cost",
+				"Score",
+				"Cost"
+			],
+			"colStyles": [
+				"col-3 text-center",
+				"col-3 text-center",
+				"col-3 text-center",
+				"col-3 text-center"
+			],
+			"rows": [
+				[
+					"8",
+					"0",
+					"12",
+					"4"
+				],
+				[
+					"9",
+					"1",
+					"13",
+					"5"
+				],
+				[
+					"10",
+					"2",
+					"14",
+					"7"
+				],
+				[
+					"11",
+					"3",
+					"15",
+					"9"
+				]
+			],
+			"name": "Variant: Customizing Ability Scores; Ability Score Point Cost",
+			"page": 13,
+			"reprintedAs": [
+				"Ability Score Point Costs|XPHB"
+			],
+			"source": "PHB",
+			"chapter": {
+				"name": "Step-by-Step Characters",
+				"ordinal": {
+					"type": "chapter",
+					"identifier": 1
+				},
+				"index": 1
+			}
+		},
+		{
+			"caption": "Ability Score Point Costs",
+			"srd52": true,
+			"basicRules2024": true,
+			"colLabels": [
+				"Score",
+				"Cost"
+			],
+			"colStyles": [
+				"col-6 text-center",
+				"col-6 text-center"
+			],
+			"rows": [
+				[
+					"8",
+					"0"
+				],
+				[
+					"9",
+					"1"
+				],
+				[
+					"10",
+					"2"
+				],
+				[
+					"11",
+					"3"
+				],
+				[
+					"12",
+					"4"
+				],
+				[
+					"13",
+					"5"
+				],
+				[
+					"14",
+					"7"
+				],
+				[
+					"15",
+					"9"
+				]
+			],
+			"name": "Ability Score Point Costs",
+			"page": 38,
+			"source": "XPHB",
+			"chapter": {
+				"name": "Creating a Character",
+				"ordinal": {
+					"type": "chapter",
+					"identifier": 2
+				},
+				"index": 2
+			}
+		}
+	],
+	"tableGroup": [
+		{
+			"type": "tableGroup",
+			"name": "Speed Factor Initiative Modifiers",
+			"tables": [
+				{
+					"type": "table",
+					"caption": "Speed Factor Initiative Modifiers",
+					"colLabels": [
+						"Factor",
+						"Initiative Modifier"
+					],
+					"colStyles": [
+						"col-6",
+						"col-6"
+					],
+					"rows": [
+						[
+							"Spellcasting",
+							"Subtract the spell's level"
+						],
+						[
+							"Melee, heavy weapon",
+							"-2"
+						],
+						[
+							"Melee, light or finesse weapon",
+							"+2"
+						],
+						[
+							"Melee, two-handed weapon",
+							"-2"
+						],
+						[
+							"Ranged, loading weapon",
+							"-5"
+						]
+					]
+				},
+				{
+					"type": "table",
+					"colLabels": [
+						"Creature Size",
+						"Initiative Modifier"
+					],
+					"colStyles": [
+						"col-6",
+						"col-6"
+					],
+					"rows": [
+						[
+							"Tiny",
+							"+5"
+						],
+						[
+							"Small",
+							"+2"
+						],
+						[
+							"Medium",
+							"+0"
+						],
+						[
+							"Large",
+							"-2"
+						],
+						[
+							"Huge",
+							"-5"
+						],
+						[
+							"Gargantuan",
+							"-8"
+						]
+					]
+				}
+			],
+			"page": 270,
+			"source": "DMG",
+			"chapter": {
+				"name": "Dungeon Master's Workshop",
+				"ordinal": {
+					"type": "chapter",
+					"identifier": 9
+				},
+				"index": 9
+			}
+		}
+	]
+}
