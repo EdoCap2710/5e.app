@@ -51,8 +51,6 @@ private val HangPadding = 16.dp
 private val MarkerBar = 4.dp
 private val BoxPadding = 12.dp
 private val BoxShape = RoundedCornerShape(12.dp)
-private const val MIN_IMAGE_RATIO = 1.6f
-private const val MAX_IMAGE_RATIO = 3f
 private val Bullets = listOf("•", "–", "◦")
 
 // Contract §4.3: the pipeline caps the section depth at 3.
@@ -232,58 +230,3 @@ private fun attributionFormat(quote: Block.Quote): String? =
             null
         }
     }
-
-/** Placeholder of an image until images are downloaded (phase 6); there is no network access yet. */
-@Composable
-internal fun ImageBlock(
-    image: Block.Image,
-    ctx: RenderContext,
-) {
-    val title = image.title.plainText()
-    val description =
-        if (title.isBlank()) {
-            stringResource(R.string.body_image_untitled)
-        } else {
-            stringResource(R.string.body_image_titled, title)
-        }
-    val ratio =
-        remember(image.width, image.height) {
-            val width = image.width
-            val height = image.height
-            if (width != null && height != null && width > 0 && height > 0) {
-                (width.toFloat() / height).coerceIn(MIN_IMAGE_RATIO, MAX_IMAGE_RATIO)
-            } else {
-                16f / 9f
-            }
-        }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(ratio)
-                    .clip(BoxShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, BoxShape)
-                    .semantics { contentDescription = description },
-        ) {
-            Text(
-                text = stringResource(R.string.body_image_unavailable),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(BoxPadding).clearAndSetSemantics {},
-            )
-        }
-        if (title.isNotBlank()) {
-            InlineText(image.title, ctx, style = MaterialTheme.typography.bodyMedium)
-        }
-        image.credit?.takeIf { it.isNotBlank() }?.let {
-            Text(
-                text = stringResource(R.string.body_image_credit, it),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}

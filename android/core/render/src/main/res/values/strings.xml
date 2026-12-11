@@ -5,7 +5,11 @@
     <string name="body_inset_read_aloud">Read aloud</string>
     <string name="body_quote_attribution_by_from">— %1$s, %2$s</string>
     <string name="body_quote_attribution_single">— %1$s</string>
-    <string name="body_image_unavailable">Image not available yet</string>
+    <string name="body_image_unavailable">Image unavailable</string>
+    <string name="body_image_wifi_only">Images load on Wi‑Fi</string>
+    <string name="body_image_open">View full screen</string>
+    <string name="body_image_close">Close image</string>
+    <string name="body_token">Token</string>
     <string name="body_image_untitled">Illustration</string>
     <string name="body_image_titled">Illustration: %1$s</string>
     <string name="body_image_credit">Credit: %1$s</string>
