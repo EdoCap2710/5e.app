@@ -50,5 +50,7 @@ fun EntryProviderScope<NavKey>.browseEntries(
 val browseModule =
     module {
         viewModel { BrowseViewModel(repository = get(), preferences = get()) }
-        viewModel { params -> KindListViewModel(kind = params.get(), repository = get(), preferences = get()) }
+        viewModel { params ->
+            KindListViewModel(kind = params.get(), savedStateHandle = get(), repository = get(), preferences = get())
+        }
     }

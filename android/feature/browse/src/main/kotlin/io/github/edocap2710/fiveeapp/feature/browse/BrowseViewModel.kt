@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-/** One browsable kind and how many entries it has under the current edition. */
+/** One browsable kind and how many entries it has under the current edition and enabled books. */
 data class BrowseKind(
     val kind: Kind,
     val count: Int,
@@ -48,12 +48,12 @@ class BrowseViewModel(
 
     init {
         viewModelScope.launch {
-            preferences.preferences.map { it.edition }.distinctUntilChanged().collectLatest { edition ->
+            preferences.preferences.map { it.visibility }.distinctUntilChanged().collectLatest { visibility ->
                 mutableUiState.value =
                     if (!repository.isContentAvailable()) {
                         BrowseUiState.ContentUnavailable
                     } else {
-                        BrowseUiState.Groups(homeGroups(repository.countByKind(edition)))
+                        BrowseUiState.Groups(homeGroups(repository.countByKind(visibility)))
                     }
             }
         }

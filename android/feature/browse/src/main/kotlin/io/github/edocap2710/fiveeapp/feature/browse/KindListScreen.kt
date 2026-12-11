@@ -23,10 +23,14 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -37,6 +41,9 @@ import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.pluralLabel
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
+import io.github.edocap2710.fiveeapp.feature.browse.filter.FilterActions
+import io.github.edocap2710.fiveeapp.feature.browse.filter.FilterBar
+import io.github.edocap2710.fiveeapp.feature.browse.filter.FilterSheet
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import org.koin.compose.viewmodel.koinViewModel
@@ -58,6 +65,13 @@ internal fun KindListRoute(
         onOpenEntry = onOpenEntry,
         onLoadMore = viewModel::onLoadMore,
         onBack = onBack,
+        filterActions =
+            FilterActions(
+                onToggle = viewModel::onToggleValue,
+                onRange = viewModel::onRangeChange,
+                onClearFacet = viewModel::onClearFacet,
+                onClearAll = viewModel::onClearAll,
+            ),
         modifier = modifier,
         selectedEntry = selectedEntry,
     )
@@ -72,7 +86,10 @@ internal fun KindListScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     selectedEntry: EntryId? = null,
+    filterActions: FilterActions = FilterActions(),
 ) {
+    // null: closed; ALL_FACETS: the full sheet; otherwise the key of the one facet shown.
+    var sheet by rememberSaveable { mutableStateOf<String?>(null) }
     Column(modifier = modifier.fillMaxSize()) {
         TopAppBar(
             title = { Text(state.kind.pluralLabel()) },
@@ -84,6 +101,26 @@ internal fun KindListScreen(
             // The app shell already pads the content for the status bar.
             windowInsets = WindowInsets(0.dp),
         )
+        if (state.facets.isNotEmpty()) {
+            FilterBar(
+                kind = state.kind,
+                filter = state.filter,
+                quickFacets = state.quickFacets,
+                actions = filterActions,
+                onOpenSheet = { sheet = ALL_FACETS },
+                onOpenFacet = { sheet = it },
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
+            val count = state.matchCount
+            if (!state.filter.isEmpty && count != null) {
+                Text(
+                    text = pluralStringResource(R.plurals.browse_match_count, count, count),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
+        }
         when {
             state.entries.isEmpty() && state.isLoading -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -94,7 +131,10 @@ internal fun KindListScreen(
             state.entries.isEmpty() -> {
                 ScreenPlaceholder(
                     title = state.kind.pluralLabel(),
-                    message = stringResource(R.string.browse_kind_empty),
+                    message =
+                        stringResource(
+                            if (state.filter.isEmpty) R.string.browse_kind_empty else R.string.browse_no_match,
+                        ),
                 )
             }
 
@@ -108,7 +148,21 @@ internal fun KindListScreen(
             }
         }
     }
+    sheet?.let { shown ->
+        val single = shown != ALL_FACETS
+        FilterSheet(
+            kind = state.kind,
+            filter = state.filter,
+            facets = if (single) state.facets.filter { it.spec.key == shown } else state.facets,
+            matchCount = state.matchCount,
+            actions = filterActions,
+            onDismiss = { sheet = null },
+            single = single,
+        )
+    }
 }
+
+private const val ALL_FACETS = ""
 
 @Composable
 private fun KindEntryList(
