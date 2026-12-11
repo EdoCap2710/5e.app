@@ -1,0 +1,111 @@
+name: Data
+
+# Builds the content database for the latest 5etools-src release and publishes it as a GitHub
+# Release (tag data-s<schema>-<upstream tag>-<build id>) that the app downloads (data-format §8).
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Build and publish even if a release of this upstream version and schema exists
+        type: boolean
+        default: false
+
+concurrency:
+  group: data-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    # Forks must not publish: the manifest URL points at this repository.
+    if: github.repository == 'EdoCap2710/5e.app'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Resolve the upstream data tag
+        id: upstream
+        working-directory: pipeline
+        run: echo "tag=$(uv run --locked fivee upstream-version)" >> "$GITHUB_OUTPUT"
+      - name: Decide whether a build is needed
+        id: plan
+        working-directory: pipeline
+        env:
+          UPSTREAM_TAG: ${{ steps.upstream.outputs.tag }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          export RELEASE_PREFIX
+          RELEASE_PREFIX="$(uv run --locked fivee release-prefix --upstream-tag "$UPSTREAM_TAG")"
+          export SCHEMA_PREFIX
+          SCHEMA_PREFIX="$(uv run --locked fivee release-prefix)"
+          releases="$(gh release list --limit 1000 --json tagName,isDraft,isPrerelease)"
+          if jq -e 'any(.[]; .tagName | startswith($ENV.RELEASE_PREFIX))' <<<"$releases" >/dev/null; then
+            exists=true
+          else
+            exists=false
+          fi
+          if [[ "$exists" == true && "$FORCE" != true ]]; then
+            echo "A release $RELEASE_PREFIX* exists; nothing to do."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "build=true" >> "$GITHUB_OUTPUT"
+          # The newest published release of this schema is the baseline of the entry count guard.
+          previous="$(jq -r '[.[] | select(.isDraft == false and .isPrerelease == false)
+            | select(.tagName | startswith($ENV.SCHEMA_PREFIX))][0].tagName // empty' <<<"$releases")"
+          if [[ -n "$previous" ]]; then
+            echo "Previous release: $previous"
+            gh release download "$previous" --pattern manifest.json --dir ../previous --clobber
+            echo "previous_manifest=previous/manifest.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "No previous release of this schema; the entry count guard is skipped."
+          fi
+      - uses: actions/cache@v6
+        if: steps.plan.outputs.build == 'true'
+        with:
+          path: pipeline/.cache
+          key: upstream-${{ steps.upstream.outputs.tag }}
+      - name: Lint, type check and test the pipeline
+        if: steps.plan.outputs.build == 'true'
+        run: scripts/check.sh pipeline
+      - name: Build the database and the release files
+        if: steps.plan.outputs.build == 'true'
+        working-directory: pipeline
+        env:
+          UPSTREAM_TAG: ${{ steps.upstream.outputs.tag }}
+        run: uv run --locked fivee build --tag "$UPSTREAM_TAG"
+      - name: Verify the publish gates
+        if: steps.plan.outputs.build == 'true'
+        working-directory: pipeline
+        env:
+          PREVIOUS_MANIFEST: ${{ steps.plan.outputs.previous_manifest }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ -n "$PREVIOUS_MANIFEST" ]]; then
+            args+=(--previous-manifest "../$PREVIOUS_MANIFEST")
+          fi
+          uv run --locked fivee verify "${args[@]}"
+      - name: Publish the data release
+        if: steps.plan.outputs.build == 'true'
+        working-directory: pipeline
+        run: |
+          set -euo pipefail
+          tag="$(uv run --locked fivee release-tag)"
+          version="$(jq -r .data_version build/manifest.json)"
+          gh release create "$tag" build/5e.sqlite.zst build/manifest.json \
+            --target "$GITHUB_SHA" \
+            --title "Data $version" \
+            --notes "Content database built from 5etools-src $(jq -r .upstream_tag build/manifest.json) (data version $version)." \
+            --latest=false
