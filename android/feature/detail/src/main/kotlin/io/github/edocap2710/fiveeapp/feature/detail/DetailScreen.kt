@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -98,6 +99,7 @@ internal fun DetailRoute(
         modifier = modifier,
         previewActions = previewActions,
         diceActions = diceActions,
+        actions = { if (state.content is DetailContent.Loaded) EntryLibraryActions(entryId) },
     )
 }
 
@@ -110,13 +112,14 @@ internal fun DetailScreen(
     onDiceSpanClick: (Inline.Dice) -> Unit = {},
     previewActions: PreviewActions = PreviewActions(),
     diceActions: DiceActions = DiceActions(),
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
     val callbacks =
         remember(onLinkClick, onDiceSpanClick) {
             RenderCallbacks(onLinkClick = onLinkClick, onDiceSpanClick = onDiceSpanClick)
         }
     Box(modifier = modifier.fillMaxSize()) {
-        DetailPage(state = state, callbacks = callbacks, onLinkClick = onLinkClick, onBack = onBack)
+        DetailPage(state = state, callbacks = callbacks, onLinkClick = onLinkClick, onBack = onBack, actions = actions)
         DetailOverlays(state = state, callbacks = callbacks, previewActions = previewActions, diceActions = diceActions)
     }
 }
@@ -128,6 +131,7 @@ private fun DetailPage(
     callbacks: RenderCallbacks,
     onLinkClick: (EntryId) -> Unit,
     onBack: () -> Unit,
+    actions: @Composable RowScope.() -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
@@ -137,6 +141,7 @@ private fun DetailPage(
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.detail_back))
                 }
             },
+            actions = actions,
             // The app shell already pads the content for the status bar.
             windowInsets = WindowInsets(0.dp),
         )

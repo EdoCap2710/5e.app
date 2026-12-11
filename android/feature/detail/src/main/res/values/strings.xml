@@ -31,4 +31,13 @@
     <string name="dice_advantage">Advantage</string>
     <string name="dice_disadvantage">Disadvantage</string>
     <string name="dice_levels_label">At level</string>
+    <string name="detail_favorite_add">Add to favorites</string>
+    <string name="detail_favorite_remove">Remove from favorites</string>
+    <string name="detail_add_to_collection">Add to collection</string>
+    <string name="detail_collection_new">New collection</string>
+    <string name="detail_collection_name">Name</string>
+    <string name="detail_collection_create">Create</string>
+    <string name="detail_cancel">Cancel</string>
+    <string name="detail_collections_empty">You have no collections yet. Create the first one.</string>
+    <string name="detail_collection_contains">Already in this collection</string>
 </resources>

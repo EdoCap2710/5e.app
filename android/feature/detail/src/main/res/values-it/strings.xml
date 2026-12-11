@@ -30,4 +30,13 @@
     <string name="dice_advantage">Vantaggio</string>
     <string name="dice_disadvantage">Svantaggio</string>
     <string name="dice_levels_label">Al livello</string>
+    <string name="detail_favorite_add">Aggiungi ai preferiti</string>
+    <string name="detail_favorite_remove">Rimuovi dai preferiti</string>
+    <string name="detail_add_to_collection">Aggiungi a una raccolta</string>
+    <string name="detail_collection_new">Nuova raccolta</string>
+    <string name="detail_collection_name">Nome</string>
+    <string name="detail_collection_create">Crea</string>
+    <string name="detail_cancel">Annulla</string>
+    <string name="detail_collections_empty">Non hai ancora raccolte. Crea la prima.</string>
+    <string name="detail_collection_contains">Già in questa raccolta</string>
 </resources>

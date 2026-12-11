@@ -50,4 +50,5 @@ fun DetailPanePlaceholder(modifier: Modifier = Modifier) {
 val detailModule =
     module {
         viewModel { params -> DetailViewModel(entryId = params.get(), repository = get(), preferences = get()) }
+        viewModel { params -> EntryLibraryViewModel(entryId = params.get(), library = get()) }
     }
