@@ -26,7 +26,7 @@ data class CollectionKey(
  *
  * @param onOpenCollection a collection was tapped.
  * @param onOpenEntry an entry was tapped.
- * @param onBack the collection screen asks to go back.
+ * @param onBack the collection screen asks to go back to the favorites (also after it deleted the collection).
  * @param detailPlaceholder shown in the detail pane on wide windows while no entry is open.
  * @param selectedEntry the entry open in the detail pane, highlighted in the lists.
  */

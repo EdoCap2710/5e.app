@@ -27,17 +27,22 @@ internal fun MutableList<NavKey>.openLinked(id: EntryId) {
 
 /** A kind was picked on the browse home: show its list above the root, dropping older lists and details. */
 internal fun MutableList<NavKey>.openKind(kind: Kind) {
-    while (size > 1) removeAt(lastIndex)
+    backToRoot()
     add(KindListKey(kind))
 }
 
 /** A collection was picked on the favorites screen: show it above the root, dropping older lists and details. */
 internal fun MutableList<NavKey>.openCollection(collectionId: Long) {
-    while (size > 1) removeAt(lastIndex)
+    backToRoot()
     add(CollectionKey(collectionId))
 }
 
 /** Back from a screen: pop, but never the root of the destination. */
 internal fun MutableList<NavKey>.back() {
     if (size > 1) removeAt(lastIndex)
+}
+
+/** Leave everything above the root of the destination, e.g. after the open collection was deleted. */
+internal fun MutableList<NavKey>.backToRoot() {
+    while (size > 1) removeAt(lastIndex)
 }

@@ -39,6 +39,7 @@ import io.github.edocap2710.fiveeapp.feature.search.searchEntry
 import io.github.edocap2710.fiveeapp.feature.settings.settingsEntry
 import io.github.edocap2710.fiveeapp.navigation.TopLevelDestination
 import io.github.edocap2710.fiveeapp.navigation.back
+import io.github.edocap2710.fiveeapp.navigation.backToRoot
 import io.github.edocap2710.fiveeapp.navigation.openCollection
 import io.github.edocap2710.fiveeapp.navigation.openFromList
 import io.github.edocap2710.fiveeapp.navigation.openKind
@@ -130,7 +131,7 @@ internal fun FiveeApp(modifier: Modifier = Modifier) {
                         favoritesEntries(
                             onOpenCollection = { backStack.openCollection(it) },
                             onOpenEntry = { backStack.openFromList(it) },
-                            onBack = { backStack.back() },
+                            onBack = { backStack.backToRoot() },
                             detailPlaceholder = { DetailPanePlaceholder() },
                             selectedEntry = selectedEntry,
                         )

@@ -62,6 +62,15 @@ class BackStackActionsTest {
     }
 
     @Test
+    fun backToRootDropsEverythingAboveTheRoot() {
+        val stack = mutableListOf<NavKey>(FavoritesKey, CollectionKey(1), DetailKey(fireball))
+
+        stack.backToRoot()
+
+        assertEquals(listOf<NavKey>(FavoritesKey), stack)
+    }
+
+    @Test
     fun backNeverPopsTheRoot() {
         val stack = mutableListOf<NavKey>(SearchKey, DetailKey(fireball))
 
