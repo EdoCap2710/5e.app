@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed-icon layer: the d20 faces as alpha steps; the launcher tints it with the wallpaper colors. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:name="front"
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="1.0"
+        android:fillType="evenOdd"
+        android:pathData="M54.00,36.02 L39.00,62.00 L69.00,62.00 Z M54.00,47.34 L52.73,52.07 L48.00,53.34 L52.73,54.61 L54.00,59.34 L55.27,54.61 L60.00,53.34 L55.27,52.07 Z" />
+    <path
+        android:name="top_left"
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.8"
+        android:fillType="evenOdd"
+        android:pathData="M54.00,26.00 L29.75,40.00 L54.00,36.02 Z" />
+    <path
+        android:name="top_right"
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.7"
+        android:fillType="evenOdd"
+        android:pathData="M54.00,26.00 L78.25,40.00 L54.00,36.02 Z" />
+    <path
+        android:name="left"
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.75"
+        android:fillType="evenOdd"
+        android:pathData="M29.75,40.00 L39.00,62.00 L54.00,36.02 Z" />
+    <path
+        android:name="right"
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.6"
+        android:fillType="evenOdd"
+        android:pathData="M78.25,40.00 L69.00,62.00 L54.00,36.02 Z" />
+    <path
+        android:name="far_left"
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.6"
+        android:fillType="evenOdd"
+        android:pathData="M29.75,40.00 L29.75,68.00 L39.00,62.00 Z" />
+    <path
+        android:name="far_right"
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.45"
+        android:fillType="evenOdd"
+        android:pathData="M78.25,40.00 L78.25,68.00 L69.00,62.00 Z" />
+    <path
+        android:name="bottom_left"
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.5"
+        android:fillType="evenOdd"
+        android:pathData="M29.75,68.00 L54.00,82.00 L39.00,62.00 Z" />
+    <path
+        android:name="bottom_right"
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.4"
+        android:fillType="evenOdd"
+        android:pathData="M78.25,68.00 L54.00,82.00 L69.00,62.00 Z" />
+    <path
+        android:name="bottom"
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.55"
+        android:fillType="evenOdd"
+        android:pathData="M39.00,62.00 L69.00,62.00 L54.00,82.00 Z" />
+</vector>

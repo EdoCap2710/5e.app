@@ -1,13 +1,88 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Placeholder: a stylized d20 (hexagon with an inner triangle). -->
+<!-- Launcher foreground: an original faceted d20 in parchment tones, lit from the top left. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:strokeColor="#FFF3E0"
-        android:strokeWidth="3"
+        android:name="front"
+        android:fillColor="#FFF6E6"
+        android:strokeColor="#7A1A15"
+        android:strokeWidth="1.2"
         android:strokeLineJoin="round"
-        android:pathData="M54,28 L76,41 L76,67 L54,80 L32,67 L32,41 Z M54,36 L69,62 L39,62 Z M54,28 L54,36 M76,41 L69,62 M32,41 L39,62 M76,67 L69,62 M32,67 L39,62 M54,80 L54,62" />
+        android:fillType="evenOdd"
+        android:pathData="M54.00,36.02 L39.00,62.00 L69.00,62.00 Z M54.00,47.34 L52.73,52.07 L48.00,53.34 L52.73,54.61 L54.00,59.34 L55.27,54.61 L60.00,53.34 L55.27,52.07 Z" />
+    <path
+        android:name="top_left"
+        android:fillColor="#F4E2C2"
+        android:strokeColor="#7A1A15"
+        android:strokeWidth="1.2"
+        android:strokeLineJoin="round"
+        android:fillType="evenOdd"
+        android:pathData="M54.00,26.00 L29.75,40.00 L54.00,36.02 Z" />
+    <path
+        android:name="top_right"
+        android:fillColor="#E6CDA6"
+        android:strokeColor="#7A1A15"
+        android:strokeWidth="1.2"
+        android:strokeLineJoin="round"
+        android:fillType="evenOdd"
+        android:pathData="M54.00,26.00 L78.25,40.00 L54.00,36.02 Z" />
+    <path
+        android:name="left"
+        android:fillColor="#EAD5B2"
+        android:strokeColor="#7A1A15"
+        android:strokeWidth="1.2"
+        android:strokeLineJoin="round"
+        android:fillType="evenOdd"
+        android:pathData="M29.75,40.00 L39.00,62.00 L54.00,36.02 Z" />
+    <path
+        android:name="right"
+        android:fillColor="#D6B98E"
+        android:strokeColor="#7A1A15"
+        android:strokeWidth="1.2"
+        android:strokeLineJoin="round"
+        android:fillType="evenOdd"
+        android:pathData="M78.25,40.00 L69.00,62.00 L54.00,36.02 Z" />
+    <path
+        android:name="far_left"
+        android:fillColor="#D8BE97"
+        android:strokeColor="#7A1A15"
+        android:strokeWidth="1.2"
+        android:strokeLineJoin="round"
+        android:fillType="evenOdd"
+        android:pathData="M29.75,40.00 L29.75,68.00 L39.00,62.00 Z" />
+    <path
+        android:name="far_right"
+        android:fillColor="#C4A374"
+        android:strokeColor="#7A1A15"
+        android:strokeWidth="1.2"
+        android:strokeLineJoin="round"
+        android:fillType="evenOdd"
+        android:pathData="M78.25,40.00 L78.25,68.00 L69.00,62.00 Z" />
+    <path
+        android:name="bottom_left"
+        android:fillColor="#CBAE82"
+        android:strokeColor="#7A1A15"
+        android:strokeWidth="1.2"
+        android:strokeLineJoin="round"
+        android:fillType="evenOdd"
+        android:pathData="M29.75,68.00 L54.00,82.00 L39.00,62.00 Z" />
+    <path
+        android:name="bottom_right"
+        android:fillColor="#B38F63"
+        android:strokeColor="#7A1A15"
+        android:strokeWidth="1.2"
+        android:strokeLineJoin="round"
+        android:fillType="evenOdd"
+        android:pathData="M78.25,68.00 L54.00,82.00 L69.00,62.00 Z" />
+    <path
+        android:name="bottom"
+        android:fillColor="#C09E71"
+        android:strokeColor="#7A1A15"
+        android:strokeWidth="1.2"
+        android:strokeLineJoin="round"
+        android:fillType="evenOdd"
+        android:pathData="M39.00,62.00 L69.00,62.00 L54.00,82.00 Z" />
 </vector>
