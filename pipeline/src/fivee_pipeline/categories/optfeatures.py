@@ -12,7 +12,8 @@ lazy from fivee_pipeline.model import Entry, FacetValue
 KIND = "optfeature"
 DATA_PATH = "data/optionalfeatures.json"
 FLUFF_PATH = "data/fluff-optionalfeatures.json"
-BODY_DEPTH = 1
+BODY_DEPTH = 2
+"""Upstream renders `{entries: ent.entries}` at depth 1: named children run in at depth 2."""
 
 FEATURE_TYPES = {
     "AI": "Artificer Infusion",

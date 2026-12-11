@@ -104,6 +104,53 @@
 			"entries": [
 				"When you cast a spell that forces other creatures to make a saving throw, you can protect some of those creatures from the spell's full force. To do so, spend 1 Sorcery Point and choose a number of those creatures up to your Charisma modifier (minimum of one creature). A chosen creature automatically succeeds on its saving throw against the spell, and it takes no damage if it would normally take half damage on a successful save."
 			]
+		},
+		{
+			"name": "Call of the Void",
+			"source": "WoW",
+			"page": 65,
+			"featureType": [
+				"EI"
+			],
+			"prerequisite": [
+				{
+					"level": {
+						"level": 5,
+						"class": {
+							"name": "Warlock",
+							"source": "XPHB",
+							"visibleStats": true
+						}
+					},
+					"optionalfeature": [
+						"pact of the legion|wow"
+					]
+				}
+			],
+			"entries": [
+				"When you cast {@spell Find Familiar|XPHB} using {@optfeature Pact of the Legion|WoW}, you can choose to summon a {@creature Fel Imp|WoW} familiar or a {@creature Voidwalker|WoW}. In addition, you gain the following benefits.",
+				{
+					"type": "entries",
+					"name": "Quick Attack",
+					"entries": [
+						"As a {@variantrule Bonus Action|XPHB}, you can command the familiar to take the {@action Attack|XPHB} action."
+					]
+				},
+				{
+					"type": "entries",
+					"name": "Your Spell Attack",
+					"entries": [
+						"The familiar uses your spell attack bonus for its attacks."
+					]
+				},
+				{
+					"type": "entries",
+					"name": "Shadow Shield",
+					"entries": [
+						"When your Voidwalker familiar takes damage, you can take a {@variantrule Reaction|XPHB} to grant it {@variantrule Resistance|XPHB} against that damage."
+					]
+				}
+			]
 		}
 	]
 }

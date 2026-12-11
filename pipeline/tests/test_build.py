@@ -14,7 +14,7 @@ CORE_KINDS = {
     "classfeature": 16,
     "condition": 2,
     "disease": 1,
-    "optfeature": 4,
+    "optfeature": 5,
     "spell": 5,
     "status": 2,
     "subclass": 3,

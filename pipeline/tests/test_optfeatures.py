@@ -3,7 +3,7 @@
 import pytest
 
 from conftest import FIXTURES, fixture
-from fivee_pipeline.body import Header, PendingLink
+from fivee_pipeline.body import Header, PendingLink, Sec
 from fivee_pipeline.categories import optfeatures
 from fivee_pipeline.category import BuildContext
 from fivee_pipeline.model import Entry, Ref
@@ -55,3 +55,14 @@ def test_optfeature_cross_kind_reprint(opt_built):
     assert archery.header.subtitle == ("Fighting Style; Fighter, Fighting Style; Ranger",)
     assert archery.facets == {"featureType": ("FS:F", "FS:R")}
     assert archery.reprinted_as == (Ref("feat", "archery|xphb"),)
+
+
+def test_optfeature_named_entries_run_in(opt_built):
+    # Upstream renders `{entries: ent.entries}` at depth 1, so named children are at depth 2.
+    void = opt_built["optfeature:call of the void|wow"]
+    titled = [b for b in void.body.blocks if isinstance(b, Sec)]
+    assert [(inl_text(s.title or ()), s.style, s.lvl) for s in titled] == [
+        ("Quick Attack", "run", 2),
+        ("Your Spell Attack", "run", 2),
+        ("Shadow Shield", "run", 2),
+    ]
