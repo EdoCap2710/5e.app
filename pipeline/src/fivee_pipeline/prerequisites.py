@@ -94,8 +94,16 @@ _NUMBER_WORDS = [
     "nineteen",
     "twenty",
 ]
-_TENS = {30: "thirty", 40: "forty", 50: "fifty", 60: "sixty", 70: "seventy", 80: "eighty"}
-_TENS_90 = "ninety"
+_TENS = {
+    20: "twenty",
+    30: "thirty",
+    40: "forty",
+    50: "fifty",
+    60: "sixty",
+    70: "seventy",
+    80: "eighty",
+    90: "ninety",
+}
 _ARTICLE_VOWEL = re.compile(r"^[aeiou]", re.IGNORECASE)
 _OR_WORD = re.compile(r" or ")
 
@@ -111,7 +119,7 @@ def number_to_text(number: int) -> str:
     if value < len(_NUMBER_WORDS):
         return sign + _NUMBER_WORDS[value]
     tens, ones = divmod(value, 10)
-    tens_word = _TENS.get(tens * 10, _TENS_90)
+    tens_word = _TENS[tens * 10]
     return sign + (tens_word if ones == 0 else f"{tens_word}-{_NUMBER_WORDS[ones]}")
 
 
@@ -508,12 +516,13 @@ def _entry(
         for key in sorted((k for k in prereq if k not in shared_keys), key=_sort_key):
             if key == "note":
                 continue
-            count += 1
             renderer = _RENDERERS.get(key)
             part = renderer(prereq[key], style) if renderer is not None else None
             if part is None:
                 unknown.append(key)
-            elif part:
+                continue
+            count += 1
+            if part:
                 parts.append(part)
         joined = ("; " if any(_OR_WORD.search(p) for p in parts) else ", ").join(parts)
         choice = ". ".join(p for p in (joined, note) if p)
