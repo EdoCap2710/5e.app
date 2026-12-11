@@ -724,6 +724,28 @@ label (adding keys is additive). `fields` order is the display order.
 | `itemproperty` | `Weapon Property` | — | name = first named entry (`Versatile`) |
 | `itemmastery` | `Weapon Mastery Property` | — | |
 
+Notes on the rules and reference kinds:
+- `variantrule`: the subtitle is `Parser.ruleTypeToFull` + ` Rule`; absent when the record has no
+  `ruleType`.
+- `action`: `time` joins the entries of `time` with `/` (`1 action/1 bonus action`, or free text
+  such as `Varies`); the `time` facet holds each entry's `unit` or text, lowercased.
+- `table`: the subtitle is the caption, else `Table`. A `tableGroup` entry's body is its tables one
+  after the other (no title block: the page title is the group name).
+- `trap` / `hazard`: the subtitle is the type name (`Parser.TRAP_HAZARD_TYPE_TO_FULL`; none for
+  `GEN`; a record without type is a `HAZ` hazard, also in the `trapHazType` facet). `threat` joins
+  the ratings as `Nuisance (Levels 1–4)` (2014: `Nuisance (1st–4th Level)`) with `or`. The body
+  follows `Renderer.trap`: mechanical, magical, simple (`TRP`) and haunted traps open with a hang
+  list (`Trigger:`, `Duration:`, `Haunt Bonus:`, `Detection:`); the others show their entries first,
+  then run-in sections `Trigger`, `Effect`, `Initiative`, `Active Elements`, `Dynamic Elements`,
+  `Constant Elements`, `Countermeasures`.
+- `language`: `speakers` is `typicalSpeakers` joined with `, `. `origin` is the first body
+  paragraph (`Origin:` in bold); `dialects` become a closing paragraph.
+- `deity`: `symbolImg` and `piety` are not shown; `altNames`, `category`, `plane` and `worshipers`
+  open the body as bold-labelled paragraphs (`Alternate Names:`, `Category:`, `Home Plane:`,
+  `Typical Worshipers:`), since they have no header field.
+- Records with `_copy` in these files (six *VGM* orc deities) are skipped until the generic
+  resolver exists.
+
 `entry.subtitle` is the plain text of `header.subtitle` (§4.8). For list rows the app shows
 `subtitle` only, so list queries never parse JSON.
 
@@ -1085,6 +1107,12 @@ Real upstream records (v2.42.0, unmodified, trimmed to the listed objects) live 
 | `fluff-optionalfeatures.json` | the only optional feature fluff record | fluff images |
 | `copy-bestiary.json` | monsters *Wight\|MM* → *Reduced-Threat Wight\|TftYP*, *Guard\|MM* → *Shield Dwarf Guard\|SKT*, *Spy\|MM* → *Two Dry Cloaks\|OoW*, *Ultroloth\|MM* → *Jijibisha Manivarshi\|JttRC*, *Archmage\|MM* → *Animated Statue\|WDMM*, *Efreeti\|MM* → *Navid\|JttRC*, *Tribal Warrior\|MM* → *Reghed Warrior\|IDRotF*, *Cat\|MM* → *Cat Skeleton\|CoS*, *Revenant\|MM* → *Knight of the Order\|CoS*, *Nalfeshnee\|MM* → *Archfiend of Ifnir\|PSA*, *Stone Giant\|MM* → *Hill Giant Subchief\|TftYP* and → *Boulderfoot Giant\|PSZ* → *Shatterskull Giant\|PSZ*, *Witchlight Hand* Medium → Small (WBtW), *Celestial Spirit\|TCE*; templates *Reduced Threat\|TftYP*, *Mountain Dwarf\|PHB*, *Shield Dwarf\|PHB* (a `_copy` of Mountain Dwarf), *Tabaxi\|VGM*, *Skeleton\|DMG* | `_copy` chains, `_preserve`, `null` deletion, `remove`, `replaceArr`/`insertArr`, templates with `_root` and every `<$…$>` variable family, scalar modes (`scalarAddHit`/`Dc`/`Prop`, `scalarMultProp`/`Xp`, `maxSize`, `prefixSuffixStringProp`), `addSenses`/`addSkills`, `addSpells`/`replaceSpells`/`removeSpells`, `setProp` after template mods, `_versions` with `renameArr` |
 | `copy-races.json`, `copy-backgrounds.json`, `copy-items.json`, `copy-magicvariants.json` | races *Human* XPHB → WoW, *Hobgoblin* VGM → ERLW; subraces *Variant\|PHB* (Human) → *Amonkhet\|PSA*; backgrounds *Sailor\|PHB* → *Variant Sailor (Pirate)\|PHB*, *Revelry Pirate (Sailor)\|EGW*; items *Staff of Light and Shadow\|WoW* → *(Benediction)*; magic variants *Armor of Psychic Resistance\|XDMG* → *Regal Breastplate of the Tyrant (\*)\|AU* | `_copy` outside the bestiary: `replaceArr`/`appendArr`/`removeArr`, `_preserve`, subrace identity with `raceName`, `inherits.source` identity and dotted `setProp`/`remove` paths |
+| `variantrules.json`, `gendata-variantrules.json` | *Alien Technology\|DMG* (table), *Adamantine Weapons\|XGE* (`type: section`), *Diagonals\|DMG*, *Bright Light\|XPHB*; generated *Alien Technology\|XDMG*, *Diagonal Movement\|XDMG* | both files, `ruleType` subtitles, reprints to generated rules |
+| `actions.json`, `skills.json`, `senses.json` | *Attack\|PHB*, *Cast a Spell\|PHB* (`Varies`), *Overrun\|DMG* (two times), *Mark\|DMG* (no time); *Acrobatics* PHB/XPHB; *Blindsight\|PHB* | time field/facet, ability field |
+| `languages.json`, `fluff-languages.json` | *Common\|PHB*, *Gith\|MM* (dialects), *Abyssal\|XPHB* (origin), *Alzhedo\|SCAG* (fluff images), a `languageScript` | type/script, body extras, fluff |
+| `deities.json` | *Myrkul* in two pantheons, *Amaunator\|FRHoF* (extra attributes), *Bahgtru\|VGM* (`_copy`, skipped) | pantheon in the id |
+| `tables.json`, `gendata-tables.json` | *Damage Types\|PHB*; a generated table with `reprintedAs`, a `tableGroup` | table, group and reprints |
+| `trapshazards.json`, `fluff-trapshazards.json` | traps *Bear Trap*, *Sphere of Annihilation*, *Faceless Malice* (haunt bonus, fluff), *Collapsing Roof*, *Sphere of Crushing Doom* (initiative); hazards *Arcane Effluence* (no type), *Brown Mold* (two ratings), *Improvised Damage* (`GEN`), *Slippery Ice\|DMG* | classic and other trap layouts, threat |
 
 Expected results worth asserting: `spell:fireball|phb` → `spell:fireball|xphb` reprint row;
 generated `+1 Longsword|DMG` (from PHB longsword) and `+1 Longsword|XDMG` (from XPHB longsword)
