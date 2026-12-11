@@ -13,6 +13,7 @@ lazy from collections.abc import Callable, Mapping, Sequence
 
 from fivee_pipeline.body import Ability, Block, Blocks, Field, Header, Inl, Para, Sec
 from fivee_pipeline.categories import monster_text as mt
+from fivee_pipeline.categories.deities import ALIGNMENT_FACET
 from fivee_pipeline.categories.dragon_casting import variant_entries
 from fivee_pipeline.category import (
     BuildContext,
@@ -110,17 +111,6 @@ _ENVIRONMENT_NAMES = {
 """`Parser.ENVIRONMENT_DISPLAY_NAMES`."""
 _TREASURE_TABLES = frozenset({"arcana", "armaments", "implements", "relics"})
 """`Parser.TREASURE_TYPES`."""
-_ALIGNMENT_FACET = {
-    "L": "lawful",
-    "N": "neutral",
-    "NX": "neutral",
-    "NY": "neutral",
-    "C": "chaotic",
-    "G": "good",
-    "E": "evil",
-    "U": "unaligned",
-    "A": "any",
-}
 _SENSE_FACET = {
     "B": "blindsight",
     "D": "darkvision",
@@ -492,11 +482,7 @@ def facets(mon: JsonObj, group: JsonObj | None) -> dict[str, FacetValue]:
     ]
     out["typeTags"] = _distinct([t for t in tags if t])
     out["alignment"] = _distinct(
-        [
-            _ALIGNMENT_FACET[c]
-            for c in _alignment_codes(mon.get("alignment"))
-            if c in _ALIGNMENT_FACET
-        ]
+        [ALIGNMENT_FACET[c] for c in _alignment_codes(mon.get("alignment")) if c in ALIGNMENT_FACET]
     )
     out["environment"] = _distinct(strings(mon.get("environment")))
     speed = mon.get("speed")

@@ -9,6 +9,7 @@ import math
 import re
 lazy from collections.abc import Sequence
 
+from fivee_pipeline.categories.deities import ALIGNMENT_FULL
 from fivee_pipeline.copy_resolver import proficiency_bonus, title_case
 from fivee_pipeline.inline import ordinal_suffix
 from fivee_pipeline.jsonutil import (
@@ -62,18 +63,6 @@ MON_TYPE_PLURAL = {
     "special": "special",
 }
 """`Parser.MON_TYPE_TO_PLURAL`."""
-ALIGNMENT_FULL = {
-    "L": "lawful",
-    "N": "neutral",
-    "NX": "neutral (law/chaos axis)",
-    "NY": "neutral (good/evil axis)",
-    "C": "chaotic",
-    "G": "good",
-    "E": "evil",
-    "U": "unaligned",
-    "A": "any alignment",
-}
-"""`Parser._ALIGNMENT_ABV_TO_FULL`."""
 DAMAGE_TYPES = (
     "acid",
     "bludgeoning",
