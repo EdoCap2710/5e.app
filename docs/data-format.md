@@ -467,7 +467,7 @@ together: 58 MB of JSON → 14 MB at v2.42.0, against 23 MB without a dictionary
 {
   "blocks": [ /* Block, the page content */ ],
   "fluff":  [ /* Block, optional: lore shown in an "Info" tab */ ],
-  "images": [ /* Image block objects, optional: fluff images (phase 6) */ ]
+  "images": [ /* Image block objects, optional: fluff images */ ]
 }
 ```
 
@@ -528,7 +528,7 @@ centered on that point makes a Dexterity saving throw, taking {@damage 8d6} Fire
 | Inset | `{"t":"inset","style":"note"\|"readaloud"\|"variant","title":Inl,"b":[Block]}` | Boxed sidebar. `title` optional. |
 | Quote | `{"t":"quote","b":[Block],"by":Inl,"from":Inl}` | `by`/`from` optional; render `— by, from`. |
 | Rule | `{"t":"hr"}` | |
-| Image | `{"t":"img","path":"bestiary/MM/Aboleth.webp","w":792,"h":1000,"title":Inl,"credit":"Name"}` | `path` relative to `meta.image_base_url`; all optional except `path`. Phase 6. |
+| Image | `{"t":"img","path":"bestiary/MM/Aboleth.webp","w":792,"h":1000,"title":Inl,"credit":"Name"}` | `path` relative to `meta.image_base_url`, not URL-encoded (the app percent-encodes each segment); all optional except `path` (`credit` is omitted when upstream's is empty; `w`/`h` are missing on a few images, e.g. some deity symbols). The image files are never bundled: the app downloads them. |
 
 Depth (`lvl`) and style for named upstream `entries`: the pipeline tracks depth starting at 0 for
 the record's top-level `entries`; nested named `entries`/`section`/`variantInner` increase it.
@@ -756,11 +756,12 @@ Shown at the top of the detail page and in link preview sheets. Same shape for e
 {
   "subtitle": Inl,
   "fields": [ {"k": "<field key>", "v": Inl} ],
-  "abilities": { ... }      // monsters only
+  "abilities": { ... },     // monsters only
+  "token": "bestiary/tokens/MM/Aboleth.webp"   // monsters only
 }
 ```
 
-All three are optional (`{}` is valid). The pipeline renders field values in English with the
+All four are optional (`{}` is valid). The pipeline renders field values in English with the
 upstream wording of the entry's edition (`styleHint` `classic` for 2014 entries, `one` for 2024),
 so the app only supplies localized **labels** for keys. Unknown keys: show the key itself as the
 label (adding keys is additive). `fields` order is the display order.
@@ -834,7 +835,22 @@ Notes on the rules and reference kinds:
 `{"special": "…"}` instead of a number (3 creatures), the object is `{"special": Inl}`. Absent
 when the creature has no ability scores at all.
 
-### 5.3 Example (Fireball|XPHB)
+### 5.3 Monster `token`
+
+The creature's token image (a square portrait with a transparent background), a path relative to
+`meta.image_base_url` like the `img` block's `path` (§4.3). Port of `Renderer.generic.getTokenUrl`
+(`js/render.js:16476`): an explicit `token` object gives
+`bestiary/tokens/<token.source>/<token name>.webp`, an internal `tokenHref` gives its `path`, and
+`hasToken` gives `bestiary/tokens/<source>/<name>.webp`; the name goes through
+`Parser.nameToTokenName` (diacritics removed, `Æ`/`æ` → `AE`/`ae`, `"` removed: *Môrgæn\|AI* →
+`bestiary/tokens/AI/Morgaen.webp`). `_versions` drop `hasToken` (§2.5), so versions have no token
+unless they set one. Absent when the creature has none (an external `tokenHref` is dropped).
+Added in schema 2 as an additive key (§8.2).
+
+Like every image path it is not URL-encoded: the app percent-encodes each `/`-separated segment
+(spaces, `+`, `'`…) when it builds the URL.
+
+### 5.4 Example (Fireball|XPHB)
 
 ```json
 {"subtitle":["Level 3 Evocation"],

@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import io.github.edocap2710.fiveeapp.core.model.body.Block
 import io.github.edocap2710.fiveeapp.core.model.body.Inline
+import io.github.edocap2710.fiveeapp.core.model.image.ImageSettings
 
 /** Everything a block renderer needs besides the block itself. */
 @Immutable
@@ -32,18 +33,24 @@ internal data class RenderContext(
     val textStyle: TextStyle,
     /** Number of enclosing lists, to vary the bullet. */
     val listDepth: Int = 0,
+    /** Where images come from and whether they may be loaded. */
+    val images: ImageSettings = ImageSettings.Disabled,
 )
 
 /** Spacing between sibling blocks. */
 internal val BlockSpacing = 12.dp
 
 @Composable
-internal fun rememberRenderContext(callbacks: RenderCallbacks): RenderContext {
+internal fun rememberRenderContext(
+    callbacks: RenderCallbacks,
+    images: ImageSettings = ImageSettings.Disabled,
+): RenderContext {
     val styles = rememberInlineStyles()
     val body = MaterialTheme.typography.bodyLarge
-    return remember(callbacks, styles, body) {
+    return remember(callbacks, images, styles, body) {
         RenderContext(
             callbacks = callbacks,
+            images = images,
             styles = styles,
             // Generous line height and paragraph line breaking suit long running text; `em` keeps the
             // leading proportional when the user scales the font.

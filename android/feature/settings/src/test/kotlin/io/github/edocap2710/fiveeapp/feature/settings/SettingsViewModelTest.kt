@@ -6,6 +6,7 @@ import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateState
 import io.github.edocap2710.fiveeapp.core.data.update.UpdateOutcome
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.SourceType
+import io.github.edocap2710.fiveeapp.core.model.image.ImageLoading
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -21,6 +22,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModelTest {
     private val repository = FakePreferences()
+    private val images = FakeImageSettings()
 
     @Before
     fun setUp() {
@@ -35,7 +37,7 @@ class SettingsViewModelTest {
     @Test
     fun selectingAnEditionIsStoredAndReflectedInState() =
         runTest(UnconfinedTestDispatcher()) {
-            val viewModel = SettingsViewModel(repository, FakeEntryRepository(), FakeDataUpdates())
+            val viewModel = SettingsViewModel(repository, FakeEntryRepository(), FakeDataUpdates(), images)
             backgroundScope.launch { viewModel.uiState.collect {} }
 
             assertEquals(Edition.Modern, viewModel.uiState.value.edition)
@@ -46,12 +48,25 @@ class SettingsViewModelTest {
         }
 
     @Test
+    fun imageLoadingDefaultsToWifiOnlyAndSelectionIsStored() =
+        runTest(UnconfinedTestDispatcher()) {
+            val viewModel = SettingsViewModel(repository, FakeEntryRepository(), FakeDataUpdates(), images)
+            backgroundScope.launch { viewModel.uiState.collect {} }
+
+            assertEquals(ImageLoading.WifiOnly, viewModel.uiState.value.imageLoading)
+            viewModel.onImageLoadingSelected(ImageLoading.Never)
+
+            assertEquals(ImageLoading.Never, images.loading.value)
+            assertEquals(ImageLoading.Never, viewModel.uiState.value.imageLoading)
+        }
+
+    @Test
     fun booksSummaryCountsTheEnabledBooks() =
         runTest(UnconfinedTestDispatcher()) {
             repository.current.value = UserPreferences(disabledSources = setOf("PHB", "GONE"))
             val books =
                 listOf(book("XPHB", Edition.Modern, SourceType.Core), book("PHB", Edition.Classic, SourceType.Core))
-            val viewModel = SettingsViewModel(repository, FakeEntryRepository(books), FakeDataUpdates())
+            val viewModel = SettingsViewModel(repository, FakeEntryRepository(books), FakeDataUpdates(), images)
             backgroundScope.launch { viewModel.uiState.collect {} }
 
             assertEquals(2, viewModel.uiState.value.totalBooks)
@@ -62,7 +77,7 @@ class SettingsViewModelTest {
     fun dataUpdateSettingsAndCheckNowReachTheRepository() =
         runTest(UnconfinedTestDispatcher()) {
             val updates = FakeDataUpdates()
-            val viewModel = SettingsViewModel(repository, FakeEntryRepository(), updates)
+            val viewModel = SettingsViewModel(repository, FakeEntryRepository(), updates, images)
             backgroundScope.launch { viewModel.uiState.collect {} }
 
             viewModel.onAutomaticUpdatesChanged(false)
@@ -79,7 +94,7 @@ class SettingsViewModelTest {
             val updates = FakeDataUpdates()
             updates.current.value =
                 DataUpdateState(lastOutcome = UpdateOutcome.Staged("v2"), pendingDataVersion = "v2")
-            val viewModel = SettingsViewModel(repository, FakeEntryRepository(), updates)
+            val viewModel = SettingsViewModel(repository, FakeEntryRepository(), updates, images)
             backgroundScope.launch { viewModel.uiState.collect {} }
 
             assertEquals(DataUpdateStatus.ReadyToApply("v2"), viewModel.uiState.value.dataStatus)

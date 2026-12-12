@@ -35,6 +35,7 @@ import io.github.edocap2710.fiveeapp.core.data.update.InstalledData
 import io.github.edocap2710.fiveeapp.core.data.update.UpdateOutcome
 import io.github.edocap2710.fiveeapp.core.data.update.UpdateProgress
 import io.github.edocap2710.fiveeapp.core.model.Edition
+import io.github.edocap2710.fiveeapp.core.model.image.ImageLoading
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import io.github.edocap2710.fiveeapp.core.ui.theme.isDynamicColorAvailable
 import org.koin.compose.viewmodel.koinViewModel
@@ -61,6 +62,7 @@ internal fun SettingsRoute(
                 onThemeModeSelected = appearanceViewModel::onThemeModeSelected,
                 onUseDeviceColorsChanged = appearanceViewModel::onUseDeviceColorsChanged,
             ),
+        onImageLoadingSelected = viewModel::onImageLoadingSelected,
         dataActions =
             DataUpdateActions(
                 onCheckNow = viewModel::onCheckNow,
@@ -80,6 +82,7 @@ internal fun SettingsScreen(
     onOpenBooks: () -> Unit = {},
     appearance: AppearancePreferences = AppearancePreferences(),
     appearanceActions: AppearanceActions = AppearanceActions(),
+    onImageLoadingSelected: (ImageLoading) -> Unit = {},
     dataActions: DataUpdateActions = DataUpdateActions(),
 ) {
     Column(
@@ -120,6 +123,7 @@ internal fun SettingsScreen(
             onThemeModeSelected = appearanceActions.onThemeModeSelected,
             onUseDeviceColorsChanged = appearanceActions.onUseDeviceColorsChanged,
         )
+        ImageLoadingItem(selected = state.imageLoading, onSelected = onImageLoadingSelected)
         DataUpdateSection(
             data = state.data,
             status = state.dataStatus,

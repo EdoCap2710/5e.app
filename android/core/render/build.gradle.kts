@@ -5,4 +5,6 @@ plugins {
 dependencies {
     api(project(":core:model"))
     implementation(project(":core:ui"))
+    implementation(libs.coil.compose)
+    implementation(libs.androidx.compose.material.icons.core)
 }

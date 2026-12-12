@@ -122,6 +122,12 @@ def test_body_header_and_facets_are_compressed_json(db):
     assert json.loads(decompress(body, zdict))["images"][0]["path"] == "spells/XPHB/Fireball.webp"
 
 
+def test_monster_header_keeps_its_token(db):
+    (header,) = db.execute("SELECT header FROM entry WHERE id = 'monster:balor|mm'").fetchone()
+    path = json.loads(decompress(header, dictionary(db)))["token"]
+    assert path == "bestiary/tokens/MM/Balor.webp"
+
+
 def test_fts_stores_no_content(db):
     tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
     assert "entry_fts_content" not in tables

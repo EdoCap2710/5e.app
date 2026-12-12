@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Data updates: GitHub releases API and release asset downloads. -->
+    <!-- Data updates (GitHub releases API, release assets) and images. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Images: the "Wi-Fi only" setting follows whether the default network is metered. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
 </manifest>

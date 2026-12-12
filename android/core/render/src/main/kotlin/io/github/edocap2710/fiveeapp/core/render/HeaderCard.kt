@@ -2,6 +2,7 @@ package io.github.edocap2710.fiveeapp.core.render
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,6 +34,7 @@ import io.github.edocap2710.fiveeapp.core.model.header.Abilities
 import io.github.edocap2710.fiveeapp.core.model.header.AbilityScore
 import io.github.edocap2710.fiveeapp.core.model.header.Header
 import io.github.edocap2710.fiveeapp.core.model.header.HeaderField
+import io.github.edocap2710.fiveeapp.core.model.image.ImageSettings
 
 /** Above this font scale, labels are stacked above their values instead of sitting beside them. */
 private const val STACK_FONT_SCALE = 1.3f
@@ -52,8 +54,9 @@ fun HeaderCard(
     modifier: Modifier = Modifier,
     callbacks: RenderCallbacks = RenderCallbacks(),
     kind: Kind? = null,
+    images: ImageSettings = ImageSettings.Disabled,
 ) {
-    val base = rememberRenderContext(callbacks)
+    val base = rememberRenderContext(callbacks, images)
     val valueStyle = MaterialTheme.typography.bodyMedium
     val ctx =
         remember(base, valueStyle) {
@@ -81,13 +84,7 @@ fun HeaderCard(
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (header.subtitle.plainText().isNotBlank()) {
-                InlineText(
-                    header.subtitle,
-                    ctx,
-                    style = MaterialTheme.typography.titleMedium.copy(fontStyle = FontStyle.Italic),
-                )
-            }
+            SubtitleRow(header, ctx)
             val abilities = header.abilities
             if (abilities != null && header.fields.isEmpty()) AbilityRow(abilities.toList(), ctx)
             header.fields.forEachIndexed { index, field ->
@@ -95,6 +92,27 @@ fun HeaderCard(
                 if (abilities != null && index == abilitiesAt) AbilityRow(abilities.toList(), ctx)
             }
         }
+    }
+}
+
+/** The subtitle, with the monster token (contract §5.3) beside it when images are on. */
+@Composable
+private fun SubtitleRow(
+    header: Header,
+    ctx: RenderContext,
+) {
+    val subtitle = header.subtitle.plainText().isNotBlank()
+    val token = header.token?.takeIf { ctx.images.enabled }
+    val style = MaterialTheme.typography.titleMedium.copy(fontStyle = FontStyle.Italic)
+    if (token == null) {
+        if (subtitle) InlineText(header.subtitle, ctx, style = style)
+        return
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+        Box(Modifier.weight(1f)) {
+            if (subtitle) InlineText(header.subtitle, ctx, style = style)
+        }
+        TokenImage(token, ctx)
     }
 }
 

@@ -40,6 +40,13 @@ class HeaderRoundTripTest {
     }
 
     @Test
+    fun monsterTokenIsAnImagePath() {
+        val header = FiveeJson.decodeFromString(Header.serializer(), fixture("header-monster.json"))
+
+        assertEquals("bestiary/tokens/MM/Aboleth.webp", header.token)
+    }
+
+    @Test
     fun monsterAbilitiesSupportScoresSavesAndSpecialValues() {
         val abilities = FiveeJson.decodeFromString(Header.serializer(), fixture("header-monster.json")).abilities
 

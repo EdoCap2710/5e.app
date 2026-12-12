@@ -217,6 +217,14 @@ def test_filter_tags_in_class_features_are_plain():
             },
             Img("spells/XPHB/Fireball.webp", 2, 3, None, "C"),
         ),
+        (
+            {
+                "type": "image",
+                "href": {"type": "internal", "path": "bestiary/VD/Book of Vile Darkness.webp"},
+                "credit": "",
+            },
+            Img("bestiary/VD/Book of Vile Darkness.webp"),
+        ),
     ],
 )
 def test_block_types(entry, expected):

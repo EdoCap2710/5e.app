@@ -28,6 +28,11 @@
     <string name="settings_device_colors">Use device colors</string>
     <string name="settings_device_colors_summary">Follow your wallpaper colors instead of the app\'s own palette</string>
     <string name="settings_device_colors_unavailable">Requires Android 12 or later</string>
+    <string name="settings_images">Load images</string>
+    <string name="settings_images_always">Always</string>
+    <string name="settings_images_wifi_only">On Wi‑Fi only</string>
+    <string name="settings_images_never">Never</string>
+    <string name="settings_images_cancel">Cancel</string>
     <string name="settings_data">Rules data</string>
     <string name="settings_data_version">Data version</string>
     <string name="settings_data_upstream">5etools version</string>

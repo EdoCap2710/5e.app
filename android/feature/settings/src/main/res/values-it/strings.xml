@@ -28,6 +28,11 @@
     <string name="settings_device_colors">Usa i colori del dispositivo</string>
     <string name="settings_device_colors_summary">Segui i colori dello sfondo invece della palette dell\'app</string>
     <string name="settings_device_colors_unavailable">Richiede Android 12 o versioni successive</string>
+    <string name="settings_images">Carica immagini</string>
+    <string name="settings_images_always">Sempre</string>
+    <string name="settings_images_wifi_only">Solo con Wi‑Fi</string>
+    <string name="settings_images_never">Mai</string>
+    <string name="settings_images_cancel">Annulla</string>
     <string name="settings_data">Dati delle regole</string>
     <string name="settings_data_version">Versione dei dati</string>
     <string name="settings_data_upstream">Versione di 5etools</string>

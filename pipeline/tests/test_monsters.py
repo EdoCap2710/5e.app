@@ -3,7 +3,7 @@
 import pytest
 
 from conftest import FIXTURES, fixture
-from fivee_pipeline.body import Ability, Block, Header, Inset, ListBlock, Para, Sec
+from fivee_pipeline.body import Ability, Block, Header, Inset, ListBlock, Para, Sec, header_json
 from fivee_pipeline.categories import monster_text, monsters
 from fivee_pipeline.category import BuildContext
 from fivee_pipeline.model import FLAG_GENERATED, Entry, Ref
@@ -170,6 +170,50 @@ def test_abstract_versions_fill_variables(entries):
     assert "Resistance to Fire damage" in blocks_text(section(fire, None).b)
     children = [e for e in entries.values() if e.parent_id == "monster:draconic spirit|xphb"]
     assert len(children) == 5
+
+
+def test_record_with_has_token_gets_its_token(entries):
+    path = entries["monster:adult red dragon|mm"].header.token
+    assert path == "bestiary/tokens/MM/Adult Red Dragon.webp"
+
+
+def test_token_is_written_to_the_header_json():
+    path = "bestiary/tokens/MM/Aboleth.webp"
+    assert header_json(Header(token=path)) == {"token": path}
+
+
+@pytest.mark.parametrize(
+    "entry_id", ["monster:balor (summoner)|mm", "monster:draconic spirit (fire)|xphb"]
+)
+def test_versions_have_no_token(entries, entry_id):
+    assert entries[entry_id].header.token is None
+
+
+@pytest.mark.parametrize(
+    ("record", "expected"),
+    [
+        ({"name": "Môrgæn", "source": "AI", "hasToken": True}, "bestiary/tokens/AI/Morgaen.webp"),
+        (
+            {"name": 'Rosavalda "Rose" Durst', "source": "CoS", "hasToken": True},
+            "bestiary/tokens/CoS/Rosavalda Rose Durst.webp",
+        ),
+        (
+            {"name": "Demilich", "source": "MM", "token": {"name": "Acererak", "source": "MM"}},
+            "bestiary/tokens/MM/Acererak.webp",
+        ),
+        (
+            {"name": "X", "source": "MM", "tokenHref": {"type": "internal", "path": "a/b.webp"}},
+            "a/b.webp",
+        ),
+        (
+            {"name": "X", "source": "MM", "tokenHref": {"type": "external", "url": "https://x"}},
+            None,
+        ),
+        ({"name": "Aboleth", "source": "MM"}, None),
+    ],
+)
+def test_token_path(record, expected):
+    assert monsters.token_path(record) == expected
 
 
 def test_isreprinted_copy_points_at_the_copied_creature(entries):

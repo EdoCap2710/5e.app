@@ -1,5 +1,6 @@
 package io.github.edocap2710.fiveeapp.feature.detail
 
+import io.github.edocap2710.fiveeapp.core.data.image.ImageSettingsRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferences
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
@@ -21,6 +22,9 @@ import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
 import io.github.edocap2710.fiveeapp.core.model.facets.FacetOption
 import io.github.edocap2710.fiveeapp.core.model.facets.Facets
 import io.github.edocap2710.fiveeapp.core.model.header.Header
+import io.github.edocap2710.fiveeapp.core.model.image.ImageAccess
+import io.github.edocap2710.fiveeapp.core.model.image.ImageLoading
+import io.github.edocap2710.fiveeapp.core.model.image.ImageSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,8 +43,11 @@ import org.junit.Test
 class DetailViewModelTest {
     private val fireball = EntryId("spell:fireball|xphb")
     private val blocks = listOf(Block.Paragraph(listOf(Inline.Text("Boom."))))
+    private val lore = listOf(Block.Paragraph(listOf(Inline.Text("Wizards love it."))))
+    private val picture = Block.Image("spells/XPHB/Fireball.webp", width = 800, height = 600)
     private val repository = FakeEntryRepository()
     private val preferences = FakePreferences()
+    private val images = FakeImageSettings()
 
     @Before
     fun setUp() {
@@ -57,7 +64,7 @@ class DetailViewModelTest {
         runTest {
             repository.entry = entry(fireball)
 
-            val state = DetailViewModel(fireball, repository, preferences).uiState.value
+            val state = DetailViewModel(fireball, repository, preferences, images).uiState.value
 
             assertEquals(fireball, state.entryId)
             assertEquals(
@@ -75,9 +82,50 @@ class DetailViewModelTest {
         }
 
     @Test
+    fun loadedContentCarriesTheLoreAndItsImages() =
+        runTest {
+            repository.entry =
+                entry(fireball).copy(body = Body(blocks = blocks, fluff = lore, images = listOf(picture)))
+
+            val content = DetailViewModel(fireball, repository, preferences, images).uiState.value.content
+
+            assertEquals(lore, (content as DetailContent.Loaded).fluff)
+            assertEquals(listOf(picture), content.images)
+        }
+
+    @Test
+    fun imageSettingsFollowTheRepository() =
+        runTest {
+            repository.entry = entry(fireball)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images)
+            assertEquals(ImageSettings.Disabled, viewModel.uiState.value.images)
+
+            val settings = ImageSettings("https://example.org/img/", ImageAccess.CacheOnly)
+            images.settings.value = settings
+
+            assertEquals(settings, viewModel.uiState.value.images)
+        }
+
+    @Test
+    fun previewPagesLeaveOutTheLore() =
+        runTest {
+            val prone = EntryId("condition:prone|phb")
+            repository.entry = entry(fireball)
+            repository.entries[prone] =
+                entry(prone, name = "Prone").copy(body = Body(blocks = blocks, fluff = lore, images = listOf(picture)))
+            val viewModel = DetailViewModel(fireball, repository, preferences, images)
+
+            viewModel.onLinkClick(prone)
+
+            val content = requireNotNull(viewModel.uiState.value.preview).current.content as DetailContent.Loaded
+            assertEquals(emptyList<Block>(), content.fluff)
+            assertEquals(emptyList<Block.Image>(), content.images)
+        }
+
+    @Test
     fun unknownIdIsNotFound() =
         runTest {
-            val state = DetailViewModel(EntryId("spell:nope|xphb"), repository, preferences).uiState.value
+            val state = DetailViewModel(EntryId("spell:nope|xphb"), repository, preferences, images).uiState.value
 
             assertEquals(DetailContent.NotFound, state.content)
         }
@@ -89,7 +137,7 @@ class DetailViewModelTest {
             repository.entries[fireball] = entry(fireball)
             repository.entries[prone] = entry(prone, name = "Prone")
             repository.resolved = prone
-            val viewModel = DetailViewModel(fireball, repository, preferences)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images)
 
             viewModel.onLinkClick(EntryId("condition:prone|phb"))
 
@@ -106,7 +154,7 @@ class DetailViewModelTest {
             val prone = EntryId("condition:prone|xphb")
             repository.entries[prone] = entry(prone, name = "Prone")
             preferences.preferences.value = UserPreferences(disabledSources = setOf("XPHB"))
-            val viewModel = DetailViewModel(fireball, repository, preferences)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images)
 
             viewModel.onLinkClick(prone)
             val page = requireNotNull(viewModel.uiState.value.preview).current
@@ -119,7 +167,7 @@ class DetailViewModelTest {
     @Test
     fun linksResolveWithTheCurrentEdition() =
         runTest {
-            val viewModel = DetailViewModel(fireball, repository, preferences)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images)
             preferences.preferences.value = UserPreferences(edition = Edition.Classic)
 
             viewModel.onLinkClick(EntryId("condition:prone|xphb"))
@@ -130,7 +178,7 @@ class DetailViewModelTest {
     @Test
     fun linkToAMissingEntryPreviewsNotFound() =
         runTest {
-            val viewModel = DetailViewModel(fireball, repository, preferences)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images)
 
             viewModel.onLinkClick(EntryId("condition:nope|xphb"))
 
@@ -149,7 +197,7 @@ class DetailViewModelTest {
             val grappled = EntryId("condition:grappled|xphb")
             repository.entries[prone] = entry(prone, name = "Prone")
             repository.entries[grappled] = entry(grappled, name = "Grappled")
-            val viewModel = DetailViewModel(fireball, repository, preferences)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images)
 
             viewModel.onLinkClick(prone)
             viewModel.onLinkClick(grappled)
@@ -187,7 +235,7 @@ class DetailViewModelTest {
         runTest {
             val prone = EntryId("condition:prone|xphb")
             repository.entries[prone] = entry(prone, name = "Prone")
-            val viewModel = DetailViewModel(fireball, repository, preferences)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images)
             viewModel.onLinkClick(prone)
 
             viewModel.onPreviewOpen()
@@ -202,7 +250,7 @@ class DetailViewModelTest {
     @Test
     fun dismissClosesThePreviewWithoutNavigating() =
         runTest {
-            val viewModel = DetailViewModel(fireball, repository, preferences)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images)
             viewModel.onLinkClick(EntryId("condition:prone|xphb"))
 
             viewModel.onPreviewDismiss()
@@ -217,7 +265,7 @@ class DetailViewModelTest {
             val long = EntryId("class:fighter|xphb")
             val paragraphs = List(40) { Block.Paragraph(listOf(Inline.Text("Paragraph $it ".repeat(20)))) }
             repository.entries[long] = entry(long, name = "Fighter", blocks = paragraphs)
-            val viewModel = DetailViewModel(fireball, repository, preferences)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images)
 
             viewModel.onLinkClick(long)
 
@@ -229,7 +277,8 @@ class DetailViewModelTest {
     @Test
     fun diceSpanClickRollsAndShowsTheOutcome() =
         runTest {
-            val viewModel = DetailViewModel(fireball, repository, preferences, DiceRoller(ScriptedDieRoller(3, 4)))
+            val viewModel =
+                DetailViewModel(fireball, repository, preferences, images, DiceRoller(ScriptedDieRoller(3, 4)))
 
             viewModel.onDiceSpanClick(diceSpan("2d6"))
 
@@ -245,7 +294,7 @@ class DetailViewModelTest {
     fun rerollRollsAgain() =
         runTest {
             val viewModel =
-                DetailViewModel(fireball, repository, preferences, DiceRoller(ScriptedDieRoller(3, 4, 6, 6)))
+                DetailViewModel(fireball, repository, preferences, images, DiceRoller(ScriptedDieRoller(3, 4, 6, 6)))
             viewModel.onDiceSpanClick(diceSpan("2d6"))
 
             viewModel.onDiceReroll()
@@ -261,7 +310,8 @@ class DetailViewModelTest {
     @Test
     fun advantageRerollsTheSameSpanWithTwoD20() =
         runTest {
-            val viewModel = DetailViewModel(fireball, repository, preferences, DiceRoller(ScriptedDieRoller(10, 5, 17)))
+            val viewModel =
+                DetailViewModel(fireball, repository, preferences, images, DiceRoller(ScriptedDieRoller(10, 5, 17)))
             viewModel.onDiceSpanClick(diceSpan("1d20+5", mode = "d20"))
             assertEquals(
                 15,
@@ -280,7 +330,7 @@ class DetailViewModelTest {
     @Test
     fun spanWithoutExpressionDoesNotRoll() =
         runTest {
-            val viewModel = DetailViewModel(fireball, repository, preferences)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images)
 
             viewModel.onDiceSpanClick(diceSpan(null))
 
@@ -290,7 +340,7 @@ class DetailViewModelTest {
     @Test
     fun dismissingTheRollClearsIt() =
         runTest {
-            val viewModel = DetailViewModel(fireball, repository, preferences, DiceRoller(ScriptedDieRoller(1)))
+            val viewModel = DetailViewModel(fireball, repository, preferences, images, DiceRoller(ScriptedDieRoller(1)))
             viewModel.onDiceSpanClick(diceSpan("1d4"))
 
             viewModel.onDiceDismiss()
@@ -314,7 +364,7 @@ class DetailViewModelTest {
     @Test
     fun referencedByFollowsTheEdition() =
         runTest {
-            val viewModel = DetailViewModel(fireball, repository, preferences)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images)
             assertEquals(
                 listOf("Modern"),
                 viewModel.uiState.value.referencedBy
@@ -348,6 +398,15 @@ class DetailViewModelTest {
         facets = Facets(),
         body = Body(blocks = blocks),
     )
+
+    private class FakeImageSettings : ImageSettingsRepository {
+        override val loading = MutableStateFlow(ImageLoading.WifiOnly)
+        override val settings = MutableStateFlow(ImageSettings.Disabled)
+
+        override suspend fun setLoading(loading: ImageLoading) {
+            this.loading.value = loading
+        }
+    }
 
     private class FakePreferences : UserPreferencesRepository {
         override val preferences = MutableStateFlow(UserPreferences())

@@ -405,7 +405,7 @@ class Normalizer:
             get_int(obj, "width"),
             get_int(obj, "height"),
             self.inl(title) if title else None,
-            get_text(obj, "credit"),
+            get_text(obj, "credit") or None,
         )
 
     def _spellcasting(self, obj: JsonObj, depth: int) -> list[Block]:

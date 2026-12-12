@@ -1,6 +1,11 @@
 package io.github.edocap2710.fiveeapp
 
 import android.app.Application
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
+import coil3.disk.DiskCache
+import coil3.disk.directory
 import io.github.edocap2710.fiveeapp.core.data.dataModule
 import io.github.edocap2710.fiveeapp.feature.browse.browseModule
 import io.github.edocap2710.fiveeapp.feature.detail.detailModule
@@ -12,7 +17,14 @@ import org.koin.core.context.startKoin
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
-class FiveeApplication : Application() {
+/**
+ * Starts Koin and provides Coil's image loader: images (contract §4.3, §5.3) are downloaded over OkHttp
+ * (registered by `coil-network-okhttp`) and kept in a disk cache under `cacheDir`, which backups skip
+ * and the system may clear.
+ */
+class FiveeApplication :
+    Application(),
+    SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         startKoin {
@@ -27,6 +39,21 @@ class FiveeApplication : Application() {
                 settingsModule,
             )
         }
+    }
+
+    override fun newImageLoader(context: PlatformContext): ImageLoader =
+        ImageLoader
+            .Builder(context)
+            .diskCache {
+                DiskCache
+                    .Builder()
+                    .directory(context.cacheDir.resolve("image_cache"))
+                    .maxSizeBytes(IMAGE_CACHE_BYTES)
+                    .build()
+            }.build()
+
+    private companion object {
+        const val IMAGE_CACHE_BYTES = 256L * 1024 * 1024
     }
 }
 

@@ -2,6 +2,7 @@ package io.github.edocap2710.fiveeapp.feature.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.edocap2710.fiveeapp.core.data.image.ImageSettingsRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
 import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
@@ -17,6 +18,7 @@ import io.github.edocap2710.fiveeapp.core.model.dice.DiceOutcome
 import io.github.edocap2710.fiveeapp.core.model.dice.DiceRollRequest
 import io.github.edocap2710.fiveeapp.core.model.dice.DiceRoller
 import io.github.edocap2710.fiveeapp.core.model.header.Header
+import io.github.edocap2710.fiveeapp.core.model.image.ImageSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,6 +43,8 @@ data class DetailUiState(
      * The screen navigates and then calls [DetailViewModel.onNavigationHandled].
      */
     val pendingNavigation: EntryId? = null,
+    /** Whether and from where images (fluff pictures, monster tokens) are loaded. */
+    val images: ImageSettings = ImageSettings.Disabled,
 )
 
 sealed interface DetailContent {
@@ -57,6 +61,10 @@ sealed interface DetailContent {
         val edition: Edition,
         val header: Header,
         val blocks: List<Block>,
+        /** Lore (contract §4.1 `fluff`), shown after the page. */
+        val fluff: List<Block> = emptyList(),
+        /** Fluff images (contract §4.1 `images`), shown with the lore. */
+        val images: List<Block.Image> = emptyList(),
     ) : DetailContent
 }
 
@@ -65,6 +73,7 @@ class DetailViewModel(
     private val entryId: EntryId,
     private val repository: EntryRepository,
     private val preferences: UserPreferencesRepository,
+    images: ImageSettingsRepository,
     private val diceRoller: DiceRoller = DiceRoller(),
 ) : ViewModel() {
     private val mutableUiState = MutableStateFlow(DetailUiState(entryId = entryId))
@@ -80,6 +89,9 @@ class DetailViewModel(
                 val referencedBy = repository.referencedBy(entryId, visibility)
                 mutableUiState.update { it.copy(referencedBy = referencedBy) }
             }
+        }
+        viewModelScope.launch {
+            images.settings.collect { settings -> mutableUiState.update { it.copy(images = settings) } }
         }
     }
 
@@ -169,7 +181,7 @@ class DetailViewModel(
         val body = previewBlocks(entry.body.blocks)
         return PreviewPage(
             id,
-            entry.toLoadedContent(body.blocks),
+            entry.toLoadedContent(body.blocks).copy(fluff = emptyList(), images = emptyList()),
             truncated = body.truncated,
             sourceDisabled = !visibility.isEnabled(entry.source),
         )
@@ -184,5 +196,7 @@ class DetailViewModel(
             edition = edition,
             header = header,
             blocks = blocks,
+            fluff = body.fluff,
+            images = body.images,
         )
 }

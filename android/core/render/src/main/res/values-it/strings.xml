@@ -5,7 +5,11 @@
     <string name="body_inset_read_aloud">Da leggere ad alta voce</string>
     <string name="body_quote_attribution_by_from">— %1$s, %2$s</string>
     <string name="body_quote_attribution_single">— %1$s</string>
-    <string name="body_image_unavailable">Immagine non ancora disponibile</string>
+    <string name="body_image_unavailable">Immagine non disponibile</string>
+    <string name="body_image_wifi_only">Le immagini si caricano col Wi‑Fi</string>
+    <string name="body_image_open">Visualizza a schermo intero</string>
+    <string name="body_image_close">Chiudi immagine</string>
+    <string name="body_token">Pedina</string>
     <string name="body_image_untitled">Illustrazione</string>
     <string name="body_image_titled">Illustrazione: %1$s</string>
     <string name="body_image_credit">Crediti: %1$s</string>
