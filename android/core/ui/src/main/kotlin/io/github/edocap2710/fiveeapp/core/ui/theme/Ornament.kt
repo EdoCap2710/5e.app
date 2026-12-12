@@ -43,6 +43,11 @@ enum class OrnamentLayer {
     /**
      * Over the card, gripping or pinning its edge (claws, nails, a wax seal, a cobweb in a corner). It
      * must stay within [CardOrnament.MaxInwardReach] of the card's edges.
+     *
+     * One figure may be split across both layers to wrap an edge: a creature whose body passes over the
+     * card's frame in places (its Front ornament) and dives behind the card in others (its Behind
+     * ornament). Give the parts the same [CardOrnament.pivot] and [CardOrnament.popStep] so they pop in
+     * as one piece.
      */
     Front,
 }
@@ -112,6 +117,9 @@ fun interface OrnamentBuilder {
  *   spores), or 0 for a static ornament.
  * @property tilted whether it leans with a tilted card ([CardDecoration.tilt]): true for what is fixed to the
  *   card (a nail through it, a seal on it), false for what the card hangs on (the board behind it).
+ * @property popStep when it pops in during the entrance, in stagger steps from the first ornament:
+ *   ornaments with the same step pop together, as the parts of one figure split across layers must.
+ *   `null` (the default) uses its position in the list.
  * @property builder builds its geometry; see [OrnamentBuilder].
  */
 @Immutable
@@ -123,6 +131,7 @@ class CardOrnament(
     val pivot: TransformOrigin = TransformOrigin.Center,
     val ambientPeriodMillis: Int = 0,
     val tilted: Boolean = true,
+    val popStep: Int? = null,
 ) {
     companion object {
         /**

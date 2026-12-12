@@ -191,7 +191,7 @@ private fun rememberPops(
         popped.value = true
         pops.fastForEachIndexed { index, anim ->
             launch {
-                delay(index * POP_STAGGER_MILLIS)
+                delay((ornaments[index].popStep ?: index) * POP_STAGGER_MILLIS)
                 anim.animateTo(1f, PopSpring)
             }
         }
