@@ -42,13 +42,30 @@ value class EntryFlags(
     }
 }
 
-/** One row of a list or search result: everything a list item needs, no JSON parsing. */
+/**
+ * One row of a list or search result: everything a list item needs, no JSON parsing.
+ *
+ * Lists and searches merge the visible entries that share a kind and a name (see [EntryGroups]) into
+ * one row: [id], [source] and [subtitle] are then those of the preferred version, and [versions] lists
+ * every version of the row, preferred first. A row built from a single entry has no [versions].
+ */
 data class EntrySummary(
     val id: EntryId,
     val kind: Kind,
     val name: String,
     val source: String,
     val subtitle: String?,
+    val versions: List<EntryVersion> = emptyList(),
+) {
+    /** The sources of the row's versions, preferred first; just [source] for a single entry. */
+    val sources: List<String> get() = if (versions.isEmpty()) listOf(source) else versions.map { it.source }
+}
+
+/** One of the entries merged into a list row, or offered by the version picker of a detail page. */
+data class EntryVersion(
+    val id: EntryId,
+    val source: String,
+    val edition: Edition,
 )
 
 /** A full entry as shown on a detail page. */

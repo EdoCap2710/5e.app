@@ -231,6 +231,19 @@ rewrites them). When the user opens a link whose target is hidden under the curr
 the app opens the visible member of the same reprint group instead (the `n`/`o` that hides it,
 preferring the newest); it shows the original if none is visible.
 
+**Merged rows** (app only, no data change). After the display rule, lists, searches and counts show
+one row per `(kind, name)` among the visible entries, the name compared ignoring ASCII case
+(SQLite `COLLATE NOCASE` / `lower()`): *Paladin\|XPHB* and *Paladin\|WoW* are one row in 2024 mode.
+`subclass`, `classfeature` and `subclassfeature` also need the same `subtitle` (ASCII case
+ignored), which names the class and level (`Fighter Feature, Level 5`) or the class's subclass
+title, so features of different classes or levels never merge. A row opens its preferred version:
+core books first, then supplements, settings and the rest (`source.group_name` /
+`is_adventure`), then the edition setting, then the earliest `published`, then the source id. The
+detail page offers the row's other versions; favorites, collections and links keep concrete ids.
+Grouping runs in the app's queries (`GROUP BY kind, name COLLATE NOCASE, <subtitle key>` with
+`group_concat` of the versions): on the real database it adds at most a few milliseconds to a
+list page, a search or the per-kind counts, so the pipeline emits no group key.
+
 ---
 
 ## 3. SQLite schema

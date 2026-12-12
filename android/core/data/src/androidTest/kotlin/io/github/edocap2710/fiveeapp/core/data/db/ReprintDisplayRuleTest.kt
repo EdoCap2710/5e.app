@@ -100,7 +100,7 @@ class ReprintDisplayRuleTest {
     fun countsApplyTheRule() =
         runBlocking {
             assertEquals(
-                mapOf(Kind.Spell to 2, Kind.Race to 1),
+                mapOf(Kind.Spell to 2, Kind.Race to 1, Kind.Class to 1, Kind.ClassFeature to 2),
                 repository.countByKind(ContentVisibility(Edition.Modern)),
             )
         }
@@ -163,7 +163,10 @@ class ReprintDisplayRuleTest {
             )
             assertEquals(listOf("race:aasimar|mpmm"), repository.listByKind(Kind.Race, noXphb).ids())
             assertEquals(listOf("spell:fireball|phb"), repository.search("fireball", noXphb).ids())
-            assertEquals(mapOf(Kind.Spell to 2, Kind.Race to 1), repository.countByKind(noXphb))
+            assertEquals(
+                mapOf(Kind.Spell to 2, Kind.Race to 1, Kind.Class to 1, Kind.ClassFeature to 1),
+                repository.countByKind(noXphb),
+            )
         }
 
     @Test
@@ -172,7 +175,10 @@ class ReprintDisplayRuleTest {
             val visibility = ContentVisibility(Edition.Modern, setOf("PHB", "XPHB"))
 
             assertTrue(repository.listByKind(Kind.Spell, visibility).isEmpty())
-            assertEquals(mapOf(Kind.Race to 1), repository.countByKind(visibility))
+            assertEquals(
+                mapOf(Kind.Race to 1, Kind.Class to 1, Kind.ClassFeature to 1),
+                repository.countByKind(visibility),
+            )
         }
 
     @Test
@@ -231,6 +237,71 @@ class ReprintDisplayRuleTest {
             // Levels are counted among wizard spells, without the level range.
             assertEquals(mapOf(0.0 to 1, 3.0 to 1), options["level"]?.associate { it.num to it.count })
             assertNull(options["ritual"])
+        }
+
+    @Test
+    fun sameNameEntriesAreOneRowWithTheirVersions() =
+        runBlocking {
+            val modern = ContentVisibility(Edition.Modern)
+            val paladin = repository.listByKind(Kind.Class, modern).single()
+
+            assertEquals("class:paladin|xphb", paladin.id.value)
+            assertEquals(listOf("XPHB", "WoW"), paladin.sources)
+            assertEquals(1, repository.countMatching(Kind.Class, modern))
+            assertEquals(listOf("XPHB", "WoW"), repository.search("paladin", modern).single().sources)
+        }
+
+    @Test
+    fun featuresOfDifferentClassesStayApart() =
+        runBlocking {
+            val rows = repository.search("extra attack", ContentVisibility(Edition.Modern)).sortedBy { it.subtitle }
+
+            assertEquals(listOf(listOf("XPHB"), listOf("XPHB", "WoW")), rows.map { it.sources })
+            assertEquals(listOf("Fighter Feature, Level 5", "Paladin Feature, Level 5"), rows.map { it.subtitle })
+            val options = repository.facetOptions(Kind.ClassFeature, setOf("level"), ContentVisibility())
+            assertEquals(mapOf(5.0 to 2), options["level"]?.associate { it.num to it.count })
+        }
+
+    @Test
+    fun versionsListTheVisibleNamesakesAndTheEntryItself() =
+        runBlocking {
+            val noWow = ContentVisibility(Edition.Modern, setOf("WoW"))
+
+            assertEquals(
+                listOf("class:paladin|xphb", "class:paladin|wow"),
+                repository.versions(EntryId("class:paladin|wow"), ContentVisibility()).map { it.id.value },
+            )
+            assertEquals(
+                listOf("class:paladin|xphb"),
+                repository.versions(EntryId("class:paladin|xphb"), noWow).map { it.id.value },
+            )
+            assertEquals(
+                listOf("class:paladin|xphb", "class:paladin|wow"),
+                repository.versions(EntryId("class:paladin|wow"), noWow).map { it.id.value },
+            )
+            assertTrue(repository.versions(EntryId("class:nope|phb"), noWow).isEmpty())
+            // Reprints stay hidden: only the visible Fireball is a version.
+            assertEquals(
+                listOf("spell:fireball|xphb"),
+                repository.versions(EntryId("spell:fireball|xphb"), ContentVisibility()).map { it.id.value },
+            )
+        }
+
+    @Test
+    fun levelsComeFromTheLevelFacet() =
+        runBlocking {
+            assertEquals(
+                mapOf(EntryId("classfeature:extra attack|fighter|xphb|5|xphb") to 5),
+                repository.levels(listOf(EntryId("classfeature:extra attack|fighter|xphb|5|xphb"), EntryId("spell:x"))),
+            )
+            assertEquals(
+                listOf("class:paladin|xphb"),
+                repository
+                    .visibleAmong(
+                        listOf(EntryId("class:paladin|xphb"), EntryId("spell:fireball|phb")),
+                        ContentVisibility(),
+                    ).map { it.id.value },
+            )
         }
 
     @Test
@@ -297,13 +368,17 @@ class ReprintDisplayRuleTest {
                 .map { it.trim() }
                 .filter { it.isNotEmpty() }
                 .forEach(connection::execSQL)
-            ENTRIES.forEach { (pk, id, name, source, edition) ->
+            ENTRIES.forEach { (pk, id, name, source, edition, subtitle) ->
                 val kind = id.substringBefore(':')
+                val subtitleSql = subtitle?.let { "'$it'" } ?: "NULL"
                 connection.execSQL(
                     "INSERT INTO entry VALUES($pk, '$id', '$kind', '$name', '$source', NULL, '$edition', " +
-                        "NULL, NULL, 0, X'', X'', X'')",
+                        "NULL, $subtitleSql, 0, X'', X'', X'')",
                 )
                 connection.execSQL("INSERT INTO entry_fts(docid, name, body) VALUES($pk, '$name', '')")
+            }
+            SOURCES.forEach { (id, group) ->
+                connection.execSQL("INSERT INTO source VALUES('$id', '$id', '$id', '2024', NULL, '$group', 0, 1)")
             }
             REPRINTS.forEach { (old, new) -> connection.execSQL("INSERT INTO reprint VALUES($old, $new)") }
             LINKS.forEach { (from, to) -> connection.execSQL("INSERT INTO link VALUES($from, $to)") }
@@ -319,6 +394,7 @@ class ReprintDisplayRuleTest {
         val name: String,
         val source: String,
         val edition: String,
+        val subtitle: String? = null,
     )
 
     private data class Facet(
@@ -337,7 +413,18 @@ class ReprintDisplayRuleTest {
                 Seed(4, "race:aasimar|vgm", "Aasimar", "VGM", "2014"),
                 Seed(5, "race:aasimar|mpmm", "Aasimar", "MPMM", "2014"),
                 Seed(6, "race:aasimar|xphb", "Aasimar", "XPHB", "2024"),
+                Seed(7, "class:paladin|wow", "Paladin", "WoW", "2024", "Class"),
+                Seed(8, "class:paladin|xphb", "Paladin", "XPHB", "2024", "Class"),
+                Seed(9, FIGHTER_EXTRA_ATTACK, "Extra Attack", "XPHB", "2024", "Fighter Feature, Level 5"),
+                Seed(10, "classfeature:extra attack|paladin|xphb|5|xphb", "Extra Attack", "XPHB", "2024", PALADIN_5),
+                Seed(11, "classfeature:extra attack|paladin|wow|5|wow", "Extra Attack", "WoW", "2024", PALADIN_5),
             )
+
+        const val FIGHTER_EXTRA_ATTACK = "classfeature:extra attack|fighter|xphb|5|xphb"
+        const val PALADIN_5 = "Paladin Feature, Level 5"
+
+        /** `source` rows (id to group): the core book ranks before the setting. */
+        val SOURCES = listOf("XPHB" to "core", "WoW" to "setting")
 
         /** Transitive closure, as the pipeline stores it. */
         val REPRINTS = listOf(1 to 2, 4 to 5, 4 to 6, 5 to 6)
@@ -356,6 +443,9 @@ class ReprintDisplayRuleTest {
                 Facet(3, "level", "0", 0.0),
                 Facet(3, "classes", "wizard"),
                 Facet(3, "classes", "cleric"),
+                Facet(9, "level", "5", 5.0),
+                Facet(10, "level", "5", 5.0),
+                Facet(11, "level", "5", 5.0),
             )
     }
 }

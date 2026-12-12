@@ -74,28 +74,40 @@ class ContentQueriesTest {
     }
 
     @Test
-    fun listByKindPagesAfterTheLastRow() {
+    fun listByKindPagesAfterTheLastMergedRow() {
         val query =
             ContentQueries.listByKind(
                 kind = "spell",
                 visibility = ContentVisibility(),
                 filter = EntryFilter(values = mapOf("school" to setOf("evocation"))),
-                after = "Fireball" to "spell:fireball|xphb",
+                after = "Fireball" to "Level 3 Evocation",
                 limit = 50,
             )
 
-        assertTrue(
-            query.sql.startsWith("SELECT e.id, e.kind, e.name, e.source, e.subtitle FROM entry e WHERE e.kind = ?"),
-        )
-        assertTrue(query.sql.endsWith("ORDER BY e.name COLLATE NOCASE, e.id LIMIT ?"))
+        assertTrue(query.sql.startsWith("SELECT e.kind AS kind, e.name AS name, group_concat("))
+        assertTrue(query.sql.contains("FROM entry e WHERE e.kind = ? AND (e.name COLLATE NOCASE > ?"))
+        assertTrue(query.sql.contains(" GROUP BY e.kind, e.name COLLATE NOCASE, CASE WHEN e.kind IN"))
+        assertTrue(query.sql.endsWith("ELSE '' END LIMIT ?"))
         assertEquals(
-            listOf("spell", "Fireball", "Fireball", "spell:fireball|xphb", "school", "evocation", 50),
+            listOf("spell", "Fireball", "Fireball", "Level 3 Evocation", "school", "evocation", 50),
             query.args,
         )
     }
 
     @Test
-    fun facetOptionsGroupTheFacetRowsOfMatchingVisibleEntries() {
+    fun onlySubclassesAndFeaturesMergeOnTheirSubtitleToo() {
+        val sql = ContentQueries.countByKind(ContentVisibility()).sql
+
+        assertTrue(
+            sql.contains(
+                "CASE WHEN e.kind IN ('classfeature', 'subclass', 'subclassfeature')" +
+                    " THEN lower(ifnull(e.subtitle, '')) ELSE '' END",
+            ),
+        )
+    }
+
+    @Test
+    fun facetOptionsCountTheMergedRowsOfMatchingVisibleEntries() {
         val query =
             ContentQueries.facetOptions(
                 kind = "monster",
@@ -104,18 +116,30 @@ class ContentQueriesTest {
                 filter = EntryFilter(ranges = mapOf("crValue" to NumRange(10.0, 15.0))),
             )
 
+        assertTrue(query.sql.contains("count(DISTINCT lower(e.name) || char(31) || CASE"))
         assertTrue(
-            query.sql.contains("FROM entry_facet f WHERE f.key IN (?, ?) AND f.entry_pk IN (SELECT e.pk FROM entry e"),
+            query.sql.contains(
+                "FROM entry_facet f JOIN entry e ON e.pk = f.entry_pk WHERE f.key IN (?, ?) AND e.kind = ?",
+            ),
         )
         assertTrue(query.sql.endsWith("GROUP BY f.key, f.value"))
         assertEquals(listOf("size", "type", "monster", "crValue", 10.0, 15.0, "MM", "MM"), query.args)
     }
 
     @Test
+    fun versionsOfKeepTheEntryItselfAndItsVisibleNamesakes() {
+        val query = ContentQueries.versionsOf("class:paladin|xphb", ContentVisibility(disabledSources = setOf("WoW")))
+
+        assertTrue(query.sql.contains("JOIN entry e ON e.kind = c.kind AND e.name = c.name COLLATE NOCASE"))
+        assertTrue(query.sql.contains("WHERE c.id = ? AND (e.pk = c.pk OR (1 AND e.source NOT IN (?)"))
+        assertEquals(listOf("class:paladin|xphb", "WoW", "WoW"), query.args)
+    }
+
+    @Test
     fun searchWithoutKindsHasNoKindCondition() {
         val query = ContentQueries.searchAnywhere("fire*", ContentVisibility(), kinds = emptySet(), limit = 10)
 
-        assertFalse(query.sql.contains("e.kind IN"))
+        assertFalse(query.sql.contains("AND e.kind IN"))
         assertEquals(listOf("fire*", 10), query.args)
     }
 

@@ -8,6 +8,7 @@ import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.Entry
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
+import io.github.edocap2710.fiveeapp.core.model.EntryVersion
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.SourceBook
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
@@ -97,6 +98,20 @@ internal class FakeEntryRepository(
         counts[visibility.edition].orEmpty()
 
     override suspend fun sources(): List<SourceBook> = emptyList()
+
+    override suspend fun versions(
+        id: EntryId,
+        visibility: ContentVisibility,
+    ): List<EntryVersion> = emptyList()
+
+    override suspend fun visibleAmong(
+        ids: Collection<EntryId>,
+        visibility: ContentVisibility,
+    ): List<EntrySummary> = emptyList()
+
+    override suspend fun levels(ids: Collection<EntryId>): Map<EntryId, Int> = emptyMap()
+
+    override suspend fun subclassFeatureLevels(subclassIds: Collection<EntryId>): Map<EntryId, Set<Int>> = emptyMap()
 
     private fun visible(
         kind: Kind,
