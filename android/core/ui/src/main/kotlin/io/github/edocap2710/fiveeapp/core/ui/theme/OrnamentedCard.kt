@@ -63,7 +63,10 @@ fun OrnamentedCard(
     content: @Composable () -> Unit,
 ) {
     val ornaments = decoration.ornaments
-    val tilt = rememberTilt(decoration.tilt)
+    // The composition's key hash at the card: stable for its place on screen (a list item's key, a block's
+    // position), so every card keeps its own lean across recompositions and scrolling.
+    val seed = currentCompositeKeyHashCode
+    val tilt = remember(decoration.tilt, seed) { Modifier.tilt(decoration.tilt, seed) }
     val outset = decoration.outset
     val padding =
         if (reserveOutset && outset != OrnamentOutset.None) {
@@ -73,7 +76,7 @@ fun OrnamentedCard(
         }
     val tilted = decoration.tilt != null
     if (ornaments.isEmpty()) {
-        Box(modifier.then(padding), propagateMinConstraints = true) { CardContent(tilted, tilt, content) }
+        Box(modifier.then(padding), propagateMinConstraints = true) { CardContent(tilted, content, tilt) }
         return
     }
     val motion = remember { ValueAnimator.areAnimatorsEnabled() }
@@ -83,13 +86,25 @@ fun OrnamentedCard(
     Box(modifier.then(padding), propagateMinConstraints = true) {
         ornaments.fastForEachIndexed { index, ornament ->
             if (ornament.layer == OrnamentLayer.Behind) {
-                OrnamentLayerBox(ornament, pops?.get(index), elapsed, rtl, if (ornament.tilted) tilt else Modifier)
+                OrnamentLayerBox(
+                    ornament,
+                    pops?.get(index),
+                    elapsed,
+                    rtl,
+                    modifier = if (ornament.tilted) tilt else Modifier,
+                )
             }
         }
-        CardContent(tilted, tilt, content)
+        CardContent(tilted, content, tilt)
         ornaments.fastForEachIndexed { index, ornament ->
             if (ornament.layer == OrnamentLayer.Front) {
-                OrnamentLayerBox(ornament, pops?.get(index), elapsed, rtl, if (ornament.tilted) tilt else Modifier)
+                OrnamentLayerBox(
+                    ornament,
+                    pops?.get(index),
+                    elapsed,
+                    rtl,
+                    modifier = if (ornament.tilted) tilt else Modifier,
+                )
             }
         }
     }
@@ -99,34 +114,29 @@ fun OrnamentedCard(
 @Composable
 private fun CardContent(
     tilted: Boolean,
-    tilt: Modifier,
     content: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     if (tilted) {
-        Box(tilt, propagateMinConstraints = true) { content() }
+        Box(modifier, propagateMinConstraints = true) { content() }
     } else {
         content()
     }
 }
 
 /**
- * The rotation of a card leaning by [tilt], as a layer modifier ([Modifier] itself for `null`). The seed is
- * the composition's key hash at the card, stable for its place on screen; the angle is computed from the
- * card's size inside the layer block, so a resize changes it without recomposing.
+ * Turns the node about its centre by the angle [tilt] gives a card of the node's size for [seed]; no-op for
+ * `null`. The angle is computed inside the layer block, so a resize changes it without recomposing.
  */
-@Composable
-private fun rememberTilt(tilt: CardTilt?): Modifier {
-    val seed = currentCompositeKeyHashCode
-    return remember(tilt, seed) {
-        if (tilt == null) {
-            Modifier
-        } else {
-            Modifier.graphicsLayer {
-                rotationZ = tilt.degrees(seed, size.width, size.height, density)
-            }
-        }
+private fun Modifier.tilt(
+    tilt: CardTilt?,
+    seed: Long,
+): Modifier =
+    if (tilt == null) {
+        this
+    } else {
+        graphicsLayer { rotationZ = tilt.degrees(seed, size.width, size.height, density) }
     }
-}
 
 /** One ornament on its own layer, the size of the card; drawing outside it is not clipped. */
 @Composable
@@ -135,15 +145,14 @@ private fun BoxScope.OrnamentLayerBox(
     pop: Animatable<Float, *>?,
     elapsed: MutableLongState?,
     rtl: Boolean,
-    tilt: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     val pivot = ornament.pivot
     val origin = if (rtl) TransformOrigin(1f - pivot.pivotFractionX, pivot.pivotFractionY) else pivot
     val period = ornament.ambientPeriodMillis
     Spacer(
-        Modifier
+        modifier
             .matchParentSize()
-            .then(tilt)
             .graphicsLayer {
                 transformOrigin = origin
                 if (pop != null) {
