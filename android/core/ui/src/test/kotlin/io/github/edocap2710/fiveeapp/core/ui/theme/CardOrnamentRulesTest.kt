@@ -50,12 +50,25 @@ class CardOrnamentRulesTest(
     }
 
     @Test
+    fun tiltsStaySubtle() {
+        decorations.forEach { (card, decoration) ->
+            val tilt = decoration.tilt ?: return@forEach
+            assertTrue("$name $card: tilt ${tilt.maxDegrees}", tilt.maxDegrees in 0f..MAX_TILT_DEGREES)
+            assertTrue("$name $card: corner shift ${tilt.maxCornerShift}", tilt.maxCornerShift in 0.dp..MaxCornerShift)
+        }
+    }
+
+    @Test
     fun classicHasNoOrnaments() {
         if (style != ThemeStyle.Classic) return
         assertEquals(CardDecorations(), cards)
     }
 
     companion object {
+        /** A lean beyond this reads as a layout bug rather than a notice pinned by hand. */
+        private const val MAX_TILT_DEGREES = 2f
+        private val MaxCornerShift = 6.dp
+
         @JvmStatic
         @Parameterized.Parameters(name = "{0} dark={1}")
         fun variants(): List<Array<Any>> =

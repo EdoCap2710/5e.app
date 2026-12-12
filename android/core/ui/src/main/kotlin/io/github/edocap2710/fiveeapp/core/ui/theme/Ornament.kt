@@ -5,11 +5,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.CacheDrawScope
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlin.math.hypot
+import kotlin.math.min
 
 /*
  * Card ornaments: vector decorations a theme hangs on its cards (horns and claws, fungi, cobwebs,
@@ -25,6 +28,8 @@ import androidx.compose.ui.unit.dp
  *   that much, so ornaments never cover text. Ornaments are drawing only: they take no input and never
  *   change the size of touch targets.
  * - Motion (the entrance pop, the ambient phase) is off when the system disables animations.
+ * - A card may lean (CardTilt): OrnamentedCard turns its content and its tilted ornaments about the card's
+ *   centre on graphics layers, so text is still drawn as vectors and touch targets turn with what they cover.
  */
 
 /** Where an ornament is drawn relative to the card it decorates. */
@@ -105,6 +110,8 @@ fun interface OrnamentBuilder {
  *   top-start corner.
  * @property ambientPeriodMillis the period of its ambient motion (drifting embers, pulsing glow, falling
  *   spores), or 0 for a static ornament.
+ * @property tilted whether it leans with a tilted card ([CardDecoration.tilt]): true for what is fixed to the
+ *   card (a nail through it, a seal on it), false for what the card hangs on (the board behind it).
  * @property builder builds its geometry; see [OrnamentBuilder].
  */
 @Immutable
@@ -115,6 +122,7 @@ class CardOrnament(
     val inwardReach: Dp = 0.dp,
     val pivot: TransformOrigin = TransformOrigin.Center,
     val ambientPeriodMillis: Int = 0,
+    val tilted: Boolean = true,
 ) {
     companion object {
         /**
@@ -135,6 +143,54 @@ class CardTexture(
     val builder: OrnamentBuilder,
 )
 
+/**
+ * A slight lean of a card, as of a notice pinned up by hand. Every card gets its own angle, stable for its
+ * place on screen: up to [maxDegrees] either way, and never less than a third of it so the lean reads.
+ * Large cards lean less, so that no corner moves more than [maxCornerShift]: a long card stays inside its
+ * margins and its text lines stay close to level.
+ */
+@Immutable
+data class CardTilt(
+    val maxDegrees: Float,
+    val maxCornerShift: Dp = 4.dp,
+) {
+    /**
+     * The angle in degrees (positive is clockwise) of a card [width] by [height] pixels at [density], for
+     * the stable [seed] of its place on screen.
+     */
+    fun degrees(
+        seed: Long,
+        width: Float,
+        height: Float,
+        density: Float,
+    ): Float {
+        // SplitMix64 finaliser: neighbouring seeds give unrelated angles.
+        var z = seed + GOLDEN_GAMMA
+        z = (z xor (z ushr 30)) * MIX_1
+        z = (z xor (z ushr 27)) * MIX_2
+        z = z xor (z ushr 31)
+        val unit = (z ushr 11).toDouble() / (1L shl 53).toDouble()
+        val sign = if (z and 1L == 0L) 1f else -1f
+        val strength = MIN_STRENGTH + (1f - MIN_STRENGTH) * unit.toFloat()
+        val radius = hypot(width, height) / 2f
+        // A corner at `radius` from the centre moves about radius × angle (in radians).
+        val capped =
+            if (radius > 0f) {
+                min(maxDegrees, Math.toDegrees((maxCornerShift.value * density / radius).toDouble()).toFloat())
+            } else {
+                maxDegrees
+            }
+        return sign * strength * capped
+    }
+
+    private companion object {
+        const val MIN_STRENGTH = 1f / 3f
+        const val GOLDEN_GAMMA = -0x61c8864680b583ebL
+        const val MIX_1 = -0x40a7b892e31b1a47L
+        const val MIX_2 = -0x6b2fb644ecceee15L
+    }
+}
+
 /** How a theme decorates one kind of card: its ornaments and texture, both optional. */
 @Immutable
 data class CardDecoration(
@@ -145,9 +201,25 @@ data class CardDecoration(
      * list); unspecified keeps the host's plain look.
      */
     val container: Color = Color.Unspecified,
+    /** How the card leans, or `null` to keep it level. */
+    val tilt: CardTilt? = null,
+    /**
+     * The card's outline (a torn notice, a cut plaque) in place of the host's default shape, or `null` to
+     * keep the host's. The header card takes its shape from [FiveeDecor.headerShape] instead.
+     */
+    val shape: Shape? = null,
 ) {
-    /** The space all ornaments together need outside the card. */
-    val outset: OrnamentOutset = ornaments.fold(OrnamentOutset.None) { acc, it -> acc.union(it.outset) }
+    /** The space all ornaments together, and the corners of a tilted card, need outside the card. */
+    val outset: OrnamentOutset =
+        ornaments.fold(
+            if (tilt ==
+                null
+            ) {
+                OrnamentOutset.None
+            } else {
+                OrnamentOutset.symmetric(tilt.maxCornerShift, tilt.maxCornerShift)
+            },
+        ) { acc, it -> acc.union(it.outset) }
 
     companion object {
         val None = CardDecoration()

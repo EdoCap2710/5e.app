@@ -168,7 +168,7 @@ internal fun InsetBlock(
         if (inset.style == InsetStyle.ReadAloud) ctx.textStyle.copy(fontStyle = FontStyle.Italic) else ctx.textStyle
     val decoration = LocalFiveeDecor.current.cards.inset
     OrnamentedCard(decoration, Modifier.fillMaxWidth()) {
-        Surface(color = container, contentColor = content, shape = BoxShape) {
+        Surface(color = container, contentColor = content, shape = decoration.shape ?: BoxShape) {
             InsetContent(inset, ctx, accent, bodyStyle, Modifier.cardTexture(decoration.texture))
         }
     }

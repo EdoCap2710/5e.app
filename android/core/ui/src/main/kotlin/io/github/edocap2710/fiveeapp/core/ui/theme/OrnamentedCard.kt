@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableLongState
+import androidx.compose.runtime.currentCompositeKeyHashCode
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +48,11 @@ private val PopSpring = spring<Float>(dampingRatio = 0.42f, stiffness = Spring.S
  * room (the page margin around a header card). With [entrance], ornaments pop in with a spring the first
  * time the card appears (once per saved state, so not again when a list scrolls it back into view).
  * Pops and ambient motion are off when the system disables animations ("Remove animations").
+ *
+ * A decoration with a [CardDecoration.tilt] turns the card and its [CardOrnament.tilted] ornaments about
+ * the card's centre by an angle of its own, derived from the card's place in the composition (a list item's
+ * key, a block's position), so it stays put across recompositions and scrolling. The rotation is a layer
+ * property: the content is neither redrawn nor rasterised for it, and input follows it.
  */
 @Composable
 fun OrnamentedCard(
@@ -57,28 +63,67 @@ fun OrnamentedCard(
     content: @Composable () -> Unit,
 ) {
     val ornaments = decoration.ornaments
+    val tilt = rememberTilt(decoration.tilt)
+    val outset = decoration.outset
+    val padding =
+        if (reserveOutset && outset != OrnamentOutset.None) {
+            Modifier.padding(start = outset.start, top = outset.top, end = outset.end, bottom = outset.bottom)
+        } else {
+            Modifier
+        }
+    val tilted = decoration.tilt != null
     if (ornaments.isEmpty()) {
-        Box(modifier, propagateMinConstraints = true) { content() }
+        Box(modifier.then(padding), propagateMinConstraints = true) { CardContent(tilted, tilt, content) }
         return
     }
     val motion = remember { ValueAnimator.areAnimatorsEnabled() }
     val pops = rememberPops(ornaments, popIn = entrance && motion)
     val elapsed = rememberAmbientClock(ornaments, running = motion)
-    val outset = decoration.outset
-    val padding =
-        if (reserveOutset) {
-            Modifier.padding(start = outset.start, top = outset.top, end = outset.end, bottom = outset.bottom)
-        } else {
-            Modifier
-        }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(modifier.then(padding), propagateMinConstraints = true) {
         ornaments.fastForEachIndexed { index, ornament ->
-            if (ornament.layer == OrnamentLayer.Behind) OrnamentLayerBox(ornament, pops?.get(index), elapsed, rtl)
+            if (ornament.layer == OrnamentLayer.Behind) {
+                OrnamentLayerBox(ornament, pops?.get(index), elapsed, rtl, if (ornament.tilted) tilt else Modifier)
+            }
         }
-        content()
+        CardContent(tilted, tilt, content)
         ornaments.fastForEachIndexed { index, ornament ->
-            if (ornament.layer == OrnamentLayer.Front) OrnamentLayerBox(ornament, pops?.get(index), elapsed, rtl)
+            if (ornament.layer == OrnamentLayer.Front) {
+                OrnamentLayerBox(ornament, pops?.get(index), elapsed, rtl, if (ornament.tilted) tilt else Modifier)
+            }
+        }
+    }
+}
+
+/** The card itself, on a layer of its own only when it leans. */
+@Composable
+private fun CardContent(
+    tilted: Boolean,
+    tilt: Modifier,
+    content: @Composable () -> Unit,
+) {
+    if (tilted) {
+        Box(tilt, propagateMinConstraints = true) { content() }
+    } else {
+        content()
+    }
+}
+
+/**
+ * The rotation of a card leaning by [tilt], as a layer modifier ([Modifier] itself for `null`). The seed is
+ * the composition's key hash at the card, stable for its place on screen; the angle is computed from the
+ * card's size inside the layer block, so a resize changes it without recomposing.
+ */
+@Composable
+private fun rememberTilt(tilt: CardTilt?): Modifier {
+    val seed = currentCompositeKeyHashCode
+    return remember(tilt, seed) {
+        if (tilt == null) {
+            Modifier
+        } else {
+            Modifier.graphicsLayer {
+                rotationZ = tilt.degrees(seed, size.width, size.height, density)
+            }
         }
     }
 }
@@ -90,6 +135,7 @@ private fun BoxScope.OrnamentLayerBox(
     pop: Animatable<Float, *>?,
     elapsed: MutableLongState?,
     rtl: Boolean,
+    tilt: Modifier,
 ) {
     val pivot = ornament.pivot
     val origin = if (rtl) TransformOrigin(1f - pivot.pivotFractionX, pivot.pivotFractionY) else pivot
@@ -97,6 +143,7 @@ private fun BoxScope.OrnamentLayerBox(
     Spacer(
         Modifier
             .matchParentSize()
+            .then(tilt)
             .graphicsLayer {
                 transformOrigin = origin
                 if (pop != null) {
