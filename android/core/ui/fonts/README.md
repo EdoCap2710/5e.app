@@ -10,6 +10,7 @@ file's `name` table. Source: the `ofl/` directory of [google/fonts](https://gith
 | `cinzel_semibold.ttf` | Cinzel | Dragon's Hoard | weight 600 instance, subset |
 | `cormorant_garamond_semibold.ttf` | Cormorant Garamond | Grimoire | weight 600 instance, subset |
 | `grenze_gotisch_semibold.ttf` | Grenze Gotisch | Wyrm | weight 600 instance, subset |
+| `almendra_bold.ttf` | Almendra | Tavern Board | none (`Almendra-Bold.ttf`, renamed file only) |
 
 Only one weight per family is shipped: the fonts are used for display, headline and large title
 styles, while body text stays in the system fonts. Instances and subsets were made with fontTools
@@ -21,6 +22,9 @@ fonttools varLib.instancer 'Cinzel[wght].ttf' wght=600 -o instance.ttf
 pyftsubset instance.ttf --unicodes="$U" --name-IDs='*' --name-languages='*' --no-hinting \
     --desubroutinize --output-file=cinzel_semibold.ttf
 ```
+
+Almendra is shipped unmodified: its licence reserves the font name "Almendra", so a subset would
+have to be renamed, and the static Bold file is already small (36 KB, Latin-1 and Latin Extended-A).
 
 Characters outside the subset (Basic Latin, Latin-1 and Latin Extended-A plus common punctuation)
 fall back to the system font glyph by glyph.

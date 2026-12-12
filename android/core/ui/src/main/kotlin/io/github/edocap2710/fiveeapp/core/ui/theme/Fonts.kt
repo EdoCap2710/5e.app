@@ -20,3 +20,6 @@ internal val CormorantFamily: FontFamily =
 /** Gothic letters with thorn-sharp terminals that still read at a glance: lettering clawed into hide. */
 internal val GrenzeGotischFamily: FontFamily =
     FontFamily(Font(R.font.grenze_gotisch_semibold, FontWeight.SemiBold))
+
+/** Broad-pen letters, lettered by hand rather than set: a notice written out at the bar. */
+internal val AlmendraFamily: FontFamily = FontFamily(Font(R.font.almendra_bold, FontWeight.Bold))
