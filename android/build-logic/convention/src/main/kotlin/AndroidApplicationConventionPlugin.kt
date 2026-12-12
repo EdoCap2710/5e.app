@@ -25,6 +25,8 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 androidResources.noCompress += "zst"
                 buildTypes {
                     release {
+                        // No app keep rules: Room, kotlinx.serialization, Koin, zstd-jni (JNI),
+                        // WorkManager, Coil and OkHttp ship their own consumer rules.
                         isMinifyEnabled = true
                         isShrinkResources = true
                         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
