@@ -8,35 +8,38 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 
 /**
- * App-wide Material 3 theme: the brand palette ([BrandLightColors], [BrandDarkColors]) unless
- * [dynamicColor] asks for the device's wallpaper colours (Android 12+ only); brand typography and
- * shapes either way.
+ * App-wide Material 3 theme: the colour scheme of [style] ([ThemeStyle.Classic] by default) unless
+ * [dynamicColor] asks for the device's wallpaper colours (Android 12+ only); the style's typography,
+ * shapes and [FiveeDecor] either way.
  */
 @Composable
 fun FiveeTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
+    style: ThemeStyle = ThemeStyle.Classic,
     content: @Composable () -> Unit,
 ) {
     val colorScheme: ColorScheme =
-        when {
-            dynamicColor && isDynamicColorAvailable -> {
-                val context = LocalContext.current
-                if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            }
-
-            darkTheme -> {
-                BrandDarkColors
-            }
-
-            else -> {
-                BrandLightColors
-            }
+        if (dynamicColor && isDynamicColorAvailable) {
+            val context = LocalContext.current
+            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        } else {
+            style.colorScheme(darkTheme)
         }
-    MaterialTheme(colorScheme = colorScheme, typography = FiveeTypography, shapes = FiveeShapes, content = content)
+    val decor = remember(style, colorScheme) { style.decor(colorScheme) }
+    CompositionLocalProvider(LocalFiveeDecor provides decor) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = style.typography,
+            shapes = style.shapes,
+            content = content,
+        )
+    }
 }
 
 /** Whether dynamic colour ("Use device colors") is supported: it needs Android 12. */

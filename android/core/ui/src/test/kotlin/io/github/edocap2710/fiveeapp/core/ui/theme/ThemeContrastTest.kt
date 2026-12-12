@@ -2,29 +2,28 @@ package io.github.edocap2710.fiveeapp.core.ui.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.Parameterized
 
-/** The brand palette meets WCAG 2.x AA: 4.5:1 for text, 3:1 for non-text UI such as outlines. */
-class ThemeContrastTest {
-    @Test
-    fun lightSchemeTextPairsMeetAa() = assertTextPairs(BrandLightColors, "light")
+/**
+ * Every theme, light and dark, meets WCAG 2.x AA: 4.5:1 for text, 3:1 for non-text UI such as
+ * outlines. Covers the Material role pairs, the inline dice span and the header card's decor.
+ */
+@RunWith(Parameterized::class)
+class ThemeContrastTest(
+    private val style: ThemeStyle,
+    private val dark: Boolean,
+) {
+    private val scheme: ColorScheme = style.colorScheme(dark)
+    private val name = "$style ${if (dark) "dark" else "light"}"
 
-    @Test
-    fun darkSchemeTextPairsMeetAa() = assertTextPairs(BrandDarkColors, "dark")
-
-    @Test
-    fun lightSchemeOutlineMeetsNonTextContrast() = assertOutline(BrandLightColors, "light")
-
-    @Test
-    fun darkSchemeOutlineMeetsNonTextContrast() = assertOutline(BrandDarkColors, "dark")
-
-    private fun assertTextPairs(
-        scheme: ColorScheme,
-        name: String,
-    ) {
-        val surfaces =
+    private val surfaces
+        get() =
             listOf(
                 "surface" to scheme.surface,
                 "surfaceContainerLow" to scheme.surfaceContainerLow,
@@ -32,6 +31,9 @@ class ThemeContrastTest {
                 "surfaceContainerHigh" to scheme.surfaceContainerHigh,
                 "surfaceContainerHighest" to scheme.surfaceContainerHighest,
             )
+
+    @Test
+    fun textPairsMeetAa() {
         val onSurfaces =
             listOf(
                 "onSurface" to scheme.onSurface,
@@ -68,12 +70,30 @@ class ThemeContrastTest {
         pairs.forEach { (label, fg, bg) -> assertRatio("$name $label", fg, bg, TEXT_MIN) }
     }
 
-    private fun assertOutline(
-        scheme: ColorScheme,
-        name: String,
-    ) {
+    @Test
+    fun outlineMeetsNonTextContrast() {
         assertRatio("$name outline/surface", scheme.outline, scheme.surface, NON_TEXT_MIN)
         assertRatio("$name outline/surfaceContainer", scheme.outline, scheme.surfaceContainer, NON_TEXT_MIN)
+    }
+
+    /** Rollable dice in text: `onTertiaryContainer` on a translucent `tertiaryContainer` (InlineText). */
+    @Test
+    fun diceSpanMeetsAaOnEverySurface() {
+        surfaces.forEach { (bgName, bg) ->
+            val chip = scheme.tertiaryContainer.copy(alpha = DICE_BACKGROUND_ALPHA).compositeOver(bg)
+            assertRatio("$name dice/$bgName", scheme.onTertiaryContainer, chip, TEXT_MIN)
+        }
+    }
+
+    /** Labels and body text of the header card on the card's own background. */
+    @Test
+    fun headerCardTextMeetsAa() {
+        val decor = style.decor(scheme)
+        val container = decor.headerContainer.takeIf { it.isSpecified } ?: scheme.surfaceContainer
+        val label = decor.headerLabel.takeIf { it.isSpecified } ?: scheme.onSurfaceVariant
+        assertRatio("$name header label", label, container, TEXT_MIN)
+        assertRatio("$name header text", scheme.onSurface, container, TEXT_MIN)
+        assertRatio("$name header save", scheme.onSurfaceVariant, container, TEXT_MIN)
     }
 
     private fun assertRatio(
@@ -95,9 +115,17 @@ class ThemeContrastTest {
         return (maxOf(la, lb) + LUMINANCE_OFFSET) / (minOf(la, lb) + LUMINANCE_OFFSET)
     }
 
-    private companion object {
-        const val TEXT_MIN = 4.5
-        const val NON_TEXT_MIN = 3.0
-        const val LUMINANCE_OFFSET = 0.05
+    companion object {
+        private const val TEXT_MIN = 4.5
+        private const val NON_TEXT_MIN = 3.0
+        private const val LUMINANCE_OFFSET = 0.05
+
+        /** Must match the dice span background alpha in `:core:render` InlineText. */
+        private const val DICE_BACKGROUND_ALPHA = 0.6f
+
+        @JvmStatic
+        @Parameterized.Parameters(name = "{0} dark={1}")
+        fun variants(): List<Array<Any>> =
+            ThemeStyle.entries.flatMap { style -> listOf(false, true).map { dark -> arrayOf<Any>(style, dark) } }
     }
 }
