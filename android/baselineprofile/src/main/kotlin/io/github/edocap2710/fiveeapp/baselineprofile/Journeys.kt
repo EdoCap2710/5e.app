@@ -29,14 +29,23 @@ internal fun MacrobenchmarkScope.openTab(label: String) {
     device.waitForIdle()
 }
 
-/** Types [query] one character at a time into the search field, as a user would. */
+/**
+ * Clears the search field and types [query] into it with key events, one character at a time, as a
+ * user would. Setting the whole text of each prefix through accessibility was unreliable: the
+ * search screen sometimes kept the results of an earlier prefix.
+ */
 internal fun MacrobenchmarkScope.typeSearch(query: String) {
-    val field = waitFor(By.clazz("android.widget.EditText"))
+    val field = waitFor(SEARCH_FIELD)
     field.click()
-    query.indices.forEach { end ->
-        field.text = query.substring(0, end + 1)
+    field.clear()
+    query.forEach { char ->
+        device.executeShellCommand("input text ${if (char == ' ') "%s" else char.toString()}")
     }
+    waitFor(By.clazz(EDIT_TEXT).text(query))
 }
+
+private const val EDIT_TEXT = "android.widget.EditText"
+private val SEARCH_FIELD = By.clazz(EDIT_TEXT)
 
 /** Searches for [query] and waits for a result named [resultName]. */
 internal fun MacrobenchmarkScope.searchFor(
@@ -51,6 +60,8 @@ internal fun MacrobenchmarkScope.searchFor(
 /** Opens the browse list labelled [kindLabel] (e.g. "Monsters") and waits for its first rows. */
 internal fun MacrobenchmarkScope.openKindList(kindLabel: String) {
     openTab("Browse")
+    // The search screen can still be shown for a moment, with a "Monsters" filter chip of its own.
+    device.wait(Until.gone(SEARCH_FIELD), TIMEOUT_MS)
     waitFor(By.text(kindLabel)).click()
     waitFor(By.scrollable(true).hasDescendant(By.clickable(true)))
     device.waitForIdle()

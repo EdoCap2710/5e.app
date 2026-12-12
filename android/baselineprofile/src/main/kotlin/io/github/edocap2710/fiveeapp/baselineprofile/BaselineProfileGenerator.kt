@@ -25,9 +25,18 @@ class BaselineProfileGenerator {
     @get:Rule
     val rule = BaselineProfileRule()
 
+    /** App start-up only: also written to the startup profile, which orders the primary dex file. */
     @Test
-    fun generate() =
+    fun startup() =
         rule.collect(packageName = PACKAGE_NAME, includeInStartupProfile = true) {
+            pressHome()
+            startActivityAndWait()
+        }
+
+    /** Search typing, two big detail pages and the two longest lists. */
+    @Test
+    fun journeys() =
+        rule.collect(packageName = PACKAGE_NAME) {
             pressHome()
             startActivityAndWait()
 
