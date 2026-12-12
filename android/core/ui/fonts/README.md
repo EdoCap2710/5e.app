@@ -9,6 +9,7 @@ file's `name` table. Source: the `ofl/` directory of [google/fonts](https://gith
 |---|---|---|---|
 | `cinzel_semibold.ttf` | Cinzel | Dragon's Hoard | weight 600 instance, subset |
 | `cormorant_garamond_semibold.ttf` | Cormorant Garamond | Grimoire | weight 600 instance, subset |
+| `grenze_gotisch_semibold.ttf` | Grenze Gotisch | Wyrm | weight 600 instance, subset |
 
 Only one weight per family is shipped: the fonts are used for display, headline and large title
 styles, while body text stays in the system fonts. Instances and subsets were made with fontTools

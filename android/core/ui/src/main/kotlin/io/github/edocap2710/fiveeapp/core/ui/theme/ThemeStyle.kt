@@ -17,6 +17,9 @@ enum class ThemeStyle {
 
     /** Arcane spellbook: violet ink and teal. */
     Grimoire,
+
+    /** A red dragon: horns, talons and wings break out of the cards; scales, embers in the dark. */
+    Wyrm,
     ;
 
     /** The light or dark colour scheme of this theme. */
@@ -25,6 +28,7 @@ enum class ThemeStyle {
             Classic -> if (dark) BrandDarkColors else BrandLightColors
             Hoard -> if (dark) HoardDarkColors else HoardLightColors
             Grimoire -> if (dark) GrimoireDarkColors else GrimoireLightColors
+            Wyrm -> if (dark) WyrmDarkColors else WyrmLightColors
         }
 
     val typography: Typography
@@ -33,6 +37,7 @@ enum class ThemeStyle {
                 Classic -> FiveeTypography
                 Hoard -> HoardTypography
                 Grimoire -> GrimoireTypography
+                Wyrm -> WyrmTypography
             }
 
     val shapes: Shapes
@@ -41,6 +46,7 @@ enum class ThemeStyle {
                 Classic -> FiveeShapes
                 Hoard -> HoardShapes
                 Grimoire -> GrimoireShapes
+                Wyrm -> WyrmShapes
             }
 
     /** The decor of this theme resolved against [colors] (the theme's own scheme or device colours). */
@@ -49,5 +55,6 @@ enum class ThemeStyle {
             Classic -> FiveeDecor()
             Hoard -> hoardDecor(colors)
             Grimoire -> grimoireDecor(colors)
+            Wyrm -> wyrmDecor(colors)
         }
 }

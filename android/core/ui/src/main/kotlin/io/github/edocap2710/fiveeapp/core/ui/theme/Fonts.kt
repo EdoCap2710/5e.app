@@ -16,3 +16,7 @@ internal val CinzelFamily: FontFamily = FontFamily(Font(R.font.cinzel_semibold, 
 /** A display Garamond with long, sharp serifs: the hand of an old spellbook. */
 internal val CormorantFamily: FontFamily =
     FontFamily(Font(R.font.cormorant_garamond_semibold, FontWeight.SemiBold))
+
+/** Gothic letters with thorn-sharp terminals that still read at a glance: lettering clawed into hide. */
+internal val GrenzeGotischFamily: FontFamily =
+    FontFamily(Font(R.font.grenze_gotisch_semibold, FontWeight.SemiBold))

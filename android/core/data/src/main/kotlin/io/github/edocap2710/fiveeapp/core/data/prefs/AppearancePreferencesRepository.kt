@@ -44,6 +44,7 @@ enum class AppTheme(
     Classic("classic"),
     Hoard("hoard"),
     Grimoire("grimoire"),
+    Wyrm("wyrm"),
     ;
 
     companion object {

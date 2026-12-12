@@ -10,6 +10,7 @@ fun AppTheme.toThemeStyle(): ThemeStyle =
         AppTheme.Classic -> ThemeStyle.Classic
         AppTheme.Hoard -> ThemeStyle.Hoard
         AppTheme.Grimoire -> ThemeStyle.Grimoire
+        AppTheme.Wyrm -> ThemeStyle.Wyrm
     }
 
 /** The localised name of a theme in the picker. */
@@ -20,4 +21,5 @@ internal val AppTheme.labelRes: Int
             AppTheme.Classic -> R.string.settings_theme_classic
             AppTheme.Hoard -> R.string.settings_theme_hoard
             AppTheme.Grimoire -> R.string.settings_theme_grimoire
+            AppTheme.Wyrm -> R.string.settings_theme_wyrm
         }
