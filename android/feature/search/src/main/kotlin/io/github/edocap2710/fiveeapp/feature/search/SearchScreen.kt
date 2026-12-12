@@ -37,6 +37,8 @@ import io.github.edocap2710.fiveeapp.core.model.EntrySummary
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.pluralLabel
+import io.github.edocap2710.fiveeapp.core.ui.sourcesLabel
+import io.github.edocap2710.fiveeapp.core.ui.subtitleLabel
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -184,8 +186,13 @@ private fun SearchResultList(
                 ListItem(
                     onClick = { onOpenEntry(entry.id) },
                     selected = entry.id == selectedEntry,
-                    supportingContent = entry.subtitle?.let { { Text(it) } },
-                    trailingContent = { Text(entry.source, style = MaterialTheme.typography.labelMedium) },
+                    supportingContent = entry.subtitleLabel()?.let { { Text(it) } },
+                    trailingContent = {
+                        Text(
+                            sourcesLabel(entry.sources),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    },
                 ) {
                     Text(entry.name)
                 }
