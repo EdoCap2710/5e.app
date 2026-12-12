@@ -1,0 +1,156 @@
+name: Release
+
+# Builds the signed APK of a release tag (vX.Y or vX.Y.Z) and publishes it as a GitHub Release marked
+# as the latest one. Data releases (tags data-s*) never match the tag patterns below.
+#
+#   git tag v1.0 && git push origin v1.0
+#
+# versionName is the tag without its "v"; versionCode is the number of release tags up to and
+# including this one (android/build-logic, ReleaseVersion.kt).
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build and publish (vX.Y or vX.Y.Z)
+        required: true
+        type: string
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    # Forks have no signing secrets and must not publish.
+    if: github.repository == 'EdoCap2710/5e.app'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - name: Resolve the release tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          tag="${INPUT_TAG:-$GITHUB_REF_NAME}"
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "::error::'$tag' is not a release tag (expected vX.Y or vX.Y.Z)"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ steps.tag.outputs.tag }}
+          # The version code counts the release tags.
+          fetch-depth: 0
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Resolve the upstream data tag
+        id: upstream
+        working-directory: pipeline
+        run: echo "tag=$(uv run --locked fivee upstream-version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: pipeline/.cache
+          key: upstream-${{ steps.upstream.outputs.tag }}
+      - name: Build the bundled content database
+        working-directory: pipeline
+        env:
+          UPSTREAM_TAG: ${{ steps.upstream.outputs.tag }}
+        run: uv run --locked fivee build --tag "$UPSTREAM_TAG"
+      - name: Spotless, lint, unit tests and debug build
+        run: scripts/check.sh android
+      - name: Decode the signing keystore
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$KEYSTORE_BASE64" ]]; then
+            echo "::error::The ANDROID_KEYSTORE_BASE64 secret is not set"
+            exit 1
+          fi
+          keystore="$RUNNER_TEMP/release.jks"
+          (umask 077 && printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore")
+          echo "file=$keystore" >> "$GITHUB_OUTPUT"
+      - name: Build the signed release APK
+        working-directory: android
+        env:
+          RELEASE_TAG: ${{ steps.tag.outputs.tag }}
+          ANDROID_KEYSTORE_FILE: ${{ steps.keystore.outputs.file }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        # No configuration cache: it would store the signing credentials read from the environment.
+        run: ./gradlew --console=plain --no-configuration-cache assembleRelease "-Pfivee.releaseTag=$RELEASE_TAG"
+      - name: Remove the signing keystore
+        if: always()
+        env:
+          KEYSTORE: ${{ steps.keystore.outputs.file }}
+        run: |
+          if [[ -n "$KEYSTORE" ]]; then
+            rm -f "$KEYSTORE"
+          fi
+      - name: Verify the signature and the version
+        id: apk
+        env:
+          RELEASE_TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          version="${RELEASE_TAG#v}"
+          build_tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          built="android/app/build/outputs/apk/release/app-release.apk"
+          apk="release/5e.app-$version.apk"
+          mkdir release
+          cp "$built" "$apk"
+          "$build_tools/apksigner" verify --verbose --print-certs "$apk"
+          badging="$("$build_tools/aapt2" dump badging "$apk" | head -n 1)"
+          echo "$badging"
+          if [[ "$badging" != *"versionName='$version'"* ]]; then
+            echo "::error::The APK version does not match the tag $RELEASE_TAG"
+            exit 1
+          fi
+          (cd release && sha256sum "5e.app-$version.apk" | tee "5e.app-$version.apk.sha256")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "apk=$apk" >> "$GITHUB_OUTPUT"
+      - name: Publish the GitHub Release
+        env:
+          RELEASE_TAG: ${{ steps.tag.outputs.tag }}
+          VERSION: ${{ steps.apk.outputs.version }}
+          APK: ${{ steps.apk.outputs.apk }}
+        run: |
+          set -euo pipefail
+          data_version="$(jq -r .data_version pipeline/build/manifest.json)"
+          upstream_tag="$(jq -r .upstream_tag pipeline/build/manifest.json)"
+          sha256="$(cut -d ' ' -f 1 "$APK.sha256")"
+          {
+            echo "Signed APK of 5e.app $VERSION for Android 8.0 or newer."
+            echo
+            echo "- Bundled rules data: $data_version (5etools-src $upstream_tag). The app updates it by itself from the data releases."
+            echo "- Updates install over earlier releases of this app, which are signed with the same key."
+            echo
+            echo "SHA-256 of \`5e.app-$VERSION.apk\`:"
+            echo
+            echo "\`$sha256\`"
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$RELEASE_TAG" "$APK" "$APK.sha256" \
+            --verify-tag \
+            --title "5e.app $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --latest
