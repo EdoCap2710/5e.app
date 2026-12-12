@@ -44,14 +44,17 @@ enum class AppTheme(
     Classic("classic"),
     Hoard("hoard"),
     Grimoire("grimoire"),
-    Dungeon("dungeon"),
-    Grove("grove"),
-    Rulebook("rulebook"),
     ;
 
     companion object {
         /** The theme stored as [id], or `null` for an unknown value. */
         fun fromId(id: String): AppTheme? = entries.firstOrNull { it.id == id }
+
+        /**
+         * The theme to show for a stored [id]: Classic when nothing is stored or the id is unknown, such
+         * as `dungeon`, `grove` and `rulebook`, themes that were removed after version 1.0.
+         */
+        fun fromStoredId(id: String?): AppTheme = id?.let(::fromId) ?: Classic
     }
 }
 
@@ -85,7 +88,7 @@ internal class DataStoreAppearancePreferencesRepository(
         dataStore.data.map { prefs ->
             AppearancePreferences(
                 themeMode = prefs[THEME_MODE]?.let(ThemeMode::fromId) ?: ThemeMode.System,
-                theme = prefs[THEME]?.let(AppTheme::fromId) ?: AppTheme.Classic,
+                theme = AppTheme.fromStoredId(prefs[THEME]),
                 useDeviceColors = prefs[USE_DEVICE_COLORS] ?: false,
             )
         }

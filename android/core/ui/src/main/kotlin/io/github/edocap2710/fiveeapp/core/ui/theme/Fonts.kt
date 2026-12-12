@@ -16,9 +16,3 @@ internal val CinzelFamily: FontFamily = FontFamily(Font(R.font.cinzel_semibold, 
 /** A display Garamond with long, sharp serifs: the hand of an old spellbook. */
 internal val CormorantFamily: FontFamily =
     FontFamily(Font(R.font.cormorant_garamond_semibold, FontWeight.SemiBold))
-
-/** Half roman, half blackletter: lettering cut into dungeon stone that still reads at a glance. */
-internal val GrenzeFamily: FontFamily = FontFamily(Font(R.font.grenze_semibold, FontWeight.SemiBold))
-
-/** A calligraphic chancery hand with flowing terminals, for the elven theme. Regular weight only. */
-internal val FondamentoFamily: FontFamily = FontFamily(Font(R.font.fondamento_regular, FontWeight.Normal))
