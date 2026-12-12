@@ -1,6 +1,8 @@
 package io.github.edocap2710.fiveeapp.core.render
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -9,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -18,6 +19,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -35,11 +39,15 @@ import io.github.edocap2710.fiveeapp.core.model.header.AbilityScore
 import io.github.edocap2710.fiveeapp.core.model.header.Header
 import io.github.edocap2710.fiveeapp.core.model.header.HeaderField
 import io.github.edocap2710.fiveeapp.core.model.image.ImageSettings
+import io.github.edocap2710.fiveeapp.core.ui.theme.LocalFiveeDecor
 
 /** Above this font scale, labels are stacked above their values instead of sitting beside them. */
 private const val STACK_FONT_SCALE = 1.3f
 private val AbilityRowMinWidth = 360.dp
-private val CardShape = RoundedCornerShape(12.dp)
+private val FrameWidth = 1.5.dp
+private val InnerFrameWidth = 0.75.dp
+private val InnerFrameInset = 4.dp
+private const val INNER_FRAME_ALPHA = 0.6f
 
 /**
  * The top of a detail page (contract §5): the subtitle, a label/value grid of the fields, and for
@@ -78,12 +86,25 @@ fun HeaderCard(
         }
         return
     }
+    val decor = LocalFiveeDecor.current
+    val frame = decor.headerFrame
     Surface(
         modifier = modifier.widthIn(max = RenderDefaults.MaxContentWidth).fillMaxWidth(),
-        shape = CardShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = decor.headerShape,
+        color = decor.headerContainer.takeOrElse { MaterialTheme.colorScheme.surfaceContainer },
+        border = if (frame.isSpecified) BorderStroke(FrameWidth, frame) else null,
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val innerFrame = decor.headerInnerFrameShape
+        val padding =
+            if (innerFrame != null && frame.isSpecified) {
+                Modifier
+                    .padding(InnerFrameInset)
+                    .border(InnerFrameWidth, frame.copy(alpha = INNER_FRAME_ALPHA), innerFrame)
+                    .padding(16.dp - InnerFrameInset)
+            } else {
+                Modifier.padding(16.dp)
+            }
+        Column(padding, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SubtitleRow(header, ctx)
             val abilities = header.abilities
             if (abilities != null && header.fields.isEmpty()) AbilityRow(abilities.toList(), ctx)
@@ -125,7 +146,7 @@ private fun FieldRow(
     val labelRes = fieldLabelRes(field.key, kind)
     val label = if (labelRes != null) stringResource(labelRes) else field.key
     val labelStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val color = headerLabelColor()
     if (LocalDensity.current.fontScale > STACK_FONT_SCALE) {
         Column {
             Text(label, style = labelStyle, color = color)
@@ -168,7 +189,8 @@ private fun AbilityRow(
     ctx: RenderContext,
 ) {
     if (abilities.isEmpty()) return
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    val rule = LocalFiveeDecor.current.headerRule.takeOrElse { MaterialTheme.colorScheme.outlineVariant }
+    HorizontalDivider(color = rule)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val perRow =
             if (maxWidth >= AbilityRowMinWidth && LocalDensity.current.fontScale <= STACK_FONT_SCALE) 6 else 3
@@ -182,8 +204,12 @@ private fun AbilityRow(
             }
         }
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    HorizontalDivider(color = rule)
 }
+
+@Composable
+private fun headerLabelColor(): Color =
+    LocalFiveeDecor.current.headerLabel.takeOrElse { MaterialTheme.colorScheme.onSurfaceVariant }
 
 @Composable
 private fun AbilityCell(
@@ -222,7 +248,7 @@ private fun AbilityCell(
         Text(
             text = stringResource(ability.abbreviation),
             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = headerLabelColor(),
         )
         val scoreStyle = ctx.textStyle.copy(textAlign = TextAlign.Center)
         if (score.special != null) {
