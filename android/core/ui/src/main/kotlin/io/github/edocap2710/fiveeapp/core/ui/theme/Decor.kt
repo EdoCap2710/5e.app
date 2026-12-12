@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Theme accents that Material's colour, type and shape roles do not cover: how the header card (the
- * stat block at the top of a detail page) is framed. Colours are resolved from the active
+ * stat block at the top of a detail page) is framed, and the ornaments of the theme's cards. Colours are resolved from the active
  * [androidx.compose.material3.ColorScheme], so they follow device colours too; [Color.Unspecified]
  * means "the component's own default".
  */
@@ -26,6 +26,8 @@ data class FiveeDecor(
     val headerRule: Color = Color.Unspecified,
     /** Field labels and ability abbreviations; unspecified means `onSurfaceVariant`. */
     val headerLabel: Color = Color.Unspecified,
+    /** Vector ornaments and textures of the theme's cards; none by default. See [OrnamentedCard]. */
+    val cards: CardDecorations = CardDecorations(),
 )
 
 /** The [FiveeDecor] of the current theme; [FiveeTheme] provides it. */
