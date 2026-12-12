@@ -18,4 +18,6 @@ jobs:
         run: scripts/check.sh pipeline
       - name: Upstream version
         working-directory: pipeline
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: uv run --locked fivee upstream-version
