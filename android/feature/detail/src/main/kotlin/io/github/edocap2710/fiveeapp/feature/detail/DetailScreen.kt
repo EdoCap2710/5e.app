@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
@@ -43,9 +43,9 @@ import io.github.edocap2710.fiveeapp.core.model.body.Inline
 import io.github.edocap2710.fiveeapp.core.model.header.Header
 import io.github.edocap2710.fiveeapp.core.model.header.HeaderField
 import io.github.edocap2710.fiveeapp.core.model.image.ImageSettings
-import io.github.edocap2710.fiveeapp.core.render.BodyContent
 import io.github.edocap2710.fiveeapp.core.render.HeaderCard
 import io.github.edocap2710.fiveeapp.core.render.RenderCallbacks
+import io.github.edocap2710.fiveeapp.core.render.bodyContentItems
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.label
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
@@ -182,51 +182,71 @@ private fun LoadedDetail(
     onOpenReference: (EntryId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(
-            text = content.name,
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(
-            text = stringResource(R.string.detail_kind_source, content.kind.label(), sourceLine(content)),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        HeaderCard(header = content.header, callbacks = callbacks, kind = content.kind, images = images)
-        BodyContent(blocks = content.blocks, callbacks = callbacks, images = images)
-        Lore(content = content, images = images, callbacks = callbacks)
+    // Lazy, so that a long body (a class with its features, a legendary monster) is composed block by
+    // block as it scrolls into view instead of all at once when the page opens.
+    LazyColumn(modifier = modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
+        item(key = "title", contentType = "title") {
+            Text(
+                text = content.name,
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.padding(bottom = ItemSpacing).semantics { heading() },
+            )
+        }
+        item(key = "source", contentType = "source") {
+            Text(
+                text = stringResource(R.string.detail_kind_source, content.kind.label(), sourceLine(content)),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = ItemSpacing),
+            )
+        }
+        item(key = "header", contentType = "header") {
+            HeaderCard(
+                header = content.header,
+                callbacks = callbacks,
+                kind = content.kind,
+                images = images,
+                modifier = Modifier.padding(bottom = ItemSpacing),
+            )
+        }
+        bodyContentItems(blocks = content.blocks, callbacks = callbacks, images = images)
+        lore(content = content, images = images, callbacks = callbacks)
         if (referencedBy.isNotEmpty()) {
-            ReferencedBy(entries = referencedBy, onOpen = onOpenReference)
+            item(key = "referencedBy", contentType = "referencedBy") {
+                ReferencedBy(entries = referencedBy, onOpen = onOpenReference)
+            }
         }
     }
 }
+
+/** Space between the title, the source line, the header card and the body; the body blocks use the same. */
+private val ItemSpacing = 12.dp
 
 /**
  * The entry's lore (contract §4.1 `fluff`) under its own heading, its pictures first. Hidden when there
  * is no lore text and the pictures cannot be shown.
  */
-@Composable
-private fun Lore(
+private fun LazyListScope.lore(
     content: DetailContent.Loaded,
     images: ImageSettings,
     callbacks: RenderCallbacks,
-    modifier: Modifier = Modifier,
 ) {
     val pictures = if (images.enabled) content.images else emptyList()
     if (content.fluff.isEmpty() && pictures.isEmpty()) return
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        HorizontalDivider()
-        Text(
-            text = stringResource(R.string.detail_lore),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.semantics { heading() },
-        )
-        BodyContent(blocks = pictures + content.fluff, callbacks = callbacks, images = images)
+    item(key = "loreHeading", contentType = "loreHeading") {
+        Column(
+            modifier = Modifier.padding(bottom = ItemSpacing),
+            verticalArrangement = Arrangement.spacedBy(ItemSpacing),
+        ) {
+            HorizontalDivider()
+            Text(
+                text = stringResource(R.string.detail_lore),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
     }
+    bodyContentItems(blocks = pictures + content.fluff, callbacks = callbacks, images = images)
 }
 
 @Composable
