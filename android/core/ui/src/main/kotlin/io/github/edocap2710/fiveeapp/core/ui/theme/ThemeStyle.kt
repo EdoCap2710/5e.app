@@ -23,6 +23,7 @@ enum class ThemeStyle {
 
     /** Bioluminescent caves: glowing fungi, cobwebs and stalactites on cave rock; limestone and moss in the light. */
     Underdark,
+
     /** A tavern's quest board: torn notices pinned to wood with brass and iron, leaning, sealed with wax. */
     Tavern,
     ;

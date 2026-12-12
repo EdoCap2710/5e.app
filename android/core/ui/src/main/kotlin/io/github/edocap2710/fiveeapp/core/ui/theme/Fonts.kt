@@ -24,5 +24,6 @@ internal val GrenzeGotischFamily: FontFamily =
 /** Round uncial letters, half runic: an inscription cut into a cavern wall by someone not quite human. */
 internal val UncialAntiquaFamily: FontFamily =
     FontFamily(Font(R.font.uncial_antiqua_regular, FontWeight.Normal))
+
 /** Broad-pen letters, lettered by hand rather than set: a notice written out at the bar. */
 internal val AlmendraFamily: FontFamily = FontFamily(Font(R.font.almendra_bold, FontWeight.Bold))
