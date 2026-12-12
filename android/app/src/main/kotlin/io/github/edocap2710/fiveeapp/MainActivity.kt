@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppearancePreferences
 import io.github.edocap2710.fiveeapp.core.data.prefs.ThemeMode
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
+import io.github.edocap2710.fiveeapp.feature.settings.toThemeStyle
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import kotlin.system.exitProcess
 
@@ -37,7 +38,11 @@ class MainActivity : ComponentActivity() {
             if (state is MainUiState.Ready) {
                 LaunchedEffect(appearance.themeMode) { applyNightModeToSystem(appearance.themeMode) }
             }
-            FiveeTheme(darkTheme = darkTheme, dynamicColor = appearance.useDeviceColors) {
+            FiveeTheme(
+                darkTheme = darkTheme,
+                dynamicColor = appearance.useDeviceColors,
+                style = appearance.theme.toThemeStyle(),
+            ) {
                 FiveeApp(onRestartApp = ::restartApp)
             }
         }

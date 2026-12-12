@@ -28,6 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.edocap2710.fiveeapp.core.data.prefs.AppTheme
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppearancePreferences
 import io.github.edocap2710.fiveeapp.core.data.prefs.ThemeMode
 import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateState
@@ -59,6 +60,7 @@ internal fun SettingsRoute(
         appearance = appearance,
         appearanceActions =
             AppearanceActions(
+                onThemeSelected = appearanceViewModel::onThemeSelected,
                 onThemeModeSelected = appearanceViewModel::onThemeModeSelected,
                 onUseDeviceColorsChanged = appearanceViewModel::onUseDeviceColorsChanged,
             ),
@@ -120,8 +122,7 @@ internal fun SettingsScreen(
         AppearanceSection(
             appearance = appearance,
             deviceColorsAvailable = isDynamicColorAvailable,
-            onThemeModeSelected = appearanceActions.onThemeModeSelected,
-            onUseDeviceColorsChanged = appearanceActions.onUseDeviceColorsChanged,
+            actions = appearanceActions,
         )
         ImageLoadingItem(selected = state.imageLoading, onSelected = onImageLoadingSelected)
         DataUpdateSection(
@@ -137,6 +138,7 @@ internal fun SettingsScreen(
 
 /** Events of the appearance section, bundled to keep [SettingsScreen]'s signature short. */
 internal data class AppearanceActions(
+    val onThemeSelected: (AppTheme) -> Unit = {},
     val onThemeModeSelected: (ThemeMode) -> Unit = {},
     val onUseDeviceColorsChanged: (Boolean) -> Unit = {},
 )

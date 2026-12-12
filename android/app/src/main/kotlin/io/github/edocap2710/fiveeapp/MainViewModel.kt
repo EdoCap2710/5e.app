@@ -19,7 +19,7 @@ sealed interface MainUiState {
     ) : MainUiState
 }
 
-/** State holder of [MainActivity]: theme mode and device colours for the whole app. */
+/** State holder of [MainActivity]: theme, theme mode and device colours for the whole app. */
 class MainViewModel(
     repository: AppearancePreferencesRepository,
 ) : ViewModel() {

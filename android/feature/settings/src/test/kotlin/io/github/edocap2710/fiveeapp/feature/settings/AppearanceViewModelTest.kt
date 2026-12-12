@@ -1,5 +1,6 @@
 package io.github.edocap2710.fiveeapp.feature.settings
 
+import io.github.edocap2710.fiveeapp.core.data.prefs.AppTheme
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppearancePreferences
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppearancePreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.ThemeMode
@@ -32,12 +33,27 @@ class AppearanceViewModelTest {
     }
 
     @Test
-    fun defaultsFollowTheSystemWithBrandColors() =
+    fun defaultsFollowTheSystemWithTheClassicTheme() =
         runTest(UnconfinedTestDispatcher()) {
             val viewModel = AppearanceViewModel(repository)
             backgroundScope.launch { viewModel.uiState.collect {} }
 
-            assertEquals(AppearancePreferences(ThemeMode.System, useDeviceColors = false), viewModel.uiState.value)
+            assertEquals(
+                AppearancePreferences(ThemeMode.System, AppTheme.Classic, useDeviceColors = false),
+                viewModel.uiState.value,
+            )
+        }
+
+    @Test
+    fun selectingAThemeIsStoredAndReflectedInState() =
+        runTest(UnconfinedTestDispatcher()) {
+            val viewModel = AppearanceViewModel(repository)
+            backgroundScope.launch { viewModel.uiState.collect {} }
+
+            viewModel.onThemeSelected(AppTheme.Grimoire)
+
+            assertEquals(AppTheme.Grimoire, repository.current.value.theme)
+            assertEquals(AppTheme.Grimoire, viewModel.uiState.value.theme)
         }
 
     @Test
@@ -70,6 +86,10 @@ class AppearanceViewModelTest {
 
         override suspend fun setThemeMode(mode: ThemeMode) {
             current.value = current.value.copy(themeMode = mode)
+        }
+
+        override suspend fun setTheme(theme: AppTheme) {
+            current.value = current.value.copy(theme = theme)
         }
 
         override suspend fun setUseDeviceColors(enabled: Boolean) {

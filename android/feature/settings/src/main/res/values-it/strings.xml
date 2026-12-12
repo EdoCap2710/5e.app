@@ -22,6 +22,14 @@
     <string name="settings_books_no_content">Questa build dell\'app non include il database delle regole.</string>
     <string name="settings_appearance">Aspetto</string>
     <string name="settings_theme">Tema</string>
+    <string name="settings_theme_classic">Classico</string>
+    <string name="settings_theme_hoard">Tesoro del drago</string>
+    <string name="settings_theme_grimoire">Grimorio</string>
+    <string name="settings_theme_dungeon">Segrete</string>
+    <string name="settings_theme_grove">Bosco elfico</string>
+    <string name="settings_theme_rulebook">Regolamento</string>
+    <string name="settings_theme_device_colors_note">I colori del dispositivo sono attivi: i temi cambiano solo caratteri e forme</string>
+    <string name="settings_theme_mode">Chiaro o scuro</string>
     <string name="settings_theme_system">Sistema</string>
     <string name="settings_theme_light">Chiaro</string>
     <string name="settings_theme_dark">Scuro</string>

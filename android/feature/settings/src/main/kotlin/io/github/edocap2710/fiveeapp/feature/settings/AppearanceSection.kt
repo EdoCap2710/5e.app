@@ -1,5 +1,6 @@
 package io.github.edocap2710.fiveeapp.feature.settings
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,38 +17,49 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import io.github.edocap2710.fiveeapp.core.data.prefs.AppTheme
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppearancePreferences
 import io.github.edocap2710.fiveeapp.core.data.prefs.ThemeMode
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 
 /**
- * The "Appearance" section: light/dark/system theme and the "Use device colors" switch, which is
+ * The "Appearance" section: the theme picker (previewed in the current light or dark mode), the
+ * light/dark/system mode that applies to every theme, and the "Use device colors" switch, which is
  * disabled (with a reason) where dynamic colour is not available.
  */
 @Composable
 internal fun AppearanceSection(
     appearance: AppearancePreferences,
     deviceColorsAvailable: Boolean,
-    onThemeModeSelected: (ThemeMode) -> Unit,
-    onUseDeviceColorsChanged: (Boolean) -> Unit,
+    actions: AppearanceActions,
     modifier: Modifier = Modifier,
 ) {
+    val deviceColors = appearance.useDeviceColors && deviceColorsAvailable
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = stringResource(R.string.settings_appearance),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.semantics { heading() },
         )
-        Text(
-            text = stringResource(R.string.settings_theme),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        SectionLabel(stringResource(R.string.settings_theme))
+        ThemePicker(
+            selected = appearance.theme,
+            darkTheme = appearance.themeMode.isDark(systemDark = isSystemInDarkTheme()),
+            onThemeSelected = actions.onThemeSelected,
         )
+        if (deviceColors) {
+            Text(
+                text = stringResource(R.string.settings_theme_device_colors_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        SectionLabel(stringResource(R.string.settings_theme_mode), Modifier.padding(top = 8.dp))
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             ThemeMode.entries.forEachIndexed { index, mode ->
                 SegmentedButton(
                     selected = appearance.themeMode == mode,
-                    onClick = { onThemeModeSelected(mode) },
+                    onClick = { actions.onThemeModeSelected(mode) },
                     shape = SegmentedButtonDefaults.itemShape(index = index, count = ThemeMode.entries.size),
                     label = { Text(stringResource(mode.labelRes)) },
                 )
@@ -63,12 +75,25 @@ internal fun AppearanceSection(
                         R.string.settings_device_colors_unavailable
                     },
                 ),
-            checked = appearance.useDeviceColors && deviceColorsAvailable,
+            checked = deviceColors,
             enabled = deviceColorsAvailable,
-            onCheckedChange = onUseDeviceColorsChanged,
+            onCheckedChange = actions.onUseDeviceColorsChanged,
             modifier = Modifier.padding(top = 4.dp),
         )
     }
+}
+
+@Composable
+private fun SectionLabel(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier,
+    )
 }
 
 private val ThemeMode.labelRes: Int
@@ -84,10 +109,9 @@ private val ThemeMode.labelRes: Int
 private fun AppearanceSectionPreview() {
     FiveeTheme {
         AppearanceSection(
-            appearance = AppearancePreferences(themeMode = ThemeMode.Dark),
+            appearance = AppearancePreferences(themeMode = ThemeMode.System, theme = AppTheme.Hoard),
             deviceColorsAvailable = true,
-            onThemeModeSelected = {},
-            onUseDeviceColorsChanged = {},
+            actions = AppearanceActions(),
         )
     }
 }
@@ -97,10 +121,9 @@ private fun AppearanceSectionPreview() {
 private fun AppearanceSectionUnavailablePreview() {
     FiveeTheme {
         AppearanceSection(
-            appearance = AppearancePreferences(),
+            appearance = AppearancePreferences(useDeviceColors = true),
             deviceColorsAvailable = false,
-            onThemeModeSelected = {},
-            onUseDeviceColorsChanged = {},
+            actions = AppearanceActions(),
         )
     }
 }
