@@ -5,8 +5,6 @@ plugins {
 android {
     defaultConfig {
         applicationId = "io.github.edocap2710.fiveeapp"
-        versionCode = 1
-        versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 }

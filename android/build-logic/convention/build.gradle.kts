@@ -13,6 +13,7 @@ dependencies {
     compileOnly(libs.room3.gradlePlugin)
     compileOnly(libs.spotless.gradlePlugin)
     compileOnly(libs.baselineprofile.gradlePlugin)
+    testImplementation(libs.junit)
 }
 
 gradlePlugin {
