@@ -85,6 +85,21 @@ class ThemeContrastTest(
         }
     }
 
+    /** Body text, links and dice of subclass features on their tinted container, its side rule and its chip. */
+    @Test
+    fun subclassAccentKeepsTextAa() {
+        val accent = scheme.subclassAccent()
+        listOf(
+            "onSurface" to scheme.onSurface,
+            "onSurfaceVariant" to scheme.onSurfaceVariant,
+            "link" to scheme.primary,
+        ).forEach { (fgName, fg) -> assertRatio("$name subclass $fgName", fg, accent.container, TEXT_MIN) }
+        val dice = scheme.tertiaryContainer.copy(alpha = DICE_BACKGROUND_ALPHA).compositeOver(accent.container)
+        assertRatio("$name subclass dice", scheme.onTertiaryContainer, dice, TEXT_MIN)
+        assertRatio("$name subclass rule", accent.rule, accent.container, NON_TEXT_MIN)
+        assertRatio("$name subclass chip", accent.onChip, accent.chip, TEXT_MIN)
+    }
+
     /** Labels and body text of the header card on the card's own background. */
     @Test
     fun headerCardTextMeetsAa() {

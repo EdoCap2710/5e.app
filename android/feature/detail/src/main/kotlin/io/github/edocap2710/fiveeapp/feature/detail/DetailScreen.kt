@@ -48,6 +48,7 @@ import io.github.edocap2710.fiveeapp.core.render.RenderCallbacks
 import io.github.edocap2710.fiveeapp.core.render.bodyContentItems
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.label
+import io.github.edocap2710.fiveeapp.core.ui.sourcesLabel
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -92,6 +93,18 @@ internal fun DetailRoute(
                 onDismiss = viewModel::onDiceDismiss,
             )
         }
+    val classPageActions =
+        remember(viewModel) {
+            ClassPageActions(
+                onOpenPicker = viewModel::onOpenSubclassPicker,
+                onDismissPicker = viewModel::onDismissSubclassPicker,
+                onSelect = viewModel::onSubclassSelected,
+                onOpenSubclass = { id ->
+                    viewModel.onDismissSubclassPicker()
+                    currentOnOpenEntry(id)
+                },
+            )
+        }
     DetailScreen(
         state = state,
         onLinkClick = viewModel::onLinkClick,
@@ -100,7 +113,10 @@ internal fun DetailRoute(
         modifier = modifier,
         previewActions = previewActions,
         diceActions = diceActions,
-        actions = { if (state.content is DetailContent.Loaded) EntryLibraryActions(entryId) },
+        onVersionSelected = viewModel::onVersionSelected,
+        classPageActions = classPageActions,
+        // Favorites and collections keep the concrete version shown.
+        actions = { if (state.content is DetailContent.Loaded) EntryLibraryActions(state.shownId) },
     )
 }
 
@@ -113,6 +129,8 @@ internal fun DetailScreen(
     onDiceSpanClick: (Inline.Dice) -> Unit = {},
     previewActions: PreviewActions = PreviewActions(),
     diceActions: DiceActions = DiceActions(),
+    onVersionSelected: (EntryId) -> Unit = {},
+    classPageActions: ClassPageActions = ClassPageActions(),
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val callbacks =
@@ -120,8 +138,20 @@ internal fun DetailScreen(
             RenderCallbacks(onLinkClick = onLinkClick, onDiceSpanClick = onDiceSpanClick)
         }
     Box(modifier = modifier.fillMaxSize()) {
-        DetailPage(state = state, callbacks = callbacks, onLinkClick = onLinkClick, onBack = onBack, actions = actions)
+        DetailPage(
+            state = state,
+            callbacks = callbacks,
+            onLinkClick = onLinkClick,
+            onBack = onBack,
+            actions = actions,
+            onVersionSelected = onVersionSelected,
+            onOpenSubclassPicker = classPageActions.onOpenPicker,
+        )
         DetailOverlays(state = state, callbacks = callbacks, previewActions = previewActions, diceActions = diceActions)
+        val classPage = state.classPage
+        if (state.subclassPickerVisible && classPage != null) {
+            SubclassPickerSheet(page = classPage, actions = classPageActions)
+        }
     }
 }
 
@@ -133,6 +163,8 @@ private fun DetailPage(
     onLinkClick: (EntryId) -> Unit,
     onBack: () -> Unit,
     actions: @Composable RowScope.() -> Unit,
+    onVersionSelected: (EntryId) -> Unit,
+    onOpenSubclassPicker: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
@@ -163,10 +195,11 @@ private fun DetailPage(
             is DetailContent.Loaded -> {
                 LoadedDetail(
                     content = content,
-                    images = state.images,
-                    referencedBy = state.referencedBy,
+                    state = state,
                     callbacks = callbacks,
                     onOpenReference = onLinkClick,
+                    onVersionSelected = onVersionSelected,
+                    onOpenSubclassPicker = onOpenSubclassPicker,
                 )
             }
         }
@@ -176,12 +209,15 @@ private fun DetailPage(
 @Composable
 private fun LoadedDetail(
     content: DetailContent.Loaded,
-    images: ImageSettings,
-    referencedBy: List<EntrySummary>,
+    state: DetailUiState,
     callbacks: RenderCallbacks,
     onOpenReference: (EntryId) -> Unit,
+    onVersionSelected: (EntryId) -> Unit,
+    onOpenSubclassPicker: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val images = state.images
+    val referencedBy = state.referencedBy
     // Lazy, so that a long body (a class with its features, a legendary monster) is composed block by
     // block as it scrolls into view instead of all at once when the page opens.
     LazyColumn(modifier = modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
@@ -200,6 +236,16 @@ private fun LoadedDetail(
                 modifier = Modifier.padding(bottom = ItemSpacing),
             )
         }
+        if (state.versions.size > 1) {
+            item(key = "versions", contentType = "versions") {
+                VersionPicker(
+                    versions = state.versions,
+                    shownId = state.shownId,
+                    onSelect = onVersionSelected,
+                    modifier = Modifier.padding(bottom = ItemSpacing),
+                )
+            }
+        }
         item(key = "header", contentType = "header") {
             HeaderCard(
                 header = content.header,
@@ -209,7 +255,17 @@ private fun LoadedDetail(
                 modifier = Modifier.padding(bottom = ItemSpacing),
             )
         }
-        bodyContentItems(blocks = content.blocks, callbacks = callbacks, images = images)
+        val classPage = state.classPage
+        if (classPage != null) {
+            classPageItems(
+                page = classPage,
+                callbacks = callbacks,
+                images = images,
+                onOpenPicker = onOpenSubclassPicker,
+            )
+        } else {
+            bodyContentItems(blocks = content.blocks, callbacks = callbacks, images = images)
+        }
         lore(content = content, images = images, callbacks = callbacks)
         if (referencedBy.isNotEmpty()) {
             item(key = "referencedBy", contentType = "referencedBy") {
@@ -274,7 +330,7 @@ private fun ReferencedBy(
             ListItem(
                 onClick = { onOpen(entry.id) },
                 supportingContent = { Text(entry.kind.label()) },
-                trailingContent = { Text(entry.source, style = MaterialTheme.typography.labelMedium) },
+                trailingContent = { Text(sourcesLabel(entry.sources), style = MaterialTheme.typography.labelMedium) },
                 // Aligned with the page text, which is already padded.
                 contentPadding = PaddingValues(vertical = 8.dp),
             ) {

@@ -275,18 +275,13 @@ private val EntrySummary.mergeKey: Triple<Kind, String, String>
         Triple(
             kind,
             name.lowercase(),
-            if (kind in
-                EntryGroups.subtitleKeyedKinds
-            ) {
-                subtitle.orEmpty().lowercase()
-            } else {
-                ""
-            },
+            if (kind in EntryGroups.subtitleKeyedKinds) subtitle.orEmpty().lowercase() else "",
         )
 
 /**
- * The list row of a merged group (`null` if no version could be unpacked): the preferred version ([EntryGroups.rank] under [edition]) gives the
- * id, source and subtitle; [EntrySummary.versions] lists every version when there are several.
+ * The list row of a merged group (`null` if no version could be unpacked): the preferred version
+ * ([EntryGroups.rank] under [edition]) gives the id, source and subtitle; [EntrySummary.versions]
+ * lists every version.
  */
 internal fun EntryGroupRow.toSummary(
     edition: Edition,
@@ -302,7 +297,7 @@ internal fun EntryGroupRow.toSummary(
         name = name,
         source = preferred.source,
         subtitle = subtitles[preferred.id],
-        versions = if (ranked.size > 1) ranked else emptyList(),
+        versions = ranked,
     )
 }
 

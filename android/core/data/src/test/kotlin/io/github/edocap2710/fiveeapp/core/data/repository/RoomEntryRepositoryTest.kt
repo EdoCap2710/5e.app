@@ -213,13 +213,13 @@ class RoomEntryRepositoryTest {
         }
 
     @Test
-    fun aSingleEntryRowHasNoVersions() =
+    fun aSingleEntryRowHasOneVersion() =
         runTest {
             dao.groupRows = listOf(row("spell:light|xphb"))
 
             val row = repository.listByKind(Kind.Spell, modern).single()
 
-            assertTrue(row.versions.isEmpty())
+            assertEquals(listOf(EntryId("spell:light|xphb")), row.versions.map { it.id })
             assertEquals(listOf("XPHB"), row.sources)
         }
 

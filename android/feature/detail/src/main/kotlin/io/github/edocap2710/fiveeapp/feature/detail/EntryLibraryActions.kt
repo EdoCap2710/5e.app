@@ -40,7 +40,8 @@ import org.koin.core.parameter.parametersOf
 @Composable
 internal fun RowScope.EntryLibraryActions(
     entryId: EntryId,
-    viewModel: EntryLibraryViewModel = koinViewModel(parameters = { parametersOf(entryId) }),
+    // Keyed by id: the page can switch to another version of the entry in place.
+    viewModel: EntryLibraryViewModel = koinViewModel(key = entryId.value, parameters = { parametersOf(entryId) }),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     EntryLibraryActionButtons(

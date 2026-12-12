@@ -47,7 +47,7 @@ value class EntryFlags(
  *
  * Lists and searches merge the visible entries that share a kind and a name (see [EntryGroups]) into
  * one row: [id], [source] and [subtitle] are then those of the preferred version, and [versions] lists
- * every version of the row, preferred first. A row built from a single entry has no [versions].
+ * every version of the row, preferred first. Rows not built by a merged query (saved entries) have no [versions].
  */
 data class EntrySummary(
     val id: EntryId,

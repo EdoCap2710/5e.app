@@ -16,7 +16,9 @@ import io.github.edocap2710.fiveeapp.core.data.library.LibraryRepository
 import io.github.edocap2710.fiveeapp.core.data.library.RoomLibraryRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppearancePreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.DataStoreAppearancePreferencesRepository
+import io.github.edocap2710.fiveeapp.core.data.prefs.DataStoreSubclassChoiceRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.DataStoreUserPreferencesRepository
+import io.github.edocap2710.fiveeapp.core.data.prefs.SubclassChoiceRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.RoomEntryRepository
@@ -77,6 +79,7 @@ val dataModule =
             PreferenceDataStoreFactory.create(produceFile = { context.preferencesDataStoreFile(USER_PREFERENCES) })
         }
         single<UserPreferencesRepository> { DataStoreUserPreferencesRepository(get(named(USER_PREFERENCES))) }
+        single<SubclassChoiceRepository> { DataStoreSubclassChoiceRepository(get(named(USER_PREFERENCES))) }
         single<ImageSettingsRepository> {
             val content = get<ContentDatabase>()
             DataStoreImageSettingsRepository(
