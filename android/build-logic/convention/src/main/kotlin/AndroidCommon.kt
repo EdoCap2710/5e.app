@@ -1,4 +1,5 @@
 import com.android.build.api.dsl.CommonExtension
+import com.android.build.api.dsl.TestExtension
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
@@ -29,10 +30,13 @@ internal fun Project.configureAndroid(android: CommonExtension) {
             allWarningsAsErrors.set(true)
         }
     }
-    dependencies {
-        add("testImplementation", library("junit"))
-        add("androidTestImplementation", library("androidx-test-ext-junit"))
-        add("androidTestImplementation", library("androidx-test-runner"))
+    // A test module (com.android.test) is itself the test APK: it has no unit or androidTest sources.
+    if (android !is TestExtension) {
+        dependencies {
+            add("testImplementation", library("junit"))
+            add("androidTestImplementation", library("androidx-test-ext-junit"))
+            add("androidTestImplementation", library("androidx-test-runner"))
+        }
     }
 }
 

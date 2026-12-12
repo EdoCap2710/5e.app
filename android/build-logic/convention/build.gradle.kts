@@ -12,6 +12,7 @@ dependencies {
     compileOnly(libs.ksp.gradlePlugin)
     compileOnly(libs.room3.gradlePlugin)
     compileOnly(libs.spotless.gradlePlugin)
+    compileOnly(libs.baselineprofile.gradlePlugin)
 }
 
 gradlePlugin {
@@ -35,6 +36,10 @@ gradlePlugin {
         register("androidFeature") {
             id = "fivee.android.feature"
             implementationClass = "AndroidFeatureConventionPlugin"
+        }
+        register("androidBaselineProfile") {
+            id = "fivee.android.baselineprofile"
+            implementationClass = "AndroidBaselineProfileConventionPlugin"
         }
         register("jvmLibrary") {
             id = "fivee.jvm.library"
