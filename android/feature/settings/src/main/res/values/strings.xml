@@ -26,6 +26,7 @@
     <string name="settings_theme_hoard">Dragon\'s Hoard</string>
     <string name="settings_theme_grimoire">Grimoire</string>
     <string name="settings_theme_wyrm">Wyrm</string>
+    <string name="settings_theme_underdark">Underdark</string>
     <string name="settings_theme_tavern">Tavern Board</string>
     <string name="settings_theme_sample" translatable="false">Aa</string>
     <string name="settings_theme_device_colors_note">Device colors are on: themes change only fonts and shapes</string>
