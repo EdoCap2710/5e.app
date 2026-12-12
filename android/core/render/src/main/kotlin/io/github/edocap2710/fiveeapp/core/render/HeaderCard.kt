@@ -40,6 +40,8 @@ import io.github.edocap2710.fiveeapp.core.model.header.Header
 import io.github.edocap2710.fiveeapp.core.model.header.HeaderField
 import io.github.edocap2710.fiveeapp.core.model.image.ImageSettings
 import io.github.edocap2710.fiveeapp.core.ui.theme.LocalFiveeDecor
+import io.github.edocap2710.fiveeapp.core.ui.theme.OrnamentedCard
+import io.github.edocap2710.fiveeapp.core.ui.theme.cardTexture
 
 /** Above this font scale, labels are stacked above their values instead of sitting beside them. */
 private const val STACK_FONT_SCALE = 1.3f
@@ -47,6 +49,7 @@ private val AbilityRowMinWidth = 360.dp
 private val FrameWidth = 1.5.dp
 private val InnerFrameWidth = 0.75.dp
 private val InnerFrameInset = 4.dp
+private val CardPadding = 16.dp
 private const val INNER_FRAME_ALPHA = 0.6f
 
 /**
@@ -88,29 +91,39 @@ fun HeaderCard(
     }
     val decor = LocalFiveeDecor.current
     val frame = decor.headerFrame
-    Surface(
+    val decoration = decor.cards.header
+    OrnamentedCard(
+        decoration = decoration,
         modifier = modifier.widthIn(max = RenderDefaults.MaxContentWidth).fillMaxWidth(),
-        shape = decor.headerShape,
-        color = decor.headerContainer.takeOrElse { MaterialTheme.colorScheme.surfaceContainer },
-        border = if (frame.isSpecified) BorderStroke(FrameWidth, frame) else null,
+        entrance = true,
     ) {
-        val innerFrame = decor.headerInnerFrameShape
-        val padding =
-            if (innerFrame != null && frame.isSpecified) {
-                Modifier
-                    .padding(InnerFrameInset)
-                    .border(InnerFrameWidth, frame.copy(alpha = INNER_FRAME_ALPHA), innerFrame)
-                    .padding(16.dp - InnerFrameInset)
-            } else {
-                Modifier.padding(16.dp)
-            }
-        Column(padding, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SubtitleRow(header, ctx)
-            val abilities = header.abilities
-            if (abilities != null && header.fields.isEmpty()) AbilityRow(abilities.toList(), ctx)
-            header.fields.forEachIndexed { index, field ->
-                FieldRow(field, kind, ctx)
-                if (abilities != null && index == abilitiesAt) AbilityRow(abilities.toList(), ctx)
+        Surface(
+            shape = decor.headerShape,
+            color = decor.headerContainer.takeOrElse { MaterialTheme.colorScheme.surfaceContainer },
+            border = if (frame.isSpecified) BorderStroke(FrameWidth, frame) else null,
+        ) {
+            val innerFrame = decor.headerInnerFrameShape
+            // At least CardOrnament.MaxInwardReach, so ornaments gripping the edge stay clear of the text.
+            val padding =
+                if (innerFrame != null && frame.isSpecified) {
+                    Modifier
+                        .padding(InnerFrameInset)
+                        .border(InnerFrameWidth, frame.copy(alpha = INNER_FRAME_ALPHA), innerFrame)
+                        .padding(CardPadding - InnerFrameInset)
+                } else {
+                    Modifier.padding(CardPadding)
+                }
+            Column(
+                Modifier.cardTexture(decoration.texture).then(padding),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SubtitleRow(header, ctx)
+                val abilities = header.abilities
+                if (abilities != null && header.fields.isEmpty()) AbilityRow(abilities.toList(), ctx)
+                header.fields.forEachIndexed { index, field ->
+                    FieldRow(field, kind, ctx)
+                    if (abilities != null && index == abilitiesAt) AbilityRow(abilities.toList(), ctx)
+                }
             }
         }
     }

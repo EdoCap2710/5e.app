@@ -49,6 +49,9 @@ import io.github.edocap2710.fiveeapp.core.model.dice.DiceRoller
 import io.github.edocap2710.fiveeapp.core.model.dice.RolledDie
 import io.github.edocap2710.fiveeapp.core.model.dice.TermRoll
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
+import io.github.edocap2710.fiveeapp.core.ui.theme.LocalFiveeDecor
+import io.github.edocap2710.fiveeapp.core.ui.theme.OrnamentedCard
+import io.github.edocap2710.fiveeapp.core.ui.theme.cardTexture
 
 /** Events of the dice roll card. */
 @Immutable
@@ -64,40 +67,52 @@ internal data class DiceActions(
  * The result of a dice roll: the total, every die (dropped ones struck through) and the controls that
  * change the roll (advantage, alternatives, scaling level) or repeat it.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DiceRollCard(
     outcome: DiceOutcome,
     actions: DiceActions,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = 6.dp,
-        shadowElevation = 6.dp,
-    ) {
-        Column(
-            modifier = Modifier.heightIn(max = CARD_MAX_HEIGHT).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+    val decoration = LocalFiveeDecor.current.cards.floating
+    OrnamentedCard(decoration, modifier, entrance = true) {
+        Surface(
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = 6.dp,
+            shadowElevation = 6.dp,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(R.string.dice_title, outcome.result.expression.toString()),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                IconButton(onClick = actions.onDismiss) {
-                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.dice_dismiss))
-                }
+            DiceRollContent(outcome, actions, Modifier.cardTexture(decoration.texture))
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DiceRollContent(
+    outcome: DiceOutcome,
+    actions: DiceActions,
+    modifier: Modifier = Modifier,
+) {
+    // 16dp of padding: at least CardOrnament.MaxInwardReach, so ornaments stay clear of the controls.
+    Column(
+        modifier = modifier.heightIn(max = CARD_MAX_HEIGHT).verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.dice_title, outcome.result.expression.toString()),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = actions.onDismiss) {
+                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.dice_dismiss))
             }
-            RollResult(outcome)
-            RollControls(outcome.request, actions)
-            Button(onClick = actions.onReroll, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                Text(stringResource(R.string.dice_roll_again))
-            }
+        }
+        RollResult(outcome)
+        RollControls(outcome.request, actions)
+        Button(onClick = actions.onReroll, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+            Text(stringResource(R.string.dice_roll_again))
         }
     }
 }

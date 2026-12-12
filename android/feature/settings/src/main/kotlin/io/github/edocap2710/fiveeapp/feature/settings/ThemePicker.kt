@@ -21,10 +21,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,15 +34,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppTheme
+import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeDecor
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
+import io.github.edocap2710.fiveeapp.core.ui.theme.OrnamentedCard
 import io.github.edocap2710.fiveeapp.core.ui.theme.ThemeStyle
+import io.github.edocap2710.fiveeapp.core.ui.theme.cardTexture
 
 private val SwatchMinWidth = 104.dp
 private const val MIN_COLUMNS = 3
@@ -142,22 +149,7 @@ private fun SwatchPage(
             color = colors.onSurface,
             maxLines = 1,
         )
-        val frame = decor.headerFrame
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(decor.headerShape)
-                .background(decor.headerContainer.takeOrElse { colors.surfaceContainer })
-                .then(if (frame.isSpecified) Modifier.border(1.dp, frame, decor.headerShape) else Modifier)
-                .padding(horizontal = 6.dp, vertical = 5.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
-        ) {
-            SampleLine(decor.headerLabel.takeOrElse { colors.onSurfaceVariant }, fraction = 0.5f)
-            Box(
-                Modifier.fillMaxWidth().height(1.dp).background(decor.headerRule.takeOrElse { colors.outlineVariant }),
-            )
-            SampleLine(colors.onSurface, fraction = 0.8f)
-        }
+        SwatchHeaderCard(decor, colors)
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             listOf(colors.primary, colors.secondary, colors.tertiary).forEach { color ->
                 Box(Modifier.size(10.dp).clip(CircleShape).background(color))
@@ -165,6 +157,48 @@ private fun SwatchPage(
         }
     }
 }
+
+/**
+ * The theme's header card in miniature, with its ornaments drawn at a fraction of their size so that
+ * they fit the swatch.
+ */
+@Composable
+private fun SwatchHeaderCard(
+    decor: FiveeDecor,
+    colors: ColorScheme,
+) {
+    val frame = decor.headerFrame
+    val decoration = decor.cards.header
+    val density = LocalDensity.current
+    val small = remember(density) { Density(density.density * ORNAMENT_SCALE, density.fontScale) }
+    CompositionLocalProvider(LocalDensity provides small) {
+        OrnamentedCard(decoration, Modifier.fillMaxWidth()) {
+            CompositionLocalProvider(LocalDensity provides density) {
+                Column(
+                    Modifier
+                        .clip(decor.headerShape)
+                        .background(decor.headerContainer.takeOrElse { colors.surfaceContainer })
+                        .cardTexture(decoration.texture)
+                        .then(if (frame.isSpecified) Modifier.border(1.dp, frame, decor.headerShape) else Modifier)
+                        .padding(horizontal = 6.dp, vertical = 5.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    SampleLine(decor.headerLabel.takeOrElse { colors.onSurfaceVariant }, fraction = 0.5f)
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(decor.headerRule.takeOrElse { colors.outlineVariant }),
+                    )
+                    SampleLine(colors.onSurface, fraction = 0.8f)
+                }
+            }
+        }
+    }
+}
+
+/** Ornaments in a swatch are drawn at this fraction of their size. */
+private const val ORNAMENT_SCALE = 0.4f
 
 /** A bar standing in for a line of text. */
 @Composable
