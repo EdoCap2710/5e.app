@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -42,6 +43,9 @@ import io.github.edocap2710.fiveeapp.core.model.body.ListItem
 import io.github.edocap2710.fiveeapp.core.model.body.ListStyle
 import io.github.edocap2710.fiveeapp.core.model.body.SectionStyle
 import io.github.edocap2710.fiveeapp.core.model.body.plainText
+import io.github.edocap2710.fiveeapp.core.ui.theme.LocalFiveeDecor
+import io.github.edocap2710.fiveeapp.core.ui.theme.OrnamentedCard
+import io.github.edocap2710.fiveeapp.core.ui.theme.cardTexture
 
 private val HeadingSpacing = 8.dp
 private val ListItemSpacing = 6.dp
@@ -162,21 +166,35 @@ internal fun InsetBlock(
         }
     val bodyStyle =
         if (inset.style == InsetStyle.ReadAloud) ctx.textStyle.copy(fontStyle = FontStyle.Italic) else ctx.textStyle
-    Surface(color = container, contentColor = content, shape = BoxShape, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.height(IntrinsicSize.Min)) {
-            Box(Modifier.width(MarkerBar).fillMaxHeight().background(accent))
-            Column(Modifier.padding(BoxPadding), verticalArrangement = Arrangement.spacedBy(HeadingSpacing)) {
-                // The kind of box is also stated in words, not only by colour.
-                if (inset.style == InsetStyle.ReadAloud && inset.title.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.body_inset_read_aloud),
-                        style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                }
-                if (inset.title.plainText().isNotBlank()) HeadingText(inset.title, level = 2, ctx = ctx)
-                RenderBlocks(inset.blocks, ctx.copy(textStyle = bodyStyle))
+    val decoration = LocalFiveeDecor.current.cards.inset
+    OrnamentedCard(decoration, Modifier.fillMaxWidth()) {
+        Surface(color = container, contentColor = content, shape = BoxShape) {
+            InsetContent(inset, ctx, accent, bodyStyle, Modifier.cardTexture(decoration.texture))
+        }
+    }
+}
+
+@Composable
+private fun InsetContent(
+    inset: Block.Inset,
+    ctx: RenderContext,
+    accent: Color,
+    bodyStyle: TextStyle,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier.height(IntrinsicSize.Min)) {
+        Box(Modifier.width(MarkerBar).fillMaxHeight().background(accent))
+        Column(Modifier.padding(BoxPadding), verticalArrangement = Arrangement.spacedBy(HeadingSpacing)) {
+            // The kind of box is also stated in words, not only by colour.
+            if (inset.style == InsetStyle.ReadAloud && inset.title.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.body_inset_read_aloud),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.semantics { heading() },
+                )
             }
+            if (inset.title.plainText().isNotBlank()) HeadingText(inset.title, level = 2, ctx = ctx)
+            RenderBlocks(inset.blocks, ctx.copy(textStyle = bodyStyle))
         }
     }
 }

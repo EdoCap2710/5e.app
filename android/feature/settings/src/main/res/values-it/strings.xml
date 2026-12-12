@@ -25,9 +25,7 @@
     <string name="settings_theme_classic">Classico</string>
     <string name="settings_theme_hoard">Tesoro del drago</string>
     <string name="settings_theme_grimoire">Grimorio</string>
-    <string name="settings_theme_dungeon">Segrete</string>
-    <string name="settings_theme_grove">Bosco elfico</string>
-    <string name="settings_theme_rulebook">Regolamento</string>
+    <string name="settings_theme_wyrm">Drago</string>
     <string name="settings_theme_device_colors_note">I colori del dispositivo sono attivi: i temi cambiano solo caratteri e forme</string>
     <string name="settings_theme_mode">Chiaro o scuro</string>
     <string name="settings_theme_system">Sistema</string>

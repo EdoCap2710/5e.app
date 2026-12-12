@@ -96,6 +96,59 @@ class ThemeContrastTest(
         assertRatio("$name header save", scheme.onSurfaceVariant, container, TEXT_MIN)
     }
 
+    /**
+     * Text stays AA over each card's texture at its strongest ([CardTexture.ink] composited over the
+     * card's background), and over the background of browse groups shown as cards.
+     */
+    @Test
+    fun cardTexturesKeepTextAa() {
+        val cards = style.decor(scheme).cards
+        val header = style.decor(scheme)
+        val headerContainer = header.headerContainer.takeIf { it.isSpecified } ?: scheme.surfaceContainer
+        val headerLabel = header.headerLabel.takeIf { it.isSpecified } ?: scheme.onSurfaceVariant
+
+        fun check(
+            card: String,
+            decoration: CardDecoration,
+            background: Color,
+            texts: List<Pair<String, Color>>,
+        ) {
+            val ink = decoration.texture?.ink
+            val ground = if (ink == null) background else ink.compositeOver(background)
+            texts.forEach { (fgName, fg) -> assertRatio("$name $card $fgName", fg, ground, TEXT_MIN) }
+        }
+        check(
+            "header",
+            cards.header,
+            headerContainer,
+            listOf(
+                "label" to headerLabel,
+                "onSurface" to scheme.onSurface,
+                "onSurfaceVariant" to scheme.onSurfaceVariant,
+            ),
+        )
+        check("note", cards.inset, scheme.secondaryContainer, listOf("text" to scheme.onSecondaryContainer))
+        check("read-aloud", cards.inset, scheme.tertiaryContainer, listOf("text" to scheme.onTertiaryContainer))
+        check("variant", cards.inset, scheme.surfaceContainerHigh, listOf("text" to scheme.onSurface))
+        check(
+            "dice",
+            cards.floating,
+            scheme.surfaceContainerHigh,
+            listOf("onSurface" to scheme.onSurface, "onSurfaceVariant" to scheme.onSurfaceVariant),
+        )
+        val group = cards.group.container.takeIf { it.isSpecified } ?: scheme.surface
+        check(
+            "group",
+            cards.group,
+            group,
+            listOf(
+                "heading" to scheme.primary,
+                "onSurface" to scheme.onSurface,
+                "onSurfaceVariant" to scheme.onSurfaceVariant,
+            ),
+        )
+    }
+
     private fun assertRatio(
         label: String,
         fg: Color,

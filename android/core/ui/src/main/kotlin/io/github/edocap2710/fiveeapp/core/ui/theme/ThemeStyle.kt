@@ -5,8 +5,7 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 
 /**
- * The app's themes, from the most ornate to the most minimal (Classic, the default, sits between).
- * Each has a light and a dark colour scheme, its own typography, shapes and [FiveeDecor]; all of them
+ * The app's themes; Classic is the default. Each has a light and a dark colour scheme, its own typography, shapes and [FiveeDecor]; all of them
  * are static values, so switching theme allocates nothing but the decor.
  */
 enum class ThemeStyle {
@@ -19,14 +18,8 @@ enum class ThemeStyle {
     /** Arcane spellbook: violet ink and teal. */
     Grimoire,
 
-    /** Stone and torchlight. */
-    Dungeon,
-
-    /** Elven forest: moss, leaf gold, calligraphy. */
-    Grove,
-
-    /** A clean black-and-white reference: the most minimal. */
-    Rulebook,
+    /** A red dragon: horns, talons and wings break out of the cards; scales, embers in the dark. */
+    Wyrm,
     ;
 
     /** The light or dark colour scheme of this theme. */
@@ -35,9 +28,7 @@ enum class ThemeStyle {
             Classic -> if (dark) BrandDarkColors else BrandLightColors
             Hoard -> if (dark) HoardDarkColors else HoardLightColors
             Grimoire -> if (dark) GrimoireDarkColors else GrimoireLightColors
-            Dungeon -> if (dark) DungeonDarkColors else DungeonLightColors
-            Grove -> if (dark) GroveDarkColors else GroveLightColors
-            Rulebook -> if (dark) RulebookDarkColors else RulebookLightColors
+            Wyrm -> if (dark) WyrmDarkColors else WyrmLightColors
         }
 
     val typography: Typography
@@ -46,9 +37,7 @@ enum class ThemeStyle {
                 Classic -> FiveeTypography
                 Hoard -> HoardTypography
                 Grimoire -> GrimoireTypography
-                Dungeon -> DungeonTypography
-                Grove -> GroveTypography
-                Rulebook -> RulebookTypography
+                Wyrm -> WyrmTypography
             }
 
     val shapes: Shapes
@@ -57,9 +46,7 @@ enum class ThemeStyle {
                 Classic -> FiveeShapes
                 Hoard -> HoardShapes
                 Grimoire -> GrimoireShapes
-                Dungeon -> DungeonShapes
-                Grove -> GroveShapes
-                Rulebook -> RulebookShapes
+                Wyrm -> WyrmShapes
             }
 
     /** The decor of this theme resolved against [colors] (the theme's own scheme or device colours). */
@@ -68,8 +55,6 @@ enum class ThemeStyle {
             Classic -> FiveeDecor()
             Hoard -> hoardDecor(colors)
             Grimoire -> grimoireDecor(colors)
-            Dungeon -> dungeonDecor(colors)
-            Grove -> groveDecor(colors)
-            Rulebook -> rulebookDecor(colors)
+            Wyrm -> wyrmDecor(colors)
         }
 }

@@ -9,12 +9,11 @@ file's `name` table. Source: the `ofl/` directory of [google/fonts](https://gith
 |---|---|---|---|
 | `cinzel_semibold.ttf` | Cinzel | Dragon's Hoard | weight 600 instance, subset |
 | `cormorant_garamond_semibold.ttf` | Cormorant Garamond | Grimoire | weight 600 instance, subset |
-| `grenze_semibold.ttf` | Grenze | Dungeon | weight 600 instance, subset |
-| `fondamento_regular.ttf` | Fondamento | Elven Grove | none (Reserved Font Name: modified copies may not use the name) |
+| `grenze_gotisch_semibold.ttf` | Grenze Gotisch | Wyrm | weight 600 instance, subset |
 
 Only one weight per family is shipped: the fonts are used for display, headline and large title
 styles, while body text stays in the system fonts. Instances and subsets were made with fontTools
-(Cinzel, Cormorant Garamond and Grenze have no Reserved Font Name, so modified copies may keep it):
+(none of these families has a Reserved Font Name, so modified copies may keep it):
 
 ```sh
 U="U+0020-007E,U+00A0-017F,U+02C6,U+02DA,U+02DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+20AC,U+2122,U+2212"

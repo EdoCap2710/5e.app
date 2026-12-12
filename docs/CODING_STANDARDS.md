@@ -37,6 +37,12 @@ Tooling: Spotless + ktlint (`ktlint_official` style), Android Lint (`warningsAsE
 - Adaptive layouts: decide layout from window size classes (`currentWindowAdaptiveInfo().windowSizeClass`), never from device type or fixed pixel checks. Phone is list-then-detail; tablets show panes side by side.
 - Every screen-level composable has `@Preview` functions (light, dark, and a large-width variant where the layout differs), fed with sample state.
 - Composable function names are PascalCase (ktlint is configured for this). Keep composables small; extract when a function exceeds roughly 60 lines.
+- Themes (`:core:ui` `theme/`): a `ThemeStyle` entry has a light and a dark `ColorScheme`, typography, shapes and a `FiveeDecor` built from the active scheme (so "Use device colors" keeps working); its stored id is an `AppTheme` entry in `:core:data` and must never change. Card ornaments are the only way to decorate cards beyond colour, type and shape:
+  - A theme lists `CardOrnament`s and an optional `CardTexture` per card kind in `FiveeDecor.cards` (`header`, `inset`, `floating`, `group`); hosts wrap the card's `Surface` in `OrnamentedCard` and put `Modifier.cardTexture` on its inner container. Never draw theme decorations ad hoc in a screen.
+  - Geometry is built in `OrnamentBuilder` (runs in `drawWithCache`, only when size or layout direction change); `OrnamentPainter` must not allocate. Vector paths only (a texture may cache a tiny tile bitmap drawn from paths); no image assets.
+  - `Behind` ornaments may break out of the card; the space they need is declared in `OrnamentOutset` and reserved by the host. `Front` ornaments reach at most `CardOrnament.MaxInwardReach` (12dp) inside the card, and every host pads its content at least that much, so text is never covered; ornaments take no input, so touch targets are untouched.
+  - The entrance pop and ambient motion are off when the system disables animations, and phase 0 is a good static frame. Ambient motion redraws only its own ornament layer.
+  - `ThemeContrastTest` (WCAG AA, including text over each texture's `ink`) and `CardOrnamentRulesTest` cover every theme and variant automatically.
 - Dependencies come only from `gradle/libs.versions.toml`. No version literals in build scripts.
 - Tests:
   - Unit tests live in the module they test (`<module>/src/test`, JUnit 4) and cover ViewModels and pure logic.
