@@ -4,16 +4,18 @@ import androidx.room3.RoomRawQuery
 import io.github.edocap2710.fiveeapp.core.data.db.CountRow
 import io.github.edocap2710.fiveeapp.core.data.db.EntryDao
 import io.github.edocap2710.fiveeapp.core.data.db.EntryEntity
-import io.github.edocap2710.fiveeapp.core.data.db.EntrySummaryRow
+import io.github.edocap2710.fiveeapp.core.data.db.EntryGroupRow
 import io.github.edocap2710.fiveeapp.core.data.db.FacetOptionRow
 import io.github.edocap2710.fiveeapp.core.data.db.IdRow
 import io.github.edocap2710.fiveeapp.core.data.db.JsonColumnCodec
 import io.github.edocap2710.fiveeapp.core.data.db.KindCountRow
+import io.github.edocap2710.fiveeapp.core.data.db.LevelRow
 import io.github.edocap2710.fiveeapp.core.data.db.RecordingStatement
 import io.github.edocap2710.fiveeapp.core.data.db.SourceEntity
 import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.EntryId
+import io.github.edocap2710.fiveeapp.core.model.EntrySummary
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.SourceType
 import io.github.edocap2710.fiveeapp.core.model.body.plainText
@@ -183,16 +185,147 @@ class RoomEntryRepositoryTest {
         }
 
     @Test
+    fun aMergedRowShowsItsPreferredVersionAndListsThemAll() =
+        runTest {
+            dao.sourceRows = listOf(XPHB, WOW)
+            dao.groupRows =
+                listOf(
+                    EntryGroupRow(
+                        kind = "class",
+                        name = "Paladin",
+                        versions =
+                            listOf(
+                                version("class:paladin|wow", "WoW", "2024", "WoW Class"),
+                                version("class:paladin|xphb", "XPHB", "2024", "Class"),
+                            ).joinToString("\u001E"),
+                    ),
+                )
+
+            val row = repository.listByKind(Kind.Class, modern).single()
+
+            assertEquals(EntryId("class:paladin|xphb"), row.id)
+            assertEquals("XPHB", row.source)
+            assertEquals("Class", row.subtitle)
+            assertEquals(listOf("XPHB", "WoW"), row.sources)
+            assertEquals(1, dao.sourceReads)
+            repository.listByKind(Kind.Class, modern)
+            assertEquals("the sources are read once per database", 1, dao.sourceReads)
+        }
+
+    @Test
+    fun aSingleEntryRowHasOneVersion() =
+        runTest {
+            dao.groupRows = listOf(row("spell:light|xphb"))
+
+            val row = repository.listByKind(Kind.Spell, modern).single()
+
+            assertEquals(listOf(EntryId("spell:light|xphb")), row.versions.map { it.id })
+            assertEquals(listOf("XPHB"), row.sources)
+        }
+
+    @Test
+    fun listByKindPagesAfterTheLastRowsNameAndSubtitle() =
+        runTest {
+            repository.listByKind(
+                Kind.Spell,
+                modern,
+                after =
+                    EntrySummary(
+                        EntryId("spell:fireball|xphb"),
+                        Kind.Spell,
+                        "Fireball",
+                        "XPHB",
+                        "Level 3 Evocation",
+                    ),
+            )
+
+            assertEquals(listOf("spell", "Fireball", "Fireball", "Level 3 Evocation", 50L), dao.queries.last().args)
+        }
+
+    @Test
+    fun searchKeepsFeaturesOfDifferentClassesApart() =
+        runTest {
+            fun feature(
+                id: String,
+                subtitle: String,
+            ) = EntryGroupRow("classfeature", "Extra Attack", version(id, "XPHB", "2024", subtitle))
+            dao.nameHits =
+                listOf(
+                    feature("classfeature:extra attack|fighter|xphb|5|xphb", "Fighter Feature, Level 5"),
+                    feature("classfeature:extra attack|paladin|xphb|5|xphb", "Paladin Feature, Level 5"),
+                )
+            dao.anywhereHits =
+                listOf(feature("classfeature:extra attack|fighter|xphb|5|xphb", "Fighter Feature, Level 5"))
+
+            assertEquals(2, repository.search("extra attack", modern).size)
+        }
+
+    @Test
+    fun versionsAreRankedCoreBooksFirst() =
+        runTest {
+            dao.sourceRows = listOf(XPHB, WOW)
+            dao.groupRows =
+                listOf(
+                    EntryGroupRow(
+                        "class",
+                        "Paladin",
+                        listOf(
+                            version("class:paladin|wow", "WoW", "2024"),
+                            version("class:paladin|xphb", "XPHB", "2024"),
+                        ).joinToString("\u001E"),
+                    ),
+                )
+
+            val versions = repository.versions(EntryId("class:paladin|wow"), modern)
+
+            assertEquals(listOf("class:paladin|xphb", "class:paladin|wow"), versions.map { it.id.value })
+            assertEquals(Edition.Modern, versions.first().edition)
+        }
+
+    @Test
+    fun levelsMapIdsToTheirLevelFacet() =
+        runTest {
+            dao.levelRows = listOf(LevelRow("classfeature:a|x|y|3|y", 3.0), LevelRow("classfeature:b|x|y|1|y", null))
+
+            assertEquals(
+                mapOf(EntryId("classfeature:a|x|y|3|y") to 3),
+                repository.levels(listOf(EntryId("classfeature:a|x|y|3|y"), EntryId("classfeature:b|x|y|1|y"))),
+            )
+        }
+
+    @Test
+    fun subclassFeatureLevelsAreGroupedBySubclass() =
+        runTest {
+            dao.levelRows =
+                listOf(LevelRow("subclass:a", 3.0), LevelRow("subclass:a", 7.0), LevelRow("subclass:b", 3.0))
+
+            assertEquals(
+                mapOf(EntryId("subclass:a") to setOf(3, 7), EntryId("subclass:b") to setOf(3)),
+                repository.subclassFeatureLevels(listOf(EntryId("subclass:a"), EntryId("subclass:b"))),
+            )
+            assertTrue(missing.subclassFeatureLevels(listOf(EntryId("subclass:a"))).isEmpty())
+        }
+
+    @Test
     fun withADatabaseContentIsAvailable() =
         runTest {
             assertTrue(repository.isContentAvailable())
         }
 
     private companion object {
+        val XPHB = SourceEntity("XPHB", "Player's Handbook (2024)", "PHB'24", "2024", "2024-09-17", "core", 0, 1777)
+        val WOW = SourceEntity("WoW", "World of Warcraft", "WoW", "2024", "2025-11-11", "setting", 0, 400)
         val DICTIONARY = """{"blocks":[{"t":"p","c":["""".toByteArray()
     }
 
-    private fun row(id: String) = EntrySummaryRow(id = id, kind = "spell", name = id, source = "XPHB", subtitle = null)
+    private fun row(id: String) = EntryGroupRow(kind = "spell", name = id, versions = version(id, "XPHB", "2024"))
+
+    private fun version(
+        id: String,
+        source: String,
+        edition: String,
+        subtitle: String = "",
+    ) = listOf(id, source, edition, subtitle).joinToString("")
 
     /** A raw query as the fake DAO received it: its SQL and its bound values in order. */
     private data class Received(
@@ -201,8 +334,10 @@ class RoomEntryRepositoryTest {
     )
 
     private class FakeEntryDao : EntryDao {
-        var nameHits: List<EntrySummaryRow> = emptyList()
-        var anywhereHits: List<EntrySummaryRow> = emptyList()
+        var nameHits: List<EntryGroupRow> = emptyList()
+        var anywhereHits: List<EntryGroupRow> = emptyList()
+        var groupRows: List<EntryGroupRow> = emptyList()
+        var levelRows: List<LevelRow> = emptyList()
         var visible = false
         var reprint: String? = null
         var counts: List<KindCountRow> = emptyList()
@@ -211,6 +346,7 @@ class RoomEntryRepositoryTest {
         var dictionaryReads = 0
         var options: List<FacetOptionRow> = emptyList()
         var sourceRows: List<SourceEntity> = emptyList()
+        var sourceReads = 0
         val queries = mutableListOf<Received>()
 
         override suspend fun getById(id: String): EntryEntity? = entity
@@ -222,14 +358,16 @@ class RoomEntryRepositoryTest {
 
         override suspend fun pkOf(id: String): Long = 7L
 
-        override suspend fun summaries(query: RoomRawQuery): List<EntrySummaryRow> {
+        override suspend fun groups(query: RoomRawQuery): List<EntryGroupRow> {
             val received = record(query)
             return when {
                 "length(e.name)" in received.sql -> nameHits
                 "entry_fts" in received.sql -> anywhereHits
-                else -> emptyList()
+                else -> groupRows
             }
         }
+
+        override suspend fun levels(query: RoomRawQuery): List<LevelRow> = levelRows.also { record(query) }
 
         override suspend fun kindCounts(query: RoomRawQuery): List<KindCountRow> = counts.also { record(query) }
 
@@ -244,7 +382,10 @@ class RoomEntryRepositoryTest {
             return options.filter { it.key == received.args.first() }
         }
 
-        override suspend fun sources(): List<SourceEntity> = sourceRows
+        override suspend fun sources(): List<SourceEntity> {
+            sourceReads++
+            return sourceRows
+        }
 
         private fun record(query: RoomRawQuery): Received =
             Received(query.sql, RecordingStatement.bind(query)).also {

@@ -1,6 +1,9 @@
 package io.github.edocap2710.fiveeapp.feature.detail
 
+import androidx.lifecycle.SavedStateHandle
 import io.github.edocap2710.fiveeapp.core.data.image.ImageSettingsRepository
+import io.github.edocap2710.fiveeapp.core.data.prefs.SubclassChoice
+import io.github.edocap2710.fiveeapp.core.data.prefs.SubclassChoiceRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferences
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
@@ -10,6 +13,7 @@ import io.github.edocap2710.fiveeapp.core.model.Entry
 import io.github.edocap2710.fiveeapp.core.model.EntryFlags
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
+import io.github.edocap2710.fiveeapp.core.model.EntryVersion
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.SourceBook
 import io.github.edocap2710.fiveeapp.core.model.body.Block
@@ -27,13 +31,16 @@ import io.github.edocap2710.fiveeapp.core.model.image.ImageLoading
 import io.github.edocap2710.fiveeapp.core.model.image.ImageSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -48,6 +55,7 @@ class DetailViewModelTest {
     private val repository = FakeEntryRepository()
     private val preferences = FakePreferences()
     private val images = FakeImageSettings()
+    private val choices = FakeSubclassChoices()
 
     @Before
     fun setUp() {
@@ -64,7 +72,15 @@ class DetailViewModelTest {
         runTest {
             repository.entry = entry(fireball)
 
-            val state = DetailViewModel(fireball, repository, preferences, images).uiState.value
+            val state =
+                DetailViewModel(
+                    fireball,
+                    repository,
+                    preferences,
+                    images,
+                    choices,
+                    SavedStateHandle(),
+                ).uiState.value
 
             assertEquals(fireball, state.entryId)
             assertEquals(
@@ -87,7 +103,15 @@ class DetailViewModelTest {
             repository.entry =
                 entry(fireball).copy(body = Body(blocks = blocks, fluff = lore, images = listOf(picture)))
 
-            val content = DetailViewModel(fireball, repository, preferences, images).uiState.value.content
+            val content =
+                DetailViewModel(
+                    fireball,
+                    repository,
+                    preferences,
+                    images,
+                    choices,
+                    SavedStateHandle(),
+                ).uiState.value.content
 
             assertEquals(lore, (content as DetailContent.Loaded).fluff)
             assertEquals(listOf(picture), content.images)
@@ -97,7 +121,7 @@ class DetailViewModelTest {
     fun imageSettingsFollowTheRepository() =
         runTest {
             repository.entry = entry(fireball)
-            val viewModel = DetailViewModel(fireball, repository, preferences, images)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images, choices, SavedStateHandle())
             assertEquals(ImageSettings.Disabled, viewModel.uiState.value.images)
 
             val settings = ImageSettings("https://example.org/img/", ImageAccess.CacheOnly)
@@ -113,7 +137,7 @@ class DetailViewModelTest {
             repository.entry = entry(fireball)
             repository.entries[prone] =
                 entry(prone, name = "Prone").copy(body = Body(blocks = blocks, fluff = lore, images = listOf(picture)))
-            val viewModel = DetailViewModel(fireball, repository, preferences, images)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images, choices, SavedStateHandle())
 
             viewModel.onLinkClick(prone)
 
@@ -125,7 +149,15 @@ class DetailViewModelTest {
     @Test
     fun unknownIdIsNotFound() =
         runTest {
-            val state = DetailViewModel(EntryId("spell:nope|xphb"), repository, preferences, images).uiState.value
+            val state =
+                DetailViewModel(
+                    EntryId("spell:nope|xphb"),
+                    repository,
+                    preferences,
+                    images,
+                    choices,
+                    SavedStateHandle(),
+                ).uiState.value
 
             assertEquals(DetailContent.NotFound, state.content)
         }
@@ -137,7 +169,7 @@ class DetailViewModelTest {
             repository.entries[fireball] = entry(fireball)
             repository.entries[prone] = entry(prone, name = "Prone")
             repository.resolved = prone
-            val viewModel = DetailViewModel(fireball, repository, preferences, images)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images, choices, SavedStateHandle())
 
             viewModel.onLinkClick(EntryId("condition:prone|phb"))
 
@@ -154,7 +186,7 @@ class DetailViewModelTest {
             val prone = EntryId("condition:prone|xphb")
             repository.entries[prone] = entry(prone, name = "Prone")
             preferences.preferences.value = UserPreferences(disabledSources = setOf("XPHB"))
-            val viewModel = DetailViewModel(fireball, repository, preferences, images)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images, choices, SavedStateHandle())
 
             viewModel.onLinkClick(prone)
             val page = requireNotNull(viewModel.uiState.value.preview).current
@@ -167,7 +199,7 @@ class DetailViewModelTest {
     @Test
     fun linksResolveWithTheCurrentEdition() =
         runTest {
-            val viewModel = DetailViewModel(fireball, repository, preferences, images)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images, choices, SavedStateHandle())
             preferences.preferences.value = UserPreferences(edition = Edition.Classic)
 
             viewModel.onLinkClick(EntryId("condition:prone|xphb"))
@@ -178,7 +210,7 @@ class DetailViewModelTest {
     @Test
     fun linkToAMissingEntryPreviewsNotFound() =
         runTest {
-            val viewModel = DetailViewModel(fireball, repository, preferences, images)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images, choices, SavedStateHandle())
 
             viewModel.onLinkClick(EntryId("condition:nope|xphb"))
 
@@ -197,7 +229,7 @@ class DetailViewModelTest {
             val grappled = EntryId("condition:grappled|xphb")
             repository.entries[prone] = entry(prone, name = "Prone")
             repository.entries[grappled] = entry(grappled, name = "Grappled")
-            val viewModel = DetailViewModel(fireball, repository, preferences, images)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images, choices, SavedStateHandle())
 
             viewModel.onLinkClick(prone)
             viewModel.onLinkClick(grappled)
@@ -235,7 +267,7 @@ class DetailViewModelTest {
         runTest {
             val prone = EntryId("condition:prone|xphb")
             repository.entries[prone] = entry(prone, name = "Prone")
-            val viewModel = DetailViewModel(fireball, repository, preferences, images)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images, choices, SavedStateHandle())
             viewModel.onLinkClick(prone)
 
             viewModel.onPreviewOpen()
@@ -250,7 +282,7 @@ class DetailViewModelTest {
     @Test
     fun dismissClosesThePreviewWithoutNavigating() =
         runTest {
-            val viewModel = DetailViewModel(fireball, repository, preferences, images)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images, choices, SavedStateHandle())
             viewModel.onLinkClick(EntryId("condition:prone|xphb"))
 
             viewModel.onPreviewDismiss()
@@ -265,7 +297,7 @@ class DetailViewModelTest {
             val long = EntryId("class:fighter|xphb")
             val paragraphs = List(40) { Block.Paragraph(listOf(Inline.Text("Paragraph $it ".repeat(20)))) }
             repository.entries[long] = entry(long, name = "Fighter", blocks = paragraphs)
-            val viewModel = DetailViewModel(fireball, repository, preferences, images)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images, choices, SavedStateHandle())
 
             viewModel.onLinkClick(long)
 
@@ -278,7 +310,15 @@ class DetailViewModelTest {
     fun diceSpanClickRollsAndShowsTheOutcome() =
         runTest {
             val viewModel =
-                DetailViewModel(fireball, repository, preferences, images, DiceRoller(ScriptedDieRoller(3, 4)))
+                DetailViewModel(
+                    fireball,
+                    repository,
+                    preferences,
+                    images,
+                    choices,
+                    SavedStateHandle(),
+                    diceRoller = DiceRoller(ScriptedDieRoller(3, 4)),
+                )
 
             viewModel.onDiceSpanClick(diceSpan("2d6"))
 
@@ -294,7 +334,15 @@ class DetailViewModelTest {
     fun rerollRollsAgain() =
         runTest {
             val viewModel =
-                DetailViewModel(fireball, repository, preferences, images, DiceRoller(ScriptedDieRoller(3, 4, 6, 6)))
+                DetailViewModel(
+                    fireball,
+                    repository,
+                    preferences,
+                    images,
+                    choices,
+                    SavedStateHandle(),
+                    diceRoller = DiceRoller(ScriptedDieRoller(3, 4, 6, 6)),
+                )
             viewModel.onDiceSpanClick(diceSpan("2d6"))
 
             viewModel.onDiceReroll()
@@ -311,7 +359,15 @@ class DetailViewModelTest {
     fun advantageRerollsTheSameSpanWithTwoD20() =
         runTest {
             val viewModel =
-                DetailViewModel(fireball, repository, preferences, images, DiceRoller(ScriptedDieRoller(10, 5, 17)))
+                DetailViewModel(
+                    fireball,
+                    repository,
+                    preferences,
+                    images,
+                    choices,
+                    SavedStateHandle(),
+                    diceRoller = DiceRoller(ScriptedDieRoller(10, 5, 17)),
+                )
             viewModel.onDiceSpanClick(diceSpan("1d20+5", mode = "d20"))
             assertEquals(
                 15,
@@ -330,7 +386,7 @@ class DetailViewModelTest {
     @Test
     fun spanWithoutExpressionDoesNotRoll() =
         runTest {
-            val viewModel = DetailViewModel(fireball, repository, preferences, images)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images, choices, SavedStateHandle())
 
             viewModel.onDiceSpanClick(diceSpan(null))
 
@@ -340,7 +396,16 @@ class DetailViewModelTest {
     @Test
     fun dismissingTheRollClearsIt() =
         runTest {
-            val viewModel = DetailViewModel(fireball, repository, preferences, images, DiceRoller(ScriptedDieRoller(1)))
+            val viewModel =
+                DetailViewModel(
+                    fireball,
+                    repository,
+                    preferences,
+                    images,
+                    choices,
+                    SavedStateHandle(),
+                    diceRoller = DiceRoller(ScriptedDieRoller(1)),
+                )
             viewModel.onDiceSpanClick(diceSpan("1d4"))
 
             viewModel.onDiceDismiss()
@@ -364,7 +429,7 @@ class DetailViewModelTest {
     @Test
     fun referencedByFollowsTheEdition() =
         runTest {
-            val viewModel = DetailViewModel(fireball, repository, preferences, images)
+            val viewModel = DetailViewModel(fireball, repository, preferences, images, choices, SavedStateHandle())
             assertEquals(
                 listOf("Modern"),
                 viewModel.uiState.value.referencedBy
@@ -379,6 +444,159 @@ class DetailViewModelTest {
                     .map { it.name },
             )
         }
+
+    @Test
+    fun theVersionsOfTheRowAreOffered() =
+        runTest {
+            val wow = EntryId("spell:fireball|wow")
+            repository.entry = entry(fireball)
+            repository.versions =
+                listOf(EntryVersion(fireball, "XPHB", Edition.Modern), EntryVersion(wow, "WoW", Edition.Modern))
+
+            val state =
+                DetailViewModel(
+                    fireball,
+                    repository,
+                    preferences,
+                    images,
+                    choices,
+                    SavedStateHandle(),
+                ).uiState.value
+
+            assertEquals(listOf(fireball, wow), state.versions.map { it.id })
+            assertEquals(fireball, state.shownId)
+        }
+
+    @Test
+    fun pickingAVersionShowsItInPlace() =
+        runTest {
+            val wow = EntryId("spell:fireball|wow")
+            repository.entries[fireball] = entry(fireball)
+            repository.entries[wow] = entry(wow).copy(source = "WoW")
+            val handle = SavedStateHandle()
+            val viewModel = DetailViewModel(fireball, repository, preferences, images, choices, handle)
+
+            viewModel.onVersionSelected(wow)
+
+            val state = viewModel.uiState.value
+            assertEquals(fireball, state.entryId)
+            assertEquals(wow, state.shownId)
+            assertEquals("WoW", (state.content as DetailContent.Loaded).source)
+            assertEquals(wow, repository.versionCalls.last())
+            val restored = DetailViewModel(fireball, repository, preferences, images, choices, handle).uiState.value
+            assertEquals("the picked version survives process death", wow, restored.shownId)
+        }
+
+    @Test
+    fun aClassWithoutAChosenSubclassPromptsAtItsSubclassLevels() =
+        runTest {
+            val paladin = givenPaladin()
+
+            val page =
+                requireNotNull(
+                    DetailViewModel(
+                        paladin,
+                        repository,
+                        preferences,
+                        images,
+                        choices,
+                        SavedStateHandle(),
+                    ).uiState.value.classPage,
+                )
+
+            assertEquals(listOf(3, 7), page.items.filterIsInstance<ClassPageItem.ChooseSubclass>().map { it.level })
+            assertEquals(listOf("Oath of Devotion", "Oath of Glory"), page.subclasses.map { it.name })
+            assertNull(page.chosen)
+        }
+
+    @Test
+    fun choosingASubclassInlinesItsFeaturesAndIsRememberedForTheClass() =
+        runTest {
+            val paladin = givenPaladin()
+            val viewModel = DetailViewModel(paladin, repository, preferences, images, choices, SavedStateHandle())
+            viewModel.onOpenSubclassPicker()
+            assertTrue(viewModel.uiState.value.subclassPickerVisible)
+
+            viewModel.onSubclassSelected(
+                viewModel.uiState.value.classPage!!
+                    .subclasses
+                    .first(),
+            )
+
+            val state = viewModel.uiState.value
+            assertFalse(state.subclassPickerVisible)
+            val page = requireNotNull(state.classPage)
+            assertEquals(ChosenSubclass("Oath of Devotion", ClassPageSamples.devotion, "XPHB"), page.chosen)
+            assertEquals(
+                listOf(3, 7),
+                page.items.filterIsInstance<ClassPageItem.SubclassFeatures>().map { it.level },
+            )
+            assertEquals(SubclassChoice("Oath of Devotion"), choices.choices.value["paladin"])
+        }
+
+    @Test
+    fun aPickedSubclassVersionIsShownAndClearingTheChoicePromptsAgain() =
+        runTest {
+            val paladin = givenPaladin()
+            repository.entries[ClassPageSamples.devotionWow] =
+                entry(ClassPageSamples.devotionWow, name = "Oath of Devotion", blocks = ClassPageSamples.devotionBlocks)
+            val viewModel = DetailViewModel(paladin, repository, preferences, images, choices, SavedStateHandle())
+            val devotion =
+                viewModel.uiState.value.classPage!!
+                    .subclasses
+                    .first()
+
+            viewModel.onSubclassSelected(devotion, "WoW")
+            assertEquals(
+                ClassPageSamples.devotionWow,
+                viewModel.uiState.value.classPage
+                    ?.chosen
+                    ?.id,
+            )
+
+            viewModel.onSubclassSelected(null)
+            assertNull(
+                viewModel.uiState.value.classPage
+                    ?.chosen,
+            )
+            assertEquals(
+                2,
+                viewModel.uiState.value.classPage
+                    ?.items
+                    ?.count { it is ClassPageItem.ChooseSubclass },
+            )
+        }
+
+    @Test
+    fun otherKindsHaveNoClassPage() =
+        runTest {
+            repository.entry = entry(fireball)
+
+            assertNull(
+                DetailViewModel(
+                    fireball,
+                    repository,
+                    preferences,
+                    images,
+                    choices,
+                    SavedStateHandle(),
+                ).uiState.value.classPage,
+            )
+        }
+
+    /** The sample Paladin of [ClassPageSamples] with its subclasses, features and levels in the repository. */
+    private fun givenPaladin(): EntryId {
+        val paladin = EntryId("class:paladin|xphb")
+        repository.entries[paladin] =
+            entry(paladin, name = "Paladin", blocks = ClassPageSamples.classBlocks).copy(kind = Kind.Class)
+        repository.entries[ClassPageSamples.devotion] =
+            entry(ClassPageSamples.devotion, name = "Oath of Devotion", blocks = ClassPageSamples.devotionBlocks)
+        repository.subclasses = ClassPageSamples.subclassRows
+        repository.levels = ClassPageSamples.featureLevels + ClassPageSamples.devotionLevels
+        repository.subclassLevels =
+            mapOf(ClassPageSamples.devotion to setOf(3, 7), ClassPageSamples.glory to setOf(3, 7))
+        return paladin
+    }
 
     private fun entry(
         id: EntryId,
@@ -405,6 +623,26 @@ class DetailViewModelTest {
 
         override suspend fun setLoading(loading: ImageLoading) {
             this.loading.value = loading
+        }
+    }
+
+    private class FakeSubclassChoices : SubclassChoiceRepository {
+        val choices = MutableStateFlow<Map<String, SubclassChoice>>(emptyMap())
+
+        override fun choice(className: String): Flow<SubclassChoice?> = choices.map { it[className.lowercase()] }
+
+        override suspend fun setChoice(
+            className: String,
+            choice: SubclassChoice?,
+        ) {
+            choices.value =
+                if (choice ==
+                    null
+                ) {
+                    choices.value - className.lowercase()
+                } else {
+                    choices.value + (className.lowercase() to choice)
+                }
         }
     }
 
@@ -476,5 +714,26 @@ class DetailViewModelTest {
         override suspend fun countByKind(visibility: ContentVisibility): Map<Kind, Int> = emptyMap()
 
         override suspend fun sources(): List<SourceBook> = emptyList()
+
+        var versions: List<EntryVersion> = emptyList()
+        val versionCalls = mutableListOf<EntryId>()
+        var subclasses: List<EntrySummary> = emptyList()
+        var levels: Map<EntryId, Int> = emptyMap()
+        var subclassLevels: Map<EntryId, Set<Int>> = emptyMap()
+
+        override suspend fun versions(
+            id: EntryId,
+            visibility: ContentVisibility,
+        ): List<EntryVersion> = versions.also { versionCalls += id }
+
+        override suspend fun visibleAmong(
+            ids: Collection<EntryId>,
+            visibility: ContentVisibility,
+        ): List<EntrySummary> = subclasses.filter { it.id in ids }
+
+        override suspend fun levels(ids: Collection<EntryId>): Map<EntryId, Int> = levels.filterKeys { it in ids }
+
+        override suspend fun subclassFeatureLevels(subclassIds: Collection<EntryId>): Map<EntryId, Set<Int>> =
+            subclassLevels.filterKeys { it in subclassIds }
     }
 }

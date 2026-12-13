@@ -3,17 +3,21 @@ package io.github.edocap2710.fiveeapp.core.data.repository
 import io.github.edocap2710.fiveeapp.core.data.db.ContentQueries
 import io.github.edocap2710.fiveeapp.core.data.db.EntryDao
 import io.github.edocap2710.fiveeapp.core.data.db.EntryEntity
+import io.github.edocap2710.fiveeapp.core.data.db.EntryGroupRow
 import io.github.edocap2710.fiveeapp.core.data.db.EntrySummaryRow
 import io.github.edocap2710.fiveeapp.core.data.db.FacetOptionRow
 import io.github.edocap2710.fiveeapp.core.data.db.JsonColumnCodec
 import io.github.edocap2710.fiveeapp.core.data.db.SourceEntity
+import io.github.edocap2710.fiveeapp.core.data.db.SqlQuery
 import io.github.edocap2710.fiveeapp.core.data.search.FtsQuery
 import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.Entry
 import io.github.edocap2710.fiveeapp.core.model.EntryFlags
+import io.github.edocap2710.fiveeapp.core.model.EntryGroups
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
+import io.github.edocap2710.fiveeapp.core.model.EntryVersion
 import io.github.edocap2710.fiveeapp.core.model.FiveeJson
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.SourceBook
@@ -39,6 +43,10 @@ internal class RoomEntryRepository(
     @Volatile
     private var codec: Pair<EntryDao, JsonColumnCodec>? = null
 
+    /** The source books of the database behind the DAO they were read from, by id, to rank versions. */
+    @Volatile
+    private var sourceBooks: Pair<EntryDao, Map<String, SourceBook>>? = null
+
     override suspend fun isContentAvailable(): Boolean = dao() != null
 
     override suspend fun search(
@@ -51,18 +59,18 @@ internal class RoomEntryRepository(
         val fts = FtsQuery.parse(query) ?: return emptyList()
         val kindIds = kinds.map { it.id }
         val byName =
-            dao.summaries(ContentQueries.searchNames(fts.name, query.trim(), visibility, kindIds, limit).toRoomQuery())
-        val results = LinkedHashMap<String, EntrySummaryRow>()
-        byName.forEach { results[it.id] = it }
+            groups(
+                dao,
+                ContentQueries.searchNames(fts.name, query.trim(), visibility, kindIds, limit),
+                visibility.edition,
+            )
+        val results = LinkedHashMap<Triple<Kind, String, String>, EntrySummary>()
+        byName.forEach { results[it.mergeKey] = it }
         if (results.size < limit) {
-            dao
-                .summaries(
-                    ContentQueries.searchAnywhere(fts.anywhere, visibility, kindIds, limit).toRoomQuery(),
-                ).forEach { row ->
-                    if (results.size < limit) results.putIfAbsent(row.id, row)
-                }
+            groups(dao, ContentQueries.searchAnywhere(fts.anywhere, visibility, kindIds, limit), visibility.edition)
+                .forEach { row -> if (results.size < limit) results.putIfAbsent(row.mergeKey, row) }
         }
-        return results.values.map { it.toSummary() }
+        return results.values.toList()
     }
 
     override suspend fun getEntry(id: EntryId): Entry? {
@@ -76,6 +84,27 @@ internal class RoomEntryRepository(
         codec?.let { (owner, codec) -> if (owner === dao) return codec }
         val dictionary = checkNotNull(dao.jsonDictionary()) { "The content database has no meta.json_dictionary" }
         return JsonColumnCodec.fromBase64(dictionary).also { codec = dao to it }
+    }
+
+    private suspend fun sourceBooksOf(dao: EntryDao): Map<String, SourceBook> {
+        sourceBooks?.let { (owner, books) -> if (owner === dao) return books }
+        return dao.sources().associate { it.id to it.toSourceBook() }.also { sourceBooks = dao to it }
+    }
+
+    private suspend fun groups(
+        dao: EntryDao,
+        query: SqlQuery,
+        edition: Edition,
+    ): List<EntrySummary> = toSummaries(dao, dao.groups(query.toRoomQuery()), edition)
+
+    private suspend fun toSummaries(
+        dao: EntryDao,
+        rows: Collection<EntryGroupRow>,
+        edition: Edition,
+    ): List<EntrySummary> {
+        if (rows.isEmpty()) return emptyList()
+        val books = sourceBooksOf(dao)
+        return rows.mapNotNull { it.toSummary(edition, books) }
     }
 
     override suspend fun resolveLink(
@@ -97,11 +126,10 @@ internal class RoomEntryRepository(
         id: EntryId,
         visibility: ContentVisibility,
         limit: Int,
-    ): List<EntrySummary> =
-        dao()
-            ?.summaries(ContentQueries.referencedBy(id.value, visibility, limit).toRoomQuery())
-            ?.map { it.toSummary() }
-            .orEmpty()
+    ): List<EntrySummary> {
+        val dao = dao() ?: return emptyList()
+        return groups(dao, ContentQueries.referencedBy(id.value, visibility, limit), visibility.edition)
+    }
 
     override suspend fun listByKind(
         kind: Kind,
@@ -111,8 +139,8 @@ internal class RoomEntryRepository(
         limit: Int,
     ): List<EntrySummary> {
         val dao = dao() ?: return emptyList()
-        val query = ContentQueries.listByKind(kind.id, visibility, filter, after?.let { it.name to it.id.value }, limit)
-        return dao.summaries(query.toRoomQuery()).map { it.toSummary() }
+        val query = ContentQueries.listByKind(kind.id, visibility, filter, after?.let { it.name to it.subtitle }, limit)
+        return groups(dao, query, visibility.edition)
     }
 
     override suspend fun countMatching(
@@ -160,6 +188,46 @@ internal class RoomEntryRepository(
         return rows.groupingBy { Kind.fromId(it.kind) }.fold(0) { total, row -> total + row.count }
     }
 
+    override suspend fun versions(
+        id: EntryId,
+        visibility: ContentVisibility,
+    ): List<EntryVersion> {
+        val dao = dao() ?: return emptyList()
+        val row = dao.groups(ContentQueries.versionsOf(id.value, visibility).toRoomQuery()).firstOrNull()
+        return row
+            ?.let {
+                EntryGroups.rank(it.parseVersions().map(ParsedVersion::version), visibility.edition, sourceBooksOf(dao))
+            }.orEmpty()
+    }
+
+    override suspend fun visibleAmong(
+        ids: Collection<EntryId>,
+        visibility: ContentVisibility,
+    ): List<EntrySummary> {
+        val dao = dao() ?: return emptyList()
+        if (ids.isEmpty()) return emptyList()
+        return groups(dao, ContentQueries.visibleAmong(ids.map { it.value }, visibility), visibility.edition)
+    }
+
+    override suspend fun levels(ids: Collection<EntryId>): Map<EntryId, Int> {
+        val dao = dao() ?: return emptyMap()
+        if (ids.isEmpty()) return emptyMap()
+        return dao
+            .levels(ContentQueries.levels(ids.map { it.value }).toRoomQuery())
+            .mapNotNull { row -> row.num?.let { EntryId(row.id) to it.toInt() } }
+            .toMap()
+    }
+
+    override suspend fun subclassFeatureLevels(subclassIds: Collection<EntryId>): Map<EntryId, Set<Int>> {
+        val dao = dao() ?: return emptyMap()
+        if (subclassIds.isEmpty()) return emptyMap()
+        return dao
+            .levels(ContentQueries.subclassFeatureLevels(subclassIds.map { it.value }).toRoomQuery())
+            .filter { it.num != null }
+            .groupBy({ EntryId(it.id) }) { checkNotNull(it.num).toInt() }
+            .mapValues { (_, levels) -> levels.toSet() }
+    }
+
     override suspend fun sources(): List<SourceBook> = dao()?.sources().orEmpty().map { it.toSourceBook() }
 }
 
@@ -174,6 +242,7 @@ internal fun SourceEntity.toSourceBook(): SourceBook =
         entryCount = entryCount,
     )
 
+/** A single entry as a list row (saved entries are listed one by one, never merged). */
 internal fun EntrySummaryRow.toSummary(): EntrySummary =
     EntrySummary(
         id = EntryId(id),
@@ -182,6 +251,55 @@ internal fun EntrySummaryRow.toSummary(): EntrySummary =
         source = source,
         subtitle = subtitle,
     )
+
+/** One version unpacked from [EntryGroupRow.versions], with the subtitle the row shows when it is preferred. */
+internal data class ParsedVersion(
+    val version: EntryVersion,
+    val subtitle: String?,
+)
+
+/** Unpacks [EntryGroupRow.versions]; a malformed version (fewer than four fields) is skipped. */
+internal fun EntryGroupRow.parseVersions(): List<ParsedVersion> =
+    versions.split(ContentQueries.VERSION_SEPARATOR).mapNotNull { packed ->
+        val fields = packed.split(ContentQueries.FIELD_SEPARATOR, limit = VERSION_FIELDS)
+        if (fields.size < VERSION_FIELDS) return@mapNotNull null
+        val (id, source, edition, subtitle) = fields
+        ParsedVersion(EntryVersion(EntryId(id), source, Edition.fromId(edition)), subtitle.ifEmpty { null })
+    }
+
+private const val VERSION_FIELDS = 4
+
+/** What makes two rows of one search the same merged row (the merge rule of [EntryGroups]). */
+private val EntrySummary.mergeKey: Triple<Kind, String, String>
+    get() =
+        Triple(
+            kind,
+            name.lowercase(),
+            if (kind in EntryGroups.subtitleKeyedKinds) subtitle.orEmpty().lowercase() else "",
+        )
+
+/**
+ * The list row of a merged group (`null` if no version could be unpacked): the preferred version
+ * ([EntryGroups.rank] under [edition]) gives the id, source and subtitle; [EntrySummary.versions]
+ * lists every version.
+ */
+internal fun EntryGroupRow.toSummary(
+    edition: Edition,
+    sources: Map<String, SourceBook>,
+): EntrySummary? {
+    val parsed = parseVersions()
+    val subtitles = parsed.associate { it.version.id to it.subtitle }
+    val ranked = EntryGroups.rank(parsed.map { it.version }, edition, sources)
+    val preferred = ranked.firstOrNull() ?: return null
+    return EntrySummary(
+        id = preferred.id,
+        kind = Kind.fromId(kind),
+        name = name,
+        source = preferred.source,
+        subtitle = subtitles[preferred.id],
+        versions = ranked,
+    )
+}
 
 internal fun EntryEntity.toEntry(codec: JsonColumnCodec): Entry =
     Entry(

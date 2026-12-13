@@ -3,6 +3,7 @@ package io.github.edocap2710.fiveeapp.core.ui
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import io.github.edocap2710.fiveeapp.core.model.EntrySummary
 import io.github.edocap2710.fiveeapp.core.model.HomeGroup
 import io.github.edocap2710.fiveeapp.core.model.Kind
 
@@ -90,3 +91,48 @@ val HomeGroup.labelRes: Int
 
 @Composable
 fun HomeGroup.label(): String = stringResource(labelRes)
+
+/**
+ * The English subtitles the pipeline writes for entries that have nothing more specific to say than
+ * their kind (contract §5.1: `Class`, `Species` / `Race`, `Background`, …). They are placeholders, so
+ * the app shows its own localised kind label instead.
+ */
+private val placeholderSubtitles: Map<Kind, Set<String>> =
+    mapOf(
+        Kind.Class to setOf("Class"),
+        Kind.Race to setOf("Race", "Species"),
+        Kind.Background to setOf("Background"),
+        Kind.Feat to setOf("Feat"),
+        Kind.Condition to setOf("Condition"),
+        Kind.Disease to setOf("Disease"),
+        Kind.Status to setOf("Status"),
+        Kind.Action to setOf("Action"),
+        Kind.Sense to setOf("Sense"),
+        Kind.Skill to setOf("Skill"),
+        Kind.Table to setOf("Table"),
+        Kind.Trap to setOf("Trap"),
+        Kind.Hazard to setOf("Hazard"),
+        Kind.Language to setOf("Language"),
+    )
+
+/** True when [subtitle] only names this kind in English (a contract §5.1 placeholder). */
+fun Kind.isPlaceholderSubtitle(subtitle: String): Boolean = subtitle.trim() in placeholderSubtitles[this].orEmpty()
+
+/** The second line of a list row: the subtitle, with a kind placeholder replaced by the localised kind label. */
+@Composable
+fun EntrySummary.subtitleLabel(): String? = subtitle?.let { if (kind.isPlaceholderSubtitle(it)) kind.label() else it }
+
+/** How many sources a list row names before it only counts the rest. */
+private const val SHOWN_SOURCES = 2
+
+/**
+ * The sources of a list row, compactly: `XPHB`, `XPHB · WoW`, or the first one and how many more
+ * (`XPHB +2`) when there are more than [SHOWN_SOURCES].
+ */
+@Composable
+fun sourcesLabel(sources: List<String>): String =
+    when {
+        sources.size <= 1 -> sources.firstOrNull().orEmpty()
+        sources.size <= SHOWN_SOURCES -> stringResource(R.string.sources_pair, sources[0], sources[1])
+        else -> stringResource(R.string.sources_more, sources[0], sources.size - 1)
+    }

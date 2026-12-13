@@ -50,6 +50,8 @@ import io.github.edocap2710.fiveeapp.core.ui.component.EntryListRow
 import io.github.edocap2710.fiveeapp.core.ui.component.RowPosition
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.pluralLabel
+import io.github.edocap2710.fiveeapp.core.ui.sourcesLabel
+import io.github.edocap2710.fiveeapp.core.ui.subtitleLabel
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -238,8 +240,8 @@ private fun SearchResultList(
                     title = entry.name,
                     onClick = { onOpenEntry(entry.id) },
                     position = RowPosition.of(index, count),
-                    subtitle = entry.subtitle,
-                    source = entry.source,
+                    subtitle = entry.subtitleLabel(),
+                    source = sourcesLabel(entry.sources),
                     selected = entry.id == selectedEntry,
                 )
             }

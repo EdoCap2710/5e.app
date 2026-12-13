@@ -1,8 +1,11 @@
 package io.github.edocap2710.fiveeapp.feature.detail
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.edocap2710.fiveeapp.core.data.image.ImageSettingsRepository
+import io.github.edocap2710.fiveeapp.core.data.prefs.SubclassChoice
+import io.github.edocap2710.fiveeapp.core.data.prefs.SubclassChoiceRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
 import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
@@ -10,6 +13,7 @@ import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.Entry
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
+import io.github.edocap2710.fiveeapp.core.model.EntryVersion
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.body.Block
 import io.github.edocap2710.fiveeapp.core.model.body.Inline
@@ -19,19 +23,35 @@ import io.github.edocap2710.fiveeapp.core.model.dice.DiceRollRequest
 import io.github.edocap2710.fiveeapp.core.model.dice.DiceRoller
 import io.github.edocap2710.fiveeapp.core.model.header.Header
 import io.github.edocap2710.fiveeapp.core.model.image.ImageSettings
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class DetailUiState(
     val entryId: EntryId,
+    /** The version shown: [entryId] until the user picks another version of the same row. */
+    val shownId: EntryId = entryId,
+    /**
+     * The versions of the shown entry's merged row (contract §2.6 "Merged rows"), preferred first; the
+     * page offers a version picker when there are several.
+     */
+    val versions: List<EntryVersion> = emptyList(),
     val content: DetailContent = DetailContent.Loading,
+    /** The subclass-aware body of a class with subclasses; `null` shows the body as it is. */
+    val classPage: ClassPage? = null,
+    /** The subclass picker sheet is open. */
+    val subclassPickerVisible: Boolean = false,
     /** Visible entries that link to this one. */
     val referencedBy: List<EntrySummary> = emptyList(),
     /** The link preview sheet, or `null` while it is closed. */
@@ -68,30 +88,131 @@ sealed interface DetailContent {
     ) : DetailContent
 }
 
-/** State holder of the detail page of one entry. */
+/**
+ * State holder of the detail page of one entry. The page can switch to another version of the entry's
+ * merged row in place ([onVersionSelected], kept in [savedStateHandle]); a class page also weaves in the
+ * subclass chosen for that class ([ClassLayout], remembered in [subclassChoices]).
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
 class DetailViewModel(
     private val entryId: EntryId,
     private val repository: EntryRepository,
     private val preferences: UserPreferencesRepository,
     images: ImageSettingsRepository,
+    private val subclassChoices: SubclassChoiceRepository,
+    private val savedStateHandle: SavedStateHandle,
     private val diceRoller: DiceRoller = DiceRoller(),
 ) : ViewModel() {
-    private val mutableUiState = MutableStateFlow(DetailUiState(entryId = entryId))
+    private val shownId = MutableStateFlow(savedStateHandle.get<String>(SHOWN_KEY)?.let(::EntryId) ?: entryId)
+    private val mutableUiState = MutableStateFlow(DetailUiState(entryId = entryId, shownId = shownId.value))
     val uiState: StateFlow<DetailUiState> = mutableUiState.asStateFlow()
 
+    /** The entry shown, once loaded; `null` when it is not in the database. */
+    private var shown: Entry? = null
+
     init {
+        val visibilities = preferences.preferences.map { it.visibility }.distinctUntilChanged()
         viewModelScope.launch {
-            val content = repository.getEntry(entryId)?.toLoadedContent() ?: DetailContent.NotFound
-            mutableUiState.update { it.copy(content = content) }
-        }
-        viewModelScope.launch {
-            preferences.preferences.map { it.visibility }.distinctUntilChanged().collectLatest { visibility ->
-                val referencedBy = repository.referencedBy(entryId, visibility)
-                mutableUiState.update { it.copy(referencedBy = referencedBy) }
-            }
+            shownId
+                .mapLatest { id -> id to repository.getEntry(id) }
+                .flatMapLatest { (id, entry) ->
+                    val choices = if (entry?.kind == Kind.Class) subclassChoices.choice(entry.name) else flowOf(null)
+                    combine(visibilities, choices) { visibility, choice -> Shown(id, entry, visibility, choice) }
+                }.collectLatest { show(it) }
         }
         viewModelScope.launch {
             images.settings.collect { settings -> mutableUiState.update { it.copy(images = settings) } }
+        }
+    }
+
+    private data class Shown(
+        val id: EntryId,
+        val entry: Entry?,
+        val visibility: ContentVisibility,
+        val choice: SubclassChoice?,
+    )
+
+    /** Publishes the entry with everything that depends on the settings, all at once so nothing flickers. */
+    private suspend fun show(shown: Shown) {
+        val entry = shown.entry
+        val versions = repository.versions(shown.id, shown.visibility)
+        val referencedBy = repository.referencedBy(shown.id, shown.visibility)
+        val classPage = entry?.takeIf { it.kind == Kind.Class }?.let { classPage(it, shown.visibility, shown.choice) }
+        this.shown = entry
+        mutableUiState.update {
+            it.copy(
+                shownId = shown.id,
+                versions = versions,
+                content = entry?.toLoadedContent() ?: DetailContent.NotFound,
+                classPage = classPage,
+                referencedBy = referencedBy,
+            )
+        }
+    }
+
+    /**
+     * The class page of [entry]: its visible subclasses (one option per name), the levels where their
+     * features come, and the features of the chosen one. `null` when the class has no visible subclass
+     * with features of known level.
+     */
+    private suspend fun classPage(
+        entry: Entry,
+        visibility: ContentVisibility,
+        choice: SubclassChoice?,
+    ): ClassPage? {
+        val blocks = entry.body.blocks
+        val options = ClassLayout.subclassOptions(repository.visibleAmong(ClassLayout.subclassIds(blocks), visibility))
+        val levels = repository.subclassFeatureLevels(options.flatMap { option -> option.versions.map { it.id } })
+        val subclassLevels = levels.values.flatten().toSet()
+        if (subclassLevels.isEmpty()) return null
+        val option = choice?.let { options.firstOrNull { it.name.equals(choice.name, ignoreCase = true) } }
+        val version = option?.let { it.versions.firstOrNull { v -> v.source == choice.source } ?: it.versions.first() }
+        val chosenBlocks =
+            version?.let { repository.getEntry(it.id) }?.let { subclass ->
+                val featureIds = ClassLayout.subclassFeatureIds(subclass.body.blocks)
+                ClassLayout.subclassBlocksByLevel(subclass.body.blocks, repository.levels(featureIds))
+            }
+        val featureLevels = repository.levels(ClassLayout.classFeatureIds(blocks))
+        return ClassPage(
+            items = ClassLayout.build(blocks, featureLevels, subclassLevels, chosenBlocks),
+            subclasses = options,
+            chosen =
+                if (option != null &&
+                    version != null
+                ) {
+                    ChosenSubclass(option.name, version.id, version.source)
+                } else {
+                    null
+                },
+        )
+    }
+
+    /** A version of the merged row was picked: shows it in place of the current one. */
+    fun onVersionSelected(id: EntryId) {
+        savedStateHandle[SHOWN_KEY] = id.value
+        shownId.value = id
+    }
+
+    fun onOpenSubclassPicker() {
+        mutableUiState.update { it.copy(subclassPickerVisible = true) }
+    }
+
+    fun onDismissSubclassPicker() {
+        mutableUiState.update { it.copy(subclassPickerVisible = false) }
+    }
+
+    /**
+     * A subclass was picked for this class: [source] names the version when the user picked one, `null`
+     * takes the preferred one; a `null` [option] clears the choice. Remembered for every version of the class.
+     */
+    fun onSubclassSelected(
+        option: SubclassOption?,
+        source: String? = null,
+    ) {
+        val className = shown?.name ?: return
+        mutableUiState.update { it.copy(subclassPickerVisible = false) }
+        viewModelScope.launch {
+            subclassChoices.setChoice(className, option?.let { SubclassChoice(it.name, source) })
         }
     }
 
@@ -185,6 +306,10 @@ class DetailViewModel(
             truncated = body.truncated,
             sourceDisabled = !visibility.isEnabled(entry.source),
         )
+    }
+
+    private companion object {
+        const val SHOWN_KEY = "shownVersion"
     }
 
     private fun Entry.toLoadedContent(blocks: List<Block> = body.blocks) =

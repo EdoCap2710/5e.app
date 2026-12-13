@@ -43,6 +43,8 @@ import io.github.edocap2710.fiveeapp.core.ui.component.RowPosition
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.component.SearchAction
 import io.github.edocap2710.fiveeapp.core.ui.pluralLabel
+import io.github.edocap2710.fiveeapp.core.ui.sourcesLabel
+import io.github.edocap2710.fiveeapp.core.ui.subtitleLabel
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import io.github.edocap2710.fiveeapp.feature.browse.filter.FilterActions
 import io.github.edocap2710.fiveeapp.feature.browse.filter.FilterBar
@@ -195,8 +197,8 @@ private fun KindEntryList(
                 title = entry.name,
                 onClick = { onOpenEntry(entry.id) },
                 position = RowPosition.of(index, count, more = !state.endReached),
-                subtitle = entry.subtitle,
-                source = entry.source,
+                subtitle = entry.subtitleLabel(),
+                source = sourcesLabel(entry.sources),
                 selected = entry.id == selectedEntry,
             )
         }

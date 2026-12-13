@@ -33,12 +33,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import io.github.edocap2710.fiveeapp.core.model.Kind
+import io.github.edocap2710.fiveeapp.core.model.body.Inline
 import io.github.edocap2710.fiveeapp.core.model.body.plainText
 import io.github.edocap2710.fiveeapp.core.model.header.Abilities
 import io.github.edocap2710.fiveeapp.core.model.header.AbilityScore
 import io.github.edocap2710.fiveeapp.core.model.header.Header
 import io.github.edocap2710.fiveeapp.core.model.header.HeaderField
 import io.github.edocap2710.fiveeapp.core.model.image.ImageSettings
+import io.github.edocap2710.fiveeapp.core.ui.isPlaceholderSubtitle
+import io.github.edocap2710.fiveeapp.core.ui.label
 import io.github.edocap2710.fiveeapp.core.ui.theme.LocalFiveeDecor
 import io.github.edocap2710.fiveeapp.core.ui.theme.OrnamentedCard
 import io.github.edocap2710.fiveeapp.core.ui.theme.cardTexture
@@ -66,6 +69,24 @@ fun HeaderCard(
     callbacks: RenderCallbacks = RenderCallbacks(),
     kind: Kind? = null,
     images: ImageSettings = ImageSettings.Disabled,
+) {
+    // A subtitle that only names the kind in English ("Class") is shown as the localised kind label.
+    val localised =
+        if (kind != null && kind.isPlaceholderSubtitle(header.subtitle.plainText())) {
+            header.copy(subtitle = listOf(Inline.Text(kind.label())))
+        } else {
+            header
+        }
+    HeaderCardContent(localised, modifier, callbacks, kind, images)
+}
+
+@Composable
+private fun HeaderCardContent(
+    header: Header,
+    modifier: Modifier,
+    callbacks: RenderCallbacks,
+    kind: Kind?,
+    images: ImageSettings,
 ) {
     val base = rememberRenderContext(callbacks, images)
     val valueStyle = MaterialTheme.typography.bodyMedium

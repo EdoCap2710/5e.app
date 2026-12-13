@@ -2,8 +2,10 @@ package io.github.edocap2710.fiveeapp.core.data.repository
 
 import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.Entry
+import io.github.edocap2710.fiveeapp.core.model.EntryGroups
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
+import io.github.edocap2710.fiveeapp.core.model.EntryVersion
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.SourceBook
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
@@ -13,7 +15,9 @@ import io.github.edocap2710.fiveeapp.core.model.facets.FacetOption
  * Read access to the content database. All functions are main-safe.
  *
  * Lists, searches and counts apply the reprint display rule (contract §2.6) and the enabled books
- * of the given [ContentVisibility], so a reprinted entry appears once and disabled books never appear. When no content database is installed ([isContentAvailable] is
+ * of the given [ContentVisibility], so a reprinted entry appears once and disabled books never appear.
+ * They also merge the remaining same-name entries into one row ([EntryGroups]); the row's
+ * [EntrySummary.versions] list them. When no content database is installed ([isContentAvailable] is
  * false) every query returns an empty result instead of failing.
  */
 interface EntryRepository {
@@ -53,7 +57,7 @@ interface EntryRepository {
     ): List<EntrySummary>
 
     /**
-     * One page of the entries of [kind] that match [filter], ordered by name (case-insensitive). Pass
+     * One page of the merged rows of [kind] that match [filter], ordered by name (case-insensitive). Pass
      * the last item of the previous page as [after] to get the next page; `null` starts from the
      * beginning. An empty list marks the end.
      */
@@ -65,7 +69,7 @@ interface EntryRepository {
         limit: Int = DEFAULT_PAGE_SIZE,
     ): List<EntrySummary>
 
-    /** Number of visible entries of [kind] that match [filter]. */
+    /** Number of merged rows of [kind] that match [filter]. */
     suspend fun countMatching(
         kind: Kind,
         visibility: ContentVisibility,
@@ -73,7 +77,7 @@ interface EntryRepository {
     ): Int
 
     /**
-     * The values of each facet of [keys] among the visible entries of [kind], with entry counts. The
+     * The values of each facet of [keys] among the visible entries of [kind], with row counts. The
      * counts of a key honour every condition of [filter] except the one on that key, so the options
      * of an active facet stay selectable. Keys without values are absent.
      */
@@ -84,8 +88,30 @@ interface EntryRepository {
         filter: EntryFilter = EntryFilter.None,
     ): Map<String, List<FacetOption>>
 
-    /** Number of visible entries per kind; kinds without entries are absent. */
+    /** Number of merged rows per kind; kinds without visible entries are absent. */
     suspend fun countByKind(visibility: ContentVisibility): Map<Kind, Int>
+
+    /**
+     * The versions of the merged row of [id] (contract §2.6 "Merged rows"), in display order
+     * ([EntryGroups.rank]): every visible entry of the row, and [id] itself even when it is hidden.
+     * Empty when [id] is unknown.
+     */
+    suspend fun versions(
+        id: EntryId,
+        visibility: ContentVisibility,
+    ): List<EntryVersion>
+
+    /** The merged rows of the visible entries among [ids], by name. */
+    suspend fun visibleAmong(
+        ids: Collection<EntryId>,
+        visibility: ContentVisibility,
+    ): List<EntrySummary>
+
+    /** The `level` facet (contract §6.2) of the entries of [ids] that have one. */
+    suspend fun levels(ids: Collection<EntryId>): Map<EntryId, Int>
+
+    /** For each subclass of [subclassIds], the levels at which its features come (their `level` facets). */
+    suspend fun subclassFeatureLevels(subclassIds: Collection<EntryId>): Map<EntryId, Set<Int>>
 
     /** Every source book with at least one entry, by name. */
     suspend fun sources(): List<SourceBook>

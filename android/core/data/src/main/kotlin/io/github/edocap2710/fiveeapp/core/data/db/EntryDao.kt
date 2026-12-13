@@ -14,6 +14,23 @@ data class EntrySummaryRow(
     val subtitle: String?,
 )
 
+/**
+ * One merged row of a list or search (see [ContentQueries]): the kind and name, and every version as
+ * `id`, `source`, `edition`, `subtitle` joined by [ContentQueries.FIELD_SEPARATOR], the versions joined
+ * by [ContentQueries.VERSION_SEPARATOR] in no particular order.
+ */
+data class EntryGroupRow(
+    val kind: String,
+    val name: String,
+    val versions: String,
+)
+
+/** The `level` facet of an entry, or a level of a subclass's features (see [ContentQueries.levels]). */
+data class LevelRow(
+    val id: String,
+    val num: Double?,
+)
+
 /** Number of visible entries of one kind. */
 data class KindCountRow(
     val kind: String,
@@ -58,7 +75,10 @@ interface EntryDao {
     suspend fun pkOf(id: String): Long?
 
     @RawQuery
-    suspend fun summaries(query: RoomRawQuery): List<EntrySummaryRow>
+    suspend fun groups(query: RoomRawQuery): List<EntryGroupRow>
+
+    @RawQuery
+    suspend fun levels(query: RoomRawQuery): List<LevelRow>
 
     @RawQuery
     suspend fun kindCounts(query: RoomRawQuery): List<KindCountRow>

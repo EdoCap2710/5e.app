@@ -231,6 +231,19 @@ rewrites them). When the user opens a link whose target is hidden under the curr
 the app opens the visible member of the same reprint group instead (the `n`/`o` that hides it,
 preferring the newest); it shows the original if none is visible.
 
+**Merged rows** (app only, no data change). After the display rule, lists, searches and counts show
+one row per `(kind, name)` among the visible entries, the name compared ignoring ASCII case
+(SQLite `COLLATE NOCASE` / `lower()`): *Paladin\|XPHB* and *Paladin\|WoW* are one row in 2024 mode.
+`subclass`, `classfeature` and `subclassfeature` also need the same `subtitle` (ASCII case
+ignored), which names the class and level (`Fighter Feature, Level 5`) or the class's subclass
+title, so features of different classes or levels never merge. A row opens its preferred version:
+core books first, then supplements, settings and the rest (`source.group_name` /
+`is_adventure`), then the edition setting, then the earliest `published`, then the source id. The
+detail page offers the row's other versions; favorites, collections and links keep concrete ids.
+Grouping runs in the app's queries (`GROUP BY kind, name COLLATE NOCASE, <subtitle key>` with
+`group_concat` of the versions): on the real database it adds at most a few milliseconds to a
+list page, a search or the per-kind counts, so the pipeline emits no group key.
+
 ---
 
 ## 3. SQLite schema
@@ -562,6 +575,13 @@ subclass features directly inside those get the same `Level N: ` prefix (upstrea
 `getDisplayNamedSubclassFeatureEntry`). An embedded optional feature starts with an italic
 `Prerequisite: …` paragraph when it has one.
 
+The app's class page relies on this structure (no extra data): it finds the `Class Features` and
+`Subclasses` sections by these exact titles, reads each feature's level from the `level` facet
+(§6.2) of the `classfeature` / `subclassfeature` its section title links to, takes the class's
+subclass levels from the levels of its listed subclasses' features, and inlines the chosen
+subclass's body split by level (introduction blocks belong to the lowest level). Renaming these
+titles or dropping the title links is therefore a contract change.
+
 ### 4.4 Mapping of upstream entry types
 
 "Unknown" means the pipeline writes the plain text it can extract as a `p`, and logs
@@ -792,6 +812,11 @@ label (adding keys is additive). `fields` order is the display order.
 | `deity` | title (e.g. `God of death`) | `pantheon`, `alignment`, `domains`, `province`, `symbol` | |
 | `itemproperty` | `Weapon Property` | — | name = first named entry (`Versatile`) |
 | `itemmastery` | `Weapon Mastery Property` | — | |
+
+A `subtitle` that only names the kind (`Class`, `Species` / `Race`, `Background`, `Feat`,
+`Condition`, `Disease`, `Status`, `Action`, `Sense`, `Skill`, `Table`, `Trap`, `Hazard`,
+`Language`) is a placeholder: the app shows its localised kind label instead, in list rows and in
+the header card.
 
 Notes on the rules and reference kinds:
 - `variantrule`: the subtitle is `Parser.ruleTypeToFull` + ` Rule`; absent when the record has no
