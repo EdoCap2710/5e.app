@@ -575,6 +575,13 @@ subclass features directly inside those get the same `Level N: ` prefix (upstrea
 `getDisplayNamedSubclassFeatureEntry`). An embedded optional feature starts with an italic
 `Prerequisite: …` paragraph when it has one.
 
+The app's class page relies on this structure (no extra data): it finds the `Class Features` and
+`Subclasses` sections by these exact titles, reads each feature's level from the `level` facet
+(§6.2) of the `classfeature` / `subclassfeature` its section title links to, takes the class's
+subclass levels from the levels of its listed subclasses' features, and inlines the chosen
+subclass's body split by level (introduction blocks belong to the lowest level). Renaming these
+titles or dropping the title links is therefore a contract change.
+
 ### 4.4 Mapping of upstream entry types
 
 "Unknown" means the pipeline writes the plain text it can extract as a `p`, and logs
@@ -805,6 +812,11 @@ label (adding keys is additive). `fields` order is the display order.
 | `deity` | title (e.g. `God of death`) | `pantheon`, `alignment`, `domains`, `province`, `symbol` | |
 | `itemproperty` | `Weapon Property` | — | name = first named entry (`Versatile`) |
 | `itemmastery` | `Weapon Mastery Property` | — | |
+
+A `subtitle` that only names the kind (`Class`, `Species` / `Race`, `Background`, `Feat`,
+`Condition`, `Disease`, `Status`, `Action`, `Sense`, `Skill`, `Table`, `Trap`, `Hazard`,
+`Language`) is a placeholder: the app shows its localised kind label instead, in list rows and in
+the header card.
 
 Notes on the rules and reference kinds:
 - `variantrule`: the subtitle is `Parser.ruleTypeToFull` + ` Rule`; absent when the record has no
