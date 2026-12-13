@@ -6,8 +6,8 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /*
- * The serpentine bodies of the Wyrm theme, as plain geometry: no Compose types, so the rules they keep
- * (how deep the parts lying over a card reach into it) are unit-tested on the JVM.
+ * The Wyrm dragon (its serpentine spine and its head) as plain geometry: no Compose types, so the rules
+ * it keeps (how deep the parts lying over a card reach into it) are unit-tested on the JVM.
  *
  * Coordinates are "card units" (dp before the ornament's scale) measured from the corner the figure
  * starts at: `u` along the top edge, inward from the start side; `v` up, away from the card, so negative
@@ -161,13 +161,6 @@ internal class DragonSpine(
             reach = max(reach, min(depth, min(fromStart, fromEnd)))
         }
         return reach
-    }
-
-    /** The first sample at or after [fraction] of the spine's length. */
-    fun sampleAt(fraction: Float): Int {
-        val target = length[count - 1] * fraction
-        for (k in 0 until count) if (length[k] >= target) return k
-        return count - 1
     }
 
     private fun frontRanges(segments: List<SpineSegment>): FloatArray {
@@ -332,9 +325,6 @@ private fun cornerTail(
 
 /** How far the corner tail reaches past the end edge, in units (curl plus the spade at its tip). */
 internal const val TAIL_END_REACH = 16f
-
-/** How far the corner tail reaches below the top edge, outside the card, in units. */
-internal const val TAIL_DROP = 37f
 
 /**
  * One outline of the dragon's head: subpaths of cubic Béziers in head coordinates (x toward the back of
