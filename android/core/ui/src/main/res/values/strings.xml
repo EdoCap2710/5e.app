@@ -56,4 +56,7 @@
     <string name="kind_plural_language">Languages</string>
     <string name="kind_plural_deity">Deities</string>
     <string name="kind_plural_unknown">Other</string>
+
+    <string name="search_open">Search</string>
+    <string name="search_launcher_hint">Search spells, monsters, rules…</string>
 </resources>

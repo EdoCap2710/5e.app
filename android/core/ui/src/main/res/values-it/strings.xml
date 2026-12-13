@@ -56,4 +56,7 @@
     <string name="kind_plural_language">Lingue</string>
     <string name="kind_plural_deity">Divinità</string>
     <string name="kind_plural_unknown">Altro</string>
+
+    <string name="search_open">Cerca</string>
+    <string name="search_launcher_hint">Cerca incantesimi, mostri, regole…</string>
 </resources>
