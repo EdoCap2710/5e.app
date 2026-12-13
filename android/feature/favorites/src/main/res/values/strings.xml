@@ -4,7 +4,6 @@
     <string name="favorites_empty">Entries you mark as favorite will appear here.</string>
     <string name="favorites_tab_favorites">Favorites</string>
     <string name="favorites_tab_collections">Collections</string>
-    <string name="favorites_kind_source" translatable="false">%1$s · %2$s</string>
     <string name="favorites_remove">Remove from favorites</string>
     <string name="favorites_unavailable">Unavailable entry</string>
     <string name="favorites_unavailable_message">%1$s is not in the installed rules data.</string>

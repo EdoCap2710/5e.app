@@ -168,6 +168,24 @@ class SearchViewModelTest {
         }
 
     @Test
+    fun aSearchOpenedFromAKindListStartsRestrictedToThatKind() =
+        runTest(dispatcher) {
+            repository.hits = listOf(spell("Fireball"), condition("Prone"))
+            val viewModel =
+                SearchViewModel(repository, preferences, debounceMillis = 300, initialKind = Kind.Condition)
+            runCurrent()
+            assertEquals(setOf(Kind.Condition), viewModel.uiState.value.selectedKinds)
+
+            viewModel.onQueryChange("fire")
+            advanceTimeBy(301)
+            runCurrent()
+
+            val results = viewModel.uiState.value.results as SearchResults.Found
+            assertEquals(listOf(Kind.Condition), results.groups.map { it.kind })
+            assertEquals(setOf(Kind.Condition), repository.kindQueries.last())
+        }
+
+    @Test
     fun disabledBooksRepeatTheSearch() =
         runTest(dispatcher) {
             val viewModel = viewModel()

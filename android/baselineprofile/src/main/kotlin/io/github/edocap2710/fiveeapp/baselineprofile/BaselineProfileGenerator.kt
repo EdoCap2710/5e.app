@@ -45,7 +45,7 @@ class BaselineProfileGenerator {
             flingList(2)
             back()
 
-            searchFor("wizard", "Wizard")
+            searchFor("wizard", "Wizard", kindChip = "Classes")
             openEntry("Wizard")
             flingList(2)
             back()

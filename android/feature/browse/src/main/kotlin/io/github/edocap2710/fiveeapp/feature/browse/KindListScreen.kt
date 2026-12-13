@@ -2,13 +2,14 @@ package io.github.edocap2710.fiveeapp.feature.browse
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -16,7 +17,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -38,7 +38,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
 import io.github.edocap2710.fiveeapp.core.model.Kind
+import io.github.edocap2710.fiveeapp.core.ui.component.EntryListRow
+import io.github.edocap2710.fiveeapp.core.ui.component.RowPosition
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
+import io.github.edocap2710.fiveeapp.core.ui.component.SearchAction
 import io.github.edocap2710.fiveeapp.core.ui.pluralLabel
 import io.github.edocap2710.fiveeapp.core.ui.sourcesLabel
 import io.github.edocap2710.fiveeapp.core.ui.subtitleLabel
@@ -58,6 +61,7 @@ internal fun KindListRoute(
     onOpenEntry: (EntryId) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onSearch: () -> Unit = {},
     selectedEntry: EntryId? = null,
     viewModel: KindListViewModel = koinViewModel(parameters = { parametersOf(kind) }),
 ) {
@@ -67,6 +71,7 @@ internal fun KindListRoute(
         onOpenEntry = onOpenEntry,
         onLoadMore = viewModel::onLoadMore,
         onBack = onBack,
+        onSearch = onSearch,
         filterActions =
             FilterActions(
                 onToggle = viewModel::onToggleValue,
@@ -87,6 +92,7 @@ internal fun KindListScreen(
     onLoadMore: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onSearch: () -> Unit = {},
     selectedEntry: EntryId? = null,
     filterActions: FilterActions = FilterActions(),
 ) {
@@ -100,6 +106,7 @@ internal fun KindListScreen(
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.browse_back))
                 }
             },
+            actions = { SearchAction(onClick = onSearch) },
             // The app shell already pads the content for the status bar.
             windowInsets = WindowInsets(0.dp),
         )
@@ -176,16 +183,24 @@ private fun KindEntryList(
     listState: LazyListState = rememberLazyListState(),
 ) {
     LoadMoreEffect(listState = listState, onLoadMore = onLoadMore)
-    LazyColumn(modifier = modifier.fillMaxSize(), state = listState) {
-        items(state.entries, key = { it.id.value }) { entry ->
-            ListItem(
+    val count = state.entries.size
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        state = listState,
+        contentPadding = PaddingValues(top = 4.dp, bottom = 16.dp),
+    ) {
+        itemsIndexed(state.entries, key = { _, entry -> entry.id.value }, contentType = { _, _ -> "entry" }) {
+            index,
+            entry,
+            ->
+            EntryListRow(
+                title = entry.name,
                 onClick = { onOpenEntry(entry.id) },
+                position = RowPosition.of(index, count, more = !state.endReached),
+                subtitle = entry.subtitleLabel(),
+                source = sourcesLabel(entry.sources),
                 selected = entry.id == selectedEntry,
-                supportingContent = entry.subtitleLabel()?.let { { Text(it) } },
-                trailingContent = { Text(sourcesLabel(entry.sources), style = MaterialTheme.typography.labelMedium) },
-            ) {
-                Text(entry.name)
-            }
+            )
         }
         if (!state.endReached) {
             item(key = "loading") {

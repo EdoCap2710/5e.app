@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="browse_title">Browse</string>
+    <string name="browse_title">Categories</string>
     <string name="browse_empty">There are no entries to browse.</string>
     <string name="browse_kind_empty">There are no entries of this kind.</string>
     <string name="browse_back">Back</string>
@@ -301,6 +301,10 @@
     <string name="browse_value_class_sorcerer">Sorcerer</string>
     <string name="browse_value_class_warlock">Warlock</string>
     <string name="browse_value_class_wizard">Wizard</string>
+    <plurals name="browse_kind_count">
+        <item quantity="one">%1$s entry</item>
+        <item quantity="other">%1$s entries</item>
+    </plurals>
     <plurals name="browse_match_count">
         <item quantity="one">%1$d entry</item>
         <item quantity="other">%1$d entries</item>

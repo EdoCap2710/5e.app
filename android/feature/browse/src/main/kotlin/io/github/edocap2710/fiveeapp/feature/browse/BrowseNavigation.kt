@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-/** Navigation 3 key of the browse destination (kinds grouped as on the home screen). */
+/** Navigation 3 key of the home destination: the categories (browsable kinds) as tiles, grouped as in the contract. */
 @Serializable
 data object BrowseKey : NavKey
 
@@ -22,11 +22,12 @@ data class KindListKey(
 ) : NavKey
 
 /**
- * Registers the browse destinations, both list panes of a list-detail scene; call it inside the
- * app's `entryProvider { }`.
+ * Registers the browse destinations; call it inside the app's `entryProvider { }`. The categories home
+ * takes the whole window (its tiles use the width); a kind list is the list pane of a list-detail scene.
  *
- * @param onOpenKind a kind was tapped on the browse home.
+ * @param onOpenKind a kind was tapped on the categories home.
  * @param onOpenEntry an entry was tapped in a kind list.
+ * @param onSearch the search entry point was tapped: on the home with `null`, on a kind list with its kind.
  * @param onBack the kind list asks to go back.
  * @param detailPlaceholder shown in the detail pane on wide windows while no entry is open.
  * @param selectedEntry the entry open in the detail pane, highlighted in the list.
@@ -35,14 +36,21 @@ data class KindListKey(
 fun EntryProviderScope<NavKey>.browseEntries(
     onOpenKind: (Kind) -> Unit,
     onOpenEntry: (EntryId) -> Unit,
+    onSearch: (Kind?) -> Unit,
     onBack: () -> Unit,
     detailPlaceholder: @Composable () -> Unit,
     selectedEntry: EntryId? = null,
 ) {
     val listPane = ListDetailSceneStrategy.listPane(detailPlaceholder = { detailPlaceholder() })
-    entry<BrowseKey>(metadata = listPane) { BrowseRoute(onOpenKind = onOpenKind) }
+    entry<BrowseKey> { BrowseRoute(onOpenKind = onOpenKind, onSearch = { onSearch(null) }) }
     entry<KindListKey>(metadata = listPane) { key ->
-        KindListRoute(kind = key.kind, onOpenEntry = onOpenEntry, onBack = onBack, selectedEntry = selectedEntry)
+        KindListRoute(
+            kind = key.kind,
+            onOpenEntry = onOpenEntry,
+            onBack = onBack,
+            onSearch = { onSearch(key.kind) },
+            selectedEntry = selectedEntry,
+        )
     }
 }
 

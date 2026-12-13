@@ -1,6 +1,5 @@
 <resources>
-    <string name="nav_search">Cerca</string>
-    <string name="nav_browse">Sfoglia</string>
+    <string name="nav_categories">Categorie</string>
     <string name="nav_favorites">Preferiti</string>
     <string name="nav_settings">Impostazioni</string>
 </resources>

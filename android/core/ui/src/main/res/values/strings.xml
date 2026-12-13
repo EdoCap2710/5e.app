@@ -56,6 +56,9 @@
     <string name="kind_plural_language">Languages</string>
     <string name="kind_plural_deity">Deities</string>
     <string name="kind_plural_unknown">Other</string>
+
+    <string name="search_open">Search</string>
+    <string name="search_launcher_hint">Search spells, monsters, rules…</string>
     <!-- A list row with several versions: the first sources, then how many more (e.g. "XPHB +2"). -->
     <string name="sources_pair">%1$s · %2$s</string>
     <string name="sources_more">%1$s +%2$d</string>

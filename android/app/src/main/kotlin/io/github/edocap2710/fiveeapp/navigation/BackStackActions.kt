@@ -6,6 +6,7 @@ import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.feature.browse.KindListKey
 import io.github.edocap2710.fiveeapp.feature.detail.DetailKey
 import io.github.edocap2710.fiveeapp.feature.favorites.CollectionKey
+import io.github.edocap2710.fiveeapp.feature.search.SearchKey
 
 /*
  * Back stack edits shared by every top-level destination. On a wide window the list and the last
@@ -29,6 +30,21 @@ internal fun MutableList<NavKey>.openLinked(id: EntryId) {
 internal fun MutableList<NavKey>.openKind(kind: Kind) {
     backToRoot()
     add(KindListKey(kind))
+}
+
+/**
+ * The search entry point of a screen was tapped: push the search screen (restricted to [kind] when it is
+ * not null). Each back stack holds at most one search, so an older one is dropped with what was opened
+ * from it; tapping the entry point of the search on top does nothing.
+ */
+internal fun MutableList<NavKey>.openSearch(kind: Kind? = null) {
+    val key = SearchKey(kind)
+    if (lastOrNull() == key) return
+    val older = indexOfFirst { it is SearchKey }
+    if (older > 0) {
+        while (size > older) removeAt(lastIndex)
+    }
+    add(key)
 }
 
 /** A collection was picked on the favorites screen: show it above the root, dropping older lists and details. */

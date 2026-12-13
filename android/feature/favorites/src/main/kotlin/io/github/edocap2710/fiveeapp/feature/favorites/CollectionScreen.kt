@@ -2,6 +2,7 @@ package io.github.edocap2710.fiveeapp.feature.favorites
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,6 +41,7 @@ import io.github.edocap2710.fiveeapp.core.data.library.CollectionItem
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
 import io.github.edocap2710.fiveeapp.core.model.Kind
+import io.github.edocap2710.fiveeapp.core.ui.component.RowPosition
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.component.TextInputDialog
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
@@ -210,26 +212,31 @@ private fun CollectionItems(
     actions: CollectionActions,
     modifier: Modifier = Modifier,
 ) {
-    LazyColumn(modifier = modifier.fillMaxSize()) {
+    LazyColumn(modifier = modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp, bottom = 16.dp)) {
         itemsIndexed(items, key = { _, item -> item.entryId.value }) { index, item ->
             EntryRow(
                 entryId = item.entryId,
                 entry = item.entry,
                 onOpen = { if (editing) actions.onEditNote(item) else actions.onOpenEntry(item.entryId) },
+                position = RowPosition.of(index, items.size),
                 selected = !editing && item.entryId == selectedEntry,
                 note = item.note,
-                trailing = {
+                trailing =
                     if (editing) {
-                        ItemControls(
-                            name = item.entry?.name ?: item.entryId.value,
-                            isFirst = index == 0,
-                            isLast = index == items.lastIndex,
-                            onMoveUp = { actions.onMoveUp(item.entryId) },
-                            onMoveDown = { actions.onMoveDown(item.entryId) },
-                            onRemove = { actions.onRemoveItem(item.entryId) },
-                        )
-                    }
-                },
+                        {
+                            ItemControls(
+                                name = item.entry?.name ?: item.entryId.value,
+                                isFirst = index == 0,
+                                isLast = index == items.lastIndex,
+                                onMoveUp = { actions.onMoveUp(item.entryId) },
+                                onMoveDown = { actions.onMoveDown(item.entryId) },
+                                onRemove = { actions.onRemoveItem(item.entryId) },
+                                modifier = Modifier.align(Alignment.CenterVertically),
+                            )
+                        }
+                    } else {
+                        null
+                    },
             )
         }
     }
