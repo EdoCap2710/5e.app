@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -17,7 +18,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -35,6 +35,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
 import io.github.edocap2710.fiveeapp.core.model.Kind
+import io.github.edocap2710.fiveeapp.core.ui.component.EntryListRow
+import io.github.edocap2710.fiveeapp.core.ui.component.RowPosition
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.pluralLabel
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
@@ -177,18 +179,25 @@ private fun SearchResultList(
                     text = group.kind.pluralLabel(),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).semantics { heading() },
+                    modifier =
+                        Modifier
+                            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
+                            .semantics { heading() },
                 )
             }
-            items(group.entries, key = { it.id.value }, contentType = { "entry" }) { entry ->
-                ListItem(
+            val count = group.entries.size
+            itemsIndexed(group.entries, key = { _, entry -> entry.id.value }, contentType = { _, _ -> "entry" }) {
+                index,
+                entry,
+                ->
+                EntryListRow(
+                    title = entry.name,
                     onClick = { onOpenEntry(entry.id) },
+                    position = RowPosition.of(index, count),
+                    subtitle = entry.subtitle,
+                    source = entry.source,
                     selected = entry.id == selectedEntry,
-                    supportingContent = entry.subtitle?.let { { Text(it) } },
-                    trailingContent = { Text(entry.source, style = MaterialTheme.typography.labelMedium) },
-                ) {
-                    Text(entry.name)
-                }
+                )
             }
         }
     }

@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
@@ -17,7 +17,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
@@ -39,6 +38,8 @@ import io.github.edocap2710.fiveeapp.core.data.library.FavoriteItem
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
 import io.github.edocap2710.fiveeapp.core.model.Kind
+import io.github.edocap2710.fiveeapp.core.ui.component.EntryListRow
+import io.github.edocap2710.fiveeapp.core.ui.component.RowPosition
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.component.TextInputDialog
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
@@ -185,15 +186,19 @@ private fun FavoritesList(
         )
         return
     }
-    LazyColumn(modifier = modifier.fillMaxSize()) {
-        items(favorites, key = { it.entryId.value }) { favorite ->
+    LazyColumn(modifier = modifier.fillMaxSize(), contentPadding = PaddingValues(top = 8.dp, bottom = 16.dp)) {
+        itemsIndexed(favorites, key = { _, favorite -> favorite.entryId.value }) { index, favorite ->
             EntryRow(
                 entryId = favorite.entryId,
                 entry = favorite.entry,
                 onOpen = { onOpenEntry(favorite.entryId) },
+                position = RowPosition.of(index, favorites.size),
                 selected = favorite.entryId == selectedEntry,
                 trailing = {
-                    IconButton(onClick = { onRemoveFavorite(favorite.entryId) }) {
+                    IconButton(
+                        onClick = { onRemoveFavorite(favorite.entryId) },
+                        modifier = Modifier.align(Alignment.CenterVertically),
+                    ) {
                         Icon(
                             Icons.Filled.Star,
                             contentDescription = stringResource(R.string.favorites_remove),
@@ -223,28 +228,26 @@ private fun CollectionsList(
         return
     }
     // Leaves room for the floating button under the last row.
-    LazyColumn(modifier = modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
-        items(collections, key = { it.id }) { collection ->
-            ListItem(
+    LazyColumn(modifier = modifier.fillMaxSize(), contentPadding = PaddingValues(top = 8.dp, bottom = 88.dp)) {
+        itemsIndexed(collections, key = { _, collection -> collection.id }) { index, collection ->
+            EntryListRow(
+                title = collection.name,
                 onClick = { onOpenCollection(collection.id) },
-                supportingContent = {
-                    Text(
-                        pluralStringResource(
-                            R.plurals.favorites_collection_entries,
-                            collection.itemCount,
-                            collection.itemCount,
-                        ),
-                    )
-                },
-                trailingContent = {
+                position = RowPosition.of(index, collections.size),
+                subtitle =
+                    pluralStringResource(
+                        R.plurals.favorites_collection_entries,
+                        collection.itemCount,
+                        collection.itemCount,
+                    ),
+                trailing = {
                     CollectionMenu(
                         onRename = { onRenameCollection(collection) },
                         onDelete = { onDeleteCollection(collection) },
+                        modifier = Modifier.align(Alignment.CenterVertically),
                     )
                 },
-            ) {
-                Text(collection.name)
-            }
+            )
         }
     }
 }
