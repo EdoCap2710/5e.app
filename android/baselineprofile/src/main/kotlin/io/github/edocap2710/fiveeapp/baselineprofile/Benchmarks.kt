@@ -119,7 +119,7 @@ class Benchmarks {
             setupBlock = {
                 killProcess()
                 startActivityAndWait()
-                searchFor("wizard", "Wizard")
+                searchFor("wizard", "Wizard", kindChip = "Classes")
             },
         ) {
             openEntry("Wizard")
