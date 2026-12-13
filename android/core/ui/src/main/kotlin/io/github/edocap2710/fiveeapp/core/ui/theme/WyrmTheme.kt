@@ -13,11 +13,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 /*
- * Wyrm, the draconic theme: the cards are the beast. Horns rise behind the stat block, a dorsal ridge
- * runs along its top, talons grip its lower corners and wings spread behind the dice roll; every card
- * carries a hide of scales. In the light, a red dragon's crimson and char on scorched bone; in the dark,
- * obsidian with ember-orange light, a breathing glow and sparks drifting off the horns. Verdigris (the
- * old bronze of a hoard) is the cold accent. Gothic, thorn-tipped headings; body text stays plain.
+ * Wyrm, the draconic theme: a dragon wraps every stat block. Its horned head grips the top-start corner,
+ * a foreleg clutches the frame, its scaled body weaves along the top edge (over the frame, then diving
+ * behind the card) and its tail curls around the top-end corner; talons hold the lower corners. A
+ * wyrmling curls on the dice roll, dragons' tails wrap the browse groups, a talon grips each inset, and
+ * every card carries a hide of scales. In the light, crimson and char on scorched bone; in the dark,
+ * obsidian with an ember-lit dragon whose eye and nostrils glow as it breathes. Verdigris (the old
+ * bronze of a hoard) is the cold accent. Gothic, thorn-tipped headings; body text stays plain.
  */
 
 /** Light scheme: crimson and char on scorched bone, molten bronze and verdigris. */
@@ -119,14 +121,14 @@ internal val WyrmShapes: Shapes =
     )
 
 /**
- * The stat block is the dragon's head: horns and ridge rising behind it, talons on its lower corners, a
- * hide of scales; crimson (ember in the dark) frame, rules and labels. The ember glow and drifting sparks
- * only burn in the dark.
+ * The stat block wears the dragon: head, foreleg, weaving body and tail along its top, hind talons on its
+ * lower corners, a hide of scales; crimson (ember in the dark) frame, rules and labels. The breath glow
+ * and embers only burn in the dark.
  */
 internal fun wyrmDecor(colors: ColorScheme): FiveeDecor {
     val dark = colors.surface.luminance() < DARK_SURFACE_LUMINANCE
     val scales = WyrmOrnaments.scales(colors, dark)
-    val glow = if (dark) listOf(WyrmOrnaments.emberGlow(colors)) else emptyList()
+    val dragon = DragonColors(colors, dark)
     return FiveeDecor(
         headerShape = CutCornerShape(topStart = 14.dp, topEnd = 14.dp, bottomEnd = 6.dp, bottomStart = 6.dp),
         headerContainer = colors.surfaceContainer,
@@ -138,29 +140,26 @@ internal fun wyrmDecor(colors: ColorScheme): FiveeDecor {
                 header =
                     CardDecoration(
                         ornaments =
-                            glow +
-                                listOf(
-                                    WyrmOrnaments.ridge(colors),
-                                    WyrmOrnaments.horn(colors, end = false),
-                                    WyrmOrnaments.horn(colors, end = true),
-                                    WyrmOrnaments.claw(colors, dark, end = false, top = false),
-                                    WyrmOrnaments.claw(colors, dark, end = true, top = false),
-                                ),
+                            listOf(
+                                WyrmOrnaments.dragonBody(dragon, OrnamentLayer.Behind),
+                                WyrmOrnaments.dragonBody(dragon, OrnamentLayer.Front),
+                                WyrmOrnaments.dragonHead(dragon),
+                                WyrmOrnaments.claw(dragon, end = false, top = false, size = HIND_CLAW),
+                                WyrmOrnaments.claw(dragon, end = true, top = false, size = HIND_CLAW),
+                            ),
                         texture = scales,
                     ),
                 inset =
                     CardDecoration(
-                        ornaments = listOf(WyrmOrnaments.claw(colors, dark, end = true, top = true, size = SMALL)),
+                        ornaments = listOf(WyrmOrnaments.claw(dragon, end = true, top = true, size = SMALL)),
                         texture = scales,
                     ),
                 floating =
                     CardDecoration(
                         ornaments =
                             listOf(
-                                WyrmOrnaments.wing(colors, end = false),
-                                WyrmOrnaments.wing(colors, end = true),
-                                WyrmOrnaments.claw(colors, dark, end = false, top = false),
-                                WyrmOrnaments.claw(colors, dark, end = true, top = false),
+                                WyrmOrnaments.wyrmling(dragon, OrnamentLayer.Behind),
+                                WyrmOrnaments.wyrmling(dragon, OrnamentLayer.Front),
                             ),
                         texture = scales,
                     ),
@@ -168,10 +167,9 @@ internal fun wyrmDecor(colors: ColorScheme): FiveeDecor {
                     CardDecoration(
                         ornaments =
                             listOf(
-                                WyrmOrnaments.horn(colors, end = false, size = SMALL),
-                                WyrmOrnaments.horn(colors, end = true, size = SMALL),
-                                WyrmOrnaments.claw(colors, dark, end = false, top = false, size = SMALL),
-                                WyrmOrnaments.claw(colors, dark, end = true, top = false, size = SMALL),
+                                WyrmOrnaments.tail(dragon, OrnamentLayer.Behind, size = GROUP_TAIL),
+                                WyrmOrnaments.tail(dragon, OrnamentLayer.Front, size = GROUP_TAIL),
+                                WyrmOrnaments.claw(dragon, end = false, top = false, size = SMALL),
                             ),
                         texture = scales,
                         container = colors.surfaceContainerLow,
@@ -182,6 +180,12 @@ internal fun wyrmDecor(colors: ColorScheme): FiveeDecor {
 
 /** Ornaments on small cards (insets, browse groups) are drawn at this fraction of their full size. */
 private const val SMALL = 0.6f
+
+/** The header's hind talons, a little smaller than a full claw so the dragon's head leads. */
+private const val HIND_CLAW = 0.8f
+
+/** The tails on browse groups, at this fraction of the header dragon's. */
+private const val GROUP_TAIL = 0.75f
 
 /** Below this surface luminance a scheme is dark (also for device colours, which have no flag). */
 private const val DARK_SURFACE_LUMINANCE = 0.5f
