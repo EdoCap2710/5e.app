@@ -100,7 +100,7 @@ class DetailViewModel(
     private val preferences: UserPreferencesRepository,
     images: ImageSettingsRepository,
     private val subclassChoices: SubclassChoiceRepository,
-    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
+    private val savedStateHandle: SavedStateHandle,
     private val diceRoller: DiceRoller = DiceRoller(),
 ) : ViewModel() {
     private val shownId = MutableStateFlow(savedStateHandle.get<String>(SHOWN_KEY)?.let(::EntryId) ?: entryId)
