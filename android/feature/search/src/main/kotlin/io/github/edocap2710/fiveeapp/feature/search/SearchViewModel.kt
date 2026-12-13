@@ -59,14 +59,16 @@ data class SearchResultGroup(
 /**
  * State holder of the search screen: debounces the query, runs the FTS search (contract §3.3) with
  * the edition and enabled-books settings, optionally restricted to some kinds, and groups the hits by kind.
+ * Opened from a kind list, the search starts restricted to [initialKind]; its chip can be cleared.
  */
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class SearchViewModel(
     private val repository: EntryRepository,
     preferences: UserPreferencesRepository,
     private val debounceMillis: Long = DEBOUNCE_MILLIS,
+    initialKind: Kind? = null,
 ) : ViewModel() {
-    private val mutableUiState = MutableStateFlow(SearchUiState())
+    private val mutableUiState = MutableStateFlow(SearchUiState(selectedKinds = setOfNotNull(initialKind)))
     val uiState: StateFlow<SearchUiState> = mutableUiState.asStateFlow()
 
     init {

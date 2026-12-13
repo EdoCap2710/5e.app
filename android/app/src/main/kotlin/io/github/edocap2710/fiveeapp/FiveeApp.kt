@@ -45,6 +45,7 @@ import io.github.edocap2710.fiveeapp.navigation.openCollection
 import io.github.edocap2710.fiveeapp.navigation.openFromList
 import io.github.edocap2710.fiveeapp.navigation.openKind
 import io.github.edocap2710.fiveeapp.navigation.openLinked
+import io.github.edocap2710.fiveeapp.navigation.openSearch
 
 /**
  * The navigation shell: a bottom bar on compact windows, a rail on medium and expanded ones, and
@@ -54,8 +55,12 @@ import io.github.edocap2710.fiveeapp.navigation.openLinked
  * (e.g. search -> detail) takes a callback from its `xxxEntry(...)` function, wired here to the
  * relevant back stack (see `navigation/BackStackActions.kt`).
  *
- * Search, browse and favorites lists and details are panes of a Material 3 list-detail scene: on wide windows the
- * list and the open entry are shown side by side; on compact ones one pane at a time.
+ * Search is not a destination of the bar: the categories home, the favorites, the settings and every kind list
+ * push it onto their own back stack (see [openSearch]), so Back from a search returns where it was opened.
+ *
+ * Search, kind and favorites lists and details are panes of a Material 3 list-detail scene: on wide windows the
+ * list and the open entry are shown side by side; on compact ones one pane at a time. The categories home
+ * takes the whole window.
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
@@ -63,7 +68,7 @@ internal fun FiveeApp(
     modifier: Modifier = Modifier,
     onRestartApp: () -> Unit = {},
 ) {
-    var selected by rememberSaveable { mutableStateOf(TopLevelDestination.Search) }
+    var selected by rememberSaveable { mutableStateOf(TopLevelDestination.Categories) }
     val backStacks = TopLevelDestination.entries.associateWith { rememberNavBackStack(it.key) }
     val backStack = backStacks.getValue(selected)
 
@@ -96,7 +101,7 @@ internal fun FiveeApp(
                     navigationSuiteType = navigationType,
                     selected = destination == selected,
                     onClick = { selected = destination },
-                    icon = { Icon(destination.icon, contentDescription = null) },
+                    icon = { Icon(destination.icon(), contentDescription = null) },
                     label = { Text(stringResource(destination.labelRes)) },
                 )
             }
@@ -122,12 +127,14 @@ internal fun FiveeApp(
                     entryProvider<NavKey> {
                         searchEntry(
                             onOpenEntry = { backStack.openFromList(it) },
+                            onBack = { backStack.back() },
                             detailPlaceholder = { DetailPanePlaceholder() },
                             selectedEntry = selectedEntry,
                         )
                         browseEntries(
                             onOpenKind = { backStack.openKind(it) },
                             onOpenEntry = { backStack.openFromList(it) },
+                            onSearch = { backStack.openSearch(it) },
                             onBack = { backStack.back() },
                             detailPlaceholder = { DetailPanePlaceholder() },
                             selectedEntry = selectedEntry,
@@ -135,12 +142,14 @@ internal fun FiveeApp(
                         favoritesEntries(
                             onOpenCollection = { backStack.openCollection(it) },
                             onOpenEntry = { backStack.openFromList(it) },
+                            onSearch = { backStack.openSearch() },
                             onBack = { backStack.backToRoot() },
                             detailPlaceholder = { DetailPanePlaceholder() },
                             selectedEntry = selectedEntry,
                         )
                         settingsEntries(
                             onOpenBooks = { if (backStack.lastOrNull() != BooksKey) backStack.add(BooksKey) },
+                            onSearch = { backStack.openSearch() },
                             onBack = { backStack.back() },
                             onRestartApp = onRestartApp,
                         )

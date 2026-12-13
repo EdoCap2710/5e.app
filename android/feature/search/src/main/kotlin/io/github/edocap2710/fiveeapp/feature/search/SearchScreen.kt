@@ -3,6 +3,7 @@ package io.github.edocap2710.fiveeapp.feature.search
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -10,9 +11,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.FilterChip
@@ -22,8 +25,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -41,14 +52,17 @@ import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.pluralLabel
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
-/** Stateful entry point: binds [SearchScreen] to its [SearchViewModel]. */
+/** Stateful entry point: binds [SearchScreen] to the [SearchViewModel] of this search (restricted to [kind]). */
 @Composable
 internal fun SearchRoute(
+    kind: Kind?,
     onOpenEntry: (EntryId) -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
     selectedEntry: EntryId? = null,
-    viewModel: SearchViewModel = koinViewModel(),
+    viewModel: SearchViewModel = koinViewModel(parameters = { parametersOf(kind) }),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     SearchScreen(
@@ -56,29 +70,46 @@ internal fun SearchRoute(
         onQueryChange = viewModel::onQueryChange,
         onKindToggle = viewModel::onKindToggle,
         onOpenEntry = onOpenEntry,
+        onBack = onBack,
         modifier = modifier,
         selectedEntry = selectedEntry,
     )
 }
 
+/**
+ * The search screen, pushed onto the back stack of whichever tab opened it: a back button and the search
+ * field (focused when the screen first opens), kind chips, then the results grouped by kind.
+ */
 @Composable
 internal fun SearchScreen(
     state: SearchUiState,
     onQueryChange: (String) -> Unit,
     onOpenEntry: (EntryId) -> Unit,
     modifier: Modifier = Modifier,
+    onBack: () -> Unit = {},
     onKindToggle: (Kind) -> Unit = {},
     selectedEntry: EntryId? = null,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     Column(modifier = modifier.fillMaxSize()) {
-        SearchField(
-            query = state.query,
-            onQueryChange = onQueryChange,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.search_back))
+            }
+            SearchField(query = state.query, onQueryChange = onQueryChange, modifier = Modifier.weight(1f))
+        }
         when (val results = state.results) {
             SearchResults.Idle -> {
+                if (state.selectedKinds.isNotEmpty()) {
+                    KindFilterRow(
+                        kinds = state.selectedKinds.toList(),
+                        selected = state.selectedKinds,
+                        onKindToggle = onKindToggle,
+                    )
+                }
                 ScreenPlaceholder(
                     title = stringResource(R.string.search_title),
                     message = stringResource(R.string.search_placeholder),
@@ -124,8 +155,12 @@ private fun KindFilterRow(
     onKindToggle: (Kind) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Start scrolled to the first selected chip, so a restriction set on opening (a kind list's search) shows.
+    val state =
+        rememberLazyListState(initialFirstVisibleItemIndex = kinds.indexOfFirst { it in selected }.coerceAtLeast(0))
     LazyRow(
         modifier = modifier.fillMaxWidth(),
+        state = state,
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -146,6 +181,15 @@ private fun SearchField(
     modifier: Modifier = Modifier,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
+    val focusRequester = remember { FocusRequester() }
+    // Focus the field once, when the search opens; not again when coming back from a result.
+    var focused by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!focused) {
+            focused = true
+            focusRequester.requestFocus()
+        }
+    }
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
@@ -161,7 +205,7 @@ private fun SearchField(
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
-        modifier = modifier,
+        modifier = modifier.focusRequester(focusRequester),
     )
 }
 

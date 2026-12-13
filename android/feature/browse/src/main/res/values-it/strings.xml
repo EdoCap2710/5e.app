@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="browse_title">Sfoglia</string>
+    <string name="browse_title">Categorie</string>
     <string name="browse_empty">Non ci sono voci da sfogliare.</string>
     <string name="browse_kind_empty">Non ci sono voci di questo tipo.</string>
     <string name="browse_back">Indietro</string>
@@ -301,6 +301,11 @@
     <string name="browse_value_class_sorcerer">Stregone</string>
     <string name="browse_value_class_warlock">Warlock</string>
     <string name="browse_value_class_wizard">Mago</string>
+    <plurals name="browse_kind_count">
+        <item quantity="one">%1$s voce</item>
+        <item quantity="many">%1$s voci</item>
+        <item quantity="other">%1$s voci</item>
+    </plurals>
     <plurals name="browse_match_count">
         <item quantity="one">%1$d voce</item>
         <item quantity="many">%1$d voci</item>

@@ -2,26 +2,29 @@ package io.github.edocap2710.fiveeapp.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.res.painterResource
 import androidx.navigation3.runtime.NavKey
 import io.github.edocap2710.fiveeapp.R
 import io.github.edocap2710.fiveeapp.feature.browse.BrowseKey
 import io.github.edocap2710.fiveeapp.feature.favorites.FavoritesKey
-import io.github.edocap2710.fiveeapp.feature.search.SearchKey
 import io.github.edocap2710.fiveeapp.feature.settings.SettingsKey
+import io.github.edocap2710.fiveeapp.core.ui.R as CoreUiR
 
-/** The destinations of the navigation bar/rail; each owns a back stack that starts at [key]. */
+/**
+ * The destinations of the navigation bar/rail; each owns a back stack that starts at [key]. Search is not
+ * one of them: every destination opens it on its own back stack (see [openSearch]).
+ */
 internal enum class TopLevelDestination(
     val key: NavKey,
     @get:StringRes val labelRes: Int,
-    val icon: ImageVector,
+    val icon: @Composable () -> Painter,
 ) {
-    Search(SearchKey, R.string.nav_search, Icons.Filled.Search),
-    Browse(BrowseKey, R.string.nav_browse, Icons.AutoMirrored.Filled.List),
-    Favorites(FavoritesKey, R.string.nav_favorites, Icons.Filled.Favorite),
-    Settings(SettingsKey, R.string.nav_settings, Icons.Filled.Settings),
+    Categories(BrowseKey, R.string.nav_categories, { painterResource(CoreUiR.drawable.ic_categories_filled) }),
+    Favorites(FavoritesKey, R.string.nav_favorites, { rememberVectorPainter(Icons.Filled.Favorite) }),
+    Settings(SettingsKey, R.string.nav_settings, { rememberVectorPainter(Icons.Filled.Settings) }),
 }

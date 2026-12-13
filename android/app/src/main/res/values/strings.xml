@@ -1,7 +1,6 @@
 <resources>
     <string name="app_name" translatable="false">5e.app</string>
-    <string name="nav_search">Search</string>
-    <string name="nav_browse">Browse</string>
+    <string name="nav_categories">Categories</string>
     <string name="nav_favorites">Favorites</string>
     <string name="nav_settings">Settings</string>
 </resources>

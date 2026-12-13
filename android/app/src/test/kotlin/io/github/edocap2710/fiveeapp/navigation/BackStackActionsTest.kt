@@ -18,29 +18,29 @@ class BackStackActionsTest {
 
     @Test
     fun openingFromAListReplacesOpenDetails() {
-        val stack = mutableListOf<NavKey>(SearchKey, DetailKey(fireball), DetailKey(prone))
+        val stack = mutableListOf<NavKey>(BrowseKey, SearchKey(), DetailKey(fireball), DetailKey(prone))
 
         stack.openFromList(fireball)
 
-        assertEquals(listOf(SearchKey, DetailKey(fireball)), stack)
+        assertEquals(listOf(BrowseKey, SearchKey(), DetailKey(fireball)), stack)
     }
 
     @Test
     fun followingALinkPushes() {
-        val stack = mutableListOf<NavKey>(SearchKey, DetailKey(fireball))
+        val stack = mutableListOf<NavKey>(BrowseKey, SearchKey(), DetailKey(fireball))
 
         stack.openLinked(prone)
 
-        assertEquals(listOf(SearchKey, DetailKey(fireball), DetailKey(prone)), stack)
+        assertEquals(listOf(BrowseKey, SearchKey(), DetailKey(fireball), DetailKey(prone)), stack)
     }
 
     @Test
     fun followingALinkToTheOpenEntryDoesNothing() {
-        val stack = mutableListOf<NavKey>(SearchKey, DetailKey(fireball))
+        val stack = mutableListOf<NavKey>(BrowseKey, SearchKey(), DetailKey(fireball))
 
         stack.openLinked(fireball)
 
-        assertEquals(listOf(SearchKey, DetailKey(fireball)), stack)
+        assertEquals(listOf(BrowseKey, SearchKey(), DetailKey(fireball)), stack)
     }
 
     @Test
@@ -72,11 +72,39 @@ class BackStackActionsTest {
 
     @Test
     fun backNeverPopsTheRoot() {
-        val stack = mutableListOf<NavKey>(SearchKey, DetailKey(fireball))
+        val stack = mutableListOf<NavKey>(BrowseKey, SearchKey(), DetailKey(fireball))
 
         stack.back()
         stack.back()
+        stack.back()
 
-        assertEquals(listOf<NavKey>(SearchKey), stack)
+        assertEquals(listOf<NavKey>(BrowseKey), stack)
+    }
+
+    @Test
+    fun openingSearchPushesItAboveTheCurrentScreen() {
+        val stack = mutableListOf<NavKey>(BrowseKey, KindListKey(Kind.Monster))
+
+        stack.openSearch(Kind.Monster)
+
+        assertEquals(listOf(BrowseKey, KindListKey(Kind.Monster), SearchKey(Kind.Monster)), stack)
+    }
+
+    @Test
+    fun openingTheSearchOnTopDoesNothing() {
+        val stack = mutableListOf<NavKey>(FavoritesKey, SearchKey())
+
+        stack.openSearch()
+
+        assertEquals(listOf(FavoritesKey, SearchKey()), stack)
+    }
+
+    @Test
+    fun openingSearchAgainDropsTheOlderSearchAndWhatItOpened() {
+        val stack = mutableListOf<NavKey>(BrowseKey, SearchKey(), DetailKey(fireball), KindListKey(Kind.Spell))
+
+        stack.openSearch(Kind.Spell)
+
+        assertEquals(listOf(BrowseKey, SearchKey(Kind.Spell)), stack)
     }
 }

@@ -41,6 +41,7 @@ import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.ui.component.EntryListRow
 import io.github.edocap2710.fiveeapp.core.ui.component.RowPosition
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
+import io.github.edocap2710.fiveeapp.core.ui.component.SearchAction
 import io.github.edocap2710.fiveeapp.core.ui.pluralLabel
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import io.github.edocap2710.fiveeapp.feature.browse.filter.FilterActions
@@ -58,6 +59,7 @@ internal fun KindListRoute(
     onOpenEntry: (EntryId) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onSearch: () -> Unit = {},
     selectedEntry: EntryId? = null,
     viewModel: KindListViewModel = koinViewModel(parameters = { parametersOf(kind) }),
 ) {
@@ -67,6 +69,7 @@ internal fun KindListRoute(
         onOpenEntry = onOpenEntry,
         onLoadMore = viewModel::onLoadMore,
         onBack = onBack,
+        onSearch = onSearch,
         filterActions =
             FilterActions(
                 onToggle = viewModel::onToggleValue,
@@ -87,6 +90,7 @@ internal fun KindListScreen(
     onLoadMore: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onSearch: () -> Unit = {},
     selectedEntry: EntryId? = null,
     filterActions: FilterActions = FilterActions(),
 ) {
@@ -100,6 +104,7 @@ internal fun KindListScreen(
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.browse_back))
                 }
             },
+            actions = { SearchAction(onClick = onSearch) },
             // The app shell already pads the content for the status bar.
             windowInsets = WindowInsets(0.dp),
         )

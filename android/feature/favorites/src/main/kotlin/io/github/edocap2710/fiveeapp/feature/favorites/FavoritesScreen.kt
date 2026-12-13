@@ -3,6 +3,7 @@ package io.github.edocap2710.fiveeapp.feature.favorites
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -14,6 +15,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -21,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +44,7 @@ import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.ui.component.EntryListRow
 import io.github.edocap2710.fiveeapp.core.ui.component.RowPosition
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
+import io.github.edocap2710.fiveeapp.core.ui.component.SearchAction
 import io.github.edocap2710.fiveeapp.core.ui.component.TextInputDialog
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import org.koin.compose.viewmodel.koinViewModel
@@ -51,6 +55,7 @@ internal fun FavoritesRoute(
     onOpenCollection: (Long) -> Unit,
     onOpenEntry: (EntryId) -> Unit,
     modifier: Modifier = Modifier,
+    onSearch: () -> Unit = {},
     selectedEntry: EntryId? = null,
     viewModel: FavoritesViewModel = koinViewModel(),
 ) {
@@ -67,10 +72,12 @@ internal fun FavoritesRoute(
         onConfirmDialog = viewModel::onConfirmDialog,
         onDismissDialog = viewModel::onDismissDialog,
         modifier = modifier,
+        onSearch = onSearch,
         selectedEntry = selectedEntry,
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FavoritesScreen(
     state: FavoritesUiState,
@@ -84,10 +91,17 @@ internal fun FavoritesScreen(
     onConfirmDialog: (String) -> Unit,
     onDismissDialog: () -> Unit,
     modifier: Modifier = Modifier,
+    onSearch: () -> Unit = {},
     selectedEntry: EntryId? = null,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
+            TopAppBar(
+                title = { Text(stringResource(R.string.favorites_title)) },
+                actions = { SearchAction(onClick = onSearch) },
+                // The app shell already pads the content for the status bar.
+                windowInsets = WindowInsets(0.dp),
+            )
             PrimaryTabRow(selectedTabIndex = state.tab.ordinal) {
                 Tab(
                     selected = state.tab == FavoritesTab.Favorites,

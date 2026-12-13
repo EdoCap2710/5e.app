@@ -19,15 +19,42 @@ internal fun MacrobenchmarkScope.waitFor(selector: BySelector): UiObject2 =
     checkNotNull(device.wait(Until.findObject(selector), TIMEOUT_MS)) { "Not found on screen: $selector" }
 
 /**
- * Selects the top-level destination labelled [label] (Search, Browse, Favorites, Settings). The
- * navigation bar is the last element of the window, so its label is the last match: an empty
- * search screen also shows a "Search" heading.
+ * Selects the top-level destination labelled [label] (Categories, Favorites, Settings). The
+ * navigation bar is the last element of the window, so its label is the last match: the categories
+ * home also shows a "Categories" heading.
  */
 internal fun MacrobenchmarkScope.openTab(label: String) {
     waitFor(By.text(label))
     device.findObjects(By.text(label)).last().click()
     device.waitForIdle()
 }
+
+/**
+ * Shows the categories home: selects its tab and goes back until its search field shows (the tab keeps
+ * whatever was opened on it, such as a search or a list).
+ */
+internal fun MacrobenchmarkScope.openHome() {
+    openTab("Categories")
+    repeat(MAX_BACKS) {
+        if (device.wait(Until.hasObject(SEARCH_LAUNCHER), SHORT_WAIT_MS)) return
+        device.pressBack()
+        device.waitForIdle()
+    }
+    waitFor(SEARCH_LAUNCHER)
+}
+
+/** Opens the search screen from the field at the top of the categories home. */
+internal fun MacrobenchmarkScope.openSearch() {
+    openHome()
+    waitFor(SEARCH_LAUNCHER).click()
+    waitFor(SEARCH_FIELD)
+}
+
+private const val MAX_BACKS = 4
+private const val SHORT_WAIT_MS = 1_000L
+
+/** The search field on the categories home, a button that opens the search screen. */
+private val SEARCH_LAUNCHER = By.text("Search spells, monsters, rules…")
 
 /**
  * Clears the search field and types [query] into it with key events, one character at a time, as a
@@ -52,16 +79,15 @@ internal fun MacrobenchmarkScope.searchFor(
     query: String,
     resultName: String,
 ) {
-    openTab("Search")
+    openSearch()
     typeSearch(query)
     waitFor(By.text(resultName))
 }
 
 /** Opens the browse list labelled [kindLabel] (e.g. "Monsters") and waits for its first rows. */
 internal fun MacrobenchmarkScope.openKindList(kindLabel: String) {
-    openTab("Browse")
-    // The search screen can still be shown for a moment, with a "Monsters" filter chip of its own.
-    device.wait(Until.gone(SEARCH_FIELD), TIMEOUT_MS)
+    // From the home, so that a search left open on the tab (with a "Monsters" chip of its own) is closed.
+    openHome()
     waitFor(By.text(kindLabel)).click()
     waitFor(By.scrollable(true).hasDescendant(By.clickable(true)))
     device.waitForIdle()

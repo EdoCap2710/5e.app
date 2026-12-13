@@ -18,15 +18,17 @@ data object BooksKey : NavKey
  * Registers the settings destinations; call it inside the app's `entryProvider { }`.
  *
  * @param onOpenBooks the "Books" item was tapped.
+ * @param onSearch the search action of the settings screen was tapped.
  * @param onBack the books screen asks to go back.
  * @param onRestartApp a downloaded data update waits for the next start; restart the app now.
  */
 fun EntryProviderScope<NavKey>.settingsEntries(
     onOpenBooks: () -> Unit,
+    onSearch: () -> Unit,
     onBack: () -> Unit,
     onRestartApp: () -> Unit,
 ) {
-    entry<SettingsKey> { SettingsRoute(onOpenBooks = onOpenBooks, onRestartApp = onRestartApp) }
+    entry<SettingsKey> { SettingsRoute(onOpenBooks = onOpenBooks, onRestartApp = onRestartApp, onSearch = onSearch) }
     entry<BooksKey> { BooksRoute(onBack = onBack) }
 }
 

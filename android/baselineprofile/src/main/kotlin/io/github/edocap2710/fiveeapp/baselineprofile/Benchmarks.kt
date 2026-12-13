@@ -100,6 +100,7 @@ class Benchmarks {
             setupBlock = {
                 killProcess()
                 startActivityAndWait()
+                openSearch()
             },
         ) {
             typeSearch("ancient red dragon")
