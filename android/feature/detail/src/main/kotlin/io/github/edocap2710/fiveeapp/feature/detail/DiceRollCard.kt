@@ -76,7 +76,7 @@ internal fun DiceRollCard(
     val decoration = LocalFiveeDecor.current.cards.floating
     OrnamentedCard(decoration, modifier, entrance = true) {
         Surface(
-            shape = MaterialTheme.shapes.large,
+            shape = decoration.shape ?: MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             tonalElevation = 6.dp,
             shadowElevation = 6.dp,

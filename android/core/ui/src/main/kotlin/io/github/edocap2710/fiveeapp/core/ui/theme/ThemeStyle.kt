@@ -20,6 +20,12 @@ enum class ThemeStyle {
 
     /** A red dragon: horns, talons and wings break out of the cards; scales, embers in the dark. */
     Wyrm,
+
+    /** Bioluminescent caves: glowing fungi, cobwebs and stalactites on cave rock; limestone and moss in the light. */
+    Underdark,
+
+    /** A tavern's quest board: torn notices pinned to wood with brass and iron, leaning, sealed with wax. */
+    Tavern,
     ;
 
     /** The light or dark colour scheme of this theme. */
@@ -29,6 +35,8 @@ enum class ThemeStyle {
             Hoard -> if (dark) HoardDarkColors else HoardLightColors
             Grimoire -> if (dark) GrimoireDarkColors else GrimoireLightColors
             Wyrm -> if (dark) WyrmDarkColors else WyrmLightColors
+            Underdark -> if (dark) UnderdarkDarkColors else UnderdarkLightColors
+            Tavern -> if (dark) TavernDarkColors else TavernLightColors
         }
 
     val typography: Typography
@@ -38,6 +46,8 @@ enum class ThemeStyle {
                 Hoard -> HoardTypography
                 Grimoire -> GrimoireTypography
                 Wyrm -> WyrmTypography
+                Underdark -> UnderdarkTypography
+                Tavern -> TavernTypography
             }
 
     val shapes: Shapes
@@ -47,6 +57,8 @@ enum class ThemeStyle {
                 Hoard -> HoardShapes
                 Grimoire -> GrimoireShapes
                 Wyrm -> WyrmShapes
+                Underdark -> UnderdarkShapes
+                Tavern -> TavernShapes
             }
 
     /** The decor of this theme resolved against [colors] (the theme's own scheme or device colours). */
@@ -56,5 +68,7 @@ enum class ThemeStyle {
             Hoard -> hoardDecor(colors)
             Grimoire -> grimoireDecor(colors)
             Wyrm -> wyrmDecor(colors)
+            Underdark -> underdarkDecor(colors)
+            Tavern -> tavernDecor(colors)
         }
 }

@@ -42,6 +42,7 @@ Tooling: Spotless + ktlint (`ktlint_official` style), Android Lint (`warningsAsE
   - Geometry is built in `OrnamentBuilder` (runs in `drawWithCache`, only when size or layout direction change); `OrnamentPainter` must not allocate. Vector paths only (a texture may cache a tiny tile bitmap drawn from paths); no image assets.
   - `Behind` ornaments may break out of the card; the space they need is declared in `OrnamentOutset` and reserved by the host. `Front` ornaments reach at most `CardOrnament.MaxInwardReach` (12dp) inside the card, and every host pads its content at least that much, so text is never covered; ornaments take no input, so touch targets are untouched.
   - The entrance pop and ambient motion are off when the system disables animations, and phase 0 is a good static frame. Ambient motion redraws only its own ornament layer.
+  - A card may lean (`CardDecoration.tilt`, applied by `OrnamentedCard` as a layer rotation, capped by `CardTilt.maxCornerShift` so long cards barely move) and take the theme's outline (`CardDecoration.shape`); hosts pass `decoration.shape ?: <their default>` to their `Surface`. Ornaments fixed to the card turn with it; those it hangs on set `tilted = false`.
   - `ThemeContrastTest` (WCAG AA, including text over each texture's `ink`) and `CardOrnamentRulesTest` cover every theme and variant automatically.
 - Dependencies come only from `gradle/libs.versions.toml`. No version literals in build scripts.
 - Tests:

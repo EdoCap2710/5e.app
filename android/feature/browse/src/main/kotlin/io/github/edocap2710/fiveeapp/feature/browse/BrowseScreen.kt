@@ -131,7 +131,7 @@ private fun GroupCard(
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth(),
     ) {
         Surface(
-            shape = MaterialTheme.shapes.large,
+            shape = decoration.shape ?: MaterialTheme.shapes.large,
             color = decoration.container,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
