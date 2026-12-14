@@ -6,7 +6,8 @@ name: Release
 #   git tag v1.0 && git push origin v1.0
 #
 # versionName is the tag without its "v"; versionCode is the number of release tags up to and
-# including this one (android/build-logic, ReleaseVersion.kt).
+# including this one (android/build-logic, ReleaseVersion.kt). The release notes are the version's
+# section of CHANGELOG.md (scripts/release-notes.sh); the release stops before building without one.
 
 on:
   push:
@@ -55,6 +56,10 @@ jobs:
           ref: refs/tags/${{ steps.tag.outputs.tag }}
           # The version code counts the release tags.
           fetch-depth: 0
+      - name: Read the release notes from the changelog
+        env:
+          RELEASE_TAG: ${{ steps.tag.outputs.tag }}
+        run: scripts/release-notes.sh "${RELEASE_TAG#v}" > "$RUNNER_TEMP/notes.md"
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -136,21 +141,14 @@ jobs:
           APK: ${{ steps.apk.outputs.apk }}
         run: |
           set -euo pipefail
-          data_version="$(jq -r .data_version pipeline/build/manifest.json)"
-          upstream_tag="$(jq -r .upstream_tag pipeline/build/manifest.json)"
-          sha256="$(cut -d ' ' -f 1 "$APK.sha256")"
-          {
-            echo "Signed APK of 5e.app $VERSION for Android 8.0 or newer."
-            echo
-            echo "- Bundled rules data: $data_version (5etools-src $upstream_tag). The app updates it by itself from the data releases."
-            echo "- Updates install over earlier releases of this app, which are signed with the same key."
-            echo
-            echo "SHA-256 of \`5e.app-$VERSION.apk\`:"
-            echo
-            echo "\`$sha256\`"
-          } > "$RUNNER_TEMP/notes.md"
-          gh release create "$RELEASE_TAG" "$APK" "$APK.sha256" \
-            --verify-tag \
-            --title "5e.app $VERSION" \
-            --notes-file "$RUNNER_TEMP/notes.md" \
-            --latest
+          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            # A rerun of an already published tag replaces its assets and notes.
+            gh release upload "$RELEASE_TAG" "$APK" "$APK.sha256" --clobber
+            gh release edit "$RELEASE_TAG" --title "5e.app $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --latest
+          else
+            gh release create "$RELEASE_TAG" "$APK" "$APK.sha256" \
+              --verify-tag \
+              --title "5e.app $VERSION" \
+              --notes-file "$RUNNER_TEMP/notes.md" \
+              --latest
+          fi
