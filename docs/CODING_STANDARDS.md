@@ -77,3 +77,4 @@ Tooling: Spotless + ktlint (`ktlint_official` style), Android Lint (`warningsAsE
 - Author is the existing git config. No AI attribution of any kind (`Co-Authored-By`, "Generated with ...") in commits or PR descriptions.
 - Do not commit local-only files (`CLAUDE.md`, `docs/PROJECT.md`), downloaded data, caches, screenshots or build output.
 - `scripts/check.sh` must pass before every push and in CI.
+- A change a user would notice adds a line to the next version's section of `CHANGELOG.md` (create `## <next version>` at the top if missing), in plain user-facing words: what they can now do or see, not how it was built. The Release workflow publishes that section as the release notes and refuses a version without one. Do not mention what is expected anyway, such as an update installing over the previous version; say so only when it does not hold.
