@@ -20,6 +20,7 @@ from fivee_pipeline.model import (
 )
 from fivee_pipeline.reprints import parse_reprinted_as
 lazy from fivee_pipeline.normalize import Normalizer
+lazy from fivee_pipeline.ruledata.model import RuleObj
 
 
 def records(
@@ -115,6 +116,10 @@ class EntryParts:
     blocks: Blocks
     facets: Mapping[str, FacetValue] = field(default_factory=dict)
     facet_refs: Mapping[str, tuple[Ref, ...]] = field(default_factory=dict)
+    rules: RuleObj | None = None
+    """Rules data (data-format §11)."""
+    findings: tuple[Finding, ...] = ()
+    """Findings of the kind-specific parts (e.g. of the rules data)."""
 
 
 def make_entry(  # noqa: PLR0913 - the record plus everything the kind computed
@@ -149,5 +154,6 @@ def make_entry(  # noqa: PLR0913 - the record plus everything the kind computed
         facet_refs=parts.facet_refs,
         aliases=aliases(record),
         reprinted_as=reprinted_as,
-        findings=(*normalizer.findings, *entry_fluff.findings, *reprint_findings),
+        findings=(*normalizer.findings, *entry_fluff.findings, *reprint_findings, *parts.findings),
+        rules=parts.rules,
     )

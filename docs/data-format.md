@@ -23,6 +23,7 @@ Contents:
 8. [manifest.json and compatibility](#8-manifestjson-and-compatibility)
 9. [Upstream quirks](#9-upstream-quirks)
 10. [Test fixtures](#10-test-fixtures)
+11. [Rules data (`header.rules`)](#11-rules-data-headerrules)
 
 ---
 
@@ -777,11 +778,12 @@ Shown at the top of the detail page and in link preview sheets. Same shape for e
   "subtitle": Inl,
   "fields": [ {"k": "<field key>", "v": Inl} ],
   "abilities": { ... },     // monsters only
-  "token": "bestiary/tokens/MM/Aboleth.webp"   // monsters only
+  "token": "bestiary/tokens/MM/Aboleth.webp",  // monsters only
+  "rules": { ... }          // class, subclass, race, background, feat, optfeature, item (§11)
 }
 ```
 
-All four are optional (`{}` is valid). The pipeline renders field values in English with the
+All five are optional (`{}` is valid). The pipeline renders field values in English with the
 upstream wording of the entry's edition (`styleHint` `classic` for 2014 entries, `one` for 2024),
 so the app only supplies localized **labels** for keys. Unknown keys: show the key itself as the
 label (adding keys is additive). `fields` order is the display order.
@@ -1045,7 +1047,9 @@ Issue types: `unknown_tag`, `unknown_entry_type`, `unresolved_link`, `unresolved
 `dice_unparsed`, `dropped_content` (external image, wrappedHtml…), `missing_source_date`,
 `fluff_not_found`, `unresolved_copy` (a `_copy` that resolved only partly: a `_mod` that
 cannot be applied and was skipped, an unknown mode, an unknown `<$…$>` variable left verbatim,
-an unsupported `_copy` key such as the legacy `_trait`). Build errors (no DB written): id
+an unsupported `_copy` key such as the legacy `_trait`), `rules_unparsed` (upstream mechanics the
+rules data leaves out, §11.10), `unresolved_rule_ref` (a rules reference that matches no entry; the
+detail is the id written in its place, §11.1). Build errors (no DB written): id
 collision, reprint cycle, leftover `{=…}`/`{#…}`/`<$…$>`/`{{…}}` template, `_copy` that cannot
 be resolved at all (target missing, self-reference, cycle, unknown `_templates` entry), JSON
 that fails the schema checks.
@@ -1281,9 +1285,431 @@ Real upstream records (v2.42.0, unmodified, trimmed to the listed objects) live 
 | `languages.json`, `fluff-languages.json` | *Common\|PHB*, *Gith\|MM* (dialects), *Abyssal\|XPHB* (origin), *Alzhedo\|SCAG* (fluff images), a `languageScript` | type/script, body extras, fluff |
 | `deities.json` | *Myrkul* in two pantheons, *Amaunator\|FRHoF* (extra attributes), *Bahgtru\|VGM* (`_copy`, skipped) | pantheon in the id |
 | `tables.json`, `gendata-tables.json` | *Damage Types\|PHB*; a generated table with `reprintedAs`, a `tableGroup` | table, group and reprints |
+| `class-rules.json` | classes *Fighter* PHB/XPHB, *Wizard\|PHB*, *Warlock* PHB/XPHB, *Monk\|XPHB*; subclass *Eldritch Knight\|PHB* (Fighter PHB); class feature *Martial Versatility\|TCE* | rules data of classes and subclasses (§11.4): proficiency lists, equipment groups, progressions, spell slots, pact slots, optional class features |
+| `rules-races.json`, `rules-backgrounds.json`, `rules-feats.json` | races *Dwarf\|PHB*, *Half-Elf\|PHB*, *Elf*, *Human*, *Tiefling* (XPHB); backgrounds *Sage\|XPHB*, *Acolyte\|PHB*, *Custom Background\|PHB*; feats *Tough*, *Ability Score Improvement*, *Resilient*, *Magic Initiate* (XPHB), *Eldritch Adept\|TCE*, *Spell Sniper\|PHB* | rules data (§11.5 to §11.8): grants, weighted ability choices, lineages as spell alternatives, prerequisites, an unsupported spell filter |
+| `rules-items-base.json`, `rules-items.json` | base items *Chain Mail* PHB/XPHB, *Breastplate\|PHB*, *Shield\|XPHB*, *Longsword\|XPHB*, *Longbow\|XPHB* with their types, properties and masteries; item *Belt of Hill Giant Strength\|DMG* | item rules data (§11.9) |
 | `trapshazards.json`, `fluff-trapshazards.json` | traps *Bear Trap*, *Sphere of Annihilation*, *Faceless Malice* (haunt bonus, fluff), *Collapsing Roof*, *Sphere of Crushing Doom* (initiative); hazards *Arcane Effluence* (no type), *Brown Mold* (two ratings), *Improvised Damage* (`GEN`), *Slippery Ice\|DMG* | classic and other trap layouts, threat |
 
 Expected results worth asserting: `spell:fireball|phb` → `spell:fireball|xphb` reprint row;
 generated `+1 Longsword|DMG` (from PHB longsword) and `+1 Longsword|XDMG` (from XPHB longsword)
 with the edge between them; no `+1 Longsword|DMG` from the XPHB longsword; `Ankheg|WttHC` hidden
 in favour of `Ankheg|XMM` in both modes.
+The rules data tests (`test_ruledata_*.py`) assert, among others: *Fighter\|XPHB* subclass levels
+3, 7, 10, 15, 18 and ASI levels 4, 6, 8, 12, 14, 16; *Wizard\|PHB* slots and spellbook; pact slots
+of both *Warlock*s; *Sage\|XPHB* resolving its feat to the version entry
+`feat:magic initiate; wizard|xphb`; the three *Elf\|XPHB* lineages; *Tough\|XPHB* reduced to its
+category; *Chain Mail* and *Longsword* stats.
+
+---
+
+## 11. Rules data (`header.rules`)
+
+Mechanics a character builder computes with, normalised so the app needs no 5etools knowledge.
+Present only on entries of kind `class`, `subclass`, `race`, `background`, `feat`, `optfeature`
+and `item`, and only when the entry has at least one of the fields below. It lives in the
+header JSON (§5) because the header is small and already decoded on its own: the builder loads
+the rules of every feat, invocation or weapon of a list without inflating their bodies (a class
+body embeds all its features). Added in schema 2 as an optional key (§8.2): apps that do not
+know it ignore it.
+
+Universal rules (ability modifiers, proficiency bonus, point buy, the multiclass slot table,
+carrying capacity, AC formulas, …) are not data: they live in the app (`:core:rules`). Effects
+written only as prose upstream are not guessed: they are absent here and listed in §11.10.
+
+Every object below omits absent fields: a key is either present with a non-empty value or
+missing. Unknown keys must be ignored (adding keys is additive). Spell data needs no rules
+object: the spell facets (§6.2: `level`, `school`, `classes`, `subclasses`, `ritual`,
+`concentration`, …) are what spell selection filters on.
+
+### 11.1 Values and references
+
+- **Entry ids** (§2.3) always have the form `<kind>:…`; every other string value is a
+  **keyword** and never contains `:`. Some lists mix the two (`weapons`, `tools`): test for `:`.
+- **References** are written by the pipeline as entry ids of existing entries. Upstream often
+  names an entry without its source (`"elvish"`, `"thieves' tools"`); the pipeline tries, in
+  order, the record's own source, the core book of the record's edition (PHB for 2014, XPHB for
+  2024) and the other core book, and writes the first id that exists. When none exists (e.g.
+  *Auran*, which is not a language entry), it writes `<kind>:<name>|<core book>` and reports
+  `unresolved_rule_ref` (§7): the app shows such an id as unavailable, as for favorites.
+- **Keyword vocabularies** (lowercase):
+  - abilities `str` `dex` `con` `int` `wis` `cha`;
+  - skills `acrobatics`, `animal handling`, `arcana`, `athletics`, `deception`, `history`,
+    `insight`, `intimidation`, `investigation`, `medicine`, `nature`, `perception`,
+    `performance`, `persuasion`, `religion`, `sleight of hand`, `stealth`, `survival`;
+  - armour training `light` `medium` `heavy` `shield`;
+  - weapon categories `simple` `martial`, plus `firearms` and `improvised`;
+  - tools that are not items: `vehicles (land)`, `vehicles (water)`, `vehicles (air)`,
+    `vehicles (space)`;
+  - sizes `tiny` `small` `medium` `large` `huge` `gargantuan`;
+  - damage types and conditions as upstream writes them, lowercased (`poison`, `fire`,
+    `frightened`);
+  - creature types lowercased (`humanoid`).
+- Per-level arrays (`known`, `cantrips`, `slots`, …) have exactly 20 elements: index `i` is
+  class level `i + 1`, and each element is the total at that level (not the gain).
+
+### 11.2 Shared shapes
+
+**Pool**: the entries or keywords that match a filter.
+
+```json
+{"pool": "item", "type": ["AT"], "origin": ["base", "item"], "magic": [false]}
+```
+
+- `pool` = `skill` (the 18 skill keywords), `language`, `item`, `feat`, `spell` or `optfeature`
+  (entries of that kind, after the app's display rule of §2.6 for the current settings).
+- Every other key is a facet key of that kind (§6.2) with the accepted values: an entry matches
+  when, for every key, its facet has one of the values (values OR'd, keys AND'd). A boolean
+  facet uses `[true]` or `[false]` (`false` = no `entry_facet` row, §6.1). The key `source`
+  filters on `entry.source` instead of a facet.
+- Only the `skill` pool has its own key: `proficient: [true]` keeps the skills the character is
+  already proficient in (expertise).
+- Pools in use: `{"pool": "skill"}`; tools `{"pool": "item", "type": [<codes>], "origin":
+  ["base", "item"], "magic": [false]}` with `AT` (artisan's tools), `INS` (musical instrument),
+  `GS` (gaming set), all four codes plus `T` for "any tool"; weapons `{"pool": "item", "weapon":
+  [true], "weaponCategory": ["martial"], "properties": ["L"], …}`; spellcasting focuses `{"pool":
+  "item", "type": ["SCF"], "focus": ["arcane"]}` (`holy`, `druid`); languages `{"pool":
+  "language", "type": ["standard"]}`; feats `{"pool": "feat", "category": ["O"]}`; spells
+  `{"pool": "spell", "level": [0], "classes": ["wizard"], "school": ["abjuration"], "ritual":
+  [true]}`; optional features `{"pool": "optfeature", "featureType": ["EI"]}`.
+
+**Choice**: pick `count` distinct options among `from` and the members of `pools` (at least one
+of the two is present).
+
+```json
+{"count": 2, "from": ["arcana", "history"], "pools": [{"pool": "skill"}]}
+```
+
+**Grant set**: what one alternative gives.
+
+```json
+{"fixed": ["insight", "religion"], "all": [Pool], "choices": [Choice]}
+```
+
+`fixed` = values given outright; `all` = every member of each pool is given (e.g. "martial
+weapons that have the Light property"); `choices` = the player's picks.
+
+**Grants**: a list of alternative grant sets. The character gets exactly one; with more than one
+element the player picks which (e.g. *Monk\|XPHB* tools: one artisan's tool **or** one musical
+instrument). Grant keys and their values:
+
+| key | values |
+|---|---|
+| `skills` | skill keywords |
+| `expertise` | skill keywords |
+| `tools` | item ids or vehicle keywords |
+| `languages` | language ids |
+| `weapons` | weapon category keywords or item ids |
+| `armor` | armour keywords |
+| `saves` | ability keywords |
+| `skillsToolsLanguages` | only `choices`, whose pools mix skills, tools and languages |
+| `feats` | feat ids |
+| `resist`, `immune`, `vulnerable` | damage type keywords |
+| `conditionImmune` | condition keywords |
+
+**Ability grants** (`abilities`): a list of alternatives, each
+
+```json
+{"fixed": {"con": 2}, "choices": [{"from": ["str", "dex"], "amounts": [2, 1]}], "max": 30}
+```
+
+`fixed` adds to the named scores. Each choice assigns its `amounts` to that many **distinct**
+abilities of `from`, in any order the player likes: `[2, 1]` is the 2024 "+2 and +1",
+`[1, 1, 1]` "+1 to three", `[1, 1]` "+1 to two", `[2]` "+2 to one". `max` is the cap the increase
+may reach (absent = 20).
+
+**Spell grants** (`spells`): a list of alternatives (the player gets one; `name` labels it, e.g.
+an elven lineage or a Magic Initiate class), each
+
+```json
+{"name": "Drow", "ability": {"choose": ["int", "wis", "cha"]}, "resource": "Rage",
+ "grants": [SpellGrant]}
+```
+
+- `ability`: `{"fixed": "cha"}`, `{"choose": [abilities]}` (picked once, with the alternative) or
+  `{"inherit": true}` (the ability of the feature or class that grants it).
+- `resource`: name of the class resource that `uses.per = "resource"` spends.
+- SpellGrant:
+  - `type`: `known` (learned), `prepared` (always prepared), `innate` (cast through this grant,
+    without a slot unless the text says otherwise) or `expanded` (added to the class's spell
+    list; not known nor prepared);
+  - `level`: the class level (in a class or subclass) or character level (elsewhere) from which
+    the grant applies; absent = as soon as the entry is gained;
+  - `spellLevel`: instead of `level`, the grant applies once the character can cast spells of
+    that level (expanded lists);
+  - `uses`: `{"per": <frequency>, "count": n, "each": true}` or `countFrom` instead of `count`
+    (`pb` = proficiency bonus, or an ability keyword = that modifier, minimum as the text says).
+    `per` = `daily` (per long rest), `rest` (per short or long rest), `will` (at will), `ritual`
+    (only as a ritual), `resource`, `limited`, `charges`. `each`: the count applies to each spell
+    separately. Absent `uses` = upstream gives no frequency;
+  - exactly one of `spell` (a spell id), `choose` (a Choice whose `from` lists spell ids or whose
+    `pools` are spell pools) or `all` (a spell pool: every spell in it);
+  - `castLevel`: the spell is cast at this slot level.
+
+**Option slots** (`optionalFeatures` and `featSlots`): optional features (pool `optfeature`) or
+feats (pool `feat`) the player picks:
+
+```json
+{"name": "Eldritch Invocations", "pool": {"pool": "optfeature", "featureType": ["EI"]},
+ "known": [1, 3, 3, …], "required": [{"level": 3, "id": "optfeature:elemental attunement|phb"}]}
+```
+
+Classes and subclasses have `known` (total per class level); feats and optional features have a
+flat `count` instead. `required` (rare) lists options that must be among the picks.
+
+**Prerequisites** (`prerequisites`): a list of alternatives, any one of which suffices; inside
+one, every key must hold:
+
+| key | meaning |
+|---|---|
+| `level` | character level ≥ n; with `class` (lowercase class name), that class's level; `subclass` likewise |
+| `abilities` | list of score minimums, any one object must hold entirely: `[{"str": 13}, {"dex": 13}]` |
+| `spellcasting` | list of keywords: `spell` (can cast a spell), `spellcastingOrPactMagic` (has the Spellcasting or Pact Magic feature), `spellcastingFeature`, `preparedCaster` |
+| `pact`, `patron` | lowercase name of the warlock pact boon (`tome`) / patron |
+| `races` | `[{"name": "elf", "subrace": "drow"}]`, lowercase names |
+| `backgrounds` | lowercase names |
+| `feats`, `optionalFeatures` | ids |
+| `features` | lowercase class feature names (`fighting style`) |
+| `spells` | spell ids the character must know |
+| `spellPools` | spell pools: must know a spell from each |
+| `proficiencies` | list, any one must hold: `{"armor": "medium"}`, `{"weapon": "martial"}`, `{"tool": [ids]}`, `{"skill": [keywords]}` |
+| `campaigns` | campaign names as upstream (`Eberron`) |
+| `featCategories`, `exclusiveFeatCategories` | feat category codes (`D`): needs a feat of that category / none of them |
+| `text` | requirements the app cannot check (shown for the user to confirm); a spell filter that only approximates its wording keeps that wording here too |
+
+**Equipment groups** (classes `equipment.groups`, backgrounds `equipment`): in order; each group
+
+```json
+{"fixed": [Item], "options": [{"label": "A", "items": [Item]}, {"label": "B", "items": [Item]}]}
+```
+
+Everybody gets `fixed`; the player takes one option (`label` is upstream's `a`/`b` or `A`/`B`/
+`C`, for display). Item:
+
+- `{"item": id, "quantity": n, "name": "prayer book", "containsCp": 1500}`: an item; `name` is a
+  display name for it, `containsCp` money inside it (a pouch);
+- `{"pools": [Pool], "quantity": n}`: one item of the pools ("a martial weapon"), `quantity`
+  times;
+- `{"valueCp": 400}`: money, in copper pieces;
+- `{"special": "prayer wheel", "quantity": n, "worthCp": n}`: something that is no entry.
+
+`quantity` is absent when 1.
+
+### 11.3 Field index
+
+| key | kinds |
+|---|---|
+| grant keys (§11.2) and `abilities` | race, background, feat, optfeature, item (`resist`… and `abilities` only) |
+| `spells` | class, subclass, race, background, feat, optfeature |
+| `prerequisites` | feat, optfeature |
+| `optionalFeatures`, `featSlots` | class, subclass, feat, optfeature |
+
+### 11.4 `class` and `subclass`
+
+Class:
+
+| key | type | meaning |
+|---|---|---|
+| `hitDie` | int | faces of the hit die (`10` = d10) |
+| `saves` | ability[] | saving throw proficiencies (first class only) |
+| `primaryAbility` | ability[][] | 2024 primary ability: any one group, all of it (`[["str"], ["dex"]]`; Monk `[["dex", "wis"]]`) |
+| `proficiencies` | object | starting proficiencies: grant keys `skills`, `armor`, `weapons`, `tools` |
+| `equipment` | object | `groups` (§11.2), `goldAlternative` `{"dice": "5d4", "multiplier": 10}` (gold pieces instead of the groups, 2014), `fromBackground` `true` (the background adds its own equipment) |
+| `multiclass` | object | `requirements`: score minimums, any one object must hold entirely (2014 from upstream; 2024 written by the pipeline from `primaryAbility` with 13, the rule the class body states); `requirementsText`: extra prose requirement; `proficiencies`: grant keys gained when taking this class as a later class |
+| `features` | object[] | class features in order: `{"level": n, "id": classfeature id, "optional": true}`; `optional` marks optional class features (TCE variants) the player may take or not |
+| `subclassLevels` | int[] | class levels that give subclass features (the first is when the subclass is chosen) |
+| `asiLevels` | int[] | class levels of the *Ability Score Improvement* feature (2024: take that feat or another feat) |
+| `spellcasting` | object | see below |
+| `columns` | object[] | other class table columns: `{"label": "Rages", "kind": "number", "values": [20]}`; `kind` = `number`, `dice` (values like `1d6`, §4.7), `bonus` (`+n` damage), `speed` (`+n` ft.); a value may be a string where the table has text (`Unlimited`); `0` where the table shows `—` |
+| `optionalFeatures`, `featSlots` | object[] | option slots with `known` (§11.2); 2024 Fighting Style and Epic Boon are feat slots |
+| `weaponMasteries` | int[20] | number of weapon masteries known |
+| `spells` | object[] | spell grants (§11.2), e.g. *Divine Smite* always prepared |
+
+`spellcasting` (class or subclass; absent for non-casters):
+
+| key | type | meaning |
+|---|---|---|
+| `progression` | string | `full`, `1/2`, `1/3`, `pact`, `artificer` (multiclass slot rule) |
+| `ability` | ability | spellcasting ability |
+| `cantrips` | int[20] | cantrips known |
+| `known` | int[20] | spells known (known casters) |
+| `prepared` | int[20] | spells prepared (2024 and other table-driven casters) |
+| `preparedFormula` | object | 2014 prepared casters: `{"ability": "wis", "levelDivisor": 2}` = `floor(level / levelDivisor) + modifier` (the PHB minimum of one applies) |
+| `preparedChange` | string | when the prepared list may change: `longRest`, `levelUp` |
+| `spellbook` | int[20] | spells added to the spellbook at each class level (gain, not total); `spellbookAnyLevel` `true`: of any level the character can cast |
+| `fixedSpells` | object[] | spells of a set level learned at a class level: `{"level": 11, "spellLevel": 6, "count": 1}` (Mystic Arcanum) |
+| `slots` | int[20][9] | spell slots per spell level 1 to 9 at each class level (this class alone) |
+| `pactSlots` | object[20] | `{"count": n, "level": n}` pact magic slots and their level |
+
+Subclass: `features` (subclass features, `{"level", "id"}`), `spellcasting` (third casters such
+as *Eldritch Knight*), `columns`, `optionalFeatures`, `featSlots`, `spells` (domain, oath and
+circle spells, expanded lists). The parent class is the subclass's `class` facet.
+
+Example (*Warlock\|XPHB*, lists shortened):
+
+```json
+{"hitDie": 8, "saves": ["wis", "cha"], "primaryAbility": [["cha"]],
+ "proficiencies": {"skills": [{"choices": [{"count": 2, "from": ["arcana", "deception", "history",
+   "intimidation", "investigation", "nature", "religion"]}]}],
+  "armor": [{"fixed": ["light"]}], "weapons": [{"fixed": ["simple"]}]},
+ "equipment": {"groups": [{"options": [{"label": "A", "items": [{"item": "item:leather armor|xphb"},
+   …, {"valueCp": 1500}]}, {"label": "B", "items": [{"valueCp": 10000}]}]}], "fromBackground": true},
+ "multiclass": {"requirements": [{"cha": 13}], "proficiencies": {"armor": [{"fixed": ["light"]}]}},
+ "features": [{"level": 1, "id": "classfeature:eldritch invocations|warlock|xphb|1|xphb"}, …],
+ "subclassLevels": [3, 6, 10, 14], "asiLevels": [4, 8, 12, 16],
+ "spellcasting": {"progression": "pact", "ability": "cha", "cantrips": [2, 2, 2, 3, …],
+  "prepared": [2, 3, 4, 5, …], "preparedChange": "levelUp",
+  "fixedSpells": [{"level": 11, "spellLevel": 6, "count": 1}, …],
+  "pactSlots": [{"count": 1, "level": 1}, {"count": 2, "level": 1}, {"count": 2, "level": 2}, …]},
+ "columns": [{"label": "Invocations", "kind": "number", "values": [1, 3, 3, 3, 5, …]}],
+ "optionalFeatures": [{"name": "Eldritch Invocations",
+  "pool": {"pool": "optfeature", "featureType": ["EI"]}, "known": [1, 3, 3, 3, 5, …]}],
+ "featSlots": [{"name": "Epic Boon", "pool": {"pool": "feat", "category": ["EB"]},
+  "known": [0, …, 0, 1, 1]}],
+ "spells": [{"grants": [{"type": "prepared", "level": 9, "spell": "spell:contact other plane|xphb"}]}]}
+```
+
+Subclass example (*Eldritch Knight\|PHB*, shortened):
+
+```json
+{"features": [{"level": 3, "id": "subclassfeature:eldritch knight|fighter|phb|eldritch knight|phb|3|phb"}, …],
+ "spellcasting": {"progression": "1/3", "ability": "int", "cantrips": [0, 0, 2, …],
+  "known": [0, 0, 3, 4, …], "slots": [[0, 0, 0, 0, 0, 0, 0, 0, 0], [0, …], [2, 0, …], …]},
+ "spells": [{"grants": [{"type": "expanded", "level": 3,
+   "all": {"pool": "spell", "level": [0], "classes": ["wizard"]}}, …]}]}
+```
+
+### 11.5 `race`
+
+| key | type | meaning |
+|---|---|---|
+| `size` | size[] | allowed sizes; more than one = the player chooses |
+| `speed` | object | feet by mode: `walk`, `burrow`, `climb`, `fly`, `swim` |
+| `senses` | object | feet: `darkvision`, `blindsight`, `tremorsense`, `truesight` |
+| `creatureTypes` | string[] | creature types |
+| grant keys, `abilities`, `spells` | | §11.2; 2014 races carry their ability increases (legacy lineages get upstream's generated +2/+1 or +1/+1/+1 choice); 2024 species have none |
+
+2024 lineages and legacies (*Elf*, *Gnome*, *Tiefling*) are the named alternatives of `spells`;
+upstream also has one entry per lineage (`race:elf; drow lineage|xphb`, parent the species) whose
+rules hold that lineage only. Example (*Elf\|XPHB*, shortened):
+
+```json
+{"size": ["medium"], "speed": {"walk": 30}, "senses": {"darkvision": 60},
+ "creatureTypes": ["humanoid"],
+ "skills": [{"choices": [{"count": 1, "from": ["insight", "perception", "survival"]}]}],
+ "spells": [
+  {"name": "Drow", "ability": {"choose": ["int", "wis", "cha"]}, "grants": [
+   {"type": "innate", "level": 3, "uses": {"per": "daily", "count": 1}, "spell": "spell:faerie fire|xphb"},
+   {"type": "innate", "level": 5, "uses": {"per": "daily", "count": 1}, "spell": "spell:darkness|xphb"},
+   {"type": "known", "level": 1, "spell": "spell:dancing lights|xphb"}]},
+  {"name": "High Elf", "ability": {"choose": ["int", "wis", "cha"]}, "grants": [
+   …, {"type": "known", "level": 1, "choose": {"count": 1,
+        "pools": [{"pool": "spell", "level": [0], "classes": ["wizard"]}]}}]},
+  {"name": "Wood Elf", …}]}
+```
+
+2014 example (*Dwarf\|PHB*):
+
+```json
+{"size": ["medium"], "speed": {"walk": 25}, "senses": {"darkvision": 60},
+ "tools": [{"choices": [{"count": 1, "from": ["item:smith's tools|phb",
+   "item:brewer's supplies|phb", "item:mason's tools|phb"]}]}],
+ "languages": [{"fixed": ["language:common|phb", "language:dwarvish|phb"]}],
+ "weapons": [{"fixed": ["item:battleaxe|phb", "item:handaxe|phb", "item:light hammer|phb",
+   "item:warhammer|phb"]}],
+ "resist": [{"fixed": ["poison"]}], "abilities": [{"fixed": {"con": 2}}]}
+```
+
+### 11.6 `background`
+
+Grant keys, `abilities` (2024: two alternatives, `[2, 1]` and `[1, 1, 1]` over three abilities),
+`spells`, and `equipment` (a list of equipment groups, §11.2). Example (*Sage\|XPHB*):
+
+```json
+{"skills": [{"fixed": ["arcana", "history"]}],
+ "tools": [{"fixed": ["item:calligrapher's supplies|xphb"]}],
+ "feats": [{"fixed": ["feat:magic initiate; wizard|xphb"]}],
+ "abilities": [{"choices": [{"from": ["con", "int", "wis"], "amounts": [2, 1]}]},
+               {"choices": [{"from": ["con", "int", "wis"], "amounts": [1, 1, 1]}]}],
+ "equipment": [{"options": [
+   {"label": "A", "items": [{"item": "item:quarterstaff|xphb"}, {"item": "item:calligrapher's supplies|xphb"},
+     {"item": "item:book|xphb"}, {"item": "item:parchment|xphb", "quantity": 8},
+     {"item": "item:robe|xphb"}, {"valueCp": 800}]},
+   {"label": "B", "items": [{"valueCp": 5000}]}]}]}
+```
+
+### 11.7 `feat`
+
+`category` (upstream code as the facet, absent for 2014 feats without one), `repeatable`
+(`true`), `prerequisites`, grant keys, `abilities`, `spells`, `optionalFeatures`, `featSlots`
+(with `count`). Example (*Ability Score Improvement\|XPHB*):
+
+```json
+{"category": "G", "repeatable": true, "prerequisites": [{"level": 4}],
+ "abilities": [{"choices": [{"from": ["str", "dex", "con", "int", "wis", "cha"], "amounts": [2]}]},
+               {"choices": [{"from": ["str", "dex", "con", "int", "wis", "cha"], "amounts": [1, 1]}]}]}
+```
+
+*Tough\|XPHB* is `{"category": "O"}`: its hit point bonus is prose (§11.10).
+
+### 11.8 `optfeature`
+
+`featureType` (upstream codes, as the facet), `prerequisites`, grant keys, `spells`,
+`optionalFeatures`, `featSlots`. Example (*Agonizing Blast\|XPHB*):
+
+```json
+{"featureType": ["EI"],
+ "prerequisites": [{"level": 2, "class": "warlock",
+   "spellPools": [{"pool": "spell", "level": [0], "classes": ["warlock"]}],
+   "text": ["Warlock Cantrip That Deals Damage"]}]}
+```
+
+### 11.9 `item`
+
+Weight and value are the facets `weightLb` and `valueCp` (§6.2), not repeated here. An item
+without any of these keys has no rules object.
+
+| key | type | meaning |
+|---|---|---|
+| `baseItem` | id | the mundane item a magic item or variant is made from (proficiency, base stats) |
+| `armor` | object | `category` (`light`/`medium`/`heavy`), `ac` (base AC), `dexCap` (maximum Dexterity bonus added to AC: 2 for medium and 0 for heavy armour unless the item overrides it; absent = no cap, as for light armour), `strength` (score needed), `stealthDisadvantage` (`true`) |
+| `shield` | object | `ac`: the bonus |
+| `weapon` | object | `category` (`simple`/`martial`), `ranged` (`true`), `damage` and `versatileDamage` (dice, §4.7), `damageType`, `properties` (property codes as the facet: `V`, `F`, `L`, `2H`, `H`, `R`, `T`, `A`, `LD`, …), `masteries` (itemmastery ids), `range` `{"normal": 150, "long": 600}` feet, `ammunition` (item id), `reload` (shots) |
+| `bonuses` | object | integers added to `weaponAttack`, `weaponDamage`, `ac`, `spellAttack`, `spellSaveDc`, `spellDamage`, `savingThrow`, `abilityCheck`, `proficiencyBonus` |
+| `critThreshold` | int | attack rolls of this or more are critical hits |
+| `abilityScores` | object | scores set to this value unless already higher (`{"str": 21}`) |
+| `abilities` | object[] | ability increases (§11.2) |
+| `resist`, `immune`, `vulnerable`, `conditionImmune` | grants | §11.2 |
+| `speed` | object | `static` (mode → feet: you have that speed), `equal` (mode → mode: a speed equal to another), `bonus` (mode or `*` → feet added), `multiply` (mode or `*` → factor) |
+
+Examples:
+
+```json
+{"armor": {"category": "heavy", "ac": 16, "dexCap": 0, "strength": 13, "stealthDisadvantage": true}}
+{"weapon": {"category": "martial", "damage": "1d8", "damageType": "slashing", "versatileDamage": "1d10",
+  "properties": ["V"], "masteries": ["itemmastery:sap|xphb"]}}
+{"baseItem": "item:longsword|xphb", "weapon": {…}, "bonuses": {"weaponAttack": 1, "weaponDamage": 1}}
+```
+
+### 11.10 What is not in the rules data
+
+Upstream has these only as prose (or in shapes the pipeline does not model), so the rules data
+leaves them out; the builder relies on its curated effects registry and manual overrides:
+
+- the effects of class, subclass and species features, feats and optional features beyond the
+  fields above: hit point bonuses (*Tough*, *Dwarven Toughness*), AC formulas (*Unarmored
+  Defense*), extra attacks, resources and their uses (rages, ki, sorcery points appear only as
+  table `columns`), expertise granted by class features (*Rogue*, *Bard*), class feature choices
+  (*Divine Order*, *Primal Order*) and features that grant other features;
+- 2024 lineage effects other than spells (*Wood Elf* speed 35, *Drow* darkvision 120): only the
+  lineage version entries (`race:elf; wood elf lineage|xphb`) carry them;
+- equipment written only as text (2014 class `default` lines are replaced by `defaultData`;
+  backgrounds without `startingEquipment` have none);
+- item-attached spells (wands, staffs) and the details behind `grantsProficiency` /
+  `grantsLanguage`;
+- upstream structures the pipeline reports as `rules_unparsed` (§7) and drops. At v2.42.0 there
+  are 13: spell filters on spell attack type (*Spell Sniper\|PHB*, *Repelling Blast\|XPHB*) and
+  negated sources (*Chronurgy* and *Graviturgy* expanded lists), the item filter of *Weapon
+  Master\|PHB* (`mundane weapon`), and the *Verdan\|AI* size `V` (grows from Small to Medium).
+
+`unresolved_rule_ref` lines at v2.42.0 (9) are all Primordial dialects (*Aquan*, *Auran*,
+*Terran*) that 2014 races name but that have no language entry.

@@ -1,0 +1,297 @@
+{
+	"baseitem": [
+		{
+			"name": "Chain Mail",
+			"source": "PHB",
+			"page": 145,
+			"srd": true,
+			"basicRules": true,
+			"referenceSources": [
+				"CoS",
+				"CRCotN",
+				"DSotDQ",
+				"GoS",
+				"PaBTSO",
+				"QftIS",
+				"SCC-ARiR",
+				"VEoR"
+			],
+			"reprintedAs": [
+				"Chain Mail|XPHB"
+			],
+			"edition": "classic",
+			"type": "HA",
+			"rarity": "none",
+			"weight": 55,
+			"value": 7500,
+			"ac": 16,
+			"strength": "13",
+			"armor": true,
+			"stealth": true,
+			"entries": [
+				"Made of interlocking metal rings, chain mail includes a layer of quilted fabric worn underneath the mail to prevent chafing and to cushion the impact of blows. The suit includes gauntlets."
+			]
+		},
+		{
+			"name": "Chain Mail",
+			"source": "XPHB",
+			"page": 219,
+			"srd52": true,
+			"basicRules2024": true,
+			"edition": "one",
+			"type": "HA|XPHB",
+			"rarity": "none",
+			"weight": 55,
+			"value": 7500,
+			"ac": 16,
+			"strength": "13",
+			"armor": true,
+			"stealth": true,
+			"hasFluffImages": true
+		},
+		{
+			"name": "Breastplate",
+			"source": "PHB",
+			"page": 145,
+			"srd": true,
+			"basicRules": true,
+			"referenceSources": [
+				"PaBTSO",
+				"QftIS",
+				"WDMM"
+			],
+			"reprintedAs": [
+				"Breastplate|XPHB"
+			],
+			"edition": "classic",
+			"type": "MA",
+			"rarity": "none",
+			"weight": 20,
+			"value": 40000,
+			"ac": 14,
+			"armor": true,
+			"entries": [
+				"This armor consists of a fitted metal chest piece worn with supple leather. Although it leaves the legs and arms relatively unprotected, this armor provides good protection for the wearer's vital organs while leaving the wearer relatively unencumbered."
+			]
+		},
+		{
+			"name": "Shield",
+			"source": "XPHB",
+			"page": 219,
+			"srd52": true,
+			"basicRules2024": true,
+			"referenceSources": [
+				"DrDe-TFV",
+				"HotB"
+			],
+			"edition": "one",
+			"type": "S|XPHB",
+			"rarity": "none",
+			"weight": 6,
+			"value": 1000,
+			"ac": 2,
+			"hasFluffImages": true
+		},
+		{
+			"name": "Longsword",
+			"source": "XPHB",
+			"page": 215,
+			"srd52": true,
+			"basicRules2024": true,
+			"referenceSources": [
+				"HotB"
+			],
+			"edition": "one",
+			"type": "M|XPHB",
+			"rarity": "none",
+			"weight": 3,
+			"value": 1500,
+			"weaponCategory": "martial",
+			"property": [
+				"V|XPHB"
+			],
+			"mastery": [
+				"Sap|XPHB"
+			],
+			"dmg1": "1d8",
+			"dmgType": "S",
+			"dmg2": "1d10",
+			"sword": true,
+			"weapon": true,
+			"hasFluffImages": true
+		},
+		{
+			"name": "Longbow",
+			"source": "XPHB",
+			"page": 215,
+			"srd52": true,
+			"basicRules2024": true,
+			"edition": "one",
+			"type": "R|XPHB",
+			"rarity": "none",
+			"weight": 2,
+			"value": 5000,
+			"weaponCategory": "martial",
+			"property": [
+				"A|XPHB",
+				"H|XPHB",
+				"2H|XPHB"
+			],
+			"mastery": [
+				"Slow|XPHB"
+			],
+			"range": "150/600",
+			"dmg1": "1d8",
+			"dmgType": "P",
+			"bow": true,
+			"weapon": true,
+			"ammoType": "arrow|xphb",
+			"hasFluffImages": true
+		}
+	],
+	"itemProperty": [
+		{
+			"abbreviation": "V",
+			"source": "XPHB",
+			"page": 214,
+			"basicRules2024": true,
+			"template": "{{prop_name}} ({{item.dmg2}})",
+			"entries": [
+				{
+					"type": "entries",
+					"name": "Versatile",
+					"entries": [
+						"A Versatile weapon can be used with one or two hands. A damage value in parentheses appears with the property. The weapon deals that damage when used with two hands to make a melee attack."
+					]
+				}
+			]
+		},
+		{
+			"abbreviation": "A",
+			"source": "XPHB",
+			"page": 213,
+			"basicRules2024": true,
+			"template": "{{prop_name}} (Range {{item.range}} ft.; {{item.ammoType}})",
+			"entries": [
+				{
+					"type": "entries",
+					"name": "Ammunition",
+					"entries": [
+						"You can use a weapon that has the Ammunition property to make a ranged attack only if you have ammunition to fire from it. The type of ammunition required is specified with the weapon's range. Each attack expends one piece of ammunition. Drawing the ammunition is part of the attack (you need a free hand to load a one-handed weapon). After a fight, you can spend 1 minute to recover half the ammunition (round down) you used in the fight; the rest is lost."
+					]
+				}
+			]
+		},
+		{
+			"abbreviation": "H",
+			"source": "XPHB",
+			"page": 213,
+			"basicRules2024": true,
+			"template": "{{prop_name}}",
+			"entries": [
+				{
+					"type": "entries",
+					"name": "Heavy",
+					"entries": [
+						"You have {@variantrule Disadvantage|XPHB} on attack rolls with a Heavy weapon if it's a Melee weapon and your Strength score isn't at least 13 or if it's a Ranged weapon and your Dexterity score isn't at least 13."
+					]
+				}
+			]
+		},
+		{
+			"abbreviation": "2H",
+			"source": "XPHB",
+			"page": 214,
+			"basicRules2024": true,
+			"template": "{{prop_name}}",
+			"entries": [
+				{
+					"type": "entries",
+					"name": "Two-Handed",
+					"entries": [
+						"A Two-Handed weapon requires two hands when you attack with it."
+					]
+				}
+			]
+		}
+	],
+	"itemType": [
+		{
+			"name": "Heavy Armor",
+			"abbreviation": "HA",
+			"source": "PHB",
+			"page": 145,
+			"reprintedAs": [
+				"HA|XPHB"
+			]
+		},
+		{
+			"name": "Heavy Armor",
+			"abbreviation": "HA",
+			"source": "XPHB",
+			"page": 219,
+			"basicRules2024": true
+		},
+		{
+			"name": "Medium Armor",
+			"abbreviation": "MA",
+			"source": "PHB",
+			"page": 144,
+			"reprintedAs": [
+				"MA|XPHB"
+			]
+		},
+		{
+			"name": "Shield",
+			"abbreviation": "S",
+			"source": "XPHB",
+			"page": 219,
+			"basicRules2024": true
+		},
+		{
+			"name": "Melee Weapon",
+			"abbreviation": "M",
+			"source": "XPHB",
+			"page": 213,
+			"basicRules2024": true
+		},
+		{
+			"name": "Ranged Weapon",
+			"abbreviation": "R",
+			"source": "XPHB",
+			"page": 214,
+			"basicRules2024": true,
+			"entries": [
+				{
+					"type": "entries",
+					"name": "Range",
+					"entries": [
+						"A Range weapon has a range in parentheses after the Ammunition or Thrown property. The range lists two numbers. The first is the weapon's normal range in feet, and the second is the weapon's long range. When attacking a target beyond normal range, you have {@variantrule Disadvantage|XPHB} on the attack roll. You can't attack a target beyond the long range."
+					]
+				}
+			]
+		}
+	],
+	"itemMastery": [
+		{
+			"name": "Sap",
+			"source": "XPHB",
+			"page": 214,
+			"srd52": true,
+			"basicRules2024": true,
+			"entries": [
+				"If you hit a creature with this weapon, that creature has {@variantrule Disadvantage|XPHB} on its next attack roll before the start of your next turn."
+			]
+		},
+		{
+			"name": "Slow",
+			"source": "XPHB",
+			"page": 214,
+			"srd52": true,
+			"basicRules2024": true,
+			"entries": [
+				"If you hit a creature with this weapon and deal damage to it, you can reduce its {@variantrule Speed|XPHB} by 10 feet until the start of your next turn. If the creature is hit more than once by weapons that have this property, the {@variantrule Speed|XPHB} reduction doesn't exceed 10 feet."
+			]
+		}
+	]
+}

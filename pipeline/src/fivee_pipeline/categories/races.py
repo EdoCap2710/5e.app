@@ -29,6 +29,8 @@ from fivee_pipeline.jsonutil import (
 from fivee_pipeline.kinds import make_id
 from fivee_pipeline.normalize import NormalizeOptions, Normalizer
 from fivee_pipeline.records import EntryParts, FluffIndex, make_entry, records
+from fivee_pipeline.ruledata.common import rules_of
+from fivee_pipeline.ruledata.options import race_rules
 from fivee_pipeline.sources import SourceCatalog, entity_edition
 from fivee_pipeline.versions import expand_versions
 lazy from fivee_pipeline.model import Edition, Entry, FacetValue, Finding
@@ -409,10 +411,13 @@ def build_race(item: RaceRecord, ctx: BuildContext, fluff: FluffIndex) -> Entry:
     source = get_text(record, "source")
     style = entity_edition(record, source, ctx.sources)
     normalizer = Normalizer(NormalizeOptions(style=style))
+    rules, rule_findings = rules_of(race_rules, record, style)
     parts = EntryParts(
         header=Header(subtitle(style), tuple(header_fields(record, style, normalizer))),
         blocks=tuple(body_blocks(record, normalizer)),
         facets=facets(record),
+        rules=rules,
+        findings=rule_findings,
     )
     entry = make_entry(
         KIND,
