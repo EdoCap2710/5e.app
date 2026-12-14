@@ -93,14 +93,3 @@ def resolve_rules(
                 return value
 
     return {k: walk(v) for k, v in obj.items()}, unresolved
-
-
-def refs_in(value: RuleValue) -> list[RuleRef]:
-    """Every pending reference in a rules value, depth first."""
-    if isinstance(value, RuleRef):
-        return [value]
-    if isinstance(value, list):
-        return [r for v in value for r in refs_in(v)]
-    if isinstance(value, dict):
-        return [r for v in value.values() for r in refs_in(v)]
-    return []
