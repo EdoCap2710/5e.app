@@ -20,6 +20,17 @@ data class InventoryField(
             }
 
     val centerY: Float get() = (rect.y0 + rect.y1) / 2
+
+    fun toFormBox() =
+        FormBox(
+            name = name,
+            kind = kind,
+            page = page,
+            rect = rect,
+            multiLine = multiLine,
+            align = TextAlign.entries[quadding],
+            onStates = if (onState.isEmpty()) emptySet() else setOf(onState),
+        )
 }
 
 /** The committed field inventories of the official blank sheets (metadata only). */
@@ -58,6 +69,16 @@ object Inventory {
             )
         }
     }
+}
+
+/** Helvetica-like metrics for tests: fixed advance, Latin-1 plus the WinAnsi extras the sheets' encodings have. */
+object FakeFont : FontMetrics {
+    const val ADVANCE = 0.5f
+    private val extras = "Œœ…–—‘’“”•€".toSet()
+
+    override fun width(text: String): Float = text.length * ADVANCE
+
+    override fun canEncode(char: Char): Boolean = char in ' '..'~' || char in '¡'..'ÿ' || char in extras
 }
 
 /** Runs [action] on each pair of neighbours. */

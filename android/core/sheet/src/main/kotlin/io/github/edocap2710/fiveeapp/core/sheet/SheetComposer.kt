@@ -1,0 +1,238 @@
+package io.github.edocap2710.fiveeapp.core.sheet
+
+/** Geometry and kind of one AcroForm field of the PDF being filled (its first widget). */
+data class FormBox(
+    val name: String,
+    val kind: FormFieldKind,
+    val page: Int,
+    val rect: PdfRect,
+    val multiLine: Boolean,
+    val align: TextAlign,
+    val onStates: Set<String> = emptySet(),
+)
+
+/** Text to put in the text field [field]: its new value and the laid-out [parts] of its appearance. */
+data class FieldPaint(
+    val field: String,
+    val value: String,
+    val parts: List<BoxLayout>,
+)
+
+/** New state of the check box [field]: [onState] when [checked], otherwise off. */
+data class CheckPaint(
+    val field: String,
+    val onState: String,
+    val checked: Boolean,
+)
+
+/** Text drawn on [page] at [rect], where the sheet has no form field. */
+data class PagePaint(
+    val page: Int,
+    val rect: PdfRect,
+    val layout: BoxLayout,
+)
+
+/** What filling left out: PDF fields the template expects but the PDF lacks, and values cut because too long. */
+data class FillReport(
+    val missingFields: Set<String>,
+    val overflowing: Set<SheetField>,
+)
+
+/** Everything to write into the PDF; text fields and check boxes of the template without a value are cleared. */
+data class ComposedSheet(
+    val fields: List<FieldPaint>,
+    val checks: List<CheckPaint>,
+    val pageTexts: List<PagePaint>,
+    val report: FillReport,
+)
+
+/**
+ * Turns [SheetValues] into appearances for one PDF: resolves the template's targets against the PDF's [boxes] (by
+ * exact name, then by normalised name), lays text out with [fieldFont] (the form's font) or [pageFont] (for text drawn
+ * on the page), and collects what could not be placed. Pure Kotlin: the PDF library only writes the result.
+ */
+class SheetComposer(
+    private val template: SheetTemplate,
+    boxes: Collection<FormBox>,
+    private val fieldFont: FontMetrics,
+    private val pageFont: FontMetrics,
+) {
+    private val byName = boxes.associateBy { it.name }
+    private val byNormalizedName = boxes.associateBy { SheetDetector.normalize(it.name) }
+
+    /** Lays out [values] (fields the sheet does not have are ignored). */
+    fun compose(values: SheetValues): ComposedSheet = Composition(values).run()
+
+    private fun resolve(name: String): FormBox? = byName[name] ?: byNormalizedName[SheetDetector.normalize(name)]
+
+    private inner class Composition(
+        private val values: SheetValues,
+    ) {
+        val fields = mutableListOf<FieldPaint>()
+        val checks = mutableListOf<CheckPaint>()
+        val pageTexts = mutableListOf<PagePaint>()
+        val missing = linkedSetOf<String>()
+        val overflowing = linkedSetOf<SheetField>()
+        val columns = linkedMapOf<FormBox, MutableList<Pair<TextTarget.Column, String>>>()
+        val columnOwners = mutableMapOf<TextTarget.Column, SheetField>()
+
+        fun run(): ComposedSheet {
+            template.texts.forEach { (field, targets) ->
+                val text = values.texts[field].orEmpty()
+                targets.forEach { target -> text(field, target, text) }
+            }
+            columns.forEach { (box, parts) -> columnField(box, parts) }
+            template.marks.forEach { (field, target) -> mark(target, field in values.marks) }
+            return ComposedSheet(fields, checks, pageTexts, FillReport(missing, overflowing))
+        }
+
+        private fun textBox(name: String): FormBox? =
+            resolve(name)?.takeIf { it.kind == FormFieldKind.Text }
+                ?: null.also { missing += name }
+
+        private fun text(
+            field: SheetField.Text,
+            target: TextTarget,
+            text: String,
+        ) {
+            when (target) {
+                is TextTarget.Box -> {
+                    val box = textBox(target.field) ?: return
+                    val clean = TextSanitizer.clean(text, box.multiLine, fieldFont)
+                    val layout =
+                        if (box.multiLine) {
+                            TextFitter.multiLine(
+                                clean,
+                                listOf(box.size()),
+                                fieldFont,
+                                target.maxFontSize ?: TextFitter.DEFAULT_MULTI_LINE_MAX,
+                            )
+                        } else {
+                            TextFitter.singleLine(
+                                clean,
+                                box.size(),
+                                target.align ?: box.align,
+                                fieldFont,
+                                target.maxFontSize ?: TextFitter.DEFAULT_SINGLE_LINE_MAX,
+                            )
+                        }
+                    if (layout.overflow) overflowing += field
+                    fields += FieldPaint(box.name, clean, layout.boxes)
+                }
+
+                is TextTarget.Flow -> {
+                    val boxes = target.fields.mapNotNull(::textBox)
+                    if (boxes.isEmpty()) return
+                    val clean = TextSanitizer.clean(text, multiLine = true, font = fieldFont)
+                    val layout = TextFitter.multiLine(clean, boxes.map { it.size() }, fieldFont)
+                    if (layout.overflow) overflowing += field
+                    fields +=
+                        boxes.zip(layout.boxes) { box, part ->
+                            FieldPaint(box.name, part.runs.joinToString("\n") { it.text }, listOf(part))
+                        }
+                }
+
+                is TextTarget.Column -> {
+                    val box = textBox(target.field) ?: return
+                    val parts = columns.getOrPut(box) { mutableListOf() }
+                    parts += target to TextSanitizer.clean(text, multiLine = false, font = fieldFont)
+                    // The shared field is laid out once all its columns are known; overflow is reported then.
+                    columnOwners[target] = field
+                }
+
+                is TextTarget.PageText -> {
+                    val clean = TextSanitizer.clean(text, multiLine = false, font = pageFont)
+                    if (clean.isEmpty()) return
+                    val size = BoxSize(target.rect.width, target.rect.height)
+                    val layout =
+                        TextFitter.singleLine(
+                            clean,
+                            size,
+                            target.align,
+                            pageFont,
+                            target.maxFontSize ?: TextFitter.DEFAULT_SINGLE_LINE_MAX,
+                        )
+                    if (layout.overflow) overflowing += field
+                    pageTexts += PagePaint(target.page, target.rect, layout.boxes.single())
+                }
+            }
+        }
+
+        private fun columnField(
+            box: FormBox,
+            parts: List<Pair<TextTarget.Column, String>>,
+        ) {
+            val sorted = parts.sortedBy { it.first.start }
+            val layouts =
+                sorted.map { (column, text) ->
+                    val left = box.rect.width * column.start
+                    val width = box.rect.width * (column.end - column.start)
+                    val layout = TextFitter.singleLine(text, BoxSize(width, box.rect.height), TextAlign.Left, fieldFont)
+                    if (layout.overflow) columnOwners[column]?.let { overflowing += it }
+                    val part = layout.boxes.single()
+                    part.copy(runs = part.runs.map { it.copy(x = it.x + left) })
+                }
+            fields += FieldPaint(box.name, columnValue(box, sorted, layouts), layouts)
+        }
+
+        /** The field value of a split field: the parts separated by enough spaces to line up with the columns. */
+        private fun columnValue(
+            box: FormBox,
+            parts: List<Pair<TextTarget.Column, String>>,
+            layouts: List<BoxLayout>,
+        ): String {
+            val space = fieldFont.width(" ").coerceAtLeast(MIN_SPACE_WIDTH)
+            val builder = StringBuilder()
+            parts.forEachIndexed { index, (column, text) ->
+                if (text.isEmpty()) return@forEachIndexed
+                if (builder.isNotEmpty()) {
+                    val size = layouts[index].fontSize
+                    val gap = box.rect.width * column.start - TextFitter.PADDING - fieldFont.width("$builder") * size
+                    builder.append(" ".repeat((gap / (space * size)).toInt().coerceAtLeast(1)))
+                }
+                builder.append(text)
+            }
+            return builder.toString()
+        }
+
+        private fun mark(
+            target: MarkTarget,
+            checked: Boolean,
+        ) {
+            when (target) {
+                is MarkTarget.CheckBox -> {
+                    val box = resolve(target.field)?.takeIf { it.kind == FormFieldKind.CheckBox }
+                    val onState =
+                        box?.let {
+                            if (target.onState in
+                                it.onStates
+                            ) {
+                                target.onState
+                            } else {
+                                it.onStates.firstOrNull()
+                            }
+                        }
+                    if (box == null || onState == null) {
+                        missing += target.field
+                        return
+                    }
+                    checks += CheckPaint(box.name, onState, checked)
+                }
+
+                is MarkTarget.TextMark -> {
+                    val box = textBox(target.field) ?: return
+                    val text = if (checked) MarkTarget.TEXT_MARK else ""
+                    val layout = TextFitter.singleLine(text, box.size(), TextAlign.Center, fieldFont, TEXT_MARK_SIZE)
+                    fields += FieldPaint(box.name, text, layout.boxes)
+                }
+            }
+        }
+    }
+
+    private fun FormBox.size() = BoxSize(rect.width, rect.height)
+
+    private companion object {
+        const val TEXT_MARK_SIZE = 12f
+        const val MIN_SPACE_WIDTH = 0.2f
+    }
+}
