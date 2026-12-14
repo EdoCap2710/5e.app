@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_idle_title">Busca en todo</string>
+    <string name="search_idle_message">Escribe un nombre o unas palabras del texto: conjuros, monstruos, objetos, reglas y más.</string>
+    <string name="search_clear">Borrar búsqueda</string>
+    <string name="search_back">Atrás</string>
+    <string name="search_no_results_title">Sin resultados</string>
+    <string name="search_no_results_message">Nada coincide con «%1$s». Prueba con menos palabras o más cortas.</string>
+    <string name="search_no_content_title">Aún no hay contenido</string>
+    <string name="search_no_content_message">Esta versión de la app no incluye la base de datos de reglas.</string>
+    <string name="search_no_results_in_kinds">Nada en las categorías seleccionadas coincide con «%1$s».</string>
+    <string name="search_all_kinds">Buscar en todas las categorías</string>
+</resources>

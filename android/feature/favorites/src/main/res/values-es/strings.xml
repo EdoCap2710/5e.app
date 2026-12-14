@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorites_title">Favoritos</string>
+    <string name="favorites_empty_title">Aún no hay favoritos</string>
+    <string name="favorites_empty">Toca la estrella de cualquier entrada para guardarla aquí.</string>
+    <string name="favorites_removed">%1$s quitado de favoritos</string>
+    <string name="favorites_tab_favorites">Favoritos</string>
+    <string name="favorites_tab_collections">Colecciones</string>
+    <string name="favorites_remove">Quitar de favoritos</string>
+    <string name="favorites_unavailable">Entrada no disponible</string>
+    <string name="favorites_unavailable_message">%1$s no está en los datos de reglas instalados.</string>
+    <string name="favorites_collections_empty_title">Sin colecciones</string>
+    <string name="favorites_collections_empty">Crea una colección para agrupar entradas, por ejemplo los conjuros de un personaje.</string>
+    <string name="favorites_new_collection">Nueva colección</string>
+    <string name="favorites_collection_name">Nombre</string>
+    <string name="favorites_rename_collection">Renombrar colección</string>
+    <string name="favorites_create">Crear</string>
+    <string name="favorites_save">Guardar</string>
+    <string name="favorites_cancel">Cancelar</string>
+    <string name="favorites_delete">Eliminar</string>
+    <string name="favorites_rename">Renombrar</string>
+    <string name="favorites_delete_collection">Eliminar colección</string>
+    <string name="favorites_delete_collection_title">¿Eliminar la colección?</string>
+    <string name="favorites_delete_collection_message">Se eliminarán «%1$s» y su lista de entradas. Las entradas en sí no se ven afectadas.</string>
+    <string name="favorites_more_options">Más opciones</string>
+    <string name="favorites_back">Atrás</string>
+    <plurals name="favorites_collection_entries">
+        <item quantity="one">%d entrada</item>
+        <item quantity="many">%d entradas</item>
+        <item quantity="other">%d entradas</item>
+    </plurals>
+    <string name="collection_edit">Reordenar y editar</string>
+    <string name="collection_done">Hecho</string>
+    <string name="collection_move_up">Subir %1$s</string>
+    <string name="collection_move_down">Bajar %1$s</string>
+    <string name="collection_remove">Quitar %1$s de la colección</string>
+    <string name="collection_note">Nota</string>
+    <string name="collection_edit_note">Editar nota</string>
+    <string name="collection_empty_title">Colección vacía</string>
+    <string name="collection_empty_message">Abre una entrada y toca Añadir a una colección (+) en la parte superior para ponerla aquí.</string>
+    <string name="collection_removed">%1$s quitado de la colección</string>
+    <string name="collection_edit_hint">Toca una entrada para añadir una nota. Usa las flechas para cambiar el orden.</string>
+    <string name="collection_not_found_title">Colección no encontrada</string>
+    <string name="collection_not_found_message">Esta colección ya no existe.</string>
+</resources>

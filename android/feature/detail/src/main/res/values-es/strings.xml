@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="detail_back">Atrás</string>
+    <string name="detail_source_page">%1$s, pág. %2$d</string>
+    <string name="detail_lore">Trasfondo narrativo</string>
+    <string name="detail_referenced_by">Mencionado en</string>
+    <string name="detail_not_found_title">Entrada no encontrada</string>
+    <string name="detail_not_found_message">Esta entrada no está en la base de datos de reglas instalada.</string>
+    <string name="detail_empty_title">Nada seleccionado</string>
+    <string name="detail_empty_message">Elige una entrada de la lista para leerla aquí.</string>
+
+    <!-- Link preview sheet -->
+    <string name="preview_open">Abrir</string>
+    <string name="preview_back">Volver a la vista previa anterior</string>
+    <string name="preview_truncated">Abre la entrada para leer el resto.</string>
+
+    <!-- Dice roll card -->
+    <string name="dice_title">Tirada de %1$s</string>
+    <string name="dice_dismiss">Cerrar la tirada</string>
+    <string name="dice_total_description">Total %1$d</string>
+    <string name="dice_multiplied">× %1$d</string>
+    <string name="dice_die_dropped">%1$d, descartado</string>
+    <string name="dice_roll_again">Tirar de nuevo</string>
+    <string name="dice_natural_20">20 natural</string>
+    <string name="dice_natural_1">1 natural</string>
+    <string name="dice_success">Éxito</string>
+    <string name="dice_failure">Fallo</string>
+    <string name="dice_target_at_most">Éxito con %1$d o menos</string>
+    <string name="dice_target_at_least">Éxito con %1$d o más</string>
+    <string name="dice_advantage_normal">Normal</string>
+    <string name="dice_advantage">Ventaja</string>
+    <string name="dice_disadvantage">Desventaja</string>
+    <string name="dice_levels_label">A nivel</string>
+    <string name="detail_favorite_add">Añadir a favoritos</string>
+    <string name="detail_favorite_remove">Quitar de favoritos</string>
+    <string name="detail_add_to_collection">Añadir a una colección</string>
+    <string name="detail_collection_new">Nueva colección</string>
+    <string name="detail_collection_name">Nombre</string>
+    <string name="detail_collection_create">Crear</string>
+    <string name="detail_cancel">Cancelar</string>
+    <string name="detail_collections_empty">Aún no tienes colecciones. Crea la primera.</string>
+    <string name="detail_collection_contains">Ya está en esta colección</string>
+    <string name="preview_source_disabled">%1$s está desactivado en Ajustes → Libros. Aun así puedes abrir esta entrada.</string>
+
+    <!-- Versions of a merged entry and subclasses of a class page -->
+    <string name="detail_versions">Versiones</string>
+    <string name="detail_subclass">Subclase</string>
+    <string name="detail_subclass_choose">Elige una subclase</string>
+    <string name="detail_subclass_choose_level">Nivel %1$d: elige una subclase</string>
+    <string name="detail_subclass_choose_hint">Aquí aparecerán sus rasgos de este nivel.</string>
+    <string name="detail_subclass_none">Sin subclase</string>
+    <string name="detail_subclass_chosen">Elegida</string>
+    <string name="detail_subclass_open">Abrir %1$s</string>
+</resources>

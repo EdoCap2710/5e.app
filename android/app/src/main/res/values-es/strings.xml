@@ -1,0 +1,5 @@
+<resources>
+    <string name="nav_categories">Categorías</string>
+    <string name="nav_favorites">Favoritos</string>
+    <string name="nav_settings">Ajustes</string>
+</resources>

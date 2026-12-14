@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kind_spell">Conjuro</string>
+    <string name="kind_monster">Monstruo</string>
+    <string name="kind_item">Objeto</string>
+    <string name="kind_itemproperty">Propiedad de objeto</string>
+    <string name="kind_itemmastery">Maestría con arma</string>
+    <string name="kind_class">Clase</string>
+    <string name="kind_subclass">Subclase</string>
+    <string name="kind_classfeature">Rasgo de clase</string>
+    <string name="kind_subclassfeature">Rasgo de subclase</string>
+    <string name="kind_race">Especie</string>
+    <string name="kind_background">Trasfondo</string>
+    <string name="kind_feat">Dote</string>
+    <string name="kind_optfeature">Opción</string>
+    <string name="kind_condition">Condición</string>
+    <string name="kind_disease">Enfermedad</string>
+    <string name="kind_status">Estado</string>
+    <string name="kind_variantrule">Regla</string>
+    <string name="kind_action">Acción</string>
+    <string name="kind_sense">Sentido</string>
+    <string name="kind_skill">Habilidad</string>
+    <string name="kind_table">Tabla</string>
+    <string name="kind_trap">Trampa</string>
+    <string name="kind_hazard">Peligro</string>
+    <string name="kind_language">Idioma</string>
+    <string name="kind_deity">Deidad</string>
+    <string name="kind_unknown">Otro</string>
+
+    <string name="group_character">Personaje</string>
+    <string name="group_game_master">Director de juego</string>
+    <string name="group_rules">Reglas</string>
+    <string name="kind_plural_spell">Conjuros</string>
+    <string name="kind_plural_monster">Monstruos</string>
+    <string name="kind_plural_item">Objetos</string>
+    <string name="kind_plural_itemproperty">Propiedades de objeto</string>
+    <string name="kind_plural_itemmastery">Maestrías con arma</string>
+    <string name="kind_plural_class">Clases</string>
+    <string name="kind_plural_subclass">Subclases</string>
+    <string name="kind_plural_classfeature">Rasgos de clase</string>
+    <string name="kind_plural_subclassfeature">Rasgos de subclase</string>
+    <string name="kind_plural_race">Especies</string>
+    <string name="kind_plural_background">Trasfondos</string>
+    <string name="kind_plural_feat">Dotes</string>
+    <string name="kind_plural_optfeature">Opciones</string>
+    <string name="kind_plural_condition">Condiciones</string>
+    <string name="kind_plural_disease">Enfermedades</string>
+    <string name="kind_plural_status">Estados</string>
+    <string name="kind_plural_variantrule">Reglas</string>
+    <string name="kind_plural_action">Acciones</string>
+    <string name="kind_plural_sense">Sentidos</string>
+    <string name="kind_plural_skill">Habilidades</string>
+    <string name="kind_plural_table">Tablas</string>
+    <string name="kind_plural_trap">Trampas</string>
+    <string name="kind_plural_hazard">Peligros</string>
+    <string name="kind_plural_language">Idiomas</string>
+    <string name="kind_plural_deity">Deidades</string>
+    <string name="kind_plural_unknown">Otros</string>
+
+    <string name="undo">Deshacer</string>
+
+    <string name="search_open">Buscar</string>
+    <string name="search_launcher_hint">Busca conjuros, monstruos, reglas…</string>
+    <!-- A list row with several versions: the first sources, then how many more (e.g. "XPHB +2"). -->
+    <string name="sources_pair">%1$s · %2$s</string>
+    <string name="sources_more">%1$s +%2$d</string>
+</resources>
