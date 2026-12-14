@@ -43,6 +43,13 @@ internal class RoomLibraryRepository(
         }
     }
 
+    override suspend fun restoreFavorite(
+        id: EntryId,
+        addedAt: Long,
+    ) {
+        dao.insertFavorite(FavoriteEntity(entryId = id.value, addedAt = addedAt))
+    }
+
     override fun collections(): Flow<List<CollectionSummary>> =
         dao.observeCollections().map { rows ->
             rows.map { CollectionSummary(it.id, it.name, it.itemCount, it.createdAt, it.updatedAt) }

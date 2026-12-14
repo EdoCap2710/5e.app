@@ -88,6 +88,22 @@ class RoomLibraryRepositoryTest {
         }
 
     @Test
+    fun restoringAFavoriteKeepsItsOriginalPlace() =
+        runTest {
+            repository.setFavorite(fireball, true)
+            now = 2_000
+            repository.setFavorite(shield, true)
+            repository.setFavorite(fireball, false)
+            now = 9_000
+
+            repository.restoreFavorite(fireball, addedAt = 1_000)
+
+            val items = repository.favorites().first()
+            assertEquals(listOf(shield, fireball), items.map { it.entryId })
+            assertEquals(1_000L, items.last().addedAt)
+        }
+
+    @Test
     fun favoritesWithoutAnyIdDoNotQueryTheContentDatabase() =
         runTest {
             repository.favorites().first()

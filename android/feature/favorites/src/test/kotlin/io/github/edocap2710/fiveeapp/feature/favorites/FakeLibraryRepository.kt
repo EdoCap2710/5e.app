@@ -45,6 +45,17 @@ internal class FakeLibraryRepository : LibraryRepository {
         favoriteIds.value = if (favorite) (favoriteIds.value - id) + id else favoriteIds.value - id
     }
 
+    /** Original times passed to [restoreFavorite], by id. */
+    val restoredAt = mutableMapOf<EntryId, Long>()
+
+    override suspend fun restoreFavorite(
+        id: EntryId,
+        addedAt: Long,
+    ) {
+        restoredAt[id] = addedAt
+        setFavorite(id, true)
+    }
+
     override fun collections(): Flow<List<CollectionSummary>> =
         collectionData.map { data ->
             data.map { (id, value) -> CollectionSummary(id, value.first, value.second.size, 0, 0) }

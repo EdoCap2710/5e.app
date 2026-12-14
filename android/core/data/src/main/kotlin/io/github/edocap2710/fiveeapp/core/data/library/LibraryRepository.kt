@@ -64,6 +64,12 @@ interface LibraryRepository {
         favorite: Boolean,
     )
 
+    /** Stars [id] again with its original [addedAt] time, so an undone removal puts it back where it was. */
+    suspend fun restoreFavorite(
+        id: EntryId,
+        addedAt: Long,
+    )
+
     /** Collections in the user's order. */
     fun collections(): Flow<List<CollectionSummary>>
 
