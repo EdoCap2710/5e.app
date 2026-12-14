@@ -43,6 +43,13 @@ sealed interface CollectionDialog {
     ) : CollectionDialog
 }
 
+/** An item just removed from the collection, with what is needed to put it back. */
+data class RemovedItem(
+    val item: CollectionItem,
+    /** The order of the collection before the removal. */
+    val order: List<EntryId>,
+)
+
 data class CollectionUiState(
     val content: CollectionContent = CollectionContent.Loading,
     /** Reorder mode: rows show move and remove buttons instead of opening the entry. */
@@ -50,6 +57,8 @@ data class CollectionUiState(
     val dialog: CollectionDialog = CollectionDialog.None,
     /** The collection was deleted from this screen: the route navigates back. */
     val deleted: Boolean = false,
+    /** The item just removed, offered for undo until the offer is dismissed. */
+    val removedItem: RemovedItem? = null,
 )
 
 /** State holder of one collection: its items, reordering, notes, rename and delete. */
@@ -61,6 +70,7 @@ class CollectionViewModel(
         val editing: Boolean = false,
         val dialog: CollectionDialog = CollectionDialog.None,
         val deleted: Boolean = false,
+        val removedItem: RemovedItem? = null,
     )
 
     private val local = MutableStateFlow(Local())
@@ -77,6 +87,7 @@ class CollectionViewModel(
                 editing = local.editing,
                 dialog = local.dialog,
                 deleted = local.deleted,
+                removedItem = local.removedItem,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CollectionUiState())
 
@@ -102,8 +113,25 @@ class CollectionViewModel(
     }
 
     fun onRemoveItem(id: EntryId) {
+        val item = items.firstOrNull { it.entryId == id } ?: return
+        local.update { it.copy(removedItem = RemovedItem(item, items.map(CollectionItem::entryId))) }
         viewModelScope.launch { library.removeFromCollection(collectionId, id) }
     }
+
+    /** Puts the last removed item back, with its note and in its place. */
+    fun onUndoRemoveItem() {
+        val removed = local.value.removedItem ?: return
+        local.update { it.copy(removedItem = null) }
+        val id = removed.item.entryId
+        viewModelScope.launch {
+            library.addToCollection(collectionId, id)
+            removed.item.note?.let { library.setItemNote(collectionId, id, it) }
+            library.reorderCollection(collectionId, removed.order)
+        }
+    }
+
+    /** The undo offer was dismissed or timed out. */
+    fun onUndoDismissed() = local.update { it.copy(removedItem = null) }
 
     fun onEditNote(item: CollectionItem) =
         local.update { it.copy(dialog = CollectionDialog.EditNote(item.entryId, item.note.orEmpty())) }

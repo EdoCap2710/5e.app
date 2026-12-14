@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="favorites_title">Favorites</string>
-    <string name="favorites_empty">Entries you mark as favorite will appear here.</string>
+    <string name="favorites_empty_title">No favorites yet</string>
+    <string name="favorites_empty">Tap the star on any entry to keep it here.</string>
+    <string name="favorites_removed">%1$s removed from favorites</string>
     <string name="favorites_tab_favorites">Favorites</string>
     <string name="favorites_tab_collections">Collections</string>
     <string name="favorites_remove">Remove from favorites</string>
@@ -34,7 +36,9 @@
     <string name="collection_note">Note</string>
     <string name="collection_edit_note">Edit note</string>
     <string name="collection_empty_title">Empty collection</string>
-    <string name="collection_empty_message">Open an entry and use Add to collection to put it here.</string>
+    <string name="collection_empty_message">Open an entry and tap Add to collection (+) at the top to put it here.</string>
+    <string name="collection_removed">%1$s removed from the collection</string>
+    <string name="collection_edit_hint">Tap an entry to add a note. Use the arrows to change the order.</string>
     <string name="collection_not_found_title">Collection not found</string>
     <string name="collection_not_found_message">This collection no longer exists.</string>
 </resources>

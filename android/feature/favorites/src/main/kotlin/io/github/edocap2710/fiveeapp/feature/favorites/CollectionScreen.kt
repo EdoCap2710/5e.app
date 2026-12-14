@@ -1,15 +1,17 @@
 package io.github.edocap2710.fiveeapp.feature.favorites
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
@@ -22,6 +24,10 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -33,7 +39,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,6 +52,7 @@ import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.ui.component.RowPosition
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.component.TextInputDialog
+import io.github.edocap2710.fiveeapp.core.ui.component.UndoSnackbarEffect
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -73,6 +82,8 @@ internal fun CollectionRoute(
                 onMoveUp = viewModel::onMoveUp,
                 onMoveDown = viewModel::onMoveDown,
                 onRemoveItem = viewModel::onRemoveItem,
+                onUndoRemoveItem = viewModel::onUndoRemoveItem,
+                onUndoDismissed = viewModel::onUndoDismissed,
                 onEditNote = viewModel::onEditNote,
                 onRename = viewModel::onRename,
                 onDelete = viewModel::onDelete,
@@ -92,6 +103,8 @@ internal data class CollectionActions(
     val onMoveUp: (EntryId) -> Unit = {},
     val onMoveDown: (EntryId) -> Unit = {},
     val onRemoveItem: (EntryId) -> Unit = {},
+    val onUndoRemoveItem: () -> Unit = {},
+    val onUndoDismissed: () -> Unit = {},
     val onEditNote: (CollectionItem) -> Unit = {},
     val onRename: () -> Unit = {},
     val onDelete: () -> Unit = {},
@@ -108,61 +121,97 @@ internal fun CollectionScreen(
     selectedEntry: EntryId? = null,
 ) {
     val loaded = state.content as? CollectionContent.Loaded
-    Column(modifier = modifier.fillMaxSize()) {
-        TopAppBar(
-            title = { Text(loaded?.name.orEmpty()) },
-            navigationIcon = {
-                IconButton(onClick = actions.onBack) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.favorites_back),
-                    )
-                }
-            },
-            actions = {
-                if (loaded != null) {
-                    CollectionTopBarActions(
-                        editing = state.editing,
-                        canEdit = loaded.items.isNotEmpty(),
-                        actions = actions,
-                    )
-                }
-            },
-            // The app shell already pads the content for the status bar.
-            windowInsets = WindowInsets(0.dp),
-        )
-        when (val content = state.content) {
-            CollectionContent.Loading -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
-            }
-
-            CollectionContent.NotFound -> {
-                ScreenPlaceholder(
-                    title = stringResource(R.string.collection_not_found_title),
-                    message = stringResource(R.string.collection_not_found_message),
-                )
-            }
-
-            is CollectionContent.Loaded -> {
-                if (content.items.isEmpty()) {
-                    ScreenPlaceholder(
-                        title = stringResource(R.string.collection_empty_title),
-                        message = stringResource(R.string.collection_empty_message),
-                    )
-                } else {
-                    CollectionItems(
-                        items = content.items,
-                        editing = state.editing,
-                        selectedEntry = selectedEntry,
-                        actions = actions,
-                    )
-                }
-            }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val removed = state.removedItem?.item
+    UndoSnackbarEffect(
+        hostState = snackbarHostState,
+        message = removed?.let { stringResource(R.string.collection_removed, it.entry?.name ?: it.entryId.value) },
+        onUndo = actions.onUndoRemoveItem,
+        onDismissed = actions.onUndoDismissed,
+    )
+    Scaffold(
+        modifier = modifier,
+        topBar = { CollectionTopBar(name = loaded?.name.orEmpty(), state = state, actions = actions) },
+        snackbarHost = { SnackbarHost(snackbarHostState, Modifier.navigationBarsPadding()) },
+        // The app shell pads for the system bars; the snackbar pads for the gesture bar.
+        contentWindowInsets = WindowInsets(0.dp),
+    ) { padding ->
+        Box(Modifier.padding(padding).fillMaxSize()) {
+            CollectionBody(state = state, actions = actions, selectedEntry = selectedEntry)
         }
     }
     CollectionDialogs(dialog = state.dialog, onConfirm = actions.onConfirmDialog, onDismiss = actions.onDismissDialog)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CollectionTopBar(
+    name: String,
+    state: CollectionUiState,
+    actions: CollectionActions,
+) {
+    val loaded = state.content as? CollectionContent.Loaded
+    TopAppBar(
+        title = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        navigationIcon = {
+            IconButton(onClick = actions.onBack) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.favorites_back),
+                )
+            }
+        },
+        actions = {
+            if (loaded != null) {
+                CollectionTopBarActions(
+                    editing = state.editing,
+                    canEdit = loaded.items.isNotEmpty(),
+                    actions = actions,
+                )
+            }
+        },
+        // The app shell already pads the content for the status bar.
+        windowInsets = WindowInsets(0.dp),
+    )
+}
+
+@Composable
+private fun CollectionBody(
+    state: CollectionUiState,
+    actions: CollectionActions,
+    selectedEntry: EntryId?,
+) {
+    when (val content = state.content) {
+        CollectionContent.Loading -> {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        }
+
+        CollectionContent.NotFound -> {
+            ScreenPlaceholder(
+                title = stringResource(R.string.collection_not_found_title),
+                message = stringResource(R.string.collection_not_found_message),
+            )
+        }
+
+        is CollectionContent.Loaded -> {
+            if (content.items.isEmpty()) {
+                ScreenPlaceholder(
+                    title = stringResource(R.string.collection_empty_title),
+                    message = stringResource(R.string.collection_empty_message),
+                    icon = rememberVectorPainter(Icons.AutoMirrored.Filled.List),
+                )
+            } else {
+                CollectionItems(
+                    items = content.items,
+                    editing = state.editing,
+                    selectedEntry = selectedEntry,
+                    actions = actions,
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -213,6 +262,17 @@ private fun CollectionItems(
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(modifier = modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp, bottom = 16.dp)) {
+        if (editing) {
+            // Notes are edited by tapping a row in this mode: say so, or nobody finds them.
+            item(key = "editHint", contentType = "editHint") {
+                Text(
+                    text = stringResource(R.string.collection_edit_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
+        }
         itemsIndexed(items, key = { _, item -> item.entryId.value }) { index, item ->
             EntryRow(
                 entryId = item.entryId,

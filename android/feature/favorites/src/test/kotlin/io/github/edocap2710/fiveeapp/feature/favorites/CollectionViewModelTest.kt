@@ -105,6 +105,40 @@ class CollectionViewModelTest {
         }
 
     @Test
+    fun undoingARemovalPutsTheItemBackInPlaceWithItsNote() =
+        runTest {
+            collection(listOf(hex, blast, armor))
+            library.notes[collectionId to blast] = "At will"
+            val viewModel = viewModel()
+
+            viewModel.onRemoveItem(blast)
+            assertEquals(
+                blast,
+                viewModel.uiState.value.removedItem
+                    ?.item
+                    ?.entryId,
+            )
+            viewModel.onUndoRemoveItem()
+
+            assertEquals(listOf(hex, blast, armor), viewModel.order())
+            assertEquals("At will", library.notes[collectionId to blast])
+            assertNull(viewModel.uiState.value.removedItem)
+        }
+
+    @Test
+    fun dismissingTheUndoOfferForgetsTheRemovedItem() =
+        runTest {
+            collection(listOf(hex, blast))
+            val viewModel = viewModel()
+
+            viewModel.onRemoveItem(hex)
+            viewModel.onUndoDismissed()
+
+            assertNull(viewModel.uiState.value.removedItem)
+            assertEquals(listOf(blast), viewModel.order())
+        }
+
+    @Test
     fun editingModeToggles() =
         runTest {
             collection(listOf(hex))

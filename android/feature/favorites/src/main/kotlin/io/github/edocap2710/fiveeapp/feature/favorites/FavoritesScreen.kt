@@ -3,16 +3,22 @@ package io.github.edocap2710.fiveeapp.feature.favorites
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -21,6 +27,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -31,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -46,6 +56,7 @@ import io.github.edocap2710.fiveeapp.core.ui.component.RowPosition
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.component.SearchAction
 import io.github.edocap2710.fiveeapp.core.ui.component.TextInputDialog
+import io.github.edocap2710.fiveeapp.core.ui.component.UndoSnackbarEffect
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -65,6 +76,8 @@ internal fun FavoritesRoute(
         onSelectTab = viewModel::onSelectTab,
         onOpenEntry = onOpenEntry,
         onRemoveFavorite = viewModel::onRemoveFavorite,
+        onUndoRemoveFavorite = viewModel::onUndoRemoveFavorite,
+        onUndoDismissed = viewModel::onUndoDismissed,
         onOpenCollection = onOpenCollection,
         onNewCollection = viewModel::onNewCollection,
         onRenameCollection = viewModel::onRenameCollection,
@@ -91,29 +104,45 @@ internal fun FavoritesScreen(
     onConfirmDialog: (String) -> Unit,
     onDismissDialog: () -> Unit,
     modifier: Modifier = Modifier,
+    onUndoRemoveFavorite: () -> Unit = {},
+    onUndoDismissed: () -> Unit = {},
     onSearch: () -> Unit = {},
     selectedEntry: EntryId? = null,
 ) {
-    Box(modifier = modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            TopAppBar(
-                title = { Text(stringResource(R.string.favorites_title)) },
-                actions = { SearchAction(onClick = onSearch) },
-                // The app shell already pads the content for the status bar.
-                windowInsets = WindowInsets(0.dp),
-            )
-            PrimaryTabRow(selectedTabIndex = state.tab.ordinal) {
-                Tab(
-                    selected = state.tab == FavoritesTab.Favorites,
-                    onClick = { onSelectTab(FavoritesTab.Favorites) },
-                    text = { Text(stringResource(R.string.favorites_tab_favorites)) },
+    val snackbarHostState = remember { SnackbarHostState() }
+    val removed = state.removedFavorite
+    UndoSnackbarEffect(
+        hostState = snackbarHostState,
+        message = removed?.let { stringResource(R.string.favorites_removed, it.entry?.name ?: it.entryId.value) },
+        onUndo = onUndoRemoveFavorite,
+        onDismissed = onUndoDismissed,
+    )
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            Column {
+                TopAppBar(
+                    title = { Text(stringResource(R.string.favorites_title)) },
+                    actions = { SearchAction(onClick = onSearch) },
+                    // The app shell already pads the content for the status bar.
+                    windowInsets = WindowInsets(0.dp),
                 )
-                Tab(
-                    selected = state.tab == FavoritesTab.Collections,
-                    onClick = { onSelectTab(FavoritesTab.Collections) },
-                    text = { Text(stringResource(R.string.favorites_tab_collections)) },
-                )
+                FavoritesTabs(selected = state.tab, onSelectTab = onSelectTab)
             }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState, Modifier.navigationBarsPadding()) },
+        floatingActionButton = {
+            // Only with collections to add to: the empty state has its own button.
+            if (state.tab == FavoritesTab.Collections && state.collections.isNotEmpty()) {
+                FloatingActionButton(onClick = onNewCollection, modifier = Modifier.navigationBarsPadding()) {
+                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.favorites_new_collection))
+                }
+            }
+        },
+        // The app shell pads for the system bars; the floating button and the snackbar pad for the gesture bar.
+        contentWindowInsets = WindowInsets(0.dp),
+    ) { padding ->
+        Box(Modifier.padding(padding).fillMaxSize()) {
             when (state.tab) {
                 FavoritesTab.Favorites -> {
                     FavoritesList(
@@ -128,22 +157,41 @@ internal fun FavoritesScreen(
                     CollectionsList(
                         collections = state.collections,
                         onOpenCollection = onOpenCollection,
+                        onNewCollection = onNewCollection,
                         onRenameCollection = onRenameCollection,
                         onDeleteCollection = onDeleteCollection,
                     )
                 }
             }
         }
-        if (state.tab == FavoritesTab.Collections) {
-            FloatingActionButton(
-                onClick = onNewCollection,
-                modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp),
-            ) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.favorites_new_collection))
-            }
-        }
     }
     FavoritesDialogs(dialog = state.dialog, onConfirm = onConfirmDialog, onDismiss = onDismissDialog)
+}
+
+@Composable
+private fun FavoritesTabs(
+    selected: FavoritesTab,
+    onSelectTab: (FavoritesTab) -> Unit,
+) {
+    // A Tab draws both states in one colour unless told otherwise: the open tab takes the accent.
+    val active = MaterialTheme.colorScheme.primary
+    val inactive = MaterialTheme.colorScheme.onSurfaceVariant
+    PrimaryTabRow(selectedTabIndex = selected.ordinal) {
+        Tab(
+            selected = selected == FavoritesTab.Favorites,
+            onClick = { onSelectTab(FavoritesTab.Favorites) },
+            text = { Text(stringResource(R.string.favorites_tab_favorites)) },
+            selectedContentColor = active,
+            unselectedContentColor = inactive,
+        )
+        Tab(
+            selected = selected == FavoritesTab.Collections,
+            onClick = { onSelectTab(FavoritesTab.Collections) },
+            text = { Text(stringResource(R.string.favorites_tab_collections)) },
+            selectedContentColor = active,
+            unselectedContentColor = inactive,
+        )
+    }
 }
 
 @Composable
@@ -194,9 +242,10 @@ private fun FavoritesList(
 ) {
     if (favorites.isEmpty()) {
         ScreenPlaceholder(
-            title = stringResource(R.string.favorites_title),
+            title = stringResource(R.string.favorites_empty_title),
             message = stringResource(R.string.favorites_empty),
             modifier = modifier,
+            icon = rememberVectorPainter(Icons.Filled.Star),
         )
         return
     }
@@ -229,6 +278,7 @@ private fun FavoritesList(
 private fun CollectionsList(
     collections: List<CollectionSummary>,
     onOpenCollection: (Long) -> Unit,
+    onNewCollection: () -> Unit,
     onRenameCollection: (CollectionSummary) -> Unit,
     onDeleteCollection: (CollectionSummary) -> Unit,
     modifier: Modifier = Modifier,
@@ -238,6 +288,18 @@ private fun CollectionsList(
             title = stringResource(R.string.favorites_collections_empty_title),
             message = stringResource(R.string.favorites_collections_empty),
             modifier = modifier,
+            icon = rememberVectorPainter(Icons.AutoMirrored.Filled.List),
+            action = {
+                Button(onClick = onNewCollection) {
+                    Icon(
+                        Icons.Filled.Add,
+                        contentDescription = null,
+                        modifier = Modifier.size(ButtonDefaults.IconSize),
+                    )
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(stringResource(R.string.favorites_new_collection))
+                }
+            },
         )
         return
     }

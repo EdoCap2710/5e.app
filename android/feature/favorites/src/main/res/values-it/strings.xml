@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="favorites_title">Preferiti</string>
-    <string name="favorites_empty">Le voci che contrassegni come preferite appariranno qui.</string>
+    <string name="favorites_empty_title">Ancora nessun preferito</string>
+    <string name="favorites_empty">Tocca la stella su una voce per tenerla qui.</string>
+    <string name="favorites_removed">%1$s non è più tra i preferiti</string>
     <string name="favorites_tab_favorites">Preferiti</string>
     <string name="favorites_tab_collections">Raccolte</string>
     <string name="favorites_remove">Rimuovi dai preferiti</string>
@@ -35,7 +37,9 @@
     <string name="collection_note">Nota</string>
     <string name="collection_edit_note">Modifica nota</string>
     <string name="collection_empty_title">Raccolta vuota</string>
-    <string name="collection_empty_message">Apri una voce e usa «Aggiungi a una raccolta» per inserirla qui.</string>
+    <string name="collection_empty_message">Apri una voce e tocca «Aggiungi a una raccolta» (+) in alto per inserirla qui.</string>
+    <string name="collection_removed">%1$s non è più nella raccolta</string>
+    <string name="collection_edit_hint">Tocca una voce per aggiungere una nota. Usa le frecce per cambiare l\'ordine.</string>
     <string name="collection_not_found_title">Raccolta non trovata</string>
     <string name="collection_not_found_message">Questa raccolta non esiste più.</string>
 </resources>

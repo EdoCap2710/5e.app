@@ -39,6 +39,8 @@ data class FavoritesUiState(
     val favorites: List<FavoriteItem> = emptyList(),
     val collections: List<CollectionSummary> = emptyList(),
     val dialog: FavoritesDialog = FavoritesDialog.None,
+    /** The favorite just removed from the list, offered for undo until the offer is dismissed. */
+    val removedFavorite: FavoriteItem? = null,
 )
 
 /** State holder of the favorites screen: the starred entries and the list of collections. */
@@ -48,6 +50,7 @@ class FavoritesViewModel(
     private data class Local(
         val tab: FavoritesTab = FavoritesTab.Favorites,
         val dialog: FavoritesDialog = FavoritesDialog.None,
+        val removedFavorite: FavoriteItem? = null,
     )
 
     private val local = MutableStateFlow(Local())
@@ -59,14 +62,27 @@ class FavoritesViewModel(
                 favorites = favorites,
                 collections = collections,
                 dialog = local.dialog,
+                removedFavorite = local.removedFavorite,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), FavoritesUiState())
 
     fun onSelectTab(tab: FavoritesTab) = local.update { it.copy(tab = tab) }
 
     fun onRemoveFavorite(id: EntryId) {
+        val removed = uiState.value.favorites.firstOrNull { it.entryId == id }
+        local.update { it.copy(removedFavorite = removed) }
         viewModelScope.launch { library.setFavorite(id, false) }
     }
+
+    /** Puts the last removed favorite back where it was. */
+    fun onUndoRemoveFavorite() {
+        val removed = local.value.removedFavorite ?: return
+        local.update { it.copy(removedFavorite = null) }
+        viewModelScope.launch { library.restoreFavorite(removed.entryId, removed.addedAt) }
+    }
+
+    /** The undo offer was dismissed or timed out. */
+    fun onUndoDismissed() = local.update { it.copy(removedFavorite = null) }
 
     fun onNewCollection() = local.update { it.copy(dialog = FavoritesDialog.Create) }
 

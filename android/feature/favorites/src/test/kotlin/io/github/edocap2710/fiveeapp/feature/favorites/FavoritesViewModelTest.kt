@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -64,6 +65,45 @@ class FavoritesViewModelTest {
 
             viewModel.onRemoveFavorite(fireball)
 
+            assertTrue(
+                viewModel.uiState.value.favorites
+                    .isEmpty(),
+            )
+        }
+
+    @Test
+    fun undoingARemovalRestoresTheFavoriteWithItsTime() =
+        runTest {
+            library.setFavorite(fireball, true)
+            val viewModel = viewModel()
+
+            viewModel.onRemoveFavorite(fireball)
+            assertEquals(
+                fireball,
+                viewModel.uiState.value.removedFavorite
+                    ?.entryId,
+            )
+            viewModel.onUndoRemoveFavorite()
+
+            assertEquals(
+                listOf(fireball),
+                viewModel.uiState.value.favorites
+                    .map { it.entryId },
+            )
+            assertEquals(0L, library.restoredAt[fireball])
+            assertNull(viewModel.uiState.value.removedFavorite)
+        }
+
+    @Test
+    fun dismissingTheUndoOfferKeepsTheFavoriteRemoved() =
+        runTest {
+            library.setFavorite(fireball, true)
+            val viewModel = viewModel()
+
+            viewModel.onRemoveFavorite(fireball)
+            viewModel.onUndoDismissed()
+
+            assertNull(viewModel.uiState.value.removedFavorite)
             assertTrue(
                 viewModel.uiState.value.favorites
                     .isEmpty(),
