@@ -14,25 +14,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import io.github.edocap2710.fiveeapp.core.data.prefs.AppLanguage
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppTheme
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppearancePreferences
 import io.github.edocap2710.fiveeapp.core.data.prefs.ThemeMode
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 
 /**
- * The "Appearance" section: the theme picker (previewed in the current light or dark mode), the
+ * The "Appearance" section: the app's language, the theme picker (previewed in the current light or dark mode), the
  * light/dark/system mode that applies to every theme, and the "Use device colors" switch, which is
  * disabled (with a reason) where dynamic colour is not available.
  */
 @Composable
 internal fun AppearanceSection(
-    appearance: AppearancePreferences,
+    state: AppearanceUiState,
     deviceColorsAvailable: Boolean,
     actions: AppearanceActions,
     modifier: Modifier = Modifier,
 ) {
+    val appearance = state.preferences
     val deviceColors = appearance.useDeviceColors && deviceColorsAvailable
     Column(modifier = modifier) {
+        LanguageItem(selected = state.language, onSelected = actions.onLanguageSelected)
         SettingLabel(stringResource(R.string.settings_theme))
         ThemePicker(
             selected = appearance.theme,
@@ -90,7 +93,11 @@ private val ThemeMode.labelRes: Int
 private fun AppearanceSectionPreview() {
     FiveeTheme {
         AppearanceSection(
-            appearance = AppearancePreferences(themeMode = ThemeMode.System, theme = AppTheme.Hoard),
+            state =
+                AppearanceUiState(
+                    language = AppLanguage.Italian,
+                    preferences = AppearancePreferences(themeMode = ThemeMode.System, theme = AppTheme.Hoard),
+                ),
             deviceColorsAvailable = true,
             actions = AppearanceActions(),
         )
@@ -102,7 +109,7 @@ private fun AppearanceSectionPreview() {
 private fun AppearanceSectionUnavailablePreview() {
     FiveeTheme {
         AppearanceSection(
-            appearance = AppearancePreferences(useDeviceColors = true),
+            state = AppearanceUiState(preferences = AppearancePreferences(useDeviceColors = true)),
             deviceColorsAvailable = false,
             actions = AppearanceActions(),
         )

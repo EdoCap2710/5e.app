@@ -1,5 +1,7 @@
 package io.github.edocap2710.fiveeapp.feature.settings
 
+import io.github.edocap2710.fiveeapp.core.data.prefs.AppLanguage
+import io.github.edocap2710.fiveeapp.core.data.prefs.AppLanguageRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppTheme
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppearancePreferences
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppearancePreferencesRepository
@@ -21,6 +23,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppearanceViewModelTest {
     private val repository = FakeAppearance()
+    private val languages = FakeLanguages()
 
     @Before
     fun setUp() {
@@ -33,13 +36,16 @@ class AppearanceViewModelTest {
     }
 
     @Test
-    fun defaultsFollowTheSystemWithTheClassicTheme() =
+    fun defaultsFollowThePhoneLanguageAndTheSystemWithTheClassicTheme() =
         runTest(UnconfinedTestDispatcher()) {
-            val viewModel = AppearanceViewModel(repository)
+            val viewModel = AppearanceViewModel(repository, languages)
             backgroundScope.launch { viewModel.uiState.collect {} }
 
             assertEquals(
-                AppearancePreferences(ThemeMode.System, AppTheme.Classic, useDeviceColors = false),
+                AppearanceUiState(
+                    language = AppLanguage.System,
+                    preferences = AppearancePreferences(ThemeMode.System, AppTheme.Classic, useDeviceColors = false),
+                ),
                 viewModel.uiState.value,
             )
         }
@@ -47,38 +53,70 @@ class AppearanceViewModelTest {
     @Test
     fun selectingAThemeIsStoredAndReflectedInState() =
         runTest(UnconfinedTestDispatcher()) {
-            val viewModel = AppearanceViewModel(repository)
+            val viewModel = AppearanceViewModel(repository, languages)
             backgroundScope.launch { viewModel.uiState.collect {} }
 
             viewModel.onThemeSelected(AppTheme.Grimoire)
 
             assertEquals(AppTheme.Grimoire, repository.current.value.theme)
-            assertEquals(AppTheme.Grimoire, viewModel.uiState.value.theme)
+            assertEquals(AppTheme.Grimoire, viewModel.uiState.value.preferences.theme)
         }
 
     @Test
     fun selectingAThemeModeIsStoredAndReflectedInState() =
         runTest(UnconfinedTestDispatcher()) {
-            val viewModel = AppearanceViewModel(repository)
+            val viewModel = AppearanceViewModel(repository, languages)
             backgroundScope.launch { viewModel.uiState.collect {} }
 
             viewModel.onThemeModeSelected(ThemeMode.Dark)
 
             assertEquals(ThemeMode.Dark, repository.current.value.themeMode)
-            assertEquals(ThemeMode.Dark, viewModel.uiState.value.themeMode)
+            assertEquals(ThemeMode.Dark, viewModel.uiState.value.preferences.themeMode)
         }
 
     @Test
     fun deviceColorsSwitchIsStoredAndReflectedInState() =
         runTest(UnconfinedTestDispatcher()) {
-            val viewModel = AppearanceViewModel(repository)
+            val viewModel = AppearanceViewModel(repository, languages)
             backgroundScope.launch { viewModel.uiState.collect {} }
 
             viewModel.onUseDeviceColorsChanged(true)
 
             assertEquals(true, repository.current.value.useDeviceColors)
-            assertEquals(true, viewModel.uiState.value.useDeviceColors)
+            assertEquals(true, viewModel.uiState.value.preferences.useDeviceColors)
         }
+
+    @Test
+    fun selectingALanguageIsAppliedAndReflectedInState() =
+        runTest(UnconfinedTestDispatcher()) {
+            val viewModel = AppearanceViewModel(repository, languages)
+            backgroundScope.launch { viewModel.uiState.collect {} }
+
+            viewModel.onLanguageSelected(AppLanguage.Italian)
+
+            assertEquals(AppLanguage.Italian, languages.current.value)
+            assertEquals(AppLanguage.Italian, viewModel.uiState.value.language)
+        }
+
+    @Test
+    fun aLanguageChangedElsewhereIsReflectedInState() =
+        runTest(UnconfinedTestDispatcher()) {
+            val viewModel = AppearanceViewModel(repository, languages)
+            backgroundScope.launch { viewModel.uiState.collect {} }
+
+            languages.current.value = AppLanguage.German
+
+            assertEquals(AppLanguage.German, viewModel.uiState.value.language)
+        }
+
+    private class FakeLanguages : AppLanguageRepository {
+        val current = MutableStateFlow(AppLanguage.System)
+        override val language: Flow<AppLanguage> = current
+
+        override fun setLanguage(language: AppLanguage) {
+            current.value = language
+        }
+    }
 
     private class FakeAppearance : AppearancePreferencesRepository {
         val current = MutableStateFlow(AppearancePreferences())

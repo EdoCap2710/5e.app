@@ -14,6 +14,8 @@ import io.github.edocap2710.fiveeapp.core.data.image.ImageSettingsRepository
 import io.github.edocap2710.fiveeapp.core.data.image.connectionFlow
 import io.github.edocap2710.fiveeapp.core.data.library.LibraryRepository
 import io.github.edocap2710.fiveeapp.core.data.library.RoomLibraryRepository
+import io.github.edocap2710.fiveeapp.core.data.prefs.AppCompatLanguageRepository
+import io.github.edocap2710.fiveeapp.core.data.prefs.AppLanguageRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppearancePreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.DataStoreAppearancePreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.DataStoreSubclassChoiceRepository
@@ -100,6 +102,7 @@ val dataModule =
                 PreferenceDataStoreFactory.create(produceFile = { context.preferencesDataStoreFile("appearance") }),
             )
         }
+        single<AppLanguageRepository> { AppCompatLanguageRepository(androidContext()) }
         single<DataUpdateStore> {
             val context = androidContext()
             DataUpdateStore(

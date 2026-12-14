@@ -1,0 +1,105 @@
+package io.github.edocap2710.fiveeapp.core.data.prefs
+
+import android.content.ComponentCallbacks
+import android.content.Context
+import android.content.res.Configuration
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onStart
+
+/**
+ * The languages the app can be shown in, offered by the in-app language picker. This is the one list
+ * of them in code; the system's list comes from the translated `values-*` folders
+ * (`generateLocaleConfig`), so a new language needs both.
+ */
+enum class AppLanguage(
+    /** BCP 47 language tag applied as the app's locale, or `null` to follow the phone's language. */
+    val tag: String?,
+) {
+    System(null),
+    English("en"),
+    Italian("it"),
+    French("fr"),
+    German("de"),
+    Spanish("es"),
+    ;
+
+    companion object {
+        /**
+         * The option matching the app locales stored by the system, given as comma-separated language
+         * tags (`LocaleListCompat.toLanguageTags()`): [System] when none is set. Only the first locale's
+         * language counts, so a regional variant such as `it-CH` picked in the system settings shows as
+         * Italian; a language the app does not offer shows as [System].
+         */
+        fun fromLanguageTags(tags: String): AppLanguage {
+            val language =
+                tags
+                    .substringBefore(',')
+                    .substringBefore('-')
+                    .substringBefore('_')
+                    .trim()
+                    .lowercase()
+            if (language.isEmpty()) return System
+            return entries.firstOrNull { it.tag == language } ?: System
+        }
+    }
+}
+
+/** The app's own language, independent of the phone's (per-app language preference). */
+interface AppLanguageRepository {
+    /** The current choice; emits again when it changes, here or in the system settings (Android 13+). */
+    val language: Flow<AppLanguage>
+
+    /** Applies [language] to the whole app; open activities are recreated in the new language. */
+    fun setLanguage(language: AppLanguage)
+}
+
+/**
+ * Stores the choice with AndroidX's per-app language API: the system keeps it on Android 13+ (and shows
+ * it under Apps → Language); below, AppCompat stores it and applies it to every `AppCompatActivity`
+ * (`autoStoreLocales` in the app manifest). Both read and write need an `AppCompatActivity` created
+ * first, which is always the case for a screen asking.
+ */
+internal class AppCompatLanguageRepository(
+    private val context: Context,
+) : AppLanguageRepository {
+    /** Below Android 13 the application's configuration does not change with the app locale. */
+    private val selections = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    override val language: Flow<AppLanguage> =
+        merge(configurationChanges(), selections)
+            .onStart { emit(Unit) }
+            .map { current() }
+            .distinctUntilChanged()
+
+    override fun setLanguage(language: AppLanguage) {
+        val locales = language.tag?.let(LocaleListCompat::forLanguageTags) ?: LocaleListCompat.getEmptyLocaleList()
+        AppCompatDelegate.setApplicationLocales(locales)
+        selections.tryEmit(Unit)
+    }
+
+    private fun current(): AppLanguage =
+        AppLanguage.fromLanguageTags(AppCompatDelegate.getApplicationLocales().toLanguageTags())
+
+    private fun configurationChanges(): Flow<Unit> =
+        callbackFlow {
+            val callbacks =
+                object : ComponentCallbacks {
+                    override fun onConfigurationChanged(newConfig: Configuration) {
+                        trySend(Unit)
+                    }
+
+                    @Deprecated("Deprecated in Java")
+                    override fun onLowMemory() = Unit
+                }
+            context.registerComponentCallbacks(callbacks)
+            awaitClose { context.unregisterComponentCallbacks(callbacks) }
+        }
+}
