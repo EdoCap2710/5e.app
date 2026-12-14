@@ -7,6 +7,11 @@ android {
         applicationId = "io.github.edocap2710.fiveeapp"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    androidResources {
+        // Lists the translated locales (values-*) for the per-app language setting of Android 13+;
+        // the default locale is in src/main/res/resources.properties.
+        generateLocaleConfig = true
+    }
 }
 
 dependencies {
