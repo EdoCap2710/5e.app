@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="detail_back">Zurück</string>
+    <string name="detail_source_page">%1$s, S. %2$d</string>
+    <string name="detail_lore">Hintergrundwissen</string>
+    <string name="detail_referenced_by">Erwähnt in</string>
+    <string name="detail_not_found_title">Eintrag nicht gefunden</string>
+    <string name="detail_not_found_message">Dieser Eintrag ist nicht in der installierten Regeldatenbank enthalten.</string>
+    <string name="detail_empty_title">Nichts ausgewählt</string>
+    <string name="detail_empty_message">Wähle einen Eintrag aus der Liste, um ihn hier zu lesen.</string>
+
+    <!-- Link preview sheet -->
+    <string name="preview_open">Öffnen</string>
+    <string name="preview_back">Zurück zur vorherigen Vorschau</string>
+    <string name="preview_truncated">Öffne den Eintrag, um den Rest zu lesen.</string>
+
+    <!-- Dice roll card -->
+    <string name="dice_title">%1$s würfeln</string>
+    <string name="dice_dismiss">Wurf schließen</string>
+    <string name="dice_total_description">Summe %1$d</string>
+    <string name="dice_multiplied">× %1$d</string>
+    <string name="dice_die_dropped">%1$d, verworfen</string>
+    <string name="dice_roll_again">Erneut würfeln</string>
+    <string name="dice_natural_20">Natürliche 20</string>
+    <string name="dice_natural_1">Natürliche 1</string>
+    <string name="dice_success">Erfolg</string>
+    <string name="dice_failure">Fehlschlag</string>
+    <string name="dice_target_at_most">Gelingt bei %1$d oder weniger</string>
+    <string name="dice_target_at_least">Gelingt bei %1$d oder mehr</string>
+    <string name="dice_advantage_normal">Normal</string>
+    <string name="dice_advantage">Vorteil</string>
+    <string name="dice_disadvantage">Nachteil</string>
+    <string name="dice_levels_label">Auf Stufe</string>
+    <string name="detail_favorite_add">Zu Favoriten hinzufügen</string>
+    <string name="detail_favorite_remove">Aus Favoriten entfernen</string>
+    <string name="detail_add_to_collection">Zur Sammlung hinzufügen</string>
+    <string name="detail_collection_new">Neue Sammlung</string>
+    <string name="detail_collection_name">Name</string>
+    <string name="detail_collection_create">Erstellen</string>
+    <string name="detail_cancel">Abbrechen</string>
+    <string name="detail_collections_empty">Du hast noch keine Sammlungen. Erstelle die erste.</string>
+    <string name="detail_collection_contains">Bereits in dieser Sammlung</string>
+    <string name="preview_source_disabled">%1$s ist unter Einstellungen → Bücher ausgeschaltet. Du kannst diesen Eintrag trotzdem öffnen.</string>
+
+    <!-- Versions of a merged entry and subclasses of a class page -->
+    <string name="detail_versions">Versionen</string>
+    <string name="detail_subclass">Unterklasse</string>
+    <string name="detail_subclass_choose">Unterklasse wählen</string>
+    <string name="detail_subclass_choose_level">Stufe %1$d: Unterklasse wählen</string>
+    <string name="detail_subclass_choose_hint">Ihre Merkmale für diese Stufe erscheinen hier.</string>
+    <string name="detail_subclass_none">Keine Unterklasse</string>
+    <string name="detail_subclass_chosen">Gewählt</string>
+    <string name="detail_subclass_open">%1$s öffnen</string>
+</resources>

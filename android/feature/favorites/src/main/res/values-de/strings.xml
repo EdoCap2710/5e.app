@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorites_title">Favoriten</string>
+    <string name="favorites_empty_title">Noch keine Favoriten</string>
+    <string name="favorites_empty">Tippe bei einem Eintrag auf den Stern, um ihn hier zu speichern.</string>
+    <string name="favorites_removed">%1$s aus Favoriten entfernt</string>
+    <string name="favorites_tab_favorites">Favoriten</string>
+    <string name="favorites_tab_collections">Sammlungen</string>
+    <string name="favorites_remove">Aus Favoriten entfernen</string>
+    <string name="favorites_unavailable">Eintrag nicht verfügbar</string>
+    <string name="favorites_unavailable_message">%1$s ist nicht in den installierten Regeldaten enthalten.</string>
+    <string name="favorites_collections_empty_title">Keine Sammlungen</string>
+    <string name="favorites_collections_empty">Erstelle eine Sammlung, um Einträge zu gruppieren, zum Beispiel die Zauber eines Charakters.</string>
+    <string name="favorites_new_collection">Neue Sammlung</string>
+    <string name="favorites_collection_name">Name</string>
+    <string name="favorites_rename_collection">Sammlung umbenennen</string>
+    <string name="favorites_create">Erstellen</string>
+    <string name="favorites_save">Speichern</string>
+    <string name="favorites_cancel">Abbrechen</string>
+    <string name="favorites_delete">Löschen</string>
+    <string name="favorites_rename">Umbenennen</string>
+    <string name="favorites_delete_collection">Sammlung löschen</string>
+    <string name="favorites_delete_collection_title">Sammlung löschen?</string>
+    <string name="favorites_delete_collection_message">„%1$s“ und die zugehörige Eintragsliste werden gelöscht. Die Einträge selbst bleiben unverändert.</string>
+    <string name="favorites_more_options">Weitere Optionen</string>
+    <string name="favorites_back">Zurück</string>
+    <plurals name="favorites_collection_entries">
+        <item quantity="one">%d Eintrag</item>
+        <item quantity="other">%d Einträge</item>
+    </plurals>
+    <string name="collection_edit">Sortieren und bearbeiten</string>
+    <string name="collection_done">Fertig</string>
+    <string name="collection_move_up">%1$s nach oben</string>
+    <string name="collection_move_down">%1$s nach unten</string>
+    <string name="collection_remove">%1$s aus der Sammlung entfernen</string>
+    <string name="collection_note">Notiz</string>
+    <string name="collection_edit_note">Notiz bearbeiten</string>
+    <string name="collection_empty_title">Leere Sammlung</string>
+    <string name="collection_empty_message">Öffne einen Eintrag und tippe oben auf „Zur Sammlung hinzufügen“ (+), um ihn hier abzulegen.</string>
+    <string name="collection_removed">%1$s aus der Sammlung entfernt</string>
+    <string name="collection_edit_hint">Tippe auf einen Eintrag, um eine Notiz hinzuzufügen. Mit den Pfeilen änderst du die Reihenfolge.</string>
+    <string name="collection_not_found_title">Sammlung nicht gefunden</string>
+    <string name="collection_not_found_message">Diese Sammlung gibt es nicht mehr.</string>
+</resources>

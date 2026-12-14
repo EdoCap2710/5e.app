@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kind_spell">Zauber</string>
+    <string name="kind_monster">Monster</string>
+    <string name="kind_item">Gegenstand</string>
+    <string name="kind_itemproperty">Gegenstandseigenschaft</string>
+    <string name="kind_itemmastery">Waffenmeisterung</string>
+    <string name="kind_class">Klasse</string>
+    <string name="kind_subclass">Unterklasse</string>
+    <string name="kind_classfeature">Klassenmerkmal</string>
+    <string name="kind_subclassfeature">Unterklassenmerkmal</string>
+    <string name="kind_race">Spezies</string>
+    <string name="kind_background">Hintergrund</string>
+    <string name="kind_feat">Talent</string>
+    <string name="kind_optfeature">Option</string>
+    <string name="kind_condition">Zustand</string>
+    <string name="kind_disease">Krankheit</string>
+    <string name="kind_status">Status</string>
+    <string name="kind_variantrule">Regel</string>
+    <string name="kind_action">Aktion</string>
+    <string name="kind_sense">Sinn</string>
+    <string name="kind_skill">Fertigkeit</string>
+    <string name="kind_table">Tabelle</string>
+    <string name="kind_trap">Falle</string>
+    <string name="kind_hazard">Gefahr</string>
+    <string name="kind_language">Sprache</string>
+    <string name="kind_deity">Gottheit</string>
+    <string name="kind_unknown">Sonstiges</string>
+
+    <string name="group_character">Charakter</string>
+    <string name="group_game_master">Spielleitung</string>
+    <string name="group_rules">Regeln</string>
+    <string name="kind_plural_spell">Zauber</string>
+    <string name="kind_plural_monster">Monster</string>
+    <string name="kind_plural_item">Gegenstände</string>
+    <string name="kind_plural_itemproperty">Gegenstandseigenschaften</string>
+    <string name="kind_plural_itemmastery">Waffenmeisterungen</string>
+    <string name="kind_plural_class">Klassen</string>
+    <string name="kind_plural_subclass">Unterklassen</string>
+    <string name="kind_plural_classfeature">Klassenmerkmale</string>
+    <string name="kind_plural_subclassfeature">Unterklassenmerkmale</string>
+    <string name="kind_plural_race">Spezies</string>
+    <string name="kind_plural_background">Hintergründe</string>
+    <string name="kind_plural_feat">Talente</string>
+    <string name="kind_plural_optfeature">Optionen</string>
+    <string name="kind_plural_condition">Zustände</string>
+    <string name="kind_plural_disease">Krankheiten</string>
+    <string name="kind_plural_status">Status</string>
+    <string name="kind_plural_variantrule">Regeln</string>
+    <string name="kind_plural_action">Aktionen</string>
+    <string name="kind_plural_sense">Sinne</string>
+    <string name="kind_plural_skill">Fertigkeiten</string>
+    <string name="kind_plural_table">Tabellen</string>
+    <string name="kind_plural_trap">Fallen</string>
+    <string name="kind_plural_hazard">Gefahren</string>
+    <string name="kind_plural_language">Sprachen</string>
+    <string name="kind_plural_deity">Gottheiten</string>
+    <string name="kind_plural_unknown">Sonstiges</string>
+
+    <string name="undo">Rückgängig</string>
+
+    <string name="search_open">Suchen</string>
+    <string name="search_launcher_hint">Zauber, Monster, Regeln suchen…</string>
+    <!-- A list row with several versions: the first sources, then how many more (e.g. "XPHB +2"). -->
+    <string name="sources_pair">%1$s · %2$s</string>
+    <string name="sources_more">%1$s +%2$d</string>
+</resources>
