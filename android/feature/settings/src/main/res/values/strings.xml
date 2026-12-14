@@ -23,6 +23,13 @@
     <string name="settings_books_no_content_title">No rules data</string>
     <string name="settings_books_no_content">This build of the app does not include the rules database.</string>
     <string name="settings_appearance">Appearance</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">Phone language</string>
+    <string name="settings_language_name_en" translatable="false">English</string>
+    <string name="settings_language_name_it" translatable="false">Italiano</string>
+    <string name="settings_language_name_fr" translatable="false">Français</string>
+    <string name="settings_language_name_de" translatable="false">Deutsch</string>
+    <string name="settings_language_name_es" translatable="false">Español</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_theme_classic">Classic</string>
     <string name="settings_theme_hoard">Dragon\'s Hoard</string>

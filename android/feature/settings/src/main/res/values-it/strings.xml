@@ -23,6 +23,8 @@
     <string name="settings_books_no_content_title">Nessun dato delle regole</string>
     <string name="settings_books_no_content">Questa build dell\'app non include il database delle regole.</string>
     <string name="settings_appearance">Aspetto</string>
+    <string name="settings_language">Lingua</string>
+    <string name="settings_language_system">Lingua del telefono</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_theme_classic">Classico</string>
     <string name="settings_theme_hoard">Tesoro del drago</string>

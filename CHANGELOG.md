@@ -4,11 +4,12 @@ What changed in each release of the app, written for the people who use it. The 
 
 Write only what a user notices. Leave out what is expected anyway (for example that an update installs over the previous version) and mention it only when it does not hold.
 
-## 1.2
+## 1.1.1
 
-### Improved
+### New
 
-- On Android 13 or newer you can pick the app's language (English or Italian) in the system settings, under Apps → 5e.app → Language, independently of the phone's language.
+- The app is now also in French, German and Spanish.
+- Choose the app's language in Settings → Appearance → Language, independently of the phone's language.
 
 ## 1.1
 
