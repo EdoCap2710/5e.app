@@ -24,6 +24,7 @@ rootProject.name = "5e.app"
 
 include(":app")
 include(":core:model")
+include(":core:rules")
 include(":core:data")
 include(":core:render")
 include(":core:ui")

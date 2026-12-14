@@ -34,12 +34,13 @@ check_android() {
     fi
     cd "$repo_root/android"
     [[ -x ./gradlew ]] || die "android/gradlew is missing or not executable"
-    # :core:model is a pure Kotlin module, so it has `lint`/`test` instead of the Android variant tasks.
-    # :build-logic:convention:test covers the version and signing rules of the release build.
+    # :core:model and :core:rules are pure Kotlin modules, so they have `lint`/`test` instead of the
+    # Android variant tasks. :build-logic:convention:test covers the version and signing rules of the
+    # release build.
     log "android: spotless, lint, unit tests, androidTest compile, assembleDebug"
     ./gradlew --console=plain \
-        spotlessCheck lintDebug :core:model:lint testDebugUnitTest :core:model:test \
-        :build-logic:convention:test assembleDebugAndroidTest assembleDebug
+        spotlessCheck lintDebug :core:model:lint :core:rules:lint testDebugUnitTest :core:model:test \
+        :core:rules:test :build-logic:convention:test assembleDebugAndroidTest assembleDebug
 }
 
 case "$target" in
