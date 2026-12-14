@@ -10,7 +10,7 @@
         <item name="postSplashScreenTheme">@style/Theme.FiveeApp</item>
     </style>
 
-    <style name="Theme.FiveeApp" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.FiveeApp" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:windowBackground">@color/brand_background</item>
     </style>
 </resources>

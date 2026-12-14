@@ -5,10 +5,10 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -23,7 +23,11 @@ import io.github.edocap2710.fiveeapp.feature.settings.toThemeStyle
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import kotlin.system.exitProcess
 
-class MainActivity : ComponentActivity() {
+/**
+ * The app's only activity. It is an [AppCompatActivity] so the language chosen in the settings
+ * (AppCompat's per-app locale) applies below Android 13 too; Android 13+ applies it system-wide.
+ */
+class MainActivity : AppCompatActivity() {
     private val viewModel: MainViewModel by viewModel()
 
     override fun onCreate(savedInstanceState: Bundle?) {

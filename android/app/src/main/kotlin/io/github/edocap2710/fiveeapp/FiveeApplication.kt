@@ -7,6 +7,7 @@ import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
 import coil3.disk.directory
 import io.github.edocap2710.fiveeapp.core.data.dataModule
+import io.github.edocap2710.fiveeapp.core.data.prefs.keepSystemAppLanguage
 import io.github.edocap2710.fiveeapp.feature.browse.browseModule
 import io.github.edocap2710.fiveeapp.feature.detail.detailModule
 import io.github.edocap2710.fiveeapp.feature.favorites.favoritesModule
@@ -27,6 +28,7 @@ class FiveeApplication :
     SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
+        keepSystemAppLanguage(this)
         startKoin {
             androidContext(this@FiveeApplication)
             modules(

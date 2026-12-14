@@ -34,8 +34,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.edocap2710.fiveeapp.core.data.prefs.AppLanguage
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppTheme
-import io.github.edocap2710.fiveeapp.core.data.prefs.AppearancePreferences
 import io.github.edocap2710.fiveeapp.core.data.prefs.ThemeMode
 import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateState
 import io.github.edocap2710.fiveeapp.core.data.update.InstalledData
@@ -70,6 +70,7 @@ internal fun SettingsRoute(
         appearance = appearance,
         appearanceActions =
             AppearanceActions(
+                onLanguageSelected = appearanceViewModel::onLanguageSelected,
                 onThemeSelected = appearanceViewModel::onThemeSelected,
                 onThemeModeSelected = appearanceViewModel::onThemeModeSelected,
                 onUseDeviceColorsChanged = appearanceViewModel::onUseDeviceColorsChanged,
@@ -95,7 +96,7 @@ internal fun SettingsScreen(
     modifier: Modifier = Modifier,
     onOpenBooks: () -> Unit = {},
     onSearch: () -> Unit = {},
-    appearance: AppearancePreferences = AppearancePreferences(),
+    appearance: AppearanceUiState = AppearanceUiState(),
     appearanceActions: AppearanceActions = AppearanceActions(),
     onImageLoadingSelected: (ImageLoading) -> Unit = {},
     dataActions: DataUpdateActions = DataUpdateActions(),
@@ -130,7 +131,7 @@ private fun SettingsContent(
     state: SettingsUiState,
     onEditionSelected: (Edition) -> Unit,
     onOpenBooks: () -> Unit,
-    appearance: AppearancePreferences,
+    appearance: AppearanceUiState,
     appearanceActions: AppearanceActions,
     onImageLoadingSelected: (ImageLoading) -> Unit,
     dataActions: DataUpdateActions,
@@ -153,7 +154,7 @@ private fun SettingsContent(
 
             SectionHeader(stringResource(R.string.settings_appearance))
             AppearanceSection(
-                appearance = appearance,
+                state = appearance,
                 deviceColorsAvailable = isDynamicColorAvailable,
                 actions = appearanceActions,
             )
@@ -236,6 +237,7 @@ private fun EditionChips(
 
 /** Events of the appearance section, bundled to keep [SettingsScreen]'s signature short. */
 internal data class AppearanceActions(
+    val onLanguageSelected: (AppLanguage) -> Unit = {},
     val onThemeSelected: (AppTheme) -> Unit = {},
     val onThemeModeSelected: (ThemeMode) -> Unit = {},
     val onUseDeviceColorsChanged: (Boolean) -> Unit = {},
