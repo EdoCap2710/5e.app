@@ -57,6 +57,25 @@ class ContentQueriesTest {
     }
 
     @Test
+    fun aFalseBooleanMatchesEntriesWithoutATrueRow() {
+        val query = SqlBuilder().matches(EntryFilter(values = mapOf("magic" to setOf("false")))).build()
+
+        assertEquals(
+            " AND NOT EXISTS (SELECT 1 FROM entry_facet f WHERE f.entry_pk = e.pk AND f.key = ? AND f.value = ?)",
+            query.sql,
+        )
+        assertEquals(listOf("magic", "true"), query.args)
+    }
+
+    @Test
+    fun bothBooleansAddNoCondition() {
+        assertEquals(
+            "",
+            SqlBuilder().matches(EntryFilter(values = mapOf("magic" to setOf("true", "false")))).build().sql,
+        )
+    }
+
+    @Test
     fun rangesBindOnlyTheirClosedEnds() {
         val query =
             SqlBuilder()

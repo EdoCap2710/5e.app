@@ -68,10 +68,22 @@ internal object ContentQueries {
         return append(")")
     }
 
-    /** Appends the facet conditions of [filter] on the row alias `e` (contract §6.1), each prefixed with `AND`. */
+    /**
+     * Appends the facet conditions of [filter] on the row alias `e` (contract §6.1), each prefixed with `AND`.
+     * A false boolean has no row, so selecting only [FALSE] matches the entries without a `true` row, and
+     * selecting both booleans matches everything.
+     */
     fun SqlBuilder.matches(filter: EntryFilter): SqlBuilder {
         filter.values.toSortedMap().forEach { (key, values) ->
-            if (values.isEmpty()) return@forEach
+            if (values.isEmpty() || (FALSE in values && TRUE in values)) return@forEach
+            if (values == setOf(FALSE)) {
+                append(
+                    " AND NOT EXISTS (SELECT 1 FROM entry_facet f WHERE f.entry_pk = e.pk AND f.key = ? AND f.value = ?)",
+                    key,
+                    TRUE,
+                )
+                return@forEach
+            }
             append(
                 " AND EXISTS (SELECT 1 FROM entry_facet f WHERE f.entry_pk = e.pk AND f.key = ? AND f.value IN ",
                 key,
@@ -261,6 +273,18 @@ internal object ContentQueries {
             ).appendList(subclassIds.sorted())
             .build()
 
+    /** The ids of the entries that are the parent (contract §2.5) of a visible entry of [kind], as [IdRow]s. */
+    fun parentsOfVisible(
+        kind: String,
+        visibility: ContentVisibility,
+    ): SqlQuery =
+        SqlBuilder()
+            .append(
+                "SELECT DISTINCT e.parent_id AS id FROM entry e WHERE e.kind = ? AND e.parent_id IS NOT NULL AND ",
+                kind,
+            ).visible(visibility)
+            .build()
+
     /** One `count` row: 1 when the entry [pk] is visible, else 0. */
     fun isVisible(
         pk: Long,
@@ -288,6 +312,9 @@ internal object ContentQueries {
             ).visible(visibility)
             .append(" ORDER BY (SELECT count(*) FROM reprint x WHERE x.old_pk = e.pk), e.edition DESC, e.id LIMIT 1")
             .build()
+
+    private const val TRUE = "true"
+    private const val FALSE = "false"
 
     private fun SqlBuilder.kinds(kinds: Collection<String>): SqlBuilder =
         if (kinds.isEmpty()) this else append(" AND e.kind IN ").appendList(kinds.sorted())

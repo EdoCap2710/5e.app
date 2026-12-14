@@ -12,4 +12,19 @@ import androidx.room3.Query
 interface EntryLookupDao {
     @Query("SELECT id, kind, name, source, subtitle FROM entry WHERE id IN (:ids)")
     suspend fun summariesByIds(ids: List<String>): List<EntrySummaryRow>
+
+    /** The compressed header (contract §5) and identity of each entry of [ids], for its `rules` (contract §11). */
+    @Query("SELECT id, kind, name, source, edition, parent_id AS parentId, header FROM entry WHERE id IN (:ids)")
+    suspend fun headersByIds(ids: List<String>): List<EntryHeaderRow>
 }
+
+/** An entry's identity and compressed header JSON. Not a data class: byte arrays have no value equality. */
+class EntryHeaderRow(
+    val id: String,
+    val kind: String,
+    val name: String,
+    val source: String,
+    val edition: String,
+    val parentId: String?,
+    val header: ByteArray,
+)
