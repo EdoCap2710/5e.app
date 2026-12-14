@@ -6,6 +6,8 @@ from fivee_pipeline.jsonutil import JsonObj, get_text, strings
 from fivee_pipeline.normalize import NormalizeOptions, Normalizer
 from fivee_pipeline.prerequisites import prereq_level, prerequisite_markup
 from fivee_pipeline.records import EntryParts, FluffIndex, make_entry, records
+from fivee_pipeline.ruledata.common import rules_of
+from fivee_pipeline.ruledata.options import optfeature_rules
 from fivee_pipeline.sources import entity_edition
 lazy from fivee_pipeline.model import Entry, FacetValue
 
@@ -84,10 +86,13 @@ def build_optfeature(record: JsonObj, ctx: BuildContext, fluff: FluffIndex) -> E
         normalizer.note("dropped_content", f"prerequisite {key}")
     if markup:
         fields.append(Field("prerequisite", normalizer.inline.parse(markup)))
+    rules, rule_findings = rules_of(optfeature_rules, record, edition)
     parts = EntryParts(
         header=Header(text(subtitle_text(record)), tuple(fields)),
         blocks=tuple(body_blocks(record, normalizer, BODY_DEPTH, with_prerequisite=False)),
         facets=facets(record),
+        rules=rules,
+        findings=rule_findings,
     )
     return make_entry(
         KIND, record, edition=edition, parts=parts, normalizer=normalizer, fluff=fluff

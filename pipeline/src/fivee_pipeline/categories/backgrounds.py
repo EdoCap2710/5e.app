@@ -13,6 +13,8 @@ from fivee_pipeline.jsonutil import JsonObj, get_text, obj_or_none, objects, str
 from fivee_pipeline.kinds import id_key
 from fivee_pipeline.normalize import NormalizeOptions, Normalizer
 from fivee_pipeline.records import EntryParts, FluffIndex, make_entry, records
+from fivee_pipeline.ruledata.common import rules_of
+from fivee_pipeline.ruledata.options import background_rules
 from fivee_pipeline.sources import entity_edition
 lazy from fivee_pipeline.model import Entry, FacetValue, Ref
 
@@ -66,11 +68,14 @@ def build_background(record: JsonObj, ctx: BuildContext, fluff: FluffIndex) -> E
     if abilities := ability_facet(record):
         facets["abilities"] = abilities
     refs = feat_refs(record)
+    rules, rule_findings = rules_of(background_rules, record, edition)
     parts = EntryParts(
         header=Header(text("Background")),
         blocks=tuple(normalizer.blocks(record.get("entries"), BODY_DEPTH)),
         facets=facets,
         facet_refs={"feats": refs} if refs else {},
+        rules=rules,
+        findings=rule_findings,
     )
     return make_entry(
         KIND, record, edition=edition, parts=parts, normalizer=normalizer, fluff=fluff

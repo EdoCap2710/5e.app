@@ -31,6 +31,8 @@ from fivee_pipeline.prerequisites import (
     prerequisite_entry,
 )
 from fivee_pipeline.records import EntryParts, FluffIndex, make_entry, records
+from fivee_pipeline.ruledata.common import rules_of
+from fivee_pipeline.ruledata.options import feat_rules
 from fivee_pipeline.sources import entity_edition
 from fivee_pipeline.versions import expand_versions
 lazy from fivee_pipeline.model import Edition, Entry, FacetValue, Finding
@@ -163,10 +165,13 @@ def build_feat(
     source = get_text(record, "source")
     style = entity_edition(record, source, ctx.sources)
     normalizer = Normalizer(NormalizeOptions(style=style))
+    rules, rule_findings = rules_of(feat_rules, record, style)
     parts = EntryParts(
         header=header(record, style, normalizer),
         blocks=tuple(normalizer.blocks(record.get("entries"), BODY_DEPTH)),
         facets=facets(record),
+        rules=rules,
+        findings=rule_findings,
     )
     entry = make_entry(KIND, record, edition=style, parts=parts, normalizer=normalizer, fluff=fluff)
     return replace(entry, parent_id=parent_id, findings=(*entry.findings, *findings))
