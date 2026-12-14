@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.FiveeApp" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.FiveeApp" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@color/brand_background</item>
     </style>
 </resources>
