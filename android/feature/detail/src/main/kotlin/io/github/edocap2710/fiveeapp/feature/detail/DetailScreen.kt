@@ -1,5 +1,8 @@
 package io.github.edocap2710.fiveeapp.feature.detail
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
@@ -17,20 +22,23 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,6 +54,8 @@ import io.github.edocap2710.fiveeapp.core.model.image.ImageSettings
 import io.github.edocap2710.fiveeapp.core.render.HeaderCard
 import io.github.edocap2710.fiveeapp.core.render.RenderCallbacks
 import io.github.edocap2710.fiveeapp.core.render.bodyContentItems
+import io.github.edocap2710.fiveeapp.core.ui.component.EntryListRow
+import io.github.edocap2710.fiveeapp.core.ui.component.RowPosition
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.label
 import io.github.edocap2710.fiveeapp.core.ui.sourcesLabel
@@ -166,9 +176,19 @@ private fun DetailPage(
     onVersionSelected: (EntryId) -> Unit,
     onOpenSubclassPicker: () -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
+    val listState = rememberLazyListState()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    // The page title is the first item: once it scrolls away, the bar takes over naming the page.
+    val titleScrolledAway by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
+    val name = (state.content as? DetailContent.Loaded)?.name
+    Column(modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection)) {
         TopAppBar(
-            title = {},
+            title = {
+                AnimatedVisibility(visible = titleScrolledAway && name != null, enter = fadeIn(), exit = fadeOut()) {
+                    Text(name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            },
+            scrollBehavior = scrollBehavior,
             navigationIcon = {
                 IconButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.detail_back))
@@ -196,6 +216,7 @@ private fun DetailPage(
                 LoadedDetail(
                     content = content,
                     state = state,
+                    listState = listState,
                     callbacks = callbacks,
                     onOpenReference = onLinkClick,
                     onVersionSelected = onVersionSelected,
@@ -210,6 +231,7 @@ private fun DetailPage(
 private fun LoadedDetail(
     content: DetailContent.Loaded,
     state: DetailUiState,
+    listState: LazyListState,
     callbacks: RenderCallbacks,
     onOpenReference: (EntryId) -> Unit,
     onVersionSelected: (EntryId) -> Unit,
@@ -220,7 +242,7 @@ private fun LoadedDetail(
     val referencedBy = state.referencedBy
     // Lazy, so that a long body (a class with its features, a legendary monster) is composed block by
     // block as it scrolls into view instead of all at once when the page opens.
-    LazyColumn(modifier = modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
+    LazyColumn(modifier = modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(16.dp)) {
         item(key = "title", contentType = "title") {
             Text(
                 text = content.name,
@@ -326,16 +348,16 @@ private fun ReferencedBy(
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(vertical = 12.dp).semantics { heading() },
         )
-        entries.forEach { entry ->
-            ListItem(
+        // The same rows as every other list of the app, lined up with the page text.
+        entries.forEachIndexed { index, entry ->
+            EntryListRow(
+                title = entry.name,
                 onClick = { onOpen(entry.id) },
-                supportingContent = { Text(entry.kind.label()) },
-                trailingContent = { Text(sourcesLabel(entry.sources), style = MaterialTheme.typography.labelMedium) },
-                // Aligned with the page text, which is already padded.
-                contentPadding = PaddingValues(vertical = 8.dp),
-            ) {
-                Text(entry.name)
-            }
+                position = RowPosition.of(index, entries.size),
+                subtitle = entry.kind.label(),
+                source = sourcesLabel(entry.sources),
+                horizontalMargin = 0.dp,
+            )
         }
     }
 }

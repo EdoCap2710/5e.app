@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 
@@ -84,6 +85,8 @@ data class EntryListRowColors(
  * @param onClick opens the entry, or `null` for a row that cannot be opened.
  * @param supporting extra lines under the subtitle (e.g. a note), in the subtitle's style.
  * @param trailing controls after the source chip, such as an icon button.
+ * @param horizontalMargin space between the row and the edges of its list; a list inside an already padded
+ * page (the "Referenced by" rows of a detail page) passes 0 to line the rows up with the page text.
  */
 @Composable
 fun EntryListRow(
@@ -97,6 +100,7 @@ fun EntryListRow(
     colors: EntryListRowColors = EntryListRowColors(),
     supporting: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
+    horizontalMargin: Dp = RowMargin,
 ) {
     val scheme = MaterialTheme.colorScheme
     val container = if (selected) scheme.secondaryContainer else scheme.surfaceContainer
@@ -107,7 +111,7 @@ fun EntryListRow(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = RowMargin, vertical = RowGap / 2)
+                .padding(horizontal = horizontalMargin, vertical = RowGap / 2)
                 .clip(shape)
                 .background(container)
                 .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
