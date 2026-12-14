@@ -57,6 +57,8 @@ from fivee_pipeline.jsonutil import (
 from fivee_pipeline.kinds import link_target, make_id
 from fivee_pipeline.normalize import NormalizeOptions, Normalizer
 from fivee_pipeline.records import EntryParts, FluffIndex, make_entry, records
+from fivee_pipeline.ruledata.classes import class_rules, subclass_rules
+from fivee_pipeline.ruledata.common import rules_of
 from fivee_pipeline.sources import entity_edition
 lazy from fivee_pipeline.model import Edition, Entry, FacetValue, Finding, Ref
 lazy from fivee_pipeline.sources import SourceCatalog
@@ -536,6 +538,16 @@ def subclass_list_blocks(subclasses: Sequence[JsonObj]) -> list[Block]:
     return [Sec((ListBlock(items),), text("Subclasses"), "h", 0)] if items else []
 
 
+def variant_check(targets: Mapping[str, Target]) -> Callable[[Ref], bool]:
+    """Whether a referenced feature is an optional class feature (`isClassFeatureVariant`)."""
+
+    def is_variant(ref: Ref) -> bool:
+        target = targets.get(ref.id)
+        return target is not None and target.record.get("isClassFeatureVariant") is True
+
+    return is_variant
+
+
 def class_facets(record: JsonObj) -> dict[str, FacetValue]:
     """Class facets (§6.2)."""
     out: dict[str, FacetValue] = {}
@@ -566,10 +578,16 @@ def build_class(record: JsonObj, ctx: BuildContext, data: ClassData, fluff: Fluf
         *class_feature_blocks(record, style, features, data),
         *subclass_list_blocks(data.subclasses),
     ]
+    is_variant = variant_check(data.targets)
+    rules, rule_findings = rules_of(
+        lambda r, scope: class_rules(r, scope, is_variant), record, style
+    )
     parts = EntryParts(
         header=Header(text("Class"), tuple(class_fields(record, style, normalizer))),
         blocks=tuple(blocks),
         facets=class_facets(record),
+        rules=rules,
+        findings=rule_findings,
     )
     return make_entry(
         "class", record, edition=style, parts=parts, normalizer=normalizer, fluff=fluff
@@ -635,12 +653,18 @@ def build_subclass(
     facets: dict[str, FacetValue] = {"class": class_id(class_name, class_source)}
     if progression := get_text(record, "casterProgression"):
         facets["casterProgression"] = progression
+    is_variant = variant_check(data.targets)
+    rules, rule_findings = rules_of(
+        lambda r, scope: subclass_rules(r, scope, is_variant), record, style
+    )
     parts = EntryParts(
         header=Header(text(title or f"{class_name} Subclass")),
         blocks=tuple(
             subclass_blocks(record, normalizer, data.targets, data.embedder.within(own_id))
         ),
         facets=facets,
+        rules=rules,
+        findings=rule_findings,
     )
     fluff_ref = obj_or_none((obj_or_none(record.get("fluff")) or {}).get("_subclassFluff"))
     fluff_record = fluff.get(subclass_fluff_key(fluff_ref or record))
