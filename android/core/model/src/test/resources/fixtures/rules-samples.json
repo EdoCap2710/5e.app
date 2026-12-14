@@ -1,0 +1,1772 @@
+{
+ "class:warlock|xphb": {
+  "hitDie": 8,
+  "saves": [
+   "wis",
+   "cha"
+  ],
+  "primaryAbility": [
+   [
+    "cha"
+   ]
+  ],
+  "proficiencies": {
+   "skills": [
+    {
+     "choices": [
+      {
+       "count": 2,
+       "from": [
+        "arcana",
+        "deception",
+        "history",
+        "intimidation",
+        "investigation",
+        "nature",
+        "religion"
+       ]
+      }
+     ]
+    }
+   ],
+   "armor": [
+    {
+     "fixed": [
+      "light"
+     ]
+    }
+   ],
+   "weapons": [
+    {
+     "fixed": [
+      "simple"
+     ]
+    }
+   ]
+  },
+  "equipment": {
+   "groups": [
+    {
+     "options": [
+      {
+       "label": "A",
+       "items": [
+        {
+         "item": "item:leather armor|xphb"
+        },
+        {
+         "item": "item:sickle|xphb"
+        },
+        {
+         "item": "item:dagger|xphb",
+         "quantity": 2
+        },
+        {
+         "item": "item:orb|xphb"
+        },
+        {
+         "item": "item:book|xphb"
+        },
+        {
+         "item": "item:scholar's pack|xphb"
+        },
+        {
+         "valueCp": 1500
+        }
+       ]
+      },
+      {
+       "label": "B",
+       "items": [
+        {
+         "valueCp": 10000
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "fromBackground": true
+  },
+  "multiclass": {
+   "requirements": [
+    {
+     "cha": 13
+    }
+   ],
+   "proficiencies": {
+    "armor": [
+     {
+      "fixed": [
+       "light"
+      ]
+     }
+    ]
+   }
+  },
+  "features": [
+   {
+    "level": 1,
+    "id": "classfeature:eldritch invocations|warlock|xphb|1|xphb"
+   },
+   {
+    "level": 1,
+    "id": "classfeature:pact magic|warlock|xphb|1|xphb"
+   },
+   {
+    "level": 1,
+    "id": "classfeature:eldritch invocation options|warlock|xphb|1|xphb"
+   },
+   {
+    "level": 2,
+    "id": "classfeature:magical cunning|warlock|xphb|2|xphb"
+   },
+   {
+    "level": 3,
+    "id": "classfeature:warlock subclass|warlock|xphb|3|xphb"
+   },
+   {
+    "level": 4,
+    "id": "classfeature:ability score improvement|warlock|xphb|4|xphb"
+   },
+   {
+    "level": 6,
+    "id": "classfeature:subclass feature|warlock|xphb|6|xphb"
+   },
+   {
+    "level": 8,
+    "id": "classfeature:ability score improvement|warlock|xphb|8|xphb"
+   },
+   {
+    "level": 9,
+    "id": "classfeature:contact patron|warlock|xphb|9|xphb"
+   },
+   {
+    "level": 10,
+    "id": "classfeature:subclass feature|warlock|xphb|10|xphb"
+   },
+   {
+    "level": 11,
+    "id": "classfeature:mystic arcanum|warlock|xphb|11|xphb"
+   },
+   {
+    "level": 12,
+    "id": "classfeature:ability score improvement|warlock|xphb|12|xphb"
+   },
+   {
+    "level": 13,
+    "id": "classfeature:mystic arcanum|warlock|xphb|13|xphb"
+   },
+   {
+    "level": 14,
+    "id": "classfeature:subclass feature|warlock|xphb|14|xphb"
+   },
+   {
+    "level": 15,
+    "id": "classfeature:mystic arcanum|warlock|xphb|15|xphb"
+   },
+   {
+    "level": 16,
+    "id": "classfeature:ability score improvement|warlock|xphb|16|xphb"
+   },
+   {
+    "level": 17,
+    "id": "classfeature:mystic arcanum|warlock|xphb|17|xphb"
+   },
+   {
+    "level": 19,
+    "id": "classfeature:epic boon|warlock|xphb|19|xphb"
+   },
+   {
+    "level": 20,
+    "id": "classfeature:eldritch master|warlock|xphb|20|xphb"
+   }
+  ],
+  "subclassLevels": [
+   3,
+   6,
+   10,
+   14
+  ],
+  "asiLevels": [
+   4,
+   8,
+   12,
+   16
+  ],
+  "spellcasting": {
+   "progression": "pact",
+   "ability": "cha",
+   "cantrips": [
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "prepared": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    10,
+    11,
+    11,
+    12,
+    12,
+    13,
+    13,
+    14,
+    14,
+    15,
+    15
+   ],
+   "preparedChange": "levelUp",
+   "fixedSpells": [
+    {
+     "level": 11,
+     "spellLevel": 6,
+     "count": 1
+    },
+    {
+     "level": 13,
+     "spellLevel": 7,
+     "count": 1
+    },
+    {
+     "level": 15,
+     "spellLevel": 8,
+     "count": 1
+    },
+    {
+     "level": 17,
+     "spellLevel": 9,
+     "count": 1
+    }
+   ],
+   "pactSlots": [
+    {
+     "count": 1,
+     "level": 1
+    },
+    {
+     "count": 2,
+     "level": 1
+    },
+    {
+     "count": 2,
+     "level": 2
+    },
+    {
+     "count": 2,
+     "level": 2
+    },
+    {
+     "count": 2,
+     "level": 3
+    },
+    {
+     "count": 2,
+     "level": 3
+    },
+    {
+     "count": 2,
+     "level": 4
+    },
+    {
+     "count": 2,
+     "level": 4
+    },
+    {
+     "count": 2,
+     "level": 5
+    },
+    {
+     "count": 2,
+     "level": 5
+    },
+    {
+     "count": 3,
+     "level": 5
+    },
+    {
+     "count": 3,
+     "level": 5
+    },
+    {
+     "count": 3,
+     "level": 5
+    },
+    {
+     "count": 3,
+     "level": 5
+    },
+    {
+     "count": 3,
+     "level": 5
+    },
+    {
+     "count": 3,
+     "level": 5
+    },
+    {
+     "count": 4,
+     "level": 5
+    },
+    {
+     "count": 4,
+     "level": 5
+    },
+    {
+     "count": 4,
+     "level": 5
+    },
+    {
+     "count": 4,
+     "level": 5
+    }
+   ]
+  },
+  "columns": [
+   {
+    "label": "Invocations",
+    "kind": "number",
+    "values": [
+     1,
+     3,
+     3,
+     3,
+     5,
+     5,
+     6,
+     6,
+     7,
+     7,
+     7,
+     8,
+     8,
+     8,
+     9,
+     9,
+     9,
+     10,
+     10,
+     10
+    ]
+   }
+  ],
+  "optionalFeatures": [
+   {
+    "name": "Eldritch Invocations",
+    "pool": {
+     "pool": "optfeature",
+     "featureType": [
+      "EI"
+     ]
+    },
+    "known": [
+     1,
+     3,
+     3,
+     3,
+     5,
+     5,
+     6,
+     6,
+     7,
+     7,
+     7,
+     8,
+     8,
+     8,
+     9,
+     9,
+     9,
+     10,
+     10,
+     10
+    ]
+   }
+  ],
+  "featSlots": [
+   {
+    "name": "Epic Boon",
+    "pool": {
+     "pool": "feat",
+     "category": [
+      "EB"
+     ]
+    },
+    "known": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   }
+  ],
+  "spells": [
+   {
+    "grants": [
+     {
+      "type": "prepared",
+      "level": 9,
+      "spell": "spell:contact other plane|xphb"
+     }
+    ]
+   }
+  ]
+ },
+ "class:cleric|phb": {
+  "hitDie": 8,
+  "saves": [
+   "wis",
+   "cha"
+  ],
+  "proficiencies": {
+   "skills": [
+    {
+     "choices": [
+      {
+       "count": 2,
+       "from": [
+        "history",
+        "insight",
+        "medicine",
+        "persuasion",
+        "religion"
+       ]
+      }
+     ]
+    }
+   ],
+   "armor": [
+    {
+     "fixed": [
+      "light",
+      "medium",
+      "shield"
+     ]
+    }
+   ],
+   "weapons": [
+    {
+     "fixed": [
+      "simple"
+     ]
+    }
+   ]
+  },
+  "equipment": {
+   "groups": [
+    {
+     "options": [
+      {
+       "label": "a",
+       "items": [
+        {
+         "item": "item:mace|phb"
+        }
+       ]
+      },
+      {
+       "label": "b",
+       "items": [
+        {
+         "item": "item:warhammer|phb"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "options": [
+      {
+       "label": "a",
+       "items": [
+        {
+         "item": "item:scale mail|phb"
+        }
+       ]
+      },
+      {
+       "label": "b",
+       "items": [
+        {
+         "item": "item:leather armor|phb"
+        }
+       ]
+      },
+      {
+       "label": "c",
+       "items": [
+        {
+         "item": "item:chain mail|phb"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "options": [
+      {
+       "label": "a",
+       "items": [
+        {
+         "item": "item:light crossbow|phb"
+        },
+        {
+         "item": "item:crossbow bolts (20)|phb"
+        }
+       ]
+      },
+      {
+       "label": "b",
+       "items": [
+        {
+         "pools": [
+          {
+           "pool": "item",
+           "weapon": [
+            true
+           ],
+           "weaponCategory": [
+            "simple"
+           ],
+           "origin": [
+            "base",
+            "item"
+           ],
+           "magic": [
+            false
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "options": [
+      {
+       "label": "a",
+       "items": [
+        {
+         "item": "item:priest's pack|phb"
+        }
+       ]
+      },
+      {
+       "label": "b",
+       "items": [
+        {
+         "item": "item:explorer's pack|phb"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "fixed": [
+      {
+       "item": "item:shield|phb"
+      },
+      {
+       "pools": [
+        {
+         "pool": "item",
+         "type": [
+          "SCF"
+         ],
+         "focus": [
+          "holy"
+         ],
+         "origin": [
+          "base",
+          "item"
+         ],
+         "magic": [
+          false
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "goldAlternative": {
+    "dice": "5d4",
+    "multiplier": 10
+   },
+   "fromBackground": true
+  },
+  "multiclass": {
+   "requirements": [
+    {
+     "wis": 13
+    }
+   ],
+   "proficiencies": {
+    "armor": [
+     {
+      "fixed": [
+       "light",
+       "medium",
+       "shield"
+      ]
+     }
+    ]
+   }
+  },
+  "features": [
+   {
+    "level": 1,
+    "id": "classfeature:spellcasting|cleric|phb|1|phb"
+   },
+   {
+    "level": 1,
+    "id": "classfeature:divine domain|cleric|phb|1|phb"
+   },
+   {
+    "level": 2,
+    "id": "classfeature:channel divinity|cleric|phb|2|phb"
+   },
+   {
+    "level": 2,
+    "id": "classfeature:channel divinity: harness divine power|cleric|phb|2|tce",
+    "optional": true
+   },
+   {
+    "level": 2,
+    "id": "classfeature:divine domain feature|cleric|phb|2|phb"
+   },
+   {
+    "level": 4,
+    "id": "classfeature:ability score improvement|cleric|phb|4|phb"
+   },
+   {
+    "level": 4,
+    "id": "classfeature:cantrip versatility|cleric|phb|4|tce",
+    "optional": true
+   },
+   {
+    "level": 5,
+    "id": "classfeature:destroy undead (cr 1/2)|cleric|phb|5|phb"
+   },
+   {
+    "level": 6,
+    "id": "classfeature:channel divinity|cleric|phb|6|phb"
+   },
+   {
+    "level": 6,
+    "id": "classfeature:divine domain feature|cleric|phb|6|phb"
+   },
+   {
+    "level": 8,
+    "id": "classfeature:ability score improvement|cleric|phb|8|phb"
+   },
+   {
+    "level": 8,
+    "id": "classfeature:destroy undead (cr 1)|cleric|phb|8|phb"
+   },
+   {
+    "level": 8,
+    "id": "classfeature:divine domain feature|cleric|phb|8|phb"
+   },
+   {
+    "level": 10,
+    "id": "classfeature:divine intervention|cleric|phb|10|phb"
+   },
+   {
+    "level": 11,
+    "id": "classfeature:destroy undead (cr 2)|cleric|phb|11|phb"
+   },
+   {
+    "level": 12,
+    "id": "classfeature:ability score improvement|cleric|phb|12|phb"
+   },
+   {
+    "level": 14,
+    "id": "classfeature:destroy undead (cr 3)|cleric|phb|14|phb"
+   },
+   {
+    "level": 16,
+    "id": "classfeature:ability score improvement|cleric|phb|16|phb"
+   },
+   {
+    "level": 17,
+    "id": "classfeature:destroy undead (cr 4)|cleric|phb|17|phb"
+   },
+   {
+    "level": 17,
+    "id": "classfeature:divine domain feature|cleric|phb|17|phb"
+   },
+   {
+    "level": 18,
+    "id": "classfeature:channel divinity|cleric|phb|18|phb"
+   },
+   {
+    "level": 19,
+    "id": "classfeature:ability score improvement|cleric|phb|19|phb"
+   },
+   {
+    "level": 20,
+    "id": "classfeature:divine intervention improvement|cleric|phb|20|phb"
+   }
+  ],
+  "subclassLevels": [
+   1,
+   2,
+   6,
+   8,
+   17
+  ],
+  "asiLevels": [
+   4,
+   8,
+   12,
+   16,
+   19
+  ],
+  "spellcasting": {
+   "progression": "full",
+   "ability": "wis",
+   "cantrips": [
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "preparedFormula": {
+    "ability": "wis",
+    "levelDivisor": 1
+   },
+   "preparedChange": "longRest",
+   "slots": [
+    [
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     3,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     3,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     3,
+     3,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     3,
+     3,
+     2,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     3,
+     3,
+     2,
+     1,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     3,
+     3,
+     2,
+     1,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     3,
+     3,
+     2,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     3,
+     3,
+     2,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     3,
+     3,
+     2,
+     1,
+     1,
+     1,
+     0
+    ],
+    [
+     4,
+     3,
+     3,
+     3,
+     2,
+     1,
+     1,
+     1,
+     0
+    ],
+    [
+     4,
+     3,
+     3,
+     3,
+     2,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     4,
+     3,
+     3,
+     3,
+     3,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     4,
+     3,
+     3,
+     3,
+     3,
+     2,
+     1,
+     1,
+     1
+    ],
+    [
+     4,
+     3,
+     3,
+     3,
+     3,
+     2,
+     2,
+     1,
+     1
+    ]
+   ]
+  }
+ },
+ "subclass:eldritch knight|fighter|phb|phb": {
+  "features": [
+   {
+    "level": 3,
+    "id": "subclassfeature:eldritch knight|fighter|phb|eldritch knight|phb|3|phb"
+   },
+   {
+    "level": 7,
+    "id": "subclassfeature:war magic|fighter|phb|eldritch knight|phb|7|phb"
+   },
+   {
+    "level": 10,
+    "id": "subclassfeature:eldritch strike|fighter|phb|eldritch knight|phb|10|phb"
+   },
+   {
+    "level": 15,
+    "id": "subclassfeature:arcane charge|fighter|phb|eldritch knight|phb|15|phb"
+   },
+   {
+    "level": 18,
+    "id": "subclassfeature:improved war magic|fighter|phb|eldritch knight|phb|18|phb"
+   }
+  ],
+  "spellcasting": {
+   "progression": "1/3",
+   "ability": "int",
+   "cantrips": [
+    0,
+    0,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "known": [
+    0,
+    0,
+    3,
+    4,
+    4,
+    4,
+    5,
+    6,
+    6,
+    7,
+    8,
+    8,
+    9,
+    10,
+    10,
+    11,
+    11,
+    11,
+    12,
+    13
+   ],
+   "slots": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     3,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     3,
+     3,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  },
+  "spells": [
+   {
+    "grants": [
+     {
+      "type": "expanded",
+      "level": 3,
+      "all": {
+       "pool": "spell",
+       "level": [
+        0
+       ],
+       "classes": [
+        "wizard"
+       ]
+      }
+     },
+     {
+      "type": "expanded",
+      "level": 3,
+      "all": {
+       "pool": "spell",
+       "level": [
+        1
+       ],
+       "classes": [
+        "wizard"
+       ]
+      }
+     },
+     {
+      "type": "expanded",
+      "level": 7,
+      "all": {
+       "pool": "spell",
+       "level": [
+        2
+       ],
+       "classes": [
+        "wizard"
+       ]
+      }
+     },
+     {
+      "type": "expanded",
+      "level": 13,
+      "all": {
+       "pool": "spell",
+       "level": [
+        3
+       ],
+       "classes": [
+        "wizard"
+       ]
+      }
+     },
+     {
+      "type": "expanded",
+      "level": 19,
+      "all": {
+       "pool": "spell",
+       "level": [
+        4
+       ],
+       "classes": [
+        "wizard"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "race:elf|xphb": {
+  "size": [
+   "medium"
+  ],
+  "speed": {
+   "walk": 30
+  },
+  "senses": {
+   "darkvision": 60
+  },
+  "creatureTypes": [
+   "humanoid"
+  ],
+  "skills": [
+   {
+    "choices": [
+     {
+      "count": 1,
+      "from": [
+       "insight",
+       "perception",
+       "survival"
+      ]
+     }
+    ]
+   }
+  ],
+  "spells": [
+   {
+    "name": "Drow",
+    "ability": {
+     "choose": [
+      "int",
+      "wis",
+      "cha"
+     ]
+    },
+    "grants": [
+     {
+      "type": "innate",
+      "level": 3,
+      "uses": {
+       "per": "daily",
+       "count": 1
+      },
+      "spell": "spell:faerie fire|xphb"
+     },
+     {
+      "type": "innate",
+      "level": 5,
+      "uses": {
+       "per": "daily",
+       "count": 1
+      },
+      "spell": "spell:darkness|xphb"
+     },
+     {
+      "type": "known",
+      "level": 1,
+      "spell": "spell:dancing lights|xphb"
+     }
+    ]
+   },
+   {
+    "name": "High Elf",
+    "ability": {
+     "choose": [
+      "int",
+      "wis",
+      "cha"
+     ]
+    },
+    "grants": [
+     {
+      "type": "innate",
+      "level": 3,
+      "uses": {
+       "per": "daily",
+       "count": 1
+      },
+      "spell": "spell:detect magic|xphb"
+     },
+     {
+      "type": "innate",
+      "level": 5,
+      "uses": {
+       "per": "daily",
+       "count": 1
+      },
+      "spell": "spell:misty step|xphb"
+     },
+     {
+      "type": "known",
+      "level": 1,
+      "choose": {
+       "count": 1,
+       "pools": [
+        {
+         "pool": "spell",
+         "level": [
+          0
+         ],
+         "classes": [
+          "wizard"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "name": "Wood Elf",
+    "ability": {
+     "choose": [
+      "int",
+      "wis",
+      "cha"
+     ]
+    },
+    "grants": [
+     {
+      "type": "innate",
+      "level": 3,
+      "uses": {
+       "per": "daily",
+       "count": 1
+      },
+      "spell": "spell:longstrider|xphb"
+     },
+     {
+      "type": "innate",
+      "level": 5,
+      "uses": {
+       "per": "daily",
+       "count": 1
+      },
+      "spell": "spell:pass without trace|xphb"
+     },
+     {
+      "type": "known",
+      "level": 1,
+      "spell": "spell:druidcraft|xphb"
+     }
+    ]
+   }
+  ]
+ },
+ "background:sage|xphb": {
+  "skills": [
+   {
+    "fixed": [
+     "arcana",
+     "history"
+    ]
+   }
+  ],
+  "tools": [
+   {
+    "fixed": [
+     "item:calligrapher's supplies|xphb"
+    ]
+   }
+  ],
+  "feats": [
+   {
+    "fixed": [
+     "feat:magic initiate; wizard|xphb"
+    ]
+   }
+  ],
+  "abilities": [
+   {
+    "choices": [
+     {
+      "from": [
+       "con",
+       "int",
+       "wis"
+      ],
+      "amounts": [
+       2,
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "choices": [
+     {
+      "from": [
+       "con",
+       "int",
+       "wis"
+      ],
+      "amounts": [
+       1,
+       1,
+       1
+      ]
+     }
+    ]
+   }
+  ],
+  "equipment": [
+   {
+    "options": [
+     {
+      "label": "A",
+      "items": [
+       {
+        "item": "item:quarterstaff|xphb"
+       },
+       {
+        "item": "item:calligrapher's supplies|xphb"
+       },
+       {
+        "item": "item:book|xphb"
+       },
+       {
+        "item": "item:parchment|xphb",
+        "quantity": 8
+       },
+       {
+        "item": "item:robe|xphb"
+       },
+       {
+        "valueCp": 800
+       }
+      ]
+     },
+     {
+      "label": "B",
+      "items": [
+       {
+        "valueCp": 5000
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "feat:magic initiate; wizard|xphb": {
+  "category": "O",
+  "repeatable": true,
+  "spells": [
+   {
+    "ability": {
+     "choose": [
+      "int",
+      "wis",
+      "cha"
+     ]
+    },
+    "grants": [
+     {
+      "type": "innate",
+      "uses": {
+       "per": "daily",
+       "count": 1
+      },
+      "choose": {
+       "count": 1,
+       "pools": [
+        {
+         "pool": "spell",
+         "level": [
+          1
+         ],
+         "classes": [
+          "wizard"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "type": "known",
+      "choose": {
+       "count": 2,
+       "pools": [
+        {
+         "pool": "spell",
+         "level": [
+          0
+         ],
+         "classes": [
+          "wizard"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "optfeature:agonizing blast|xphb": {
+  "featureType": [
+   "EI"
+  ],
+  "prerequisites": [
+   {
+    "text": [
+     "Warlock Cantrip That Deals Damage"
+    ],
+    "spellPools": [
+     {
+      "pool": "spell",
+      "level": [
+       0
+      ],
+      "classes": [
+       "warlock"
+      ]
+     }
+    ],
+    "level": 2,
+    "class": "warlock"
+   }
+  ]
+ },
+ "item:chain mail|xphb": {
+  "armor": {
+   "category": "heavy",
+   "ac": 16,
+   "dexCap": 0,
+   "strength": 13,
+   "stealthDisadvantage": true
+  }
+ },
+ "item:longsword|xphb": {
+  "weapon": {
+   "category": "martial",
+   "damage": "1d8",
+   "damageType": "slashing",
+   "versatileDamage": "1d10",
+   "properties": [
+    "V"
+   ],
+   "masteries": [
+    "itemmastery:sap|xphb"
+   ]
+  }
+ },
+ "item:shield|xphb": {
+  "shield": {
+   "ac": 2
+  }
+ },
+ "feat:skilled|xphb": {
+  "category": "O",
+  "repeatable": true,
+  "skillsToolsLanguages": [
+   {
+    "choices": [
+     {
+      "count": 3,
+      "pools": [
+       {
+        "pool": "skill"
+       },
+       {
+        "pool": "item",
+        "type": [
+         "AT",
+         "GS",
+         "INS",
+         "T"
+        ],
+        "origin": [
+         "base",
+         "item"
+        ],
+        "magic": [
+         false
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
