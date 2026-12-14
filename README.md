@@ -13,6 +13,7 @@ Android app for phones and tablets that brings [5e.tools](https://5e.tools/) con
 - **Quick links:** tap a condition or spell mentioned in the text to open a preview without leaving the page.
 - **Tappable dice:** tap `2d6+3` and get the roll.
 - **Favorites and collections** for characters and sessions.
+- **Five languages:** the app's interface in English, Italian, French, German or Spanish, picked in Settings; the rules content stays in English, as on 5e.tools.
 
 Compared to the website there are no Roll20/Foundry integrations, homebrew and conversion tools, or full adventure and book text.
 
