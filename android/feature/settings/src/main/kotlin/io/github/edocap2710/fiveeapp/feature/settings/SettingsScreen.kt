@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -22,9 +24,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -51,6 +56,7 @@ internal fun SettingsRoute(
     onRestartApp: () -> Unit,
     modifier: Modifier = Modifier,
     onSearch: () -> Unit = {},
+    appVersion: String? = null,
     viewModel: SettingsViewModel = koinViewModel(),
     appearanceViewModel: AppearanceViewModel = koinViewModel(),
 ) {
@@ -77,6 +83,7 @@ internal fun SettingsRoute(
                 onWifiOnlyChanged = viewModel::onWifiOnlyChanged,
             ),
         modifier = modifier,
+        appVersion = appVersion,
     )
 }
 
@@ -92,6 +99,7 @@ internal fun SettingsScreen(
     appearanceActions: AppearanceActions = AppearanceActions(),
     onImageLoadingSelected: (ImageLoading) -> Unit = {},
     dataActions: DataUpdateActions = DataUpdateActions(),
+    appVersion: String? = null,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         TopAppBar(
@@ -108,10 +116,15 @@ internal fun SettingsScreen(
             appearanceActions = appearanceActions,
             onImageLoadingSelected = onImageLoadingSelected,
             dataActions = dataActions,
+            appVersion = appVersion,
         )
     }
 }
 
+/**
+ * The sections, one column of list rows. Rows keep the list item's own 16dp inset; other controls (chips,
+ * theme grid) are padded to line up with them. On a wide window the column keeps a readable width.
+ */
 @Composable
 private fun SettingsContent(
     state: SettingsUiState,
@@ -121,48 +134,103 @@ private fun SettingsContent(
     appearanceActions: AppearanceActions,
     onImageLoadingSelected: (ImageLoading) -> Unit,
     dataActions: DataUpdateActions,
+    appVersion: String?,
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(text = stringResource(R.string.settings_edition), style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Edition.entries.forEach { edition ->
-                FilterChip(
-                    selected = state.edition == edition,
-                    onClick = { onEditionSelected(edition) },
-                    label = { Text(stringResource(edition.labelRes)) },
-                    leadingIcon =
-                        if (state.edition == edition) {
-                            {
-                                Icon(
-                                    Icons.Filled.Check,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(FilterChipDefaults.IconSize),
-                                )
-                            }
-                        } else {
-                            null
-                        },
-                )
-            }
+        Column(Modifier.widthIn(max = SettingsMaxWidth).fillMaxWidth()) {
+            SectionHeader(stringResource(R.string.settings_section_content))
+            SettingLabel(stringResource(R.string.settings_edition))
+            EditionChips(
+                selected = state.edition,
+                onEditionSelected = onEditionSelected,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+            BooksItem(state = state, onClick = onOpenBooks)
+            ImageLoadingItem(selected = state.imageLoading, onSelected = onImageLoadingSelected)
+
+            SectionHeader(stringResource(R.string.settings_appearance))
+            AppearanceSection(
+                appearance = appearance,
+                deviceColorsAvailable = isDynamicColorAvailable,
+                actions = appearanceActions,
+            )
+
+            SectionHeader(stringResource(R.string.settings_data))
+            DataUpdateSection(
+                data = state.data,
+                status = state.dataStatus,
+                onCheckNow = dataActions.onCheckNow,
+                onRestart = dataActions.onRestart,
+                onAutomaticChanged = dataActions.onAutomaticChanged,
+                onWifiOnlyChanged = dataActions.onWifiOnlyChanged,
+            )
+
+            SectionHeader(stringResource(R.string.settings_about))
+            AboutSection(appVersion = appVersion, data = state.data)
         }
-        BooksItem(state = state, onClick = onOpenBooks)
-        AppearanceSection(
-            appearance = appearance,
-            deviceColorsAvailable = isDynamicColorAvailable,
-            actions = appearanceActions,
-        )
-        ImageLoadingItem(selected = state.imageLoading, onSelected = onImageLoadingSelected)
-        DataUpdateSection(
-            data = state.data,
-            status = state.dataStatus,
-            onCheckNow = dataActions.onCheckNow,
-            onRestart = dataActions.onRestart,
-            onAutomaticChanged = dataActions.onAutomaticChanged,
-            onWifiOnlyChanged = dataActions.onWifiOnlyChanged,
-        )
+    }
+}
+
+/** Widest column of settings on a large window: rows wider than this are hard to scan. */
+internal val SettingsMaxWidth = 640.dp
+
+/** The title of a group of settings, in the accent colour, with room above it to separate the groups. */
+@Composable
+internal fun SectionHeader(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp).semantics { heading() },
+    )
+}
+
+/** A small label above a control that is not a list row (chips, the theme grid, a segmented button). */
+@Composable
+internal fun SettingLabel(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+    )
+}
+
+@Composable
+private fun EditionChips(
+    selected: Edition,
+    onEditionSelected: (Edition) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Edition.entries.forEach { edition ->
+            FilterChip(
+                selected = selected == edition,
+                onClick = { onEditionSelected(edition) },
+                label = { Text(stringResource(edition.labelRes)) },
+                leadingIcon =
+                    if (selected == edition) {
+                        {
+                            Icon(
+                                Icons.Filled.Check,
+                                contentDescription = null,
+                                modifier = Modifier.size(FilterChipDefaults.IconSize),
+                            )
+                        }
+                    } else {
+                        null
+                    },
+            )
+        }
     }
 }
 
@@ -224,6 +292,7 @@ private fun SettingsScreenPreview() {
         SettingsScreen(
             state = SettingsUiState(edition = Edition.Modern, totalBooks = 140, enabledBooks = 3, data = sampleData),
             onEditionSelected = {},
+            appVersion = "1.0",
         )
     }
 }
@@ -249,6 +318,7 @@ private fun SettingsScreenUpdateReadyPreview() {
 private fun SettingsScreenDownloadingWidePreview() {
     FiveeTheme(dynamicColor = false) {
         SettingsScreen(
+            appVersion = "1.0",
             state =
                 SettingsUiState(
                     data =

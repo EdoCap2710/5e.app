@@ -2,6 +2,7 @@ package io.github.edocap2710.fiveeapp.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
@@ -39,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.SourceBook
 import io.github.edocap2710.fiveeapp.core.model.SourceType
+import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -102,9 +105,9 @@ internal fun BooksScreen(
             }
 
             BooksUiState.ContentUnavailable -> {
-                Text(
-                    text = stringResource(R.string.settings_books_no_content),
-                    modifier = Modifier.padding(16.dp),
+                ScreenPlaceholder(
+                    title = stringResource(R.string.settings_books_no_content_title),
+                    message = stringResource(R.string.settings_books_no_content),
                 )
             }
 
@@ -121,43 +124,55 @@ private fun BookList(
     actions: BooksActions,
     modifier: Modifier = Modifier,
 ) {
-    LazyColumn(modifier = modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
-        item(key = "summary") {
-            Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text =
-                        pluralStringResource(
-                            R.plurals.settings_books_summary,
-                            state.totalCount,
-                            state.enabledCount,
-                            state.totalCount,
-                        ),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    text = stringResource(R.string.settings_books_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+    // On a wide window the rows keep the settings' readable width, centred; the whole pane still scrolls.
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val side = ((maxWidth - SettingsMaxWidth) / 2).coerceAtLeast(0.dp)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = side, end = side, bottom = 16.dp),
+        ) { bookListItems(state, actions) }
+    }
+}
+
+private fun LazyListScope.bookListItems(
+    state: BooksUiState.Loaded,
+    actions: BooksActions,
+) {
+    item(key = "summary") {
+        Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text =
+                    pluralStringResource(
+                        R.plurals.settings_books_summary,
+                        state.totalCount,
+                        state.enabledCount,
+                        state.totalCount,
+                    ),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = stringResource(R.string.settings_books_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        item(key = "presets") { PresetRow(actions = actions) }
-        state.sections.forEach { section ->
-            item(key = "section-${section.edition.id}-${section.type}") {
-                Text(
-                    text =
-                        stringResource(
-                            R.string.settings_books_section,
-                            section.edition.id,
-                            stringResource(section.type.labelRes),
-                        ),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).semantics { heading() },
-                )
-            }
-            items(section.books, key = { it.book.id }) { row -> BookItem(row = row, onToggle = actions.onToggle) }
+    }
+    item(key = "presets") { PresetRow(actions = actions) }
+    state.sections.forEach { section ->
+        item(key = "section-${section.edition.id}-${section.type}") {
+            Text(
+                text =
+                    stringResource(
+                        R.string.settings_books_section,
+                        section.edition.id,
+                        stringResource(section.type.labelRes),
+                    ),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).semantics { heading() },
+            )
         }
+        items(section.books, key = { it.book.id }) { row -> BookItem(row = row, onToggle = actions.onToggle) }
     }
 }
 

@@ -66,7 +66,10 @@ internal fun ThemePicker(
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val columns = (maxWidth / SwatchMinWidth).toInt().coerceIn(MIN_COLUMNS, AppTheme.entries.size)
+        val fitting = (maxWidth / SwatchMinWidth).toInt().coerceIn(MIN_COLUMNS, AppTheme.entries.size)
+        // Balanced rows (6 themes in 5 columns would leave one alone): as few rows as fit, evenly filled.
+        val rows = (AppTheme.entries.size + fitting - 1) / fitting
+        val columns = (AppTheme.entries.size + rows - 1) / rows
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             AppTheme.entries.chunked(columns).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

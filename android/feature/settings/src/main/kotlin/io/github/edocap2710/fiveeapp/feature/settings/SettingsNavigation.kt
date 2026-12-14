@@ -21,14 +21,23 @@ data object BooksKey : NavKey
  * @param onSearch the search action of the settings screen was tapped.
  * @param onBack the books screen asks to go back.
  * @param onRestartApp a downloaded data update waits for the next start; restart the app now.
+ * @param appVersion the version name shown in the about section, if known.
  */
 fun EntryProviderScope<NavKey>.settingsEntries(
     onOpenBooks: () -> Unit,
     onSearch: () -> Unit,
     onBack: () -> Unit,
     onRestartApp: () -> Unit,
+    appVersion: String? = null,
 ) {
-    entry<SettingsKey> { SettingsRoute(onOpenBooks = onOpenBooks, onRestartApp = onRestartApp, onSearch = onSearch) }
+    entry<SettingsKey> {
+        SettingsRoute(
+            onOpenBooks = onOpenBooks,
+            onRestartApp = onRestartApp,
+            onSearch = onSearch,
+            appVersion = appVersion,
+        )
+    }
     entry<BooksKey> { BooksRoute(onBack = onBack) }
 }
 

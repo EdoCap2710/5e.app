@@ -94,6 +94,7 @@ internal fun FiveeApp(
         }
 
     val selectedEntry = (backStack.lastOrNull() as? DetailKey)?.entryId
+    val appVersion = rememberAppVersion()
 
     NavigationSuiteScaffold(
         navigationItems = {
@@ -157,6 +158,7 @@ internal fun FiveeApp(
                             onSearch = { backStack.openSearch() },
                             onBack = { backStack.back() },
                             onRestartApp = onRestartApp,
+                            appVersion = appVersion,
                         )
                         detailEntry(
                             onOpenEntry = { backStack.openLinked(it) },

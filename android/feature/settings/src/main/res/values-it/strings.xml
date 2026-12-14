@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Impostazioni</string>
+    <string name="settings_section_content">Contenuti</string>
     <string name="settings_edition">Edizione delle regole</string>
     <string name="settings_edition_2014">Regole 2014</string>
     <string name="settings_edition_2024">Regole 2024</string>
@@ -19,6 +20,7 @@
     <string name="settings_books_type_screen">Schermi del DM</string>
     <string name="settings_books_type_other">Altro</string>
     <string name="settings_books_details">%1$s · %2$s</string>
+    <string name="settings_books_no_content_title">Nessun dato delle regole</string>
     <string name="settings_books_no_content">Questa build dell\'app non include il database delle regole.</string>
     <string name="settings_appearance">Aspetto</string>
     <string name="settings_theme">Tema</string>
@@ -45,8 +47,8 @@
     <string name="settings_data_version">Versione dei dati</string>
     <string name="settings_data_upstream">Versione di 5etools</string>
     <string name="settings_data_built">Generati il</string>
-    <string name="settings_data_last_check">Ultimo controllo</string>
-    <string name="settings_data_never">Mai</string>
+    <string name="settings_data_last_checked">Ultimo controllo: %1$s</string>
+    <string name="settings_data_never_checked">Nessun controllo di nuovi dati finora.</string>
     <string name="settings_data_not_installed">Non installati</string>
     <string name="settings_data_unknown">Sconosciuta</string>
     <string name="settings_data_check_now">Controlla ora</string>
@@ -66,6 +68,8 @@
     <string name="settings_data_status_failed_storage">Spazio libero insufficiente per l\'aggiornamento.</string>
     <string name="settings_data_status_failed_response">Il server degli aggiornamenti ha inviato dati che questa app non può usare.</string>
     <string name="settings_data_status_failed_verification">Il download non ha superato la verifica ed è stato scartato.</string>
+    <string name="settings_about">Informazioni</string>
+    <string name="settings_about_app_version">Versione dell\'app</string>
     <plurals name="settings_books_entries">
         <item quantity="one">%1$d voce</item>
         <item quantity="many">%1$d voci</item>

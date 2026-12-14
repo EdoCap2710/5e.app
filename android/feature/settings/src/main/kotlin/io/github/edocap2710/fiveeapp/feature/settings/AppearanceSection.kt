@@ -1,7 +1,6 @@
 package io.github.edocap2710.fiveeapp.feature.settings
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,8 +12,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppTheme
@@ -35,27 +32,24 @@ internal fun AppearanceSection(
     modifier: Modifier = Modifier,
 ) {
     val deviceColors = appearance.useDeviceColors && deviceColorsAvailable
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = stringResource(R.string.settings_appearance),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.semantics { heading() },
-        )
-        SectionLabel(stringResource(R.string.settings_theme))
+    Column(modifier = modifier) {
+        SettingLabel(stringResource(R.string.settings_theme))
         ThemePicker(
             selected = appearance.theme,
             darkTheme = appearance.themeMode.isDark(systemDark = isSystemInDarkTheme()),
             onThemeSelected = actions.onThemeSelected,
+            modifier = Modifier.padding(horizontal = 16.dp),
         )
         if (deviceColors) {
             Text(
                 text = stringResource(R.string.settings_theme_device_colors_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
         }
-        SectionLabel(stringResource(R.string.settings_theme_mode), Modifier.padding(top = 8.dp))
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        SettingLabel(stringResource(R.string.settings_theme_mode), Modifier.padding(top = 8.dp))
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             ThemeMode.entries.forEachIndexed { index, mode ->
                 SegmentedButton(
                     selected = appearance.themeMode == mode,
@@ -78,22 +72,9 @@ internal fun AppearanceSection(
             checked = deviceColors,
             enabled = deviceColorsAvailable,
             onCheckedChange = actions.onUseDeviceColorsChanged,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = 8.dp),
         )
     }
-}
-
-@Composable
-private fun SectionLabel(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier,
-    )
 }
 
 private val ThemeMode.labelRes: Int

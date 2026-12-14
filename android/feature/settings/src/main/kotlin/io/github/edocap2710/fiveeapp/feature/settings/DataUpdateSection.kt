@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
@@ -19,8 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateState
 import java.time.ZoneId
@@ -28,7 +29,10 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
-/** The "Rules data" section: installed version, last check, status, actions and update settings. */
+/**
+ * The "Rules data" section: what the updater knows (status, last check, progress) with its actions, then the
+ * update settings. The version details are in the about section, out of the way.
+ */
 @Composable
 internal fun DataUpdateSection(
     data: DataUpdateState,
@@ -40,36 +44,33 @@ internal fun DataUpdateSection(
     modifier: Modifier = Modifier,
 ) {
     val formatter = rememberDateTimeFormatter()
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            text = stringResource(R.string.settings_data),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.semantics { heading() },
-        )
-        val installed = data.installed
-        val unknown = stringResource(R.string.settings_data_unknown)
-        InfoRow(
-            label = stringResource(R.string.settings_data_version),
-            value = installed?.dataVersion ?: stringResource(R.string.settings_data_not_installed),
-        )
-        if (installed != null) {
-            InfoRow(stringResource(R.string.settings_data_upstream), installed.upstreamTag ?: unknown)
-            InfoRow(stringResource(R.string.settings_data_built), installed.builtAt?.let(formatter::format) ?: unknown)
-        }
-        InfoRow(
-            label = stringResource(R.string.settings_data_last_check),
-            value = data.lastCheckAt?.let(formatter::format) ?: stringResource(R.string.settings_data_never),
-        )
-        StatusLine(status = status, modifier = Modifier.padding(horizontal = 16.dp))
-        Row(
+    Column(modifier = modifier) {
+        Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            OutlinedButton(onClick = onCheckNow, enabled = !status.isBusy) {
-                Text(stringResource(R.string.settings_data_check_now))
+            Text(
+                text = status.text() ?: stringResource(R.string.settings_data_never_checked),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            data.lastCheckAt?.let { lastCheck ->
+                Text(
+                    text = stringResource(R.string.settings_data_last_checked, formatter.format(lastCheck)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            if (status is DataUpdateStatus.ReadyToApply) {
-                Button(onClick = onRestart) { Text(stringResource(R.string.settings_data_restart)) }
+            StatusProgress(status = status, modifier = Modifier.padding(top = 8.dp))
+            Row(
+                modifier = Modifier.padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (status is DataUpdateStatus.ReadyToApply) {
+                    Button(onClick = onRestart) { Text(stringResource(R.string.settings_data_restart)) }
+                }
+                OutlinedButton(onClick = onCheckNow, enabled = !status.isBusy) {
+                    Text(stringResource(R.string.settings_data_check_now))
+                }
             }
         }
         SwitchRow(
@@ -88,35 +89,75 @@ internal fun DataUpdateSection(
     }
 }
 
+/** The "About" section: the app version and the installed rules data, as label and value pairs. */
+@Composable
+internal fun AboutSection(
+    appVersion: String?,
+    data: DataUpdateState,
+    modifier: Modifier = Modifier,
+) {
+    val formatter = rememberDateTimeFormatter()
+    val installed = data.installed
+    val unknown = stringResource(R.string.settings_data_unknown)
+    Column(modifier = modifier.padding(horizontal = 16.dp)) {
+        if (appVersion != null) InfoRow(stringResource(R.string.settings_about_app_version), appVersion)
+        InfoRow(
+            label = stringResource(R.string.settings_data_version),
+            value = installed?.dataVersion ?: stringResource(R.string.settings_data_not_installed),
+        )
+        if (installed != null) {
+            InfoRow(stringResource(R.string.settings_data_upstream), installed.upstreamTag ?: unknown)
+            InfoRow(stringResource(R.string.settings_data_built), installed.builtAt?.let(formatter::format) ?: unknown)
+        }
+    }
+}
+
+/** One fact: the [label] on the start side, the [value] on the end side, wrapping under it when long. */
 @Composable
 private fun InfoRow(
     label: String,
     value: String,
 ) {
-    ListItem(supportingContent = { Text(value) }) {
-        Text(label)
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(
+                    min = 40.dp,
+                ).padding(vertical = 8.dp)
+                .semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
 @Composable
-private fun StatusLine(
+private fun StatusProgress(
     status: DataUpdateStatus,
     modifier: Modifier = Modifier,
 ) {
-    val text = status.text() ?: return
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(text = text, style = MaterialTheme.typography.bodyMedium)
-        when (status) {
-            is DataUpdateStatus.Downloading -> {
-                LinearProgressIndicator(progress = { status.percent / 100f }, modifier = Modifier.fillMaxWidth())
-            }
-
-            DataUpdateStatus.Checking, DataUpdateStatus.Verifying -> {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            }
-
-            else -> {}
+    when (status) {
+        is DataUpdateStatus.Downloading -> {
+            LinearProgressIndicator(progress = { status.percent / 100f }, modifier = modifier.fillMaxWidth())
         }
+
+        DataUpdateStatus.Checking, DataUpdateStatus.Verifying -> {
+            LinearProgressIndicator(modifier = modifier.fillMaxWidth())
+        }
+
+        else -> {}
     }
 }
 

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Settings</string>
+    <string name="settings_section_content">Content</string>
     <string name="settings_edition">Rules edition</string>
     <string name="settings_edition_2014">2014 rules</string>
     <string name="settings_edition_2024">2024 rules</string>
@@ -19,6 +20,7 @@
     <string name="settings_books_type_screen">DM screens</string>
     <string name="settings_books_type_other">Other</string>
     <string name="settings_books_details">%1$s · %2$s</string>
+    <string name="settings_books_no_content_title">No rules data</string>
     <string name="settings_books_no_content">This build of the app does not include the rules database.</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_theme">Theme</string>
@@ -46,8 +48,8 @@
     <string name="settings_data_version">Data version</string>
     <string name="settings_data_upstream">5etools version</string>
     <string name="settings_data_built">Built</string>
-    <string name="settings_data_last_check">Last check</string>
-    <string name="settings_data_never">Never</string>
+    <string name="settings_data_last_checked">Last checked: %1$s</string>
+    <string name="settings_data_never_checked">No check for new data has run yet.</string>
     <string name="settings_data_not_installed">Not installed</string>
     <string name="settings_data_unknown">Unknown</string>
     <string name="settings_data_check_now">Check now</string>
@@ -67,6 +69,8 @@
     <string name="settings_data_status_failed_storage">Not enough free storage for the update.</string>
     <string name="settings_data_status_failed_response">The update server sent data this app cannot use.</string>
     <string name="settings_data_status_failed_verification">The download failed verification and was discarded.</string>
+    <string name="settings_about">About</string>
+    <string name="settings_about_app_version">App version</string>
     <plurals name="settings_books_entries">
         <item quantity="one">%1$d entry</item>
         <item quantity="other">%1$d entries</item>
