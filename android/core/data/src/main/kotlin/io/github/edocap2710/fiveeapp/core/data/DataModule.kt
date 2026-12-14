@@ -24,6 +24,9 @@ import io.github.edocap2710.fiveeapp.core.data.prefs.SubclassChoiceRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.RoomEntryRepository
+import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRulesLoader
+import io.github.edocap2710.fiveeapp.core.data.rules.RoomRulesSource
+import io.github.edocap2710.fiveeapp.core.data.rules.RulesSource
 import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateRepository
 import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateRunner
 import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateScheduler
@@ -68,6 +71,9 @@ val dataModule =
             val database = get<ContentDatabase>()
             RoomEntryRepository { database.entryDao() }
         }
+        single<RulesSource> { RoomRulesSource(get(), get()) }
+        // One loader per builder screen: it caches what it read for that character.
+        factory { CharacterRulesLoader(get()) }
         single<UserDatabase> { UserDatabaseFactory.create(androidContext()) }
         single<LibraryRepository> {
             val content = get<ContentDatabase>()

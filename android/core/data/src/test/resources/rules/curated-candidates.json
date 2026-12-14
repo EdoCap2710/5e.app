@@ -1,0 +1,427 @@
+{
+ "features": [
+  "classfeature:divine order|cleric|xphb|1|xphb",
+  "classfeature:expertise|bard|phb|10|phb",
+  "classfeature:expertise|bard|phb|3|phb",
+  "classfeature:expertise|bard|xphb|2|xphb",
+  "classfeature:expertise|bard|xphb|9|xphb",
+  "classfeature:expertise|expert sidekick|tce|15|tce",
+  "classfeature:expertise|expert sidekick|tce|3|tce",
+  "classfeature:expertise|ranger|xphb|9|xphb",
+  "classfeature:expertise|rogue|phb|1|phb",
+  "classfeature:expertise|rogue|phb|6|phb",
+  "classfeature:expertise|rogue|xphb|1|xphb",
+  "classfeature:expertise|rogue|xphb|6|xphb",
+  "classfeature:fast movement|barbarian|phb|5|phb",
+  "classfeature:fast movement|barbarian|xphb|5|xphb",
+  "classfeature:jack of all trades|bard|phb|2|phb",
+  "classfeature:jack of all trades|bard|xphb|2|xphb",
+  "classfeature:primal order|druid|xphb|1|xphb",
+  "classfeature:unarmored defense|barbarian|phb|1|phb",
+  "classfeature:unarmored defense|barbarian|xphb|1|xphb",
+  "classfeature:unarmored defense|monk|phb|1|phb",
+  "classfeature:unarmored defense|monk|xphb|1|xphb",
+  "classfeature:unarmored movement improvement|monk|phb|9|phb",
+  "classfeature:unarmored movement|monk|phb|2|phb",
+  "classfeature:unarmored movement|monk|xphb|2|xphb",
+  "feat:alert|phb",
+  "feat:alert|xphb",
+  "feat:archery|xphb",
+  "feat:defense|xphb",
+  "feat:medium armor master|phb",
+  "feat:medium armor master|xphb",
+  "feat:mobile|phb",
+  "feat:observant|phb",
+  "feat:observant|xphb",
+  "feat:speedy|xphb",
+  "feat:tough|phb",
+  "feat:tough|xphb",
+  "optfeature:archery|phb",
+  "optfeature:defense|phb",
+  "subclassfeature:champion|fighter|phb|champion|phb|3|phb",
+  "subclassfeature:champion|fighter|xphb|champion|xphb|3|xphb",
+  "subclassfeature:draconic bloodline|sorcerer|phb|draconic|phb|1|phb",
+  "subclassfeature:draconic bloodline|sorcerer|xphb|draconic|phb|3|phb",
+  "subclassfeature:draconic resilience|sorcerer|phb|draconic|phb|1|phb",
+  "subclassfeature:draconic resilience|sorcerer|xphb|draconic|xphb|3|xphb",
+  "subclassfeature:draconic sorcery|evoker|wow|draconic|wow|3|wow",
+  "subclassfeature:draconic sorcery|sorcerer|xphb|draconic|xphb|3|xphb",
+  "subclassfeature:remarkable athlete|fighter|phb|champion|phb|7|phb",
+  "subclassfeature:remarkable athlete|fighter|xphb|champion|xphb|3|xphb",
+  "subclassfeature:unarmored defense|bard|xphb|dance|xphb|3|xphb"
+ ],
+ "species": [
+  {
+   "id": "race:bugbear|erlw",
+   "name": "Bugbear",
+   "edition": "2014",
+   "sectionTitles": [
+    "Age",
+    "Alignment",
+    "Size",
+    "Darkvision",
+    "Long-Limbed",
+    "Powerful Build",
+    "Sneaky",
+    "Surprise Attack",
+    "Languages"
+   ]
+  },
+  {
+   "id": "race:bugbear|mpmm",
+   "name": "Bugbear",
+   "edition": "2014",
+   "sectionTitles": [
+    "Creature Type",
+    "Darkvision",
+    "Fey Ancestry",
+    "Long-Limbed",
+    "Powerful Build",
+    "Sneaky",
+    "Surprise Attack",
+    "Languages"
+   ]
+  },
+  {
+   "id": "race:bugbear|vgm",
+   "name": "Bugbear",
+   "edition": "2014",
+   "sectionTitles": [
+    "Age",
+    "Size",
+    "Darkvision",
+    "Long-Limbed",
+    "Powerful Build",
+    "Sneaky",
+    "Surprise Attack",
+    "Languages"
+   ]
+  },
+  {
+   "id": "race:dwarf (duergar)|mtf",
+   "name": "Dwarf (Duergar)",
+   "edition": "2014",
+   "sectionTitles": [
+    "Age",
+    "Size",
+    "Speed",
+    "Superior Darkvision",
+    "Duergar Resilience",
+    "Dwarven Combat Training",
+    "Tool Proficiency",
+    "Stonecunning",
+    "Languages",
+    "Duergar Magic",
+    "Sunlight Sensitivity"
+   ]
+  },
+  {
+   "id": "race:dwarf (hill)|phb",
+   "name": "Dwarf (Hill)",
+   "edition": "2014",
+   "sectionTitles": [
+    "Age",
+    "Size",
+    "Speed",
+    "Darkvision",
+    "Dwarven Resilience",
+    "Dwarven Combat Training",
+    "Tool Proficiency",
+    "Stonecunning",
+    "Languages",
+    "Dwarven Toughness"
+   ]
+  },
+  {
+   "id": "race:dwarf (kaladesh)|psk",
+   "name": "Dwarf (Kaladesh)",
+   "edition": "2014",
+   "sectionTitles": [
+    "Age",
+    "Alignment",
+    "Size",
+    "Speed",
+    "Darkvision",
+    "Dwarven Resilience",
+    "Dwarven Toughness",
+    "Artisan's Expertise",
+    "Languages"
+   ]
+  },
+  {
+   "id": "race:dwarf (mark of warding)|erlw",
+   "name": "Dwarf (Mark of Warding)",
+   "edition": "2014",
+   "sectionTitles": [
+    "Age",
+    "Size",
+    "Speed",
+    "Darkvision",
+    "Dwarven Resilience",
+    "Dwarven Combat Training",
+    "Tool Proficiency",
+    "Stonecunning",
+    "Languages",
+    "Warder's Intuition",
+    "Wards and Seals",
+    "Spells of the Mark"
+   ]
+  },
+  {
+   "id": "race:dwarf (mountain)|phb",
+   "name": "Dwarf (Mountain)",
+   "edition": "2014",
+   "sectionTitles": [
+    "Age",
+    "Size",
+    "Speed",
+    "Darkvision",
+    "Dwarven Resilience",
+    "Dwarven Combat Training",
+    "Tool Proficiency",
+    "Stonecunning",
+    "Languages",
+    "Dwarven Armor Training"
+   ]
+  },
+  {
+   "id": "race:dwarf|phb",
+   "name": "Dwarf",
+   "edition": "2014",
+   "sectionTitles": [
+    "Traits"
+   ]
+  },
+  {
+   "id": "race:dwarf|wow",
+   "name": "Dwarf",
+   "edition": "2024",
+   "sectionTitles": [
+    "Darkvision",
+    "Dwarven Resilience",
+    "Dwarven Toughness",
+    "Stonecunning"
+   ]
+  },
+  {
+   "id": "race:dwarf|xphb",
+   "name": "Dwarf",
+   "edition": "2024",
+   "sectionTitles": [
+    "Darkvision",
+    "Dwarven Resilience",
+    "Dwarven Toughness",
+    "Stonecunning"
+   ]
+  },
+  {
+   "id": "race:elf (high)|phb",
+   "name": "Elf (High)",
+   "edition": "2014",
+   "sectionTitles": [
+    "Age",
+    "Size",
+    "Darkvision",
+    "Keen Senses",
+    "Fey Ancestry",
+    "Trance",
+    "Languages",
+    "Elf Weapon Training",
+    "Cantrip",
+    "Extra Language"
+   ]
+  },
+  {
+   "id": "race:firbolg|mpmm",
+   "name": "Firbolg",
+   "edition": "2014",
+   "sectionTitles": [
+    "Firbolg Magic",
+    "Hidden Step",
+    "Powerful Build",
+    "Speech of Beast and Leaf",
+    "Languages"
+   ]
+  },
+  {
+   "id": "race:firbolg|vgm",
+   "name": "Firbolg",
+   "edition": "2014",
+   "sectionTitles": [
+    "Age",
+    "Size",
+    "Firbolg Magic",
+    "Hidden Step",
+    "Powerful Build",
+    "Speech of Beast and Leaf",
+    "Languages"
+   ]
+  },
+  {
+   "id": "race:goliath; cloud giant ancestry|xphb",
+   "name": "Goliath; Cloud Giant Ancestry",
+   "edition": "2024",
+   "sectionTitles": [
+    "Giant Ancestry (Cloud)",
+    "Large Form",
+    "Powerful Build"
+   ]
+  },
+  {
+   "id": "race:goliath; fire giant ancestry|xphb",
+   "name": "Goliath; Fire Giant Ancestry",
+   "edition": "2024",
+   "sectionTitles": [
+    "Giant Ancestry (Fire)",
+    "Large Form",
+    "Powerful Build"
+   ]
+  },
+  {
+   "id": "race:goliath; frost giant ancestry|xphb",
+   "name": "Goliath; Frost Giant Ancestry",
+   "edition": "2024",
+   "sectionTitles": [
+    "Giant Ancestry (Frost)",
+    "Large Form",
+    "Powerful Build"
+   ]
+  },
+  {
+   "id": "race:goliath; hill giant ancestry|xphb",
+   "name": "Goliath; Hill Giant Ancestry",
+   "edition": "2024",
+   "sectionTitles": [
+    "Giant Ancestry (Hill)",
+    "Large Form",
+    "Powerful Build"
+   ]
+  },
+  {
+   "id": "race:goliath; stone giant ancestry|xphb",
+   "name": "Goliath; Stone Giant Ancestry",
+   "edition": "2024",
+   "sectionTitles": [
+    "Giant Ancestry (Stone)",
+    "Large Form",
+    "Powerful Build"
+   ]
+  },
+  {
+   "id": "race:goliath; storm giant ancestry|xphb",
+   "name": "Goliath; Storm Giant Ancestry",
+   "edition": "2024",
+   "sectionTitles": [
+    "Giant Ancestry (Storm)",
+    "Large Form",
+    "Powerful Build"
+   ]
+  },
+  {
+   "id": "race:goliath|vgm",
+   "name": "Goliath",
+   "edition": "2014",
+   "sectionTitles": [
+    "Age",
+    "Size",
+    "Natural Athlete",
+    "Stone's Endurance",
+    "Powerful Build",
+    "Mountain Born",
+    "Languages"
+   ]
+  },
+  {
+   "id": "race:goliath|xphb",
+   "name": "Goliath",
+   "edition": "2024",
+   "sectionTitles": [
+    "Giant Ancestry",
+    "Large Form",
+    "Powerful Build"
+   ]
+  },
+  {
+   "id": "race:human|xphb",
+   "name": "Human",
+   "edition": "2024",
+   "sectionTitles": [
+    "Resourceful",
+    "Skillful",
+    "Versatile"
+   ]
+  },
+  {
+   "id": "race:loxodon|ggr",
+   "name": "Loxodon",
+   "edition": "2014",
+   "sectionTitles": [
+    "Age",
+    "Alignment",
+    "Size",
+    "Powerful Build",
+    "Loxodon Serenity",
+    "Natural Armor",
+    "Trunk",
+    "Keen Smell",
+    "Languages"
+   ]
+  },
+  {
+   "id": "race:orc|egw",
+   "name": "Orc",
+   "edition": "2014",
+   "sectionTitles": [
+    "Age",
+    "Alignment",
+    "Size",
+    "Darkvision",
+    "Aggressive",
+    "Primal Intuition",
+    "Powerful Build",
+    "Languages"
+   ]
+  },
+  {
+   "id": "race:orc|erlw",
+   "name": "Orc",
+   "edition": "2014",
+   "sectionTitles": [
+    "Age",
+    "Alignment",
+    "Size",
+    "Darkvision",
+    "Aggressive",
+    "Primal Intuition",
+    "Powerful Build",
+    "Languages"
+   ]
+  },
+  {
+   "id": "race:orc|mpmm",
+   "name": "Orc",
+   "edition": "2014",
+   "sectionTitles": [
+    "Adrenaline Rush",
+    "Darkvision",
+    "Powerful Build",
+    "Relentless Endurance",
+    "Languages"
+   ]
+  },
+  {
+   "id": "race:orc|vgm",
+   "name": "Orc",
+   "edition": "2014",
+   "sectionTitles": [
+    "Age",
+    "Size",
+    "Darkvision",
+    "Aggressive",
+    "Primal Intuition",
+    "Powerful Build",
+    "Languages"
+   ]
+  }
+ ]
+}

@@ -11,6 +11,7 @@ android {
 
 dependencies {
     api(project(":core:model"))
+    api(project(":core:rules"))
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
     implementation(libs.kotlinx.coroutines.android)

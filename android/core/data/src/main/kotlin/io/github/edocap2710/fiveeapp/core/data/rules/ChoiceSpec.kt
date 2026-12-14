@@ -1,0 +1,106 @@
+package io.github.edocap2710.fiveeapp.core.data.rules
+
+import io.github.edocap2710.fiveeapp.core.model.EntryId
+import io.github.edocap2710.fiveeapp.core.rules.ABILITY_SCORE_CAP
+import io.github.edocap2710.fiveeapp.core.rules.ChoiceDefinition
+import io.github.edocap2710.fiveeapp.core.rules.ChoiceId
+import io.github.edocap2710.fiveeapp.core.rules.ChoiceKind
+
+/** What a choice is about; decides how the builder groups and titles it and which engine kind it has. */
+enum class ChoiceTopic(
+    val kind: ChoiceKind,
+) {
+    Skills(ChoiceKind.Skill),
+    Expertise(ChoiceKind.Expertise),
+    Tools(ChoiceKind.Tool),
+    Languages(ChoiceKind.Language),
+    SkillsOrTools(ChoiceKind.SkillOrTool),
+
+    /** Mixed proficiencies the engine cannot apply (kept as picked). */
+    Proficiencies(ChoiceKind.Other),
+    Weapons(ChoiceKind.Other),
+    SavingThrows(ChoiceKind.SavingThrow),
+
+    /** Damage resistances, immunities and vulnerabilities, condition immunities. */
+    Resistances(ChoiceKind.Other),
+    Feats(ChoiceKind.Feature),
+
+    /** A slot of optional features or feats named by the data ([ChoiceSpec.label]): fighting style, invocations. */
+    OptionalFeatures(ChoiceKind.Feature),
+    AbilityIncrease(ChoiceKind.AbilityIncrease),
+
+    /** Which of several alternatives of a grant the character gets; options are 1-based indexes. */
+    Alternative(ChoiceKind.Other),
+
+    /** A choice a class feature describes in prose only (Divine Order, …); [ChoiceSpec.label] names it. */
+    FeatureOption(ChoiceKind.Other),
+    WeaponMastery(ChoiceKind.Other),
+
+    /** The ability of spells granted by a species, feat or background. */
+    SpellAbility(ChoiceKind.Other),
+
+    /** Spells picked for a species, feat or background. */
+    Spells(ChoiceKind.Other),
+    Cantrips(ChoiceKind.Other),
+
+    /** Spells known or prepared by a class. */
+    ClassSpells(ChoiceKind.Other),
+    Spellbook(ChoiceKind.Other),
+
+    /** One option of a starting equipment group; options are the group's labels. */
+    EquipmentOption(ChoiceKind.Other),
+
+    /** One item of a pool in the starting equipment ("a martial weapon"). */
+    EquipmentItem(ChoiceKind.Other),
+
+    /** 2014: the class's equipment or its starting gold; options [EQUIPMENT_ITEMS] and [EQUIPMENT_GOLD]. */
+    EquipmentMode(ChoiceKind.Other),
+
+    /** 2014: the rolled starting gold, in gold pieces. */
+    Gold(ChoiceKind.Other),
+    ;
+
+    companion object {
+        const val EQUIPMENT_ITEMS = "items"
+        const val EQUIPMENT_GOLD = "gold"
+    }
+}
+
+/** One option of a choice: its stored [value] and, for entries, the [entryId] to open and its [name]. */
+data class ChoiceOption(
+    val value: String,
+    val name: String? = null,
+    val entryId: EntryId? = null,
+    /** Source book of the entry. */
+    val source: String? = null,
+)
+
+/**
+ * A choice the builder offers, as the engine's [ChoiceDefinition] plus what the screen needs to show it.
+ * [anyOption] means the engine accepts any option (expertise in any proficiency, a gold amount); the
+ * screen then offers [options] if it has any, or asks for a value.
+ */
+data class ChoiceSpec(
+    val id: ChoiceId,
+    val topic: ChoiceTopic,
+    val count: Int,
+    val options: List<ChoiceOption>,
+    /** The class, species, background or feat that offers the choice. */
+    val sourceId: EntryId,
+    val sourceName: String,
+    /** A name from the data (the slot "Eldritch Invocations", an alternative's name), if any. */
+    val label: String? = null,
+    val anyOption: Boolean = false,
+    val amount: Int = 1,
+    val maximum: Int = ABILITY_SCORE_CAP,
+) {
+    fun toDefinition(): ChoiceDefinition =
+        ChoiceDefinition(
+            id = id,
+            kind = topic.kind,
+            count = count,
+            options = if (anyOption) emptyList() else options.map { it.value },
+            amount = amount,
+            maximum = maximum,
+        )
+}
