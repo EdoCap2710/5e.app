@@ -1,0 +1,336 @@
+# Field inventory of the official 2014 blank sheet (5E_CharacterSheet_Fillable.pdf): AcroForm metadata only, no page content.
+# name	type	page	x0	y0	x1	y1	multiline	quadding	on_state	widgets
+ClassLevel	text	0	270.04	728.18	375.88	743.84	0	0		1
+Background	text	0	384.13	728.18	470.2	743.84	0	0		1
+PlayerName	text	0	480.28	728.18	570.28	743.84	0	0		1
+CharacterName	text	0	47.56	709.8	220.74	730.68	0	1		1
+Race 	text	0	269.04	702.1	375.88	717.76	0	0		1
+Alignment	text	0	383.52	702.1	473.52	717.76	0	0		1
+XP	text	0	480.28	702.1	570.28	717.76	0	0		1
+Inspiration	text	0	96.87	643.95	118.11	660.51	0	1		1
+AC	text	0	234.04	625.56	261.4	651.48	0	1		1
+Initiative	text	0	285.88	618.36	321.88	651.48	0	1		1
+Speed	text	0	344.2	618.36	380.2	651.48	0	1		1
+PersonalityTraits 	text	0	418.72	602.88	571.54	651.48	1	0		1
+STR	text	0	36.82	612.27	77.8	637.8	0	1		1
+ProfBonus	text	0	96.83	606.34	118.08	622.9	0	1		1
+STRmod	text	0	46.48	592.47	67.72	605.28	0	1		1
+HPMax	text	0	290.92	584.52	380.2	595.32	0	0		1
+ST Strength	text	0	112.72	576.82	127.12	585.45	0	1		1
+Check Box 11	checkbox	0	101.28	576.22	107.39	584.91	0	0	Yes	1
+Ideals	text	0	418.72	547.8	571.54	582.36	1	0		1
+HPCurrent	text	0	231.16	549.24	380.2	579.48	0	1		1
+ST Dexterity	text	0	112.72	563.31	127.12	571.94	0	1		1
+Check Box 18	checkbox	0	101.28	562.93	107.39	571.62	0	0	Yes	1
+DEX	text	0	36.82	540.27	77.8	565.8	0	1		1
+ST Constitution	text	0	112.72	549.83	127.12	558.46	0	1		1
+Check Box 19	checkbox	0	101.28	549.18	107.39	557.87	0	0	Yes	1
+ST Intelligence	text	0	112.72	536.29	127.12	544.92	0	1		1
+Check Box 20	checkbox	0	101.28	535.73	107.39	544.41	0	0	Yes	1
+DEXmod 	text	0	46.48	520.47	67.72	533.28	0	1		1
+ST Wisdom	text	0	112.72	522.75	127.12	531.38	0	1		1
+Check Box 21	checkbox	0	101.28	522.27	107.39	530.96	0	0	Yes	1
+HPTemp	text	0	231.16	497.4	380.2	527.64	0	1		1
+Bonds	text	0	418.72	492.36	571.54	526.92	1	0		1
+ST Charisma	text	0	112.72	509.36	127.12	517.99	0	1		1
+Check Box 22	checkbox	0	101.28	508.76	107.39	517.45	0	0	Yes	1
+CON	text	0	36.82	468.99	77.8	494.52	0	1		1
+HDTotal	text	0	247	464.46	295.24	473.64	0	0		1
+Flaws	text	0	418.72	437.64	571.54	472.2	1	0		1
+Check Box 12	checkbox	0	345.93	458.99	355.21	471.21	0	0	Yes	1
+Check Box 13	checkbox	0	358.75	458.99	368.03	471.21	0	0	Yes	1
+Check Box 14	checkbox	0	371.71	458.99	380.99	471.21	0	0	Yes	1
+Acrobatics	text	0	112	461.66	126.4	470.3	0	1		1
+Check Box 23	checkbox	0	101.28	461.14	107.39	469.83	0	0	Yes	1
+CONmod	text	0	46.48	449.19	67.72	462	0	1		1
+HD	text	0	231.88	439.8	295.24	460.68	0	1		1
+Animal	text	0	112	448.13	126.4	456.76	0	1		1
+Check Box 24	checkbox	0	101.28	447.52	107.39	456.21	0	0	Yes	1
+Check Box 15	checkbox	0	345.87	443.89	355.15	456.12	0	0	Yes	1
+Check Box 16	checkbox	0	358.76	443.89	368.05	456.12	0	0	Yes	1
+Check Box 17	checkbox	0	371.66	443.89	380.94	456.12	0	0	Yes	1
+Arcana	text	0	112	434.59	126.4	443.22	0	1		1
+Check Box 25	checkbox	0	101.28	433.99	107.39	442.68	0	0	Yes	1
+Athletics	text	0	112	421.13	126.4	429.76	0	1		1
+Check Box 26	checkbox	0	101.28	420.63	107.39	429.32	0	0	Yes	1
+INT	text	0	36.82	396.99	77.8	422.52	0	1		1
+Deception 	text	0	112	407.59	126.4	416.22	0	1		1
+Check Box 27	checkbox	0	101.28	407.3	107.39	415.99	0	0	Yes	1
+Features and Traits	text	0	412.44	35.88	577.52	405.46	1	0		1
+History 	text	0	112	394.06	126.4	402.69	0	1		1
+Check Box 28	checkbox	0	101.28	393.77	107.39	402.46	0	0	Yes	1
+Wpn Name	text	0	223.96	384.72	285.52	398.76	0	0		1
+Wpn1 AtkBonus	text	0	292	384.72	321.88	398.76	0	0		1
+Wpn1 Damage	text	0	328	384.72	388.84	398.76	0	0		1
+INTmod	text	0	46.48	377.19	67.72	390	0	1		1
+Insight	text	0	112	380.59	126.4	389.22	0	1		1
+Check Box 29	checkbox	0	101.28	380.01	107.39	388.7	0	0	Yes	1
+Wpn Name 2	text	0	223.96	364.56	285.52	378.6	0	0		1
+Wpn2 AtkBonus 	text	0	292	364.56	321.88	378.6	0	0		1
+Wpn2 Damage 	text	0	328	364.56	388.84	378.6	0	0		1
+Intimidation	text	0	112	367.13	126.4	375.76	0	1		1
+Check Box 30	checkbox	0	101.28	366.84	107.39	375.53	0	0	Yes	1
+Investigation 	text	0	112	353.52	126.4	362.15	0	1		1
+Check Box 31	checkbox	0	101.28	353.3	107.39	361.99	0	0	Yes	1
+Wpn Name 3	text	0	223.96	343.68	285.52	357.72	0	0		1
+Wpn3 AtkBonus  	text	0	292	343.68	321.88	357.72	0	0		1
+Wpn3 Damage 	text	0	328	343.68	388.84	357.72	0	0		1
+WIS	text	0	36.82	325.71	77.8	351.24	0	1		1
+Medicine	text	0	112	340.13	126.4	348.76	0	1		1
+Check Box 32	checkbox	0	101.28	339.77	107.39	348.46	0	0	Yes	1
+AttacksSpellcasting	text	0	223.24	224.52	388.84	338.28	1	0		1
+Nature	text	0	112	326.52	126.4	335.15	0	1		1
+Check Box 33	checkbox	0	101.28	326.07	107.39	334.76	0	0	Yes	1
+Perception 	text	0	112	313.06	126.4	321.69	0	1		1
+Check Box 34	checkbox	0	101.28	312.55	107.39	321.24	0	0	Yes	1
+WISmod	text	0	46.48	305.91	67.72	318.72	0	1		1
+Performance	text	0	112	299.59	126.4	308.22	0	1		1
+Check Box 35	checkbox	0	101.28	298.98	107.39	307.67	0	0	Yes	1
+Persuasion	text	0	112	286.06	126.4	294.69	0	1		1
+Check Box 36	checkbox	0	101.28	285.52	107.39	294.21	0	0	Yes	1
+Religion	text	0	112	272.59	126.4	281.22	0	1		1
+Check Box 37	checkbox	0	101.28	271.99	107.39	280.68	0	0	Yes	1
+CHA	text	0	36.82	254.43	77.8	279.96	0	1		1
+SleightofHand	text	0	112	259.13	126.4	267.76	0	1		1
+Check Box 38	checkbox	0	101.28	258.51	107.39	267.2	0	0	Yes	1
+Stealth 	text	0	112	245.52	126.4	254.15	0	1		1
+Check Box 39	checkbox	0	101.28	244.98	107.39	253.67	0	0	Yes	1
+CHamod	text	0	46.48	234.63	67.72	247.44	0	1		1
+Survival	text	0	112	232.06	126.4	240.69	0	1		1
+Check Box 40	checkbox	0	101.28	231.48	107.39	240.17	0	0	Yes	1
+Passive	text	0	32.29	184.28	53.53	200.84	0	1		1
+Equipment	text	0	268.96	35.88	388.84	198.6	1	0		1
+CP	text	0	229.72	175.37	258.88	192.98	0	1		1
+SP	text	0	229.72	149.42	258.88	167.02	0	1		1
+ProficienciesLang	text	0	34.24	35.88	199.84	164.81	1	0		1
+EP	text	0	229.72	123.46	258.88	141.07	0	1		1
+GP	text	0	229.72	97.51	258.88	115.11	0	1		1
+PP	text	0	229.72	71.55	258.88	89.16	0	1		1
+Age	text	1	266	725.3	371.84	740.96	0	0		1
+Height	text	1	379.15	725.3	465.22	740.96	0	0		1
+Weight	text	1	475.24	725.3	572.8	740.96	0	0		1
+CharacterName 2	text	1	47.52	705.92	255.96	726.8	0	1		1
+Eyes	text	1	265	699.22	371.84	714.88	0	0		1
+Skin	text	1	378.54	699.22	468.54	714.88	0	0		1
+Hair	text	1	475.24	699.22	572.8	714.88	0	0		1
+CHARACTER IMAGE	button	1	36.48	443.4	199.17	661.5	0	0		3
+Allies	text	1	225	442.08	400.65	660.83	1	0		1
+FactionName	text	1	423.21	622.7	561.24	638.54	0	1		1
+Faction Symbol Image	button	1	423.96	508.53	561.13	617.98	0	0		1
+Feat+Traits	text	1	223.78	212.4	577.44	416.88	1	0		1
+Backstory	text	1	34.78	36.72	199.22	406.8	1	0		1
+Treasure	text	1	223.78	36.72	577.44	189	1	0		1
+SpellcastingAbility 2	text	2	283.78	711.36	348.63	735.75	0	1		1
+SpellSaveDC  2	text	2	384.49	711.36	449.34	735.75	0	1		1
+SpellAtkBonus 2	text	2	488.29	711.36	553.14	735.75	0	1		1
+Spellcasting Class 2	text	2	47.52	705.92	255.96	726.8	0	1		1
+SlotsTotal 21	text	2	240.84	625.18	280.08	646.06	0	1		1
+SlotsRemaining 21	text	2	291.99	625.18	384.82	646.06	0	1		1
+SlotsTotal 24	text	2	427.96	625.18	467.2	646.06	0	1		1
+SlotsRemaining 24	text	2	479.12	625.18	571.95	646.06	0	1		1
+Spells 1014	text	2	40.32	607.46	198.72	619.56	0	0		1
+Spells 1048	text	2	229.75	606.11	387.7	616.05	0	0		1
+Spells 1083	text	2	416.88	606.11	574.83	616.05	0	0		1
+Check Box 321	checkbox	2	408.53	605.16	414.43	613.64	0	0	Yes	1
+Check Box 315	checkbox	2	221.4	605.05	227.3	613.53	0	0	Yes	1
+Spells 1016	text	2	40.32	593.52	198.72	605.62	0	0		1
+Spells 1082	text	2	416.88	592.13	574.83	602.06	0	0		1
+Spells 1047	text	2	229.75	592.04	387.7	601.97	0	0		1
+Check Box 320	checkbox	2	408.53	591.15	414.43	599.63	0	0	Yes	1
+Check Box 314	checkbox	2	221.4	591.05	227.3	599.53	0	0	Yes	1
+Spells 1017	text	2	40.32	579.58	198.72	591.68	0	0		1
+Spells 1049	text	2	229.75	578.07	387.7	588.01	0	0		1
+Spells 1084	text	2	416.88	578.07	574.83	588.01	0	0		1
+Check Box 3060	checkbox	2	408.53	577.14	414.43	585.62	0	0	Yes	1
+Check Box 3031	checkbox	2	221.4	577.06	227.3	585.53	0	0	Yes	1
+Spells 1018	text	2	40.32	565.64	198.72	577.73	0	0		1
+Spells 1050	text	2	229.75	564.1	387.7	574.04	0	0		1
+Spells 1085	text	2	416.88	564.1	574.83	574.04	0	0		1
+Check Box 3061	checkbox	2	408.53	563.14	414.43	571.61	0	0	Yes	1
+Check Box 3032	checkbox	2	221.4	563.06	227.3	571.53	0	0	Yes	1
+Spells 1019	text	2	40.32	551.7	198.72	563.79	0	0		1
+Spells 1051	text	2	229.75	550.1	387.7	560.03	0	0		1
+Spells 1086	text	2	416.88	550.1	574.83	560.03	0	0		1
+Check Box 3062	checkbox	2	408.53	549.13	414.43	557.6	0	0	Yes	1
+Check Box 3033	checkbox	2	221.4	549.06	227.3	557.53	0	0	Yes	1
+Spells 1020	text	2	40.32	537.6	198.72	549.7	0	0		1
+Spells 1052	text	2	229.75	536.13	387.7	546.07	0	0		1
+Spells 1087	text	2	416.88	536.13	574.83	546.07	0	0		1
+Check Box 3034	checkbox	2	221.4	535.06	227.3	543.54	0	0	Yes	1
+Check Box 3063	checkbox	2	408.53	535.07	414.43	543.54	0	0	Yes	1
+Spells 1021	text	2	40.32	523.51	198.72	535.6	0	0		1
+Spells 1053	text	2	229.75	522.16	387.7	532.1	0	0		1
+Spells 1088	text	2	416.88	522.14	574.83	532.08	0	0		1
+Check Box 3064	checkbox	2	408.53	521.08	414.43	529.55	0	0	Yes	1
+Check Box 3035	checkbox	2	221.4	521.07	227.3	529.54	0	0	Yes	1
+Spells 1022	text	2	40.32	509.53	198.72	521.63	0	0		1
+Spells 1054	text	2	229.75	508.12	387.7	518.06	0	0		1
+Spells 1089	text	2	416.88	508.12	574.83	518.06	0	0		1
+Check Box 3065	checkbox	2	408.53	507.09	414.43	515.56	0	0	Yes	1
+Check Box 3036	checkbox	2	221.4	507.07	227.3	515.54	0	0	Yes	1
+Spells 1055	text	2	229.75	494.15	387.7	504.09	0	0		1
+Spells 1090	text	2	416.88	494.14	574.83	504.07	0	0		1
+Check Box 3066	checkbox	2	408.53	493.1	414.43	501.57	0	0	Yes	1
+Check Box 3037	checkbox	2	221.4	493.07	227.3	501.54	0	0	Yes	1
+Spells 1056	text	2	229.75	480.12	387.7	490.06	0	0		1
+Check Box 3038	checkbox	2	221.4	479.07	227.3	487.55	0	0	Yes	1
+SlotsTotal 19	text	2	51.85	457.45	91.09	478.33	0	1		1
+SlotsRemaining 19	text	2	103	457.45	195.84	478.33	0	1		1
+SlotsTotal 25	text	2	427.96	455.4	467.2	476.28	0	1		1
+SlotsRemaining 25	text	2	479.12	455.4	571.95	476.28	0	1		1
+Spells 1057	text	2	229.75	466.11	387.7	476.05	0	0		1
+Check Box 3039	checkbox	2	221.4	465.07	227.3	473.55	0	0	Yes	1
+Spells 1058	text	2	229.75	452.12	387.7	462.06	0	0		1
+Check Box 3040	checkbox	2	221.4	451.07	227.3	459.55	0	0	Yes	1
+Spells 1059	text	2	229.75	438.14	387.7	448.07	0	0		1
+Spells 1092	text	2	416.88	436.34	574.83	446.27	0	0		1
+Check Box 3041	checkbox	2	221.4	437.08	227.3	445.55	0	0	Yes	1
+Check Box 323	checkbox	2	408.53	435.39	414.43	443.86	0	0	Yes	1
+Spells 1015	text	2	40.77	422.35	198.72	432.29	0	0		1
+Spells 1091	text	2	416.88	422.35	574.83	432.29	0	0		1
+Check Box 322	checkbox	2	408.53	421.39	414.43	429.87	0	0	Yes	1
+Check Box 251	checkbox	2	32.42	421.29	38.32	429.76	0	0	Yes	1
+SlotsTotal 22	text	2	240.84	399.6	280.08	420.48	0	1		1
+SlotsRemaining 22	text	2	291.99	399.6	384.82	420.48	0	1		1
+Spells 1023	text	2	40.77	408.38	198.72	418.32	0	0		1
+Spells 1093	text	2	416.88	408.29	574.83	418.23	0	0		1
+Check Box 3067	checkbox	2	408.53	407.4	414.43	415.87	0	0	Yes	1
+Check Box 309	checkbox	2	32.42	407.31	38.32	415.78	0	0	Yes	1
+Spells 1024	text	2	40.77	394.42	198.72	404.35	0	0		1
+Spells 1094	text	2	416.88	394.33	574.83	404.26	0	0		1
+Check Box 3068	checkbox	2	408.53	393.4	414.43	401.88	0	0	Yes	1
+Check Box 3010	checkbox	2	32.42	393.32	38.32	401.8	0	0	Yes	1
+Spells 1061	text	2	229.75	380.54	387.7	390.47	0	0		1
+Spells 1025	text	2	40.77	380.38	198.72	390.31	0	0		1
+Spells 1095	text	2	416.88	380.32	574.83	390.26	0	0		1
+Check Box 317	checkbox	2	221.4	379.48	227.3	387.95	0	0	Yes	1
+Check Box 3069	checkbox	2	408.53	379.41	414.43	387.88	0	0	Yes	1
+Check Box 3011	checkbox	2	32.42	379.34	38.32	387.81	0	0	Yes	1
+Spells 1060	text	2	229.75	366.46	387.7	376.4	0	0		1
+Spells 1026	text	2	40.77	366.38	198.72	376.31	0	0		1
+Spells 1096	text	2	416.88	366.35	574.83	376.29	0	0		1
+Check Box 316	checkbox	2	221.4	365.48	227.3	373.95	0	0	Yes	1
+Check Box 3070	checkbox	2	408.53	365.41	414.43	373.89	0	0	Yes	1
+Check Box 3012	checkbox	2	32.42	365.35	38.32	373.83	0	0	Yes	1
+Spells 1062	text	2	229.75	352.49	387.7	362.43	0	0		1
+Spells 1027	text	2	40.77	352.37	198.72	362.3	0	0		1
+Spells 1097	text	2	416.88	352.37	574.83	362.3	0	0		1
+Check Box 3042	checkbox	2	221.4	351.48	227.3	359.95	0	0	Yes	1
+Check Box 3071	checkbox	2	408.53	351.42	414.43	359.89	0	0	Yes	1
+Check Box 3013	checkbox	2	32.42	351.37	38.32	359.84	0	0	Yes	1
+Spells 1063	text	2	229.75	338.53	387.7	348.46	0	0		1
+Spells 1028	text	2	40.77	338.4	198.72	348.34	0	0		1
+Spells 1098	text	2	416.88	338.35	574.83	348.28	0	0		1
+Check Box 3043	checkbox	2	221.4	337.48	227.3	345.96	0	0	Yes	1
+Check Box 3072	checkbox	2	408.53	337.42	414.43	345.9	0	0	Yes	1
+Check Box 3014	checkbox	2	32.42	337.38	38.32	345.86	0	0	Yes	1
+Spells 1064	text	2	229.75	324.52	387.7	334.46	0	0		1
+Spells 1029	text	2	40.77	324.36	198.72	334.3	0	0		1
+Spells 1099	text	2	416.88	324.36	574.83	334.3	0	0		1
+Check Box 3044	checkbox	2	221.4	323.49	227.3	331.96	0	0	Yes	1
+Check Box 3073	checkbox	2	408.53	323.43	414.43	331.9	0	0	Yes	1
+Check Box 3015	checkbox	2	32.42	323.4	38.32	331.88	0	0	Yes	1
+Spells 1065	text	2	229.75	310.55	387.7	320.49	0	0		1
+Spells 1030	text	2	40.77	310.39	198.72	320.33	0	0		1
+Check Box 3045	checkbox	2	221.4	309.49	227.3	317.96	0	0	Yes	1
+Check Box 3016	checkbox	2	32.42	309.42	38.32	317.89	0	0	Yes	1
+Spells 1066	text	2	229.75	296.59	387.7	306.52	0	0		1
+SlotsTotal 26	text	2	427.96	285.62	467.2	306.5	0	1		1
+SlotsRemaining 26	text	2	479.12	285.62	571.95	306.5	0	1		1
+Spells 1031	text	2	40.77	296.42	198.72	306.36	0	0		1
+Check Box 3046	checkbox	2	221.4	295.49	227.3	303.96	0	0	Yes	1
+Check Box 3017	checkbox	2	32.42	295.43	38.32	303.91	0	0	Yes	1
+Spells 1067	text	2	229.75	282.55	387.7	292.48	0	0		1
+Spells 1032	text	2	40.77	282.38	198.72	292.32	0	0		1
+Check Box 3047	checkbox	2	221.4	281.49	227.3	289.96	0	0	Yes	1
+Check Box 3018	checkbox	2	32.42	281.45	38.32	289.92	0	0	Yes	1
+Spells 1068	text	2	229.75	268.58	387.7	278.51	0	0		1
+Spells 1033	text	2	40.77	268.42	198.72	278.35	0	0		1
+Spells 10101	text	2	416.88	266.56	574.83	276.5	0	0		1
+Check Box 3048	checkbox	2	221.4	267.49	227.3	275.97	0	0	Yes	1
+Check Box 3019	checkbox	2	32.42	267.46	38.32	275.94	0	0	Yes	1
+Check Box 325	checkbox	2	408.53	265.61	414.43	274.08	0	0	Yes	1
+Spells 1069	text	2	229.75	254.54	387.7	264.48	0	0		1
+Spells 10100	text	2	416.88	252.58	574.83	262.51	0	0		1
+Check Box 3049	checkbox	2	221.4	253.5	227.3	261.97	0	0	Yes	1
+Check Box 324	checkbox	2	408.53	251.6	414.43	260.07	0	0	Yes	1
+Spells 1070	text	2	229.75	240.53	387.7	250.47	0	0		1
+SlotsTotal 20	text	2	51.85	228.87	91.09	249.75	0	1		1
+SlotsRemaining 20	text	2	103	228.87	195.84	249.75	0	1		1
+Spells 10102	text	2	416.88	238.52	574.83	248.45	0	0		1
+Check Box 3050	checkbox	2	221.4	239.5	227.3	247.97	0	0	Yes	1
+Check Box 3074	checkbox	2	408.53	237.58	414.43	246.06	0	0	Yes	1
+Spells 1071	text	2	229.75	226.55	387.7	236.48	0	0		1
+Spells 10103	text	2	416.88	224.55	574.83	234.49	0	0		1
+Check Box 3051	checkbox	2	221.4	225.5	227.3	233.97	0	0	Yes	1
+Check Box 3075	checkbox	2	408.53	223.57	414.43	232.04	0	0	Yes	1
+Spells 1072	text	2	229.75	212.56	387.7	222.5	0	0		1
+Spells 10104	text	2	416.88	210.55	574.83	220.48	0	0		1
+Check Box 3052	checkbox	2	221.4	211.5	227.3	219.97	0	0	Yes	1
+Spells 1046	text	2	40.77	209.81	198.72	219.74	0	0		1
+Check Box 3076	checkbox	2	408.53	209.56	414.43	218.03	0	0	Yes	1
+Check Box 313	checkbox	2	32.42	208.75	38.32	217.22	0	0	Yes	1
+Spells 10105	text	2	416.88	196.58	574.83	206.51	0	0		1
+Spells 1034	text	2	40.77	195.73	198.72	205.67	0	0		1
+Check Box 3077	checkbox	2	408.53	195.54	414.43	204.02	0	0	Yes	1
+Check Box 310	checkbox	2	32.42	194.75	38.32	203.22	0	0	Yes	1
+SlotsTotal 23	text	2	240.84	173.02	280.08	193.9	0	1		1
+SlotsRemaining 23	text	2	291.99	173.02	384.82	193.9	0	1		1
+Spells 10106	text	2	416.88	182.59	574.83	192.53	0	0		1
+Spells 1035	text	2	40.77	181.76	198.72	191.7	0	0		1
+Check Box 3078	checkbox	2	408.53	181.53	414.43	190	0	0	Yes	1
+Check Box 3020	checkbox	2	32.42	180.75	38.32	189.22	0	0	Yes	1
+Spells 1036	text	2	40.77	167.8	198.72	177.73	0	0		1
+Check Box 3021	checkbox	2	32.42	166.75	38.32	175.23	0	0	Yes	1
+SlotsTotal 27	text	2	427.96	144.86	467.2	165.74	0	1		1
+SlotsRemaining 27	text	2	479.12	144.86	571.95	165.74	0	1		1
+Spells 1074	text	2	229.75	153.95	387.7	163.89	0	0		1
+Spells 1037	text	2	40.77	153.79	198.72	163.73	0	0		1
+Check Box 319	checkbox	2	221.4	152.89	227.3	161.37	0	0	Yes	1
+Check Box 3022	checkbox	2	32.42	152.75	38.32	161.23	0	0	Yes	1
+Spells 1073	text	2	229.75	139.88	387.7	149.81	0	0		1
+Spells 1038	text	2	40.77	139.82	198.72	149.76	0	0		1
+Check Box 318	checkbox	2	221.4	138.9	227.3	147.37	0	0	Yes	1
+Check Box 3023	checkbox	2	32.42	138.76	38.32	147.23	0	0	Yes	1
+Spells 1075	text	2	229.75	125.91	387.7	135.85	0	0		1
+Spells 1039	text	2	40.77	125.86	198.72	135.79	0	0		1
+Spells 10108	text	2	416.88	125.8	574.83	135.74	0	0		1
+Check Box 3053	checkbox	2	221.4	124.9	227.3	133.38	0	0	Yes	1
+Check Box 327	checkbox	2	408.53	124.9	414.43	133.38	0	0	Yes	1
+Check Box 3024	checkbox	2	32.42	124.76	38.32	133.23	0	0	Yes	1
+Spells 1076	text	2	229.75	111.94	387.7	121.88	0	0		1
+Spells 1040	text	2	40.77	111.82	198.72	121.75	0	0		1
+Spells 10107	text	2	416.88	111.82	574.83	121.75	0	0		1
+Check Box 3054	checkbox	2	221.4	110.91	227.3	119.38	0	0	Yes	1
+Check Box 326	checkbox	2	408.53	110.88	414.43	119.36	0	0	Yes	1
+Check Box 3025	checkbox	2	32.42	110.76	38.32	119.23	0	0	Yes	1
+Spells 1077	text	2	229.75	97.94	387.7	107.87	0	0		1
+Spells 1041	text	2	40.77	97.85	198.72	107.78	0	0		1
+Spells 10109	text	2	416.88	97.76	574.83	107.69	0	0		1
+Check Box 3055	checkbox	2	221.4	96.91	227.3	105.39	0	0	Yes	1
+Check Box 3079	checkbox	2	408.53	96.86	414.43	105.33	0	0	Yes	1
+Check Box 3026	checkbox	2	32.42	96.76	38.32	105.24	0	0	Yes	1
+Spells 1078	text	2	229.75	83.97	387.7	93.91	0	0		1
+Spells 1042	text	2	40.77	83.81	198.72	93.75	0	0		1
+Spells 101010	text	2	416.88	83.79	574.83	93.73	0	0		1
+Check Box 3056	checkbox	2	221.4	82.92	227.3	91.39	0	0	Yes	1
+Check Box 3080	checkbox	2	408.53	82.84	414.43	91.31	0	0	Yes	1
+Check Box 3027	checkbox	2	32.42	82.76	38.32	91.24	0	0	Yes	1
+Spells 1079	text	2	229.75	70	387.7	79.94	0	0		1
+Spells 1043	text	2	40.77	69.8	198.72	79.74	0	0		1
+Spells 101011	text	2	416.88	69.79	574.83	79.72	0	0		1
+Check Box 3057	checkbox	2	221.4	68.93	227.3	77.4	0	0	Yes	1
+Check Box 3081	checkbox	2	408.53	68.82	414.43	77.29	0	0	Yes	1
+Check Box 3028	checkbox	2	32.42	68.77	38.32	77.24	0	0	Yes	1
+Spells 1080	text	2	229.75	55.96	387.7	65.9	0	0		1
+Spells 1044	text	2	40.77	55.82	198.72	65.75	0	0		1
+Spells 101012	text	2	416.88	55.82	574.83	65.75	0	0		1
+Check Box 3058	checkbox	2	221.4	54.93	227.3	63.41	0	0	Yes	1
+Check Box 3082	checkbox	2	408.53	54.79	414.43	63.27	0	0	Yes	1
+Check Box 3029	checkbox	2	32.42	54.77	38.32	63.24	0	0	Yes	1
+Spells 1045	text	2	40.77	41.83	198.72	51.77	0	0		1
+Spells 1081	text	2	229.75	41.83	387.7	51.77	0	0		1
+Spells 101013	text	2	416.88	41.83	574.83	51.77	0	0		1
+Check Box 3059	checkbox	2	221.4	40.94	227.3	49.41	0	0	Yes	1
+Check Box 3030	checkbox	2	32.42	40.77	38.32	49.24	0	0	Yes	1
+Check Box 3083	checkbox	2	408.53	40.77	414.43	49.24	0	0	Yes	1
