@@ -12,18 +12,21 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,11 +38,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,6 +61,7 @@ import io.github.edocap2710.fiveeapp.core.ui.subtitleLabel
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import io.github.edocap2710.fiveeapp.core.ui.R as CoreUiR
 
 /** Stateful entry point: binds [SearchScreen] to the [SearchViewModel] of this search (restricted to [kind]). */
 @Composable
@@ -71,6 +78,7 @@ internal fun SearchRoute(
         state = state,
         onQueryChange = viewModel::onQueryChange,
         onKindToggle = viewModel::onKindToggle,
+        onClearKinds = viewModel::onClearKinds,
         onOpenEntry = onOpenEntry,
         onBack = onBack,
         modifier = modifier,
@@ -90,6 +98,7 @@ internal fun SearchScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
     onKindToggle: (Kind) -> Unit = {},
+    onClearKinds: () -> Unit = {},
     selectedEntry: EntryId? = null,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
@@ -103,6 +112,7 @@ internal fun SearchScreen(
             }
             SearchField(query = state.query, onQueryChange = onQueryChange, modifier = Modifier.weight(1f))
         }
+        val searchIcon = rememberVectorPainter(Icons.Filled.Search)
         when (val results = state.results) {
             SearchResults.Idle -> {
                 if (state.selectedKinds.isNotEmpty()) {
@@ -112,9 +122,12 @@ internal fun SearchScreen(
                         onKindToggle = onKindToggle,
                     )
                 }
+                // Near the top: the keyboard is open and would hide a centred hint.
                 ScreenPlaceholder(
-                    title = stringResource(R.string.search_title),
-                    message = stringResource(R.string.search_placeholder),
+                    title = stringResource(R.string.search_idle_title),
+                    message = stringResource(R.string.search_idle_message),
+                    icon = searchIcon,
+                    alignment = Alignment.Top,
                 )
             }
 
@@ -122,6 +135,7 @@ internal fun SearchScreen(
                 ScreenPlaceholder(
                     title = stringResource(R.string.search_no_content_title),
                     message = stringResource(R.string.search_no_content_message),
+                    alignment = Alignment.Top,
                 )
             }
 
@@ -129,6 +143,8 @@ internal fun SearchScreen(
                 ScreenPlaceholder(
                     title = stringResource(R.string.search_no_results_title),
                     message = stringResource(R.string.search_no_results_message, results.query),
+                    icon = searchIcon,
+                    alignment = Alignment.Top,
                 )
             }
 
@@ -136,14 +152,29 @@ internal fun SearchScreen(
                 if (results.kinds.size > 1 || state.selectedKinds.isNotEmpty()) {
                     KindFilterRow(kinds = results.kinds, selected = state.selectedKinds, onKindToggle = onKindToggle)
                 }
-                SearchResultList(
-                    groups = results.groups,
-                    selectedEntry = selectedEntry,
-                    onOpenEntry = { id ->
-                        keyboard?.hide()
-                        onOpenEntry(id)
-                    },
-                )
+                if (results.groups.isEmpty()) {
+                    // Hits exist, but none of the selected kinds: offer the way out.
+                    ScreenPlaceholder(
+                        title = stringResource(R.string.search_no_results_title),
+                        message = stringResource(R.string.search_no_results_in_kinds, state.query.trim()),
+                        icon = searchIcon,
+                        alignment = Alignment.Top,
+                        action = {
+                            FilledTonalButton(onClick = onClearKinds) {
+                                Text(stringResource(R.string.search_all_kinds))
+                            }
+                        },
+                    )
+                } else {
+                    SearchResultList(
+                        groups = results.groups,
+                        selectedEntry = selectedEntry,
+                        onOpenEntry = { id ->
+                            keyboard?.hide()
+                            onOpenEntry(id)
+                        },
+                    )
+                }
             }
         }
     }
@@ -192,10 +223,17 @@ private fun SearchField(
             focusRequester.requestFocus()
         }
     }
-    OutlinedTextField(
+    // A pill like the search launcher of the home, so opening the search feels like the same field waking up.
+    TextField(
         value = query,
         onValueChange = onQueryChange,
-        label = { Text(stringResource(R.string.search_hint)) },
+        placeholder = {
+            Text(
+                stringResource(CoreUiR.string.search_launcher_hint),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
         trailingIcon = {
             if (query.isNotEmpty()) {
@@ -205,6 +243,14 @@ private fun SearchField(
             }
         },
         singleLine = true,
+        shape = CircleShape,
+        colors =
+            TextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+            ),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
         modifier = modifier.focusRequester(focusRequester),
@@ -274,6 +320,31 @@ private fun SearchScreenResultsPreview() {
                     query = "fire",
                     selectedKinds = setOf(Kind.Spell),
                     results = SearchResults.Found(previewGroups, listOf(Kind.Spell, Kind.Condition)),
+                ),
+            onQueryChange = {},
+            onOpenEntry = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SearchScreenIdlePreview() {
+    FiveeTheme(dynamicColor = false) {
+        SearchScreen(state = SearchUiState(), onQueryChange = {}, onOpenEntry = {})
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SearchScreenNothingInKindPreview() {
+    FiveeTheme(dynamicColor = false) {
+        SearchScreen(
+            state =
+                SearchUiState(
+                    query = "prone",
+                    selectedKinds = setOf(Kind.Spell),
+                    results = SearchResults.Found(emptyList(), listOf(Kind.Condition, Kind.Spell)),
                 ),
             onQueryChange = {},
             onOpenEntry = {},
