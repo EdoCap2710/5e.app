@@ -1,9 +1,14 @@
 package io.github.edocap2710.fiveeapp.core.data.prefs
 
+import android.app.LocaleManager
 import android.content.ComponentCallbacks
+import android.content.ComponentName
 import android.content.Context
+import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.appcompat.app.AppLocalesMetadataHolderService
 import androidx.core.os.LocaleListCompat
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -102,4 +107,24 @@ internal class AppCompatLanguageRepository(
             context.registerComponentCallbacks(callbacks)
             awaitClose { context.unregisterComponentCallbacks(callbacks) }
         }
+}
+
+/**
+ * Keeps the app language the system already holds on Android 13+ (restored with the phone's backup, or
+ * picked in the system settings before the app first ran). Call it from `Application.onCreate`.
+ *
+ * On its first start on Android 13+, AppCompat copies the language it stored below Android 13 to the
+ * system, unless the system already has one; that check runs on a background thread before the
+ * activity is registered (appcompat 1.8.0), so it always sees none and clears the system's choice.
+ * When the system has a language, this marks that one-time copy as done, which is AppCompat's own rule
+ * (the `AppLocalesMetadataHolderService` enabled state is its marker), read here without the race.
+ */
+fun keepSystemAppLanguage(context: Context) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    val marker = ComponentName(context, AppLocalesMetadataHolderService::class.java)
+    val packageManager = context.packageManager
+    val enabled = PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+    if (packageManager.getComponentEnabledSetting(marker) == enabled) return
+    if (context.getSystemService(LocaleManager::class.java).applicationLocales.isEmpty) return
+    packageManager.setComponentEnabledSetting(marker, enabled, PackageManager.DONT_KILL_APP)
 }
