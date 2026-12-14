@@ -232,6 +232,14 @@ class CharacterRulesLoader(
             val items = mapItems()
             val choices = withNames(filterByPrerequisites(mapper.specs.distinctBy { it.id }, characterLevel))
             val inventory = withItemNames(mapper.inventory)
+            val namedChoices =
+                choices.map { spec ->
+                    if (spec.options.none { it.items.isNotEmpty() }) {
+                        spec
+                    } else {
+                        spec.copy(options = spec.options.map { it.copy(items = withItemNames(it.items)) })
+                    }
+                }
             val owned =
                 choices.groupBy { mapper.owners[it.id] }.mapValues { (_, specs) ->
                     specs.map(ChoiceSpec::toDefinition)
@@ -271,7 +279,7 @@ class CharacterRulesLoader(
                         weapons = items.weapons,
                     ),
                 effects = effects(),
-                choices = choices,
+                choices = namedChoices,
                 entries = entryCache.mapNotNull { (id, entry) -> entry?.let { id to it } }.toMap(),
                 featureLabels = labels + featureLabels(),
                 grantedSpells = mapper.grantedSpells.toList(),

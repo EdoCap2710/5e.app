@@ -876,7 +876,15 @@ internal class RulesMapper(
                     id = scope.id("equipment:$index"),
                     topic = ChoiceTopic.EquipmentOption,
                     count = 1,
-                    options = group.options.map { ChoiceOption(it.label, name = it.label.uppercase()) },
+                    options =
+                        group.options.map { option ->
+                            ChoiceOption(
+                                value = option.label,
+                                name = option.label.uppercase(),
+                                items = option.items.mapNotNull(::contentLine),
+                                coinsCp = option.items.sumOf { (it.valueCp ?: 0) * it.quantity },
+                            )
+                        },
                     sourceId = scope.sourceId,
                     sourceName = scope.sourceName,
                 )
@@ -884,6 +892,18 @@ internal class RulesMapper(
             val picked = chosen[spec.id]?.firstOrNull()
             val option = group.options.firstOrNull { it.label == picked } ?: return@forEachIndexed
             option.items.forEachIndexed { item, line -> addItem(scope, "equipment:$index:${option.label}:$item", line) }
+        }
+    }
+
+    /** An item of an equipment option as listed before it is picked; money is counted apart. */
+    private fun contentLine(item: EquipmentItem): ItemLine? {
+        val id = item.item
+        val special = item.special
+        return when {
+            id != null -> ItemLine(EntryId(id), item.name ?: Keywords.nameOf(id), item.quantity)
+            special != null -> ItemLine(null, special, item.quantity)
+            item.pools.isNotEmpty() -> ItemLine(null, "", item.quantity, unpicked = true)
+            else -> null
         }
     }
 

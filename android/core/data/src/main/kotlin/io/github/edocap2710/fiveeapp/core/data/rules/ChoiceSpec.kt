@@ -73,6 +73,10 @@ data class ChoiceOption(
     val entryId: EntryId? = null,
     /** Source book of the entry. */
     val source: String? = null,
+    /** What an equipment option contains. */
+    val items: List<ItemLine> = emptyList(),
+    /** Coins an equipment option contains, in copper pieces. */
+    val coinsCp: Int = 0,
 )
 
 /**
