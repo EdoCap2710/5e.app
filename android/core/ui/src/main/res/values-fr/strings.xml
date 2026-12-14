@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kind_spell">Sort</string>
+    <string name="kind_monster">Monstre</string>
+    <string name="kind_item">Objet</string>
+    <string name="kind_itemproperty">Propriété d\'objet</string>
+    <string name="kind_itemmastery">Maîtrise d\'arme</string>
+    <string name="kind_class">Classe</string>
+    <string name="kind_subclass">Sous-classe</string>
+    <string name="kind_classfeature">Aptitude de classe</string>
+    <string name="kind_subclassfeature">Aptitude de sous-classe</string>
+    <string name="kind_race">Espèce</string>
+    <string name="kind_background">Historique</string>
+    <string name="kind_feat">Don</string>
+    <string name="kind_optfeature">Option</string>
+    <string name="kind_condition">État</string>
+    <string name="kind_disease">Maladie</string>
+    <string name="kind_status">Statut</string>
+    <string name="kind_variantrule">Règle</string>
+    <string name="kind_action">Action</string>
+    <string name="kind_sense">Sens</string>
+    <string name="kind_skill">Compétence</string>
+    <string name="kind_table">Table</string>
+    <string name="kind_trap">Piège</string>
+    <string name="kind_hazard">Danger</string>
+    <string name="kind_language">Langue</string>
+    <string name="kind_deity">Divinité</string>
+    <string name="kind_unknown">Autre</string>
+
+    <string name="group_character">Personnage</string>
+    <string name="group_game_master">Maître du Donjon</string>
+    <string name="group_rules">Règles</string>
+    <string name="kind_plural_spell">Sorts</string>
+    <string name="kind_plural_monster">Monstres</string>
+    <string name="kind_plural_item">Objets</string>
+    <string name="kind_plural_itemproperty">Propriétés d\'objet</string>
+    <string name="kind_plural_itemmastery">Maîtrises d\'arme</string>
+    <string name="kind_plural_class">Classes</string>
+    <string name="kind_plural_subclass">Sous-classes</string>
+    <string name="kind_plural_classfeature">Aptitudes de classe</string>
+    <string name="kind_plural_subclassfeature">Aptitudes de sous-classe</string>
+    <string name="kind_plural_race">Espèces</string>
+    <string name="kind_plural_background">Historiques</string>
+    <string name="kind_plural_feat">Dons</string>
+    <string name="kind_plural_optfeature">Options</string>
+    <string name="kind_plural_condition">États</string>
+    <string name="kind_plural_disease">Maladies</string>
+    <string name="kind_plural_status">Statuts</string>
+    <string name="kind_plural_variantrule">Règles</string>
+    <string name="kind_plural_action">Actions</string>
+    <string name="kind_plural_sense">Sens</string>
+    <string name="kind_plural_skill">Compétences</string>
+    <string name="kind_plural_table">Tables</string>
+    <string name="kind_plural_trap">Pièges</string>
+    <string name="kind_plural_hazard">Dangers</string>
+    <string name="kind_plural_language">Langues</string>
+    <string name="kind_plural_deity">Divinités</string>
+    <string name="kind_plural_unknown">Autre</string>
+
+    <string name="undo">Annuler</string>
+
+    <string name="search_open">Rechercher</string>
+    <string name="search_launcher_hint">Rechercher sorts, monstres, règles…</string>
+    <!-- A list row with several versions: the first sources, then how many more (e.g. "XPHB +2"). -->
+    <string name="sources_pair">%1$s · %2$s</string>
+    <string name="sources_more">%1$s +%2$d</string>
+</resources>

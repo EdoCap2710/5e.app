@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_idle_title">Tout rechercher</string>
+    <string name="search_idle_message">Saisissez un nom ou quelques mots du texte : sorts, monstres, objets, règles et plus encore.</string>
+    <string name="search_clear">Effacer la recherche</string>
+    <string name="search_back">Retour</string>
+    <string name="search_no_results_title">Aucun résultat</string>
+    <string name="search_no_results_message">Rien ne correspond à « %1$s ». Essayez moins de mots, ou plus courts.</string>
+    <string name="search_no_content_title">Pas encore de contenu</string>
+    <string name="search_no_content_message">Cette version de l\'application n\'inclut pas la base de règles.</string>
+    <string name="search_no_results_in_kinds">Rien dans les catégories sélectionnées ne correspond à « %1$s ».</string>
+    <string name="search_all_kinds">Rechercher dans toutes les catégories</string>
+</resources>

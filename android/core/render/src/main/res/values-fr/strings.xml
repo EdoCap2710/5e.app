@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Body -->
+    <string name="body_roll_dice">Lancer %1$s</string>
+    <string name="body_inset_read_aloud">À lire à voix haute</string>
+    <string name="body_quote_attribution_by_from">— %1$s, %2$s</string>
+    <string name="body_quote_attribution_single">— %1$s</string>
+    <string name="body_image_unavailable">Image indisponible</string>
+    <string name="body_image_wifi_only">Images chargées en Wi‑Fi</string>
+    <string name="body_image_open">Plein écran</string>
+    <string name="body_image_close">Fermer l\'image</string>
+    <string name="body_token">Jeton</string>
+    <string name="body_image_untitled">Illustration</string>
+    <string name="body_image_titled">Illustration : %1$s</string>
+    <string name="body_image_credit">Crédit : %1$s</string>
+
+    <!-- Abilities of a monster -->
+    <string name="ability_str">FOR</string>
+    <string name="ability_dex">DEX</string>
+    <string name="ability_con">CON</string>
+    <string name="ability_int">INT</string>
+    <string name="ability_wis">SAG</string>
+    <string name="ability_cha">CHA</string>
+    <string name="ability_str_full">Force</string>
+    <string name="ability_dex_full">Dextérité</string>
+    <string name="ability_con_full">Constitution</string>
+    <string name="ability_int_full">Intelligence</string>
+    <string name="ability_wis_full">Sagesse</string>
+    <string name="ability_cha_full">Charisme</string>
+    <string name="ability_score_mod">%1$d (%2$s)</string>
+    <string name="ability_save">Sauv. %1$s</string>
+    <string name="ability_description">%1$s %2$d, modificateur %3$s</string>
+    <string name="ability_description_save">%1$s %2$d, modificateur %3$s, jet de sauvegarde %4$s</string>
+    <string name="ability_description_special">%1$s %2$s</string>
+
+    <!-- Labels of the header fields, by field key (data-format.md section 5.1) -->
+    <string name="header_field_time">Temps</string>
+    <string name="header_field_casting_time">Temps d\'incantation</string>
+    <string name="header_field_range">Portée</string>
+    <string name="header_field_components">Composantes</string>
+    <string name="header_field_duration">Durée</string>
+    <string name="header_field_classes">Classes</string>
+    <string name="header_field_ac">Classe d\'armure</string>
+    <string name="header_field_initiative">Initiative</string>
+    <string name="header_field_hp">Points de vie</string>
+    <string name="header_field_speed">Vitesse</string>
+    <string name="header_field_saves">Jets de sauvegarde</string>
+    <string name="header_field_skills">Compétences</string>
+    <string name="header_field_vulnerabilities">Vulnérabilités aux dégâts</string>
+    <string name="header_field_resistances">Résistances aux dégâts</string>
+    <string name="header_field_immunities">Immunités aux dégâts</string>
+    <string name="header_field_condition_immunities">Immunités aux états</string>
+    <string name="header_field_gear">Équipement</string>
+    <string name="header_field_senses">Sens</string>
+    <string name="header_field_languages">Langues</string>
+    <string name="header_field_cr">Dangerosité</string>
+    <string name="header_field_damage">Dégâts</string>
+    <string name="header_field_properties">Propriétés</string>
+    <string name="header_field_mastery">Maîtrise</string>
+    <string name="header_field_strength">Force</string>
+    <string name="header_field_stealth">Discrétion</string>
+    <string name="header_field_weight">Poids</string>
+    <string name="header_field_value">Valeur</string>
+    <string name="header_field_charges">Charges</string>
+    <string name="header_field_hit_die">Dé de vie</string>
+    <string name="header_field_primary_ability">Caractéristique principale</string>
+    <string name="header_field_armor">Armures</string>
+    <string name="header_field_weapons">Armes</string>
+    <string name="header_field_tools">Outils</string>
+    <string name="header_field_creature_type">Type de créature</string>
+    <string name="header_field_size">Taille</string>
+    <string name="header_field_ability_scores">Caractéristiques</string>
+    <string name="header_field_prerequisite">Prérequis</string>
+    <string name="header_field_ability_increase">Augmentation de caractéristique</string>
+    <string name="header_field_ability">Caractéristique</string>
+    <string name="header_field_threat">Menace</string>
+    <string name="header_field_speakers">Locuteurs habituels</string>
+    <string name="header_field_script">Écriture</string>
+    <string name="header_field_pantheon">Panthéon</string>
+    <string name="header_field_alignment">Alignement</string>
+    <string name="header_field_domains">Domaines</string>
+    <string name="header_field_province">Province</string>
+    <string name="header_field_symbol">Symbole</string>
+    <string name="header_field_subtype">Type</string>
+    <string name="header_field_tier">Palier</string>
+    <string name="header_field_pb">Bonus de maîtrise</string>
+    <string name="header_field_carrying_capacity">Capacité de charge</string>
+    <string name="header_field_vehicle">Véhicule</string>
+    <string name="header_field_dimensions">Dimensions</string>
+    <string name="header_field_repeatable">Répétable</string>
+</resources>
