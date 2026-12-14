@@ -1,0 +1,587 @@
+package io.github.edocap2710.fiveeapp.core.rules
+
+/** One class level, in the order the levels were taken. */
+internal data class TakenLevel(
+    val definition: ClassDefinition,
+    val hitPoints: HitPointGain,
+)
+
+/** Levels in one class and its subclass, once resolved. */
+internal data class ResolvedClass(
+    val definition: ClassDefinition,
+    val level: Int,
+    val subclass: SubclassDefinition?,
+) {
+    /** The Spellcasting feature in effect at this level, if any; a subclass's (Eldritch Knight…) comes first. */
+    val activeSpellcasting: Spellcasting?
+        get() = (subclass?.spellcasting ?: definition.spellcasting)?.takeIf { level >= it.firstLevel }
+}
+
+internal data class ActiveFeature(
+    val id: FeatureId,
+    val sourceClassId: String?,
+)
+
+/**
+ * Folds a decision log into the character's resolved state: class levels, subclasses, ability scores,
+ * proficiencies, features and choices, collecting rule problems and pending decisions on the way.
+ * Multiclass prerequisites are checked against the scores of the log up to each new class.
+ */
+internal class Resolution(
+    private val catalog: RulesCatalog,
+    val edition: RulesEdition,
+    private val decisions: List<Decision>,
+    private val checkMulticlassPrerequisites: Boolean = true,
+) {
+    val problems = mutableListOf<RulesProblem>()
+    private val pendingDecisions = mutableListOf<PendingDecision>()
+    private val pendingChoices = mutableListOf<PendingDecision>()
+
+    private var scoresDecision: Decision.SetAbilityScores? = null
+    private var speciesDecision: Decision.ChooseSpecies? = null
+    private var backgroundDecision: Decision.ChooseBackground? = null
+    private var backgroundIncreases: Map<Ability, Int>? = null
+    private val subclassDecisions = linkedMapOf<String, String>()
+    private val improvementDecisions = linkedMapOf<Pair<String, Int>, Improvement>()
+    private val choiceDecisions = linkedMapOf<ChoiceId, List<String>>()
+    private var equipDecision: Decision.Equip? = null
+    private var ignoredLevels = 0
+
+    val levels = mutableListOf<TakenLevel>()
+    val overrides = linkedMapOf<StatKey, Int>()
+
+    lateinit var classes: List<ResolvedClass>
+        private set
+    var species: SpeciesDefinition? = null
+        private set
+    var size: Size = Size.Medium
+        private set
+    var background: BackgroundDefinition? = null
+        private set
+    var armor: Armor? = null
+        private set
+    var shield: Shield? = null
+        private set
+    val weapons = mutableListOf<Weapon>()
+
+    val features = mutableListOf<ActiveFeature>()
+    val savingThrows = linkedSetOf<Ability>()
+    val skills = linkedSetOf<Skill>()
+    val expertise = linkedSetOf<Skill>()
+    val armorTraining = linkedSetOf<ArmorTraining>()
+    val weaponProficiencies = linkedSetOf<WeaponProficiency>()
+    val tools = linkedSetOf<String>()
+    val toolExpertise = linkedSetOf<String>()
+    val languages = linkedSetOf<String>()
+    val otherChoices = linkedMapOf<ChoiceId, List<String>>()
+
+    /** Ability scores with every increase applied, before manual overrides. */
+    lateinit var scores: AbilityScores
+        private set
+
+    private val usedChoiceIds = mutableSetOf<ChoiceId>()
+    private val expandedFeats = mutableSetOf<FeatureId>()
+    private val expertiseRequests = mutableListOf<Pair<ChoiceId, String>>()
+    private val increases = mutableListOf<ScoreIncrease>()
+
+    private data class ScoreIncrease(
+        val ability: Ability,
+        val amount: Int,
+        val maximum: Int,
+    )
+
+    init {
+        decisions.forEachIndexed(::fold)
+        if (ignoredLevels > 0) problems += RulesProblem.TooManyLevels(levels.size + ignoredLevels)
+        resolveSpeciesAndBackground()
+        resolveClasses()
+        resolveEquipment()
+        resolveGrants()
+        resolveScores()
+    }
+
+    val characterLevel: Int get() = levels.size
+
+    /** Every pending decision: basics first, then subclasses and improvements, then choices. */
+    val pending: List<PendingDecision> get() = pendingDecisions + pendingChoices
+
+    private fun fold(
+        index: Int,
+        decision: Decision,
+    ) {
+        when (decision) {
+            is Decision.SetAbilityScores -> {
+                scoresDecision = decision
+            }
+
+            is Decision.ChooseSpecies -> {
+                speciesDecision = decision
+            }
+
+            is Decision.ChooseBackground -> {
+                backgroundDecision = decision
+            }
+
+            is Decision.SetBackgroundAbilityIncreases -> {
+                backgroundIncreases = decision.increases
+            }
+
+            is Decision.GainClassLevel -> {
+                gainLevel(index, decision)
+            }
+
+            is Decision.ChooseSubclass -> {
+                subclassDecisions[decision.classId] = decision.subclassId
+            }
+
+            is Decision.ImproveAbilities -> {
+                improvementDecisions[decision.classId to decision.classLevel] = decision.improvement
+            }
+
+            is Decision.MakeChoice -> {
+                choiceDecisions[decision.choiceId] = decision.options
+            }
+
+            is Decision.Equip -> {
+                equipDecision = decision
+            }
+
+            is Decision.Override -> {
+                if (decision.value == null) overrides.remove(decision.key) else overrides[decision.key] = decision.value
+            }
+        }
+    }
+
+    private fun gainLevel(
+        index: Int,
+        decision: Decision.GainClassLevel,
+    ) {
+        val definition = catalog.classes[decision.classId]
+        if (definition == null) {
+            problems += RulesProblem.UnknownReference(ReferenceKind.Class, decision.classId)
+            return
+        }
+        if (levels.size >= MAX_CHARACTER_LEVEL) {
+            ignoredLevels++
+            return
+        }
+        val classLevel = levels.count { it.definition.id == definition.id } + 1
+        var hitPoints = decision.hitPoints
+        if (hitPoints is HitPointGain.Rolled && hitPoints.value !in 1..definition.hitDie.sides) {
+            problems +=
+                RulesProblem.HitPointRollOutOfRange(definition.id, classLevel, hitPoints.value, definition.hitDie)
+            hitPoints = HitPointGain.Rolled(hitPoints.value.coerceIn(1, definition.hitDie.sides))
+        }
+        if (checkMulticlassPrerequisites && classLevel == 1 && levels.isNotEmpty()) {
+            checkMulticlass(index, definition)
+        }
+        levels += TakenLevel(definition, hitPoints)
+    }
+
+    private fun checkMulticlass(
+        index: Int,
+        newClass: ClassDefinition,
+    ) {
+        val scoresThen =
+            Resolution(
+                catalog,
+                edition,
+                decisions.take(index),
+                checkMulticlassPrerequisites = false,
+            ).scores
+        val involved = levels.map { it.definition }.distinctBy { it.id } + newClass
+        involved
+            .filterNot { it.multiclassRequirement.isMetBy(scoresThen) }
+            .forEach {
+                problems += RulesProblem.MulticlassPrerequisiteNotMet(newClass.id, it.id, it.multiclassRequirement)
+            }
+    }
+
+    private fun resolveClasses() {
+        val levelsByClass = levels.groupBy { it.definition.id }
+        classes =
+            levelsByClass.values.map { classLevels ->
+                val definition = classLevels.first().definition
+                ResolvedClass(definition, classLevels.size, resolveSubclass(definition, classLevels.size))
+            }
+        subclassDecisions
+            .filterKeys { it !in levelsByClass }
+            .forEach { (classId, subclassId) -> problems += RulesProblem.SubclassNotAvailable(classId, subclassId) }
+        if (levels.isEmpty()) pendingDecisions += PendingDecision.FirstClassLevel
+        classes
+            .filter { it.subclass == null && it.level >= it.definition.subclassLevel }
+            .forEach { pendingDecisions += PendingDecision.Subclass(it.definition.id) }
+        resolveImprovementSlots()
+    }
+
+    private fun resolveSubclass(
+        definition: ClassDefinition,
+        level: Int,
+    ): SubclassDefinition? {
+        val subclassId = subclassDecisions[definition.id] ?: return null
+        val subclass = catalog.subclasses[subclassId]
+        return when {
+            subclass == null -> {
+                problems += RulesProblem.UnknownReference(ReferenceKind.Subclass, subclassId)
+                null
+            }
+
+            subclass.classId != definition.id || level < definition.subclassLevel -> {
+                problems += RulesProblem.SubclassNotAvailable(definition.id, subclassId)
+                null
+            }
+
+            else -> {
+                subclass
+            }
+        }
+    }
+
+    private fun resolveImprovementSlots() {
+        improvementDecisions.keys
+            .filterNot { (classId, classLevel) -> isImprovementSlot(classId, classLevel) }
+            .forEach { (classId, classLevel) ->
+                problems += RulesProblem.AbilityScoreImprovementNotAvailable(classId, classLevel)
+            }
+        classes.forEach { resolved ->
+            resolved.definition.abilityScoreImprovementLevels
+                .filter { it <= resolved.level && (resolved.definition.id to it) !in improvementDecisions }
+                .sorted()
+                .forEach { pendingDecisions += PendingDecision.AbilityScoreImprovement(resolved.definition.id, it) }
+        }
+    }
+
+    private fun isImprovementSlot(
+        classId: String,
+        classLevel: Int,
+    ): Boolean {
+        val resolved = classes.firstOrNull { it.definition.id == classId } ?: return false
+        return classLevel in resolved.definition.abilityScoreImprovementLevels && classLevel <= resolved.level
+    }
+
+    private fun resolveSpeciesAndBackground() {
+        if (scoresDecision == null) pendingDecisions += PendingDecision.AbilityScores
+        val speciesChoice = speciesDecision
+        species = speciesChoice?.let { lookup(catalog.species, it.speciesId, ReferenceKind.Species) }
+        if (speciesChoice == null) pendingDecisions += PendingDecision.Species
+        species?.let { resolveSize(it, speciesChoice?.size) }
+
+        val backgroundChoice = backgroundDecision
+        background = backgroundChoice?.let { lookup(catalog.backgrounds, it.backgroundId, ReferenceKind.Background) }
+        if (backgroundChoice == null) pendingDecisions += PendingDecision.Background
+        val needsIncreases = background?.abilityOptions?.isNotEmpty() == true
+        if (needsIncreases && backgroundIncreases == null) {
+            pendingDecisions += PendingDecision.BackgroundAbilityIncreases
+        }
+    }
+
+    private fun resolveSize(
+        definition: SpeciesDefinition,
+        chosen: Size?,
+    ) {
+        size =
+            when {
+                chosen != null && chosen in definition.sizes -> {
+                    chosen
+                }
+
+                chosen != null -> {
+                    problems += RulesProblem.SizeNotAvailable(definition.id, chosen)
+                    definition.sizes.firstOrNull() ?: Size.Medium
+                }
+
+                definition.sizes.size > 1 -> {
+                    pendingDecisions += PendingDecision.SpeciesSize
+                    if (Size.Medium in definition.sizes) Size.Medium else definition.sizes.first()
+                }
+
+                else -> {
+                    definition.sizes.firstOrNull() ?: Size.Medium
+                }
+            }
+    }
+
+    private fun resolveEquipment() {
+        val equip = equipDecision ?: return
+        armor = equip.armorId?.let { lookup(catalog.armor, it, ReferenceKind.Armor) }
+        shield = equip.shieldId?.let { lookup(catalog.shields, it, ReferenceKind.Shield) }
+        equip.weaponIds.mapNotNullTo(weapons) { lookup(catalog.weapons, it, ReferenceKind.Weapon) }
+    }
+
+    private fun <T> lookup(
+        map: Map<String, T>,
+        id: String,
+        kind: ReferenceKind,
+    ): T? =
+        map[id] ?: run {
+            problems += RulesProblem.UnknownReference(kind, id)
+            null
+        }
+
+    private fun resolveGrants() {
+        species?.let { apply(it.grants, sourceClassId = null, embedded = null) }
+        background?.let { apply(it.grants, sourceClassId = null, embedded = null) }
+        classes.forEachIndexed { index, resolved ->
+            val classId = resolved.definition.id
+            val entryGrants =
+                if (index ==
+                    0
+                ) {
+                    resolved.definition.startingGrants
+                } else {
+                    resolved.definition.multiclassGrants
+                }
+            apply(entryGrants, classId, embedded = null)
+            for (level in 1..resolved.level) {
+                resolved.definition.progression[level]?.let { apply(it, classId, embedded = null) }
+                resolved.subclass
+                    ?.progression
+                    ?.get(level)
+                    ?.let { apply(it, classId, embedded = null) }
+            }
+        }
+        improvementDecisions
+            .filterKeys { (classId, classLevel) -> isImprovementSlot(classId, classLevel) }
+            .forEach { (slot, improvement) -> applyImprovement(slot.first, slot.second, improvement) }
+        resolveExpertise()
+        (choiceDecisions.keys - usedChoiceIds).forEach { problems += RulesProblem.ChoiceNotAvailable(it) }
+    }
+
+    private fun applyImprovement(
+        classId: String,
+        classLevel: Int,
+        improvement: Improvement,
+    ) {
+        when (improvement) {
+            is Improvement.Increase -> {
+                val values = improvement.increases.values.sorted()
+                if (values == listOf(2) || values == listOf(1, 1)) {
+                    improvement.increases.forEach { (ability, amount) ->
+                        increases += ScoreIncrease(ability, amount, ABILITY_SCORE_CAP)
+                    }
+                } else {
+                    problems +=
+                        RulesProblem.InvalidAbilityScoreImprovement(classId, classLevel, improvement.increases)
+                }
+            }
+
+            is Improvement.Feat -> {
+                val feat = catalog.feats[improvement.featId]
+                if (feat == null) {
+                    problems += RulesProblem.UnknownReference(ReferenceKind.Feat, improvement.featId.value)
+                    return
+                }
+                if (!expandedFeats.add(feat.id) && !feat.repeatable) {
+                    problems += RulesProblem.DuplicateFeat(feat.id)
+                    return
+                }
+                features += ActiveFeature(feat.id, classId)
+                apply(feat.grants, classId, embedded = improvement.choices)
+                (
+                    improvement.choices.keys -
+                        feat.grants.choices
+                            .map { it.id }
+                            .toSet()
+                ).forEach { problems += RulesProblem.ChoiceNotAvailable(it) }
+            }
+        }
+    }
+
+    private fun apply(
+        grants: Grants,
+        sourceClassId: String?,
+        embedded: Map<ChoiceId, List<String>>?,
+    ) {
+        savingThrows += grants.savingThrows
+        skills += grants.skills
+        armorTraining += grants.armor
+        weaponProficiencies += grants.weapons
+        tools += grants.tools
+        languages += grants.languages
+        grants.abilityIncreases.forEach { (ability, amount) ->
+            increases += ScoreIncrease(ability, amount, ABILITY_SCORE_CAP)
+        }
+        grants.features.forEach { addFeature(it, sourceClassId) }
+        grants.choices.forEach { applyChoice(it, sourceClassId, embedded) }
+    }
+
+    private fun addFeature(
+        id: FeatureId,
+        sourceClassId: String?,
+    ) {
+        features += ActiveFeature(id, sourceClassId)
+        val feat = catalog.feats[id] ?: return
+        if (expandedFeats.add(id)) {
+            apply(feat.grants, sourceClassId, embedded = null)
+        } else if (!feat.repeatable) {
+            problems += RulesProblem.DuplicateFeat(id)
+        }
+    }
+
+    private fun applyChoice(
+        choice: ChoiceDefinition,
+        sourceClassId: String?,
+        embedded: Map<ChoiceId, List<String>>?,
+    ) {
+        if (embedded == null) usedChoiceIds += choice.id
+        val selection = if (embedded == null) choiceDecisions[choice.id] else embedded[choice.id]
+        if (selection == null) {
+            pendingChoices += PendingDecision.Choice(choice.id, choice.kind, choice.count)
+            return
+        }
+        val distinct = selection.distinct()
+        selection
+            .groupingBy { it }
+            .eachCount()
+            .filterValues { it > 1 }
+            .keys
+            .forEach { problems += RulesProblem.DuplicateOption(choice.id, it) }
+        if (distinct.size > choice.count) {
+            problems += RulesProblem.TooManyOptions(choice.id, distinct.size, choice.count)
+        }
+        if (distinct.size < choice.count) {
+            pendingChoices += PendingDecision.Choice(choice.id, choice.kind, choice.count - distinct.size)
+        }
+        distinct.take(choice.count).forEach { option ->
+            if (isAllowed(choice, option)) {
+                applyOption(choice, option, sourceClassId)
+            } else {
+                problems += RulesProblem.OptionNotAllowed(choice.id, option)
+            }
+        }
+    }
+
+    private fun isAllowed(
+        choice: ChoiceDefinition,
+        option: String,
+    ): Boolean {
+        if (choice.options.isNotEmpty() && option !in choice.options) return false
+        return when (choice.kind) {
+            ChoiceKind.Skill -> Skill.fromId(option) != null
+
+            ChoiceKind.SavingThrow, ChoiceKind.AbilityIncrease -> Ability.fromId(option) != null
+
+            // Expertise is checked against proficiencies once every source is applied.
+            ChoiceKind.Expertise, ChoiceKind.Tool, ChoiceKind.Language, ChoiceKind.Feature, ChoiceKind.Other -> true
+        }
+    }
+
+    private fun applyOption(
+        choice: ChoiceDefinition,
+        option: String,
+        sourceClassId: String?,
+    ) {
+        when (choice.kind) {
+            ChoiceKind.Skill -> {
+                skills += Skill.fromId(option)!!
+            }
+
+            ChoiceKind.Expertise -> {
+                expertiseRequests += choice.id to option
+            }
+
+            ChoiceKind.SavingThrow -> {
+                savingThrows += Ability.fromId(option)!!
+            }
+
+            ChoiceKind.AbilityIncrease -> {
+                increases += ScoreIncrease(Ability.fromId(option)!!, choice.amount, choice.maximum)
+            }
+
+            ChoiceKind.Tool -> {
+                tools += option
+            }
+
+            ChoiceKind.Language -> {
+                languages += option
+            }
+
+            ChoiceKind.Feature -> {
+                addFeature(FeatureId(option), sourceClassId)
+            }
+
+            ChoiceKind.Other -> {
+                otherChoices[choice.id] = otherChoices[choice.id].orEmpty() + option
+            }
+        }
+    }
+
+    private fun resolveExpertise() {
+        expertiseRequests.forEach { (choiceId, option) ->
+            val skill = Skill.fromId(option)
+            when {
+                skill != null && skill in skills -> expertise += skill
+                skill == null && option in tools -> toolExpertise += option
+                else -> problems += RulesProblem.ExpertiseWithoutProficiency(choiceId, option)
+            }
+        }
+    }
+
+    private fun resolveScores() {
+        var current = baseScores()
+        val fromBackground =
+            backgroundIncreases
+                ?.let { chosen ->
+                    if (isValidBackgroundIncrease(chosen)) {
+                        chosen.map { (ability, amount) -> ScoreIncrease(ability, amount, ABILITY_SCORE_CAP) }
+                    } else {
+                        problems += RulesProblem.InvalidBackgroundIncreases(chosen)
+                        null
+                    }
+                }.orEmpty()
+        (fromBackground + increases).forEach { (ability, amount, maximum) ->
+            val before = current[ability]
+            val target = before + amount
+            current =
+                if (target > maximum) {
+                    problems += RulesProblem.AbilityAboveCap(ability, target, maximum)
+                    current.with(ability, maxOf(before, maximum))
+                } else {
+                    current.with(ability, target)
+                }
+        }
+        scores = current
+    }
+
+    private fun isValidBackgroundIncrease(chosen: Map<Ability, Int>): Boolean {
+        val options = background?.abilityOptions.orEmpty()
+        val values = chosen.values.sorted()
+        return options.containsAll(chosen.keys) && (values == listOf(1, 2) || values == listOf(1, 1, 1))
+    }
+
+    private fun baseScores(): AbilityScores {
+        val decision = scoresDecision ?: return AbilityScores.all(10)
+        val scores = decision.scores
+        when (decision.method) {
+            AbilityScoreMethod.StandardArray -> {
+                if (!StandardArray.matches(scores)) problems += RulesProblem.InvalidStandardArray(scores)
+            }
+
+            AbilityScoreMethod.PointBuy -> {
+                checkRange(scores, PointBuy.scoreRange)
+                val cost = PointBuy.totalCost(scores)
+                if (cost != null && cost > PointBuy.BUDGET) {
+                    problems += RulesProblem.PointBuyOverBudget(cost, PointBuy.BUDGET)
+                }
+            }
+
+            AbilityScoreMethod.Rolled -> {
+                checkRange(scores, FourD6DropLowest.scoreRange)
+            }
+
+            AbilityScoreMethod.Manual -> {
+                checkRange(scores, manualScoreRange)
+            }
+        }
+        return scores
+    }
+
+    private fun checkRange(
+        scores: AbilityScores,
+        range: IntRange,
+    ) {
+        Ability.entries
+            .filter { scores[it] !in range }
+            .forEach { problems += RulesProblem.AbilityScoreOutOfRange(it, scores[it], range) }
+    }
+}

@@ -1,0 +1,335 @@
+package io.github.edocap2710.fiveeapp.core.rules
+
+import io.github.edocap2710.fiveeapp.core.rules.Decision.ChooseBackground
+import io.github.edocap2710.fiveeapp.core.rules.Decision.ChooseSpecies
+import io.github.edocap2710.fiveeapp.core.rules.Decision.ChooseSubclass
+import io.github.edocap2710.fiveeapp.core.rules.Decision.Equip
+import io.github.edocap2710.fiveeapp.core.rules.Decision.GainClassLevel
+import io.github.edocap2710.fiveeapp.core.rules.Decision.ImproveAbilities
+import io.github.edocap2710.fiveeapp.core.rules.Decision.MakeChoice
+import io.github.edocap2710.fiveeapp.core.rules.Fixtures.levels
+import io.github.edocap2710.fiveeapp.core.rules.Fixtures.log
+import io.github.edocap2710.fiveeapp.core.rules.Fixtures.scores
+import io.github.edocap2710.fiveeapp.core.rules.RulesEdition.Edition2014
+import io.github.edocap2710.fiveeapp.core.rules.RulesEdition.Edition2024
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CuratedEffectsTest {
+    private fun sheet(
+        edition: RulesEdition,
+        vararg decisions: Decision,
+        engine: RulesEngine = Fixtures.engine(edition),
+    ): CharacterSheet {
+        val evaluation = engine.evaluate(log(edition, decisions.toList()))
+        assertEquals("problems", emptyList<RulesProblem>(), evaluation.problems)
+        return evaluation.sheet
+    }
+
+    private fun feat(
+        classId: String,
+        level: Int,
+        id: FeatureId,
+    ) = ImproveAbilities(classId, level, Improvement.Feat(id))
+
+    // Armour class
+
+    @Test
+    fun monkUnarmoredDefenseAddsWisdomWithoutArmourOrShield() {
+        val monk = { equip: Equip ->
+            sheet(Edition2014, scores(10, 16, 10, 10, 16, 10), GainClassLevel("monk"), equip).armorClass.value
+        }
+
+        assertEquals(16, monk(Equip()))
+        // A shield turns it off: 10 + Dex + shield.
+        assertEquals(15, monk(Equip(shieldId = "shield")))
+        assertEquals(14, monk(Equip(armorId = "leather")))
+    }
+
+    @Test
+    fun barbarianUnarmoredDefenseKeepsTheShield() {
+        val sheet =
+            sheet(Edition2014, scores(15, 14, 16, 10, 10, 10), GainClassLevel("barbarian"), Equip(shieldId = "shield"))
+
+        assertEquals(17, sheet.armorClass.value)
+    }
+
+    @Test
+    fun twoUnarmoredDefensesDoNotStack() {
+        val sheet =
+            sheet(Edition2014, scores(13, 14, 16, 10, 13, 10), GainClassLevel("barbarian"), GainClassLevel("monk"))
+
+        assertEquals(15, sheet.armorClass.value)
+    }
+
+    @Test
+    fun draconicResilienceDiffersBetweenEditions() {
+        val classic =
+            sheet(
+                Edition2014,
+                scores(10, 14, 10, 10, 10, 18),
+                GainClassLevel("sorcerer"),
+                ChooseSubclass("sorcerer", "sorcerer:draconic"),
+            )
+        val modern =
+            sheet(
+                Edition2024,
+                scores(10, 14, 10, 10, 10, 18),
+                *levels("sorcerer", 3).toTypedArray(),
+                ChooseSubclass("sorcerer", "sorcerer:draconic"),
+            )
+
+        // 2014: 13 + Dex; 6 + 1 hit points. 2024: 10 + Dex + Cha; 6 + 4 + 4 + 3 hit points.
+        assertEquals(15, classic.armorClass.value)
+        assertEquals(7, classic.maxHitPoints.value)
+        assertEquals(16, modern.armorClass.value)
+        assertEquals(17, modern.maxHitPoints.value)
+    }
+
+    @Test
+    fun draconicResilienceDoesNotApplyInArmour() {
+        val sheet =
+            sheet(
+                Edition2014,
+                scores(10, 14, 10, 10, 10, 18),
+                GainClassLevel("sorcerer"),
+                ChooseSubclass("sorcerer", "sorcerer:draconic"),
+                Equip(armorId = "leather"),
+            )
+
+        assertEquals(13, sheet.armorClass.value)
+    }
+
+    @Test
+    fun defenseFightingStyleAddsOneOnlyInArmour() {
+        val fighter = { equip: Equip ->
+            sheet(
+                Edition2014,
+                scores(13, 14, 10, 10, 10, 10),
+                GainClassLevel("fighter"),
+                MakeChoice(Fixtures.FIGHTING_STYLE, listOf(FeatureIds.FIGHTING_STYLE_DEFENSE.value)),
+                equip,
+            ).armorClass.value
+        }
+
+        assertEquals(17, fighter(Equip(armorId = "chain-mail")))
+        assertEquals(12, fighter(Equip()))
+    }
+
+    @Test
+    fun mediumArmorMasterRaisesTheDexterityCapToThree() {
+        val sheet =
+            sheet(
+                Edition2014,
+                scores(13, 18, 10, 10, 10, 10),
+                *levels("fighter", 4).toTypedArray(),
+                feat("fighter", 4, FeatureIds.FEAT_MEDIUM_ARMOR_MASTER),
+                Equip(armorId = "half-plate"),
+            )
+
+        assertEquals(18, sheet.armorClass.value)
+    }
+
+    // Attacks
+
+    @Test
+    fun archeryAddsTwoToRangedAttacksOnly() {
+        val sheet =
+            sheet(
+                Edition2014,
+                scores(16, 16, 10, 10, 10, 10),
+                GainClassLevel("fighter"),
+                MakeChoice(Fixtures.FIGHTING_STYLE, listOf(FeatureIds.FIGHTING_STYLE_ARCHERY.value)),
+                Equip(weaponIds = listOf("longbow", "longsword")),
+            )
+
+        val attacks = sheet.weaponAttacks.associate { it.weaponId to it.attackBonus }
+        assertEquals(mapOf("longbow" to 8, "longsword" to 5), attacks)
+    }
+
+    // Hit points
+
+    @Test
+    fun toughAndDwarvenToughnessAddPerCharacterLevel() {
+        val sheet =
+            sheet(
+                Edition2014,
+                scores(15, 10, 14, 10, 10, 10),
+                ChooseSpecies("hill-dwarf"),
+                *levels("fighter", 4).toTypedArray(),
+                feat("fighter", 4, FeatureIds.FEAT_TOUGH),
+            )
+
+        // Con 16: 13 + 3 * 9 = 40, plus 4 (dwarf) and 8 (Tough).
+        assertEquals(52, sheet.maxHitPoints.value)
+    }
+
+    // Initiative and checks
+
+    @Test
+    fun alertAddsFiveIn2014AndTheProficiencyBonusIn2024() {
+        val classic =
+            sheet(
+                Edition2014,
+                scores(15, 14, 10, 10, 10, 10),
+                *levels("fighter", 4).toTypedArray(),
+                feat("fighter", 4, FeatureIds.FEAT_ALERT),
+            )
+        val modernLevel1 =
+            sheet(Edition2024, scores(15, 14, 10, 10, 10, 10), ChooseBackground("sage"), GainClassLevel("fighter"))
+        val modernLevel5 =
+            sheet(
+                Edition2024,
+                scores(15, 14, 10, 10, 10, 10),
+                ChooseBackground("sage"),
+                *levels("fighter", 5).toTypedArray(),
+            )
+
+        assertEquals(7, classic.initiative.value)
+        assertEquals(4, modernLevel1.initiative.value)
+        assertEquals(5, modernLevel5.initiative.value)
+    }
+
+    @Test
+    fun jackOfAllTradesCoversInitiativeOnlyIn2014() {
+        val bard = { edition: RulesEdition ->
+            sheet(edition, scores(10, 14, 10, 10, 10, 13), *levels("bard", 2).toTypedArray())
+        }
+
+        val classic = bard(Edition2014)
+        val modern = bard(Edition2024)
+
+        assertEquals(3, classic.initiative.value)
+        assertEquals(2, modern.initiative.value)
+        listOf(classic, modern).forEach {
+            assertEquals(CheckLine(ProficiencyLevel.Half, StatValue(1)), it.skills[Skill.Athletics])
+        }
+    }
+
+    @Test
+    fun remarkableAthleteRoundsUpOnPhysicalChecksIn2014Only() {
+        val classic =
+            sheet(
+                Edition2014,
+                scores(16, 14, 10, 10, 10, 10),
+                *levels("fighter", 3).toTypedArray(),
+                ChooseSubclass("fighter", "fighter:champion"),
+                *levels("fighter", 4).toTypedArray(),
+            )
+        val modern =
+            sheet(
+                Edition2024,
+                scores(16, 14, 10, 10, 10, 10),
+                *levels("fighter", 3).toTypedArray(),
+                ChooseSubclass("fighter", "fighter:champion"),
+            )
+
+        // Level 7: proficiency +3, half rounded up is +2.
+        assertEquals(4, classic.initiative.value)
+        assertEquals(CheckLine(ProficiencyLevel.Half, StatValue(5)), classic.skills[Skill.Athletics])
+        assertEquals(CheckLine(ProficiencyLevel.None, StatValue(0)), classic.skills[Skill.Arcana])
+        assertEquals(2, modern.initiative.value)
+        assertEquals(CheckLine(ProficiencyLevel.None, StatValue(3)), modern.skills[Skill.Athletics])
+    }
+
+    @Test
+    fun observantAddsFiveToPassivePerceptionAndInvestigationIn2014() {
+        val sheet =
+            sheet(
+                Edition2014,
+                scores(13, 10, 10, 10, 14, 10),
+                *levels("fighter", 4).toTypedArray(),
+                feat("fighter", 4, FeatureIds.FEAT_OBSERVANT),
+            )
+
+        assertEquals(17, sheet.passivePerception.value)
+        assertEquals(15, sheet.passiveInvestigation.value)
+        assertEquals(12, sheet.passiveInsight.value)
+    }
+
+    // Speed and carrying
+
+    @Test
+    fun unarmoredMovementGrowsWithMonkLevels() {
+        val monk = { level: Int, equip: Equip ->
+            sheet(Edition2014, scores(10, 13, 10, 10, 13, 10), *levels("monk", level).toTypedArray(), equip).speed.value
+        }
+
+        assertEquals(30, monk(1, Equip()))
+        assertEquals(40, monk(2, Equip()))
+        assertEquals(45, monk(6, Equip()))
+        assertEquals(60, monk(18, Equip()))
+        assertEquals(30, monk(6, Equip(shieldId = "shield")))
+    }
+
+    @Test
+    fun fastMovementDoesNotWorkInHeavyArmour() {
+        val barbarian = { equip: Equip ->
+            sheet(
+                Edition2014,
+                scores(16, 10, 10, 10, 10, 10),
+                *levels("barbarian", 5).toTypedArray(),
+                equip,
+            ).speed.value
+        }
+
+        assertEquals(40, barbarian(Equip()))
+        assertEquals(30, barbarian(Equip(armorId = "plate")))
+    }
+
+    @Test
+    fun dwarvesKeepTheirSpeedInHeavyArmour() {
+        val sheet =
+            sheet(
+                Edition2014,
+                scores(10, 10, 10, 10, 10, 10),
+                ChooseSpecies("hill-dwarf"),
+                GainClassLevel("fighter"),
+                Equip(armorId = "plate"),
+            )
+
+        assertEquals(25, sheet.speed.value)
+    }
+
+    @Test
+    fun powerfulBuildDoublesCarryingCapacity() {
+        val sheet = sheet(Edition2024, scores(16, 10, 10, 10, 10, 10), ChooseSpecies("goliath"))
+
+        assertEquals(480.0, sheet.carryingCapacity.value, 0.0)
+        assertEquals(960.0, sheet.dragLiftPush.value, 0.0)
+        assertEquals(35, sheet.speed.value)
+    }
+
+    // Registry
+
+    @Test
+    fun featuresWithoutAnEffectAreListedButChangeNothing() {
+        val sheet =
+            sheet(Edition2024, scores(10, 10, 10, 10, 10, 10), ChooseBackground("soldier"), GainClassLevel("fighter"))
+
+        assertTrue(FeatureId("feat:savage-attacker") in sheet.features)
+        assertEquals(10, sheet.armorClass.value)
+    }
+
+    @Test
+    fun theRegistryCanBeExtended() {
+        val savageArmor = FeatureEffect { listOf(RuleModifier.ArmorClassBonus(1)) }
+        val engine =
+            RulesEngine(
+                Fixtures.catalog(Edition2024),
+                CuratedEffects.registry + (FeatureId("feat:savage-attacker") to savageArmor),
+            )
+
+        val sheet =
+            sheet(
+                Edition2024,
+                scores(10, 10, 10, 10, 10, 10),
+                ChooseBackground("soldier"),
+                GainClassLevel("fighter"),
+                engine = engine,
+            )
+
+        assertEquals(11, sheet.armorClass.value)
+    }
+}
