@@ -49,7 +49,8 @@ import io.github.edocap2710.fiveeapp.navigation.openSearch
 
 /**
  * The navigation shell: a bottom bar on compact windows, a rail on medium and expanded ones, and
- * one Navigation 3 back stack per top-level destination so switching tabs keeps each tab's history.
+ * one Navigation 3 back stack per top-level destination so switching tabs keeps each tab's history;
+ * selecting the open tab again returns to its first screen.
  *
  * Features never navigate to each other directly. A feature that must open another destination
  * (e.g. search -> detail) takes a callback from its `xxxEntry(...)` function, wired here to the
@@ -100,7 +101,11 @@ internal fun FiveeApp(
                 NavigationSuiteItem(
                     navigationSuiteType = navigationType,
                     selected = destination == selected,
-                    onClick = { selected = destination },
+                    // Selecting the tab that is already open goes back to its first screen, as in other apps.
+                    onClick = {
+                        if (destination == selected) backStacks.getValue(destination).backToRoot()
+                        selected = destination
+                    },
                     icon = { Icon(destination.icon(), contentDescription = null) },
                     label = { Text(stringResource(destination.labelRes)) },
                 )

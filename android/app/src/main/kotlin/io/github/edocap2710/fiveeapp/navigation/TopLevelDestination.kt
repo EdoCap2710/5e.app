@@ -2,8 +2,8 @@ package io.github.edocap2710.fiveeapp.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -25,6 +25,8 @@ internal enum class TopLevelDestination(
     val icon: @Composable () -> Painter,
 ) {
     Categories(BrowseKey, R.string.nav_categories, { painterResource(CoreUiR.drawable.ic_categories_filled) }),
-    Favorites(FavoritesKey, R.string.nav_favorites, { rememberVectorPainter(Icons.Filled.Favorite) }),
+
+    // The star, like the favorite toggle of a detail page and of the favorites list.
+    Favorites(FavoritesKey, R.string.nav_favorites, { rememberVectorPainter(Icons.Filled.Star) }),
     Settings(SettingsKey, R.string.nav_settings, { rememberVectorPainter(Icons.Filled.Settings) }),
 }
