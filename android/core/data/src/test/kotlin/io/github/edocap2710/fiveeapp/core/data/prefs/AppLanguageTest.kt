@@ -40,4 +40,21 @@ class AppLanguageTest {
     fun anUnofferedLanguageShowsAsThePhoneLanguage() {
         assertEquals(AppLanguage.System, AppLanguage.fromLanguageTags("ja"))
     }
+
+    @Test
+    fun thePhoneLanguageAppliesNoLocale() {
+        assertEquals(null, AppLanguage.System.localeTag(listOf("it-IT"), ::likely))
+    }
+
+    @Test
+    fun aLanguageTakesItsMostLikelyRegion() {
+        assertEquals("it-IT", AppLanguage.Italian.localeTag(listOf("en-US"), ::likely))
+    }
+
+    @Test
+    fun aLanguageTheyAlreadyUseKeepsThePhoneRegion() {
+        assertEquals("de-CH", AppLanguage.German.localeTag(listOf("en-US", "de-CH", "de-DE"), ::likely))
+    }
+
+    private fun likely(language: String): String = "$language-${language.uppercase()}"
 }

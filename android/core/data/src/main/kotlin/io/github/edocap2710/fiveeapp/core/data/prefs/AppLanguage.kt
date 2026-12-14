@@ -6,9 +6,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.icu.util.ULocale
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.app.AppLocalesMetadataHolderService
+import androidx.core.app.LocaleManagerCompat
 import androidx.core.os.LocaleListCompat
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -25,7 +27,7 @@ import kotlinx.coroutines.flow.onStart
  * (`generateLocaleConfig`), so a new language needs both.
  */
 enum class AppLanguage(
-    /** BCP 47 language tag applied as the app's locale, or `null` to follow the phone's language. */
+    /** BCP 47 language subtag of the option, or `null` to follow the phone's language. */
     val tag: String?,
 ) {
     System(null),
@@ -36,6 +38,20 @@ enum class AppLanguage(
     Spanish("es"),
     ;
 
+    /**
+     * The locale to apply for this option, or `null` to follow the phone. A language alone (`it`) is not
+     * enough: Android's own App language page marks a choice only with its region. The phone's own locale
+     * in this language is kept when it has one ([phoneLocaleTags], preferred first, so `de-CH` stays
+     * Swiss); otherwise [likelyLocaleTag] adds the language's most likely region (`it` -> `it-IT`).
+     */
+    fun localeTag(
+        phoneLocaleTags: List<String>,
+        likelyLocaleTag: (String) -> String,
+    ): String? {
+        val language = tag ?: return null
+        return phoneLocaleTags.firstOrNull { languageOf(it) == language } ?: likelyLocaleTag(language)
+    }
+
     companion object {
         /**
          * The option matching the app locales stored by the system, given as comma-separated language
@@ -44,16 +60,17 @@ enum class AppLanguage(
          * Italian; a language the app does not offer shows as [System].
          */
         fun fromLanguageTags(tags: String): AppLanguage {
-            val language =
-                tags
-                    .substringBefore(',')
-                    .substringBefore('-')
-                    .substringBefore('_')
-                    .trim()
-                    .lowercase()
+            val language = languageOf(tags.substringBefore(','))
             if (language.isEmpty()) return System
             return entries.firstOrNull { it.tag == language } ?: System
         }
+
+        private fun languageOf(localeTag: String): String =
+            localeTag
+                .substringBefore('-')
+                .substringBefore('_')
+                .trim()
+                .lowercase()
     }
 }
 
@@ -85,9 +102,18 @@ internal class AppCompatLanguageRepository(
             .distinctUntilChanged()
 
     override fun setLanguage(language: AppLanguage) {
-        val locales = language.tag?.let(LocaleListCompat::forLanguageTags) ?: LocaleListCompat.getEmptyLocaleList()
+        val phoneLocales = LocaleManagerCompat.getSystemLocales(context)
+        val phoneLocaleTags = List(phoneLocales.size()) { phoneLocales[it]?.toLanguageTag().orEmpty() }
+        val tag = language.localeTag(phoneLocaleTags, ::likelyLocaleTag)
+        val locales = tag?.let(LocaleListCompat::forLanguageTags) ?: LocaleListCompat.getEmptyLocaleList()
         AppCompatDelegate.setApplicationLocales(locales)
         selections.tryEmit(Unit)
+    }
+
+    /** The language with its most likely region, e.g. `it` -> `it-IT` (ICU likely subtags). */
+    private fun likelyLocaleTag(language: String): String {
+        val likely = ULocale.addLikelySubtags(ULocale.forLanguageTag(language))
+        return ULocale(likely.language, likely.country).toLanguageTag()
     }
 
     private fun current(): AppLanguage =
