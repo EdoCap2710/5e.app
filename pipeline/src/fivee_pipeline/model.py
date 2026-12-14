@@ -5,6 +5,7 @@ from typing import Literal
 lazy from collections.abc import Mapping
 
 lazy from fivee_pipeline.body import Body, Header
+lazy from fivee_pipeline.ruledata.model import RuleObj
 
 type Edition = Literal["2014", "2024"]
 type FacetValue = str | int | float | bool | tuple[str, ...]
@@ -74,6 +75,8 @@ class Entry:
     reprinted_as: tuple[Ref, ...] = ()
     """Newer versions of this entry (§2.6)."""
     findings: tuple[Finding, ...] = ()
+    rules: RuleObj | None = None
+    """Rules data (data-format §11), references still pending."""
 
 
 def issues_of(entry: Entry) -> list[Issue]:

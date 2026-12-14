@@ -10,7 +10,7 @@ lazy from datetime import datetime
 from fivee_pipeline import RELEASE_REPO, UPSTREAM_REPO
 from fivee_pipeline.body import body_json, header_json
 from fivee_pipeline.jsonutil import Json, dumps_compact, number_text
-from fivee_pipeline.links import build_link_index, resolve_entry
+from fivee_pipeline.links import ResolvedEntry, build_link_index, resolve_entry
 from fivee_pipeline.model import BuildError, Entry, FacetValue, Issue, issues_of
 from fivee_pipeline.plaintext import blocks_lines, header_lines, opt_text
 from fivee_pipeline.reprints import closure_by_id, reprint_edges, transitive_closure
@@ -132,6 +132,14 @@ def facet_rows(
     return rows
 
 
+def entry_header_json(resolved: ResolvedEntry) -> Json:
+    """Header JSON (§5) with the resolved rules data under `rules` (§11) when there is any."""
+    out = header_json(resolved.entry.header)
+    if resolved.rules is not None:
+        out["rules"] = resolved.rules
+    return out
+
+
 def search_text(entry: Entry) -> tuple[str, str]:
     """Text indexed in `entry_fts` (§3.3): names with aliases; header and blocks without numbers."""
     names = "\n".join((entry.name, *entry.aliases))
@@ -212,7 +220,7 @@ def assemble(entries: Sequence[Entry], catalog: SourceCatalog, info: BuildInfo) 
                 parent_id=entry.parent_id,
                 subtitle=opt_text(entry.header.subtitle) or None,
                 flags=entry.flags,
-                header=dumps_compact(header_json(entry.header)),
+                header=dumps_compact(entry_header_json(r)),
                 facets=dumps_compact(facet_json(entry.facets)),
                 body=dumps_compact(body_json(entry.body)),
             )

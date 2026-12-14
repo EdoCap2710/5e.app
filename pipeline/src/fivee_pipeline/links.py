@@ -13,6 +13,8 @@ from fivee_pipeline.body import (
     map_spans,
 )
 from fivee_pipeline.model import Entry, FacetValue, Issue, Ref
+from fivee_pipeline.ruledata.model import FINDING_UNRESOLVED, resolve_rules
+lazy from fivee_pipeline.jsonutil import JsonObj
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,6 +54,8 @@ class ResolvedEntry:
     entry: Entry
     targets: frozenset[str]
     issues: tuple[Issue, ...]
+    rules: JsonObj | None = None
+    """The entry's rules data with every reference turned into an entry id (§11)."""
 
 
 def resolve_entry(entry: Entry, index: LinkIndex) -> ResolvedEntry:
@@ -79,11 +83,18 @@ def resolve_entry(entry: Entry, index: LinkIndex) -> ResolvedEntry:
         resolved = [t for r in refs if (t := index.resolve(r)) is not None]
         if resolved:
             facets[key] = tuple(dict.fromkeys(resolved))
+    rules: JsonObj | None = None
+    if entry.rules is not None:
+        rules, unresolved = resolve_rules(entry.rules, index.resolve)
+        issues.extend(
+            Issue(FINDING_UNRESOLVED, entry.kind, entry.id, target) for target in unresolved
+        )
     resolved_entry = replace(
         entry,
         header=map_header_inl(entry.header, resolve_inl),
         body=map_body_inl(entry.body, resolve_inl),
         facets=facets,
         facet_refs={},
+        rules=None,
     )
-    return ResolvedEntry(resolved_entry, frozenset(targets), tuple(issues))
+    return ResolvedEntry(resolved_entry, frozenset(targets), tuple(issues), rules)
