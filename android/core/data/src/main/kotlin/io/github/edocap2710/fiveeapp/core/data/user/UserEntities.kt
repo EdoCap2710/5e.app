@@ -55,6 +55,19 @@ data class CollectionItemEntity(
     @ColumnInfo(name = "added_at") val addedAt: Long,
 )
 
+/**
+ * A player character. [document] is the JSON of the character's decision log with the names of the
+ * entries it refers to (`CharacterDocument`, versioned); the sheet is always recomputed from it.
+ */
+@Entity(tableName = "character")
+data class CharacterEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val document: String,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+)
+
 /** A collection with its number of items, for the list of collections. */
 data class CollectionRow(
     val id: Long,

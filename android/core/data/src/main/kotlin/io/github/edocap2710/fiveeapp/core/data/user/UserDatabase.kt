@@ -5,13 +5,15 @@ import androidx.room3.Database
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import androidx.room3.migration.Migration
+import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.execSQL
 
 /** Schema version of the user database; bump it together with a [Migration] in [USER_MIGRATIONS]. */
-const val USER_SCHEMA_VERSION = 1
+const val USER_SCHEMA_VERSION = 2
 
 /**
- * The user's own data: favorites and collections. A normal Room database created on first use,
+ * The user's own data: favorites, collections and characters. A normal Room database created on first use,
  * separate from the prepackaged content database so that replacing the latter on a content update
  * never touches it (docs/PROJECT.md §5.3).
  *
@@ -23,16 +25,31 @@ const val USER_SCHEMA_VERSION = 1
         FavoriteEntity::class,
         CollectionEntity::class,
         CollectionItemEntity::class,
+        CharacterEntity::class,
     ],
     version = USER_SCHEMA_VERSION,
     exportSchema = true,
 )
 abstract class UserDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
+
+    abstract fun characterDao(): CharacterDao
 }
 
-/** Migrations of the user database, oldest first. Empty while the schema is at version 1. */
-internal val USER_MIGRATIONS: Array<Migration> = emptyArray()
+/** Version 2 adds the characters. */
+internal val MIGRATION_1_2: Migration =
+    object : Migration(1, 2) {
+        override suspend fun migrate(connection: SQLiteConnection) {
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `character` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL," +
+                    " `name` TEXT NOT NULL, `document` TEXT NOT NULL, `created_at` INTEGER NOT NULL," +
+                    " `updated_at` INTEGER NOT NULL)",
+            )
+        }
+    }
+
+/** Migrations of the user database, oldest first. */
+internal val USER_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
 
 /** Creates the [UserDatabase]. */
 object UserDatabaseFactory {

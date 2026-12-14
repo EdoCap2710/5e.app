@@ -6,6 +6,8 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.work.WorkManager
+import io.github.edocap2710.fiveeapp.core.data.character.CharacterRepository
+import io.github.edocap2710.fiveeapp.core.data.character.RoomCharacterRepository
 import io.github.edocap2710.fiveeapp.core.data.db.ContentDatabase
 import io.github.edocap2710.fiveeapp.core.data.db.FiveeDatabaseFactory
 import io.github.edocap2710.fiveeapp.core.data.db.inspectDatabaseFile
@@ -82,6 +84,7 @@ val dataModule =
                 lookup = { ids -> content.lookupDao()?.summariesByIds(ids).orEmpty() },
             )
         }
+        single<CharacterRepository> { RoomCharacterRepository(get<UserDatabase>().characterDao()) }
         single<DataStore<Preferences>>(named(USER_PREFERENCES)) {
             val context = androidContext()
             PreferenceDataStoreFactory.create(produceFile = { context.preferencesDataStoreFile(USER_PREFERENCES) })
