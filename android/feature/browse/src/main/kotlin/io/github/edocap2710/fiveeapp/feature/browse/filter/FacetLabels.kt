@@ -70,7 +70,16 @@ internal fun numberLabel(
             formatChallengeRating(value)
         }
 
-        "rangeFeet", "speed", "darkvision" -> {
+        "rangeFeet" -> {
+            // Spell ranges in whole miles ("1 mile", "500 miles") are written in miles in the books too.
+            if (value >= FEET_PER_MILE && value % FEET_PER_MILE == 0.0) {
+                stringResource(R.string.browse_unit_miles, formatNumber(value / FEET_PER_MILE))
+            } else {
+                stringResource(R.string.browse_unit_feet, formatNumber(value))
+            }
+        }
+
+        "speed", "darkvision" -> {
             stringResource(R.string.browse_unit_feet, formatNumber(value))
         }
 
@@ -97,6 +106,8 @@ internal fun numberLabel(
             formatNumber(value)
         }
     }
+
+private const val FEET_PER_MILE = 5280.0
 
 /** Label of a selected range of [key]: `"3 – 5"`, or a single value when both ends are equal. */
 @Composable

@@ -15,6 +15,7 @@
     <string name="browse_range_any">Any</string>
     <string name="browse_value_cantrip">Cantrip</string>
     <string name="browse_unit_feet">%1$s ft</string>
+    <string name="browse_unit_miles">%1$s mi</string>
     <string name="browse_unit_pounds">%1$s lb</string>
     <string name="browse_unit_gold">%1$s gp</string>
     <string name="browse_unit_silver">%1$s sp</string>

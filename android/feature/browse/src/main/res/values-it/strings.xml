@@ -15,6 +15,7 @@
     <string name="browse_range_any">Qualsiasi</string>
     <string name="browse_value_cantrip">Trucchetto</string>
     <string name="browse_unit_feet">%1$s piedi</string>
+    <string name="browse_unit_miles">%1$s mi</string>
     <string name="browse_unit_pounds">%1$s lb</string>
     <string name="browse_unit_gold">%1$s mo</string>
     <string name="browse_unit_silver">%1$s ma</string>
