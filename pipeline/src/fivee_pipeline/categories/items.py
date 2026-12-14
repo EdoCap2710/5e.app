@@ -29,6 +29,8 @@ from fivee_pipeline.kinds import make_id
 from fivee_pipeline.model import FLAG_GENERATED, Edition, Entry, FacetValue, Finding, Ref
 from fivee_pipeline.normalize import NormalizeOptions, Normalizer
 from fivee_pipeline.records import EntryParts, FluffIndex, make_entry, records
+from fivee_pipeline.ruledata.common import rules_of
+from fivee_pipeline.ruledata.items import item_rules
 from fivee_pipeline.sources import entity_edition
 
 ITEMS_PATH = "data/items.json"
@@ -210,10 +212,13 @@ def build_item(  # noqa: PLR0913 - the item plus how it was produced
         *normalizer.blocks(full.entries, BODY_DEPTH),
         *normalizer.blocks(full.additional, BODY_DEPTH),
     )
+    rules, rule_findings = rules_of(item_rules, item, edition)
     parts = EntryParts(
         header=item_header(item, ictx.refs, normalizer, edition),
         blocks=tuple(blocks),
         facets=item_facets(item, origin),
+        rules=rules,
+        findings=rule_findings,
     )
     return make_entry(
         "item",
