@@ -462,7 +462,13 @@ internal class Resolution(
             ChoiceKind.SavingThrow, ChoiceKind.AbilityIncrease -> Ability.fromId(option) != null
 
             // Expertise is checked against proficiencies once every source is applied.
-            ChoiceKind.Expertise, ChoiceKind.Tool, ChoiceKind.Language, ChoiceKind.Feature, ChoiceKind.Other -> true
+            ChoiceKind.Expertise,
+            ChoiceKind.Tool,
+            ChoiceKind.SkillOrTool,
+            ChoiceKind.Language,
+            ChoiceKind.Feature,
+            ChoiceKind.Other,
+            -> true
         }
     }
 
@@ -490,6 +496,11 @@ internal class Resolution(
 
             ChoiceKind.Tool -> {
                 tools += option
+            }
+
+            ChoiceKind.SkillOrTool -> {
+                val skill = Skill.fromId(option)
+                if (skill != null) skills += skill else tools += option
             }
 
             ChoiceKind.Language -> {

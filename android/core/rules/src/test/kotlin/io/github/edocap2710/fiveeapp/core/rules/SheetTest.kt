@@ -442,4 +442,24 @@ class SheetTest {
 
         assertEquals(8, sheet.skills.values.count { it.proficiency == ProficiencyLevel.Proficient })
     }
+
+    @Test
+    fun aSkillOrToolChoiceGivesSkillsAndTools() {
+        val sheet =
+            sheet2014(
+                scores(10, 10, 10, 10, 10, 10),
+                *levels("fighter", 4).toTypedArray(),
+                ImproveAbilities(
+                    "fighter",
+                    4,
+                    Improvement.Feat(
+                        FeatureId("feat:skilled"),
+                        mapOf(Fixtures.SKILLED_SKILLS to listOf("arcana", "thieves-tools", "lute")),
+                    ),
+                ),
+            )
+
+        assertEquals(ProficiencyLevel.Proficient, sheet.skills.getValue(Skill.Arcana).proficiency)
+        assertEquals(setOf("thieves-tools", "lute"), sheet.proficiencies.tools)
+    }
 }

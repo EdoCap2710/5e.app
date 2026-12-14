@@ -367,7 +367,7 @@ object Fixtures {
             ),
             FeatDefinition(
                 FeatureId("feat:skilled"),
-                Grants(choices = listOf(ChoiceDefinition(SKILLED_SKILLS, ChoiceKind.Skill, count = 3))),
+                Grants(choices = listOf(ChoiceDefinition(SKILLED_SKILLS, ChoiceKind.SkillOrTool, count = 3))),
                 repeatable = true,
             ),
         )

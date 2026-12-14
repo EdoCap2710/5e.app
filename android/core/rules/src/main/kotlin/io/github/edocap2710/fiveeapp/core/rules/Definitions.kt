@@ -46,6 +46,9 @@ enum class ChoiceKind {
     /** A tool proficiency; options are tool ids. */
     Tool,
 
+    /** A skill or a tool proficiency (2024 Skilled): an option that is a [Skill.id] is a skill, any other a tool id. */
+    SkillOrTool,
+
     /** A language; options are language ids. */
     Language,
 
