@@ -2,6 +2,7 @@ package io.github.edocap2710.fiveeapp.feature.characters.sheet
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
@@ -91,7 +92,7 @@ private fun LongText(
     actions: SheetActions,
 ) {
     var cut by remember(text) { mutableStateOf(false) }
-    Column {
+    Column(Modifier.fillMaxWidth()) {
         SubHeading(stringResource(field.labelRes))
         Text(
             text,

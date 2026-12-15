@@ -1,5 +1,6 @@
 package io.github.edocap2710.fiveeapp.feature.characters.details
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,6 +29,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.WindowInsetsRulers
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -164,7 +169,8 @@ private fun GroupTitle(
     val requester = remember { BringIntoViewRequester() }
     var scrolled by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        if (scrollHere && !scrolled) requester.bringIntoView()
+        // Taller than any screen, so that the title ends at the top rather than just in view.
+        if (scrollHere && !scrolled) requester.bringIntoView(Rect(Offset.Zero, Size(1f, SCROLL_HEIGHT)))
         scrolled = true
     }
     Text(
@@ -174,6 +180,8 @@ private fun GroupTitle(
         modifier = Modifier.padding(top = 12.dp).bringIntoViewRequester(requester).semantics { heading() },
     )
 }
+
+private const val SCROLL_HEIGHT = 10_000f
 
 /** The fields of [group] in order; neighbouring short ones share rows. */
 @Composable
@@ -296,9 +304,11 @@ private fun LongField(
     onWrite: (ProfileField) -> Unit,
 ) {
     val edit = stringResource(R.string.summary_edit)
+    // Outlined and spaced like the text fields around it, which leave room for their label.
     OutlinedCard(
-        shape = MaterialTheme.shapes.small,
-        modifier = Modifier.fillMaxWidth(),
+        shape = OutlinedTextFieldDefaults.shape,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
     ) {
         Column(
             Modifier

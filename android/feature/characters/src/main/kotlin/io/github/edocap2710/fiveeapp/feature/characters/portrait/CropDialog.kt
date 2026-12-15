@@ -47,14 +47,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImagePainter
 import coil3.compose.rememberAsyncImagePainter
 import io.github.edocap2710.fiveeapp.core.data.character.PortraitCrop
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import io.github.edocap2710.fiveeapp.feature.characters.R
+import io.github.edocap2710.fiveeapp.feature.characters.details.FullScreenDialog
 
 /** Lets the player choose the square of the picture at [uri] that becomes the portrait. */
 @Composable
@@ -69,7 +68,7 @@ internal fun CropDialog(
     val loaded by painter.state.collectAsStateWithLifecycle()
     val currentOnUnreadable by rememberUpdatedState(onUnreadable)
     LaunchedEffect(loaded) { if (loaded is AsyncImagePainter.State.Error) currentOnUnreadable() }
-    Dialog(onDismissRequest = onCancel, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    FullScreenDialog(onCancel) {
         Surface(Modifier.fillMaxSize()) {
             CropContent(painter.takeIf { loaded is AsyncImagePainter.State.Success }, onCrop, onCancel)
         }

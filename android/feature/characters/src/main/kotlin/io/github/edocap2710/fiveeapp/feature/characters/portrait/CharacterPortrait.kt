@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,7 +47,7 @@ internal sealed interface PortraitPicture {
 
 /**
  * The portrait of the character [name], [size] wide and high; without a [picture], or until it is loaded, the first
- * letter of the name. It says nothing to screen readers unless it has a [description]: the name is beside it.
+ * letter of the name, or a figure while it has none. It says nothing to screen readers unless it has a [description]: the name is beside it.
  */
 @Composable
 internal fun CharacterPortrait(
@@ -71,13 +74,18 @@ internal fun CharacterPortrait(
         modifier = modifier.size(size).then(semantics),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Text(
-                remember(name) { initialOf(name) },
-                // The letter belongs to the picture: it does not grow with the font.
-                fontSize = with(LocalDensity.current) { (size * LETTER_SIZE).toSp() },
-                fontWeight = FontWeight.Medium,
-                fontFamily = MaterialTheme.typography.titleLarge.fontFamily,
-            )
+            val initial = remember(name) { initialOf(name) }
+            if (initial.isEmpty()) {
+                Icon(Icons.Filled.Person, contentDescription = null, modifier = Modifier.size(size / 2))
+            } else {
+                Text(
+                    initial,
+                    // The letter belongs to the picture: it does not grow with the font.
+                    fontSize = with(LocalDensity.current) { (size * LETTER_SIZE).toSp() },
+                    fontWeight = FontWeight.Medium,
+                    fontFamily = MaterialTheme.typography.titleLarge.fontFamily,
+                )
+            }
             if (picture != null) {
                 AsyncImage(
                     model =

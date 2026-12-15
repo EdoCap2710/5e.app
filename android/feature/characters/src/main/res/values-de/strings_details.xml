@@ -38,7 +38,7 @@
     <!-- In an empty field that opens the text editor. -->
     <string name="details_write">Tippe zum Schreiben</string>
     <!-- Characters written and the most there is room for. -->
-    <string name="details_length">%1$d von %2$d Zeichen</string>
+    <string name="details_length">%1$,d von %2$,d Zeichen</string>
     <string name="details_read_all">Alles lesen</string>
     <string name="details_done">Fertig</string>
     <!-- Opens the suggestions of the background. -->
