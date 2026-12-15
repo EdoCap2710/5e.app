@@ -175,6 +175,18 @@ class BuilderViewModelTest {
     }
 
     @Test
+    fun aLanguageTheCharacterHasIsNotOfferedAgainButItsOwnPickStays() {
+        val model = viewModel()
+        model.onSelectSpecies(human)
+        model.pick(ChoiceTopic.Languages, "language:orc|xphb")
+
+        val languages =
+            model.state.rules.choices
+                .first { it.topic == ChoiceTopic.Languages }
+        assertEquals(setOf("language:common|xphb"), model.state.alreadyKnown(languages))
+    }
+
+    @Test
     fun theSubclassListComesBackAfterSwitchingClasses() {
         val model = viewModel(Edition.Classic)
         model.onSelectClass(cleric)

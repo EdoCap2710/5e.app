@@ -113,7 +113,8 @@ internal fun CharactersScreen(
             if (state.characters.isNotEmpty()) {
                 ExtendedFloatingActionButton(
                     onClick = onNewCharacter,
-                    icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                    // This button hides its text from accessibility services: the icon carries the label.
+                    icon = { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.characters_new)) },
                     text = { Text(stringResource(R.string.characters_new)) },
                     modifier = Modifier.navigationBarsPadding(),
                 )

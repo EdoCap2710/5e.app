@@ -153,6 +153,7 @@
         <item quantity="other">ne mancano %d</item>
     </plurals>
     <string name="builder_show_all">Mostra tutte le opzioni</string>
+    <string name="builder_already_known">Ce l\'hai già</string>
     <string name="builder_no_options">Nessuna opzione nei tuoi manuali.</string>
     <string name="builder_spellbook_first">Metti prima gli incantesimi nel libro: li prepari da lì.</string>
     <string name="builder_no_choices">Qui non c\'è niente da scegliere.</string>

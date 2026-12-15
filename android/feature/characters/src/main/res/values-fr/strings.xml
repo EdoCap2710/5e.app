@@ -153,6 +153,7 @@
         <item quantity="other">encore %d</item>
     </plurals>
     <string name="builder_show_all">Afficher toutes les options</string>
+    <string name="builder_already_known">Déjà acquis</string>
     <string name="builder_no_options">Aucune option dans vos livres.</string>
     <string name="builder_spellbook_first">Remplissez d\'abord le grimoire : vous préparez vos sorts à partir de celui-ci.</string>
     <string name="builder_no_choices">Rien à choisir ici.</string>

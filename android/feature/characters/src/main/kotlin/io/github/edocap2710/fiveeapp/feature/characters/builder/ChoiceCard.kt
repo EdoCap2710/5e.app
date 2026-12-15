@@ -87,7 +87,7 @@ internal fun ChoiceCard(
                 }
 
                 else -> {
-                    OptionRows(spec, options, selected, actions, complete = remaining == 0)
+                    OptionRows(spec, options, selected, actions, state.alreadyKnown(spec), complete = remaining == 0)
                 }
             }
             state.problemsOf(spec.id).forEach { problem ->
@@ -173,6 +173,7 @@ private fun OptionRows(
     options: List<ChoiceOption>,
     selected: List<String>,
     actions: BuilderActions,
+    known: Set<String>,
     complete: Boolean,
 ) {
     var showAll by rememberSaveable(spec.id.value, complete) { mutableStateOf(false) }
@@ -194,7 +195,8 @@ private fun OptionRows(
         }
     shown.forEach { (option, label) ->
         val picked = option.value in selected
-        val enabled = picked || spec.count == 1 || selected.size < spec.count
+        val alreadyKnown = option.value in known
+        val enabled = picked || (!alreadyKnown && (spec.count == 1 || selected.size < spec.count))
         val rowModifier =
             if (spec.count == 1) {
                 Modifier.selectable(
@@ -225,7 +227,15 @@ private fun OptionRows(
             }
             Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
                 Text(label, style = MaterialTheme.typography.bodyLarge)
-                optionDetails(option)?.let {
+                val details =
+                    if (alreadyKnown) {
+                        stringResource(
+                            R.string.builder_already_known,
+                        )
+                    } else {
+                        optionDetails(option)
+                    }
+                details?.let {
                     Text(
                         it,
                         style = MaterialTheme.typography.bodyMedium,

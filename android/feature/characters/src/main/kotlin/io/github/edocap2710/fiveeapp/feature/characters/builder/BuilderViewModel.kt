@@ -166,14 +166,35 @@ data class BuilderUiState(
     /** The skills and tools the character is proficient in. */
     private fun proficiencies(): List<ChoiceOption> {
         val sheet = evaluation?.sheet ?: return emptyList()
-        val known = setOf(ProficiencyLevel.Proficient, ProficiencyLevel.Expertise)
         val skills =
             sheet.skills
-                .filterValues { it.proficiency in known }
+                .filterValues { it.proficiency in proficient }
                 .keys
                 .map { ChoiceOption(it.id) }
         val tools = sheet.proficiencies.tools.map(::optionOf)
         return skills + tools
+    }
+
+    /**
+     * The options of [spec] the character already has from elsewhere: a second proficiency in the same skill,
+     * tool or language would be wasted, and the rules let the player take another one.
+     */
+    fun alreadyKnown(spec: ChoiceSpec): Set<String> {
+        val sheet = evaluation?.sheet ?: return emptySet()
+        val skills =
+            sheet.skills
+                .filterValues { it.proficiency in proficient }
+                .keys
+                .map { it.id }
+        val known =
+            when (spec.topic) {
+                ChoiceTopic.Skills -> skills
+                ChoiceTopic.Tools -> sheet.proficiencies.tools
+                ChoiceTopic.SkillsOrTools -> skills + sheet.proficiencies.tools
+                ChoiceTopic.Languages -> sheet.proficiencies.languages
+                else -> emptyList()
+            }
+        return known.toSet() - selections[spec.id].orEmpty().toSet()
     }
 
     /** True for the prepared spells of a class whose spellbook is still empty: they are picked from it. */
@@ -187,6 +208,8 @@ data class BuilderUiState(
     private fun species(): Decision.ChooseSpecies? =
         log.decisions.filterIsInstance<Decision.ChooseSpecies>().lastOrNull()
 }
+
+private val proficient = setOf(ProficiencyLevel.Proficient, ProficiencyLevel.Expertise)
 
 /** The choice a problem is about, if it is about one. */
 internal val RulesProblem.choiceId: ChoiceId?
