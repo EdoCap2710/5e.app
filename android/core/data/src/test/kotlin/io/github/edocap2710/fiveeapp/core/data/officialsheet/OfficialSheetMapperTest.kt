@@ -3,11 +3,14 @@ package io.github.edocap2710.fiveeapp.core.data.officialsheet
 import io.github.edocap2710.fiveeapp.core.data.sheet.CharacterSheetModel
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetEntry
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetFixture
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetItem
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetItemKind
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSpellLevel
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
 import io.github.edocap2710.fiveeapp.core.rules.ChoiceId
+import io.github.edocap2710.fiveeapp.core.rules.Coins
 import io.github.edocap2710.fiveeapp.core.rules.Decision
 import io.github.edocap2710.fiveeapp.core.rules.HitDie
 import io.github.edocap2710.fiveeapp.core.rules.Skill
@@ -17,6 +20,8 @@ import io.github.edocap2710.fiveeapp.core.sheet.AbilityScore
 import io.github.edocap2710.fiveeapp.core.sheet.ArmorTrainingMark
 import io.github.edocap2710.fiveeapp.core.sheet.AttackCell
 import io.github.edocap2710.fiveeapp.core.sheet.AttackColumn
+import io.github.edocap2710.fiveeapp.core.sheet.AttunedItem
+import io.github.edocap2710.fiveeapp.core.sheet.AttunedItemMark
 import io.github.edocap2710.fiveeapp.core.sheet.DeathSaveFailure
 import io.github.edocap2710.fiveeapp.core.sheet.DeathSaveSuccess
 import io.github.edocap2710.fiveeapp.core.sheet.SavingThrowBonus
@@ -159,6 +164,116 @@ class OfficialSheetMapperTest {
             val classic = map(many, SheetLayout.Sheet2014)
             assertEquals(5, classic.attacksInText)
             assertEquals("Sword 4: +4, 2d6+2 slashing", classic.lines(SheetText.AttacksAndSpellcasting).first())
+        }
+
+    // Inventory and attacks
+
+    private val bag = List(60) { SheetItem(it, "Curious thing ${it + 1}", null, quantity = 1 + it % 3) }
+
+    @Test
+    fun aLongInventoryIsWrittenWhole() =
+        runTest {
+            val model = model("unfinished")
+            val full = model.copy(equipment = model.equipment.copy(items = bag))
+
+            SheetLayout.entries.forEach { layout ->
+                val written = map(full, layout)[SheetText.Equipment].orEmpty().split(", ")
+                assertEquals(60, written.size)
+                assertEquals(listOf("Curious thing 1", "Curious thing 2 (2)"), written.take(2))
+            }
+        }
+
+    @Test
+    fun allFiveCoinsHaveTheirBox() =
+        runTest {
+            val model = model("unfinished")
+            val rich = model.copy(equipment = model.equipment.copy(coins = Coins(1, 2, 3, 4, 5)))
+
+            SheetLayout.entries.forEach { layout ->
+                val sheet = map(rich, layout)
+                val boxes =
+                    listOf(
+                        SheetText.CopperPieces,
+                        SheetText.SilverPieces,
+                        SheetText.ElectrumPieces,
+                        SheetText.GoldPieces,
+                        SheetText.PlatinumPieces,
+                    )
+                assertEquals(listOf("1", "2", "3", "4", "5"), boxes.map { sheet[it] })
+            }
+        }
+
+    @Test
+    fun attunedItemsFillTheirSlotsAndTheRestIsSaidInTheInventory() =
+        runTest {
+            val model = model("unfinished")
+            val rings =
+                List(4) {
+                    SheetItem(
+                        it,
+                        "Ring ${it + 1}",
+                        null,
+                        1,
+                        inUse = true,
+                        attuned = true,
+                        notes =
+                            if (it ==
+                                3
+                            ) {
+                                "Odd"
+                            } else {
+                                ""
+                            },
+                    )
+                }
+            val sword = SheetItem(9, "Sword", null, 1, SheetItemKind.Weapon, inUse = true)
+            val attuned = model.copy(equipment = model.equipment.copy(items = rings + sword))
+
+            val modern = map(attuned, SheetLayout.Sheet2024)
+            assertEquals(listOf("Ring 1", "Ring 2", "Ring 3"), (0..2).map { modern[AttunedItem(it)] })
+            assertTrue((0..2).all { AttunedItemMark(it) in modern.values.marks })
+            assertEquals(
+                "Ring 1 (worn), Ring 2 (worn), Ring 3 (worn), Ring 4 (worn, attuned) [Odd], Sword",
+                modern[SheetText.Equipment],
+            )
+            val classic = map(attuned, SheetLayout.Sheet2014)
+            assertTrue("Ring 1 (worn, attuned)" in classic[SheetText.Equipment].orEmpty())
+        }
+
+    @Test
+    fun anAttackSaysItsSaveItsBeamsAndItsOtherDamage() =
+        runTest {
+            val model = model("unfinished")
+            val flail = model.attacks.single { it.name == "Flail" }
+            val rows =
+                listOf(
+                    flail.copy(name = "Longsword", properties = "Versatile", twoHandedDamage = "1d10+2"),
+                    flail.copy(name = "Dagger", properties = null, offHand = true, thrownDamage = "1d4+4"),
+                    flail.copy(name = "Sacred Flame", attackBonus = "13", save = Ability.Dexterity, properties = null),
+                    flail.copy(name = "Eldritch Blast", beams = 2, properties = null),
+                )
+
+            val sheet = map(model.copy(attacks = rows), SheetLayout.Sheet2024)
+
+            assertEquals("1d10+2 in two hands; Versatile", sheet[AttackCell(0, AttackColumn.Notes)])
+            assertEquals("Dagger (off hand)", sheet[AttackCell(1, AttackColumn.Name)])
+            assertEquals("1d4+4 thrown", sheet[AttackCell(1, AttackColumn.Notes)])
+            assertEquals("DC 13", sheet[AttackCell(2, AttackColumn.AttackBonus)])
+            assertEquals("Dex save", sheet[AttackCell(2, AttackColumn.Notes)])
+            assertEquals("2 attacks", sheet[AttackCell(3, AttackColumn.Notes)])
+        }
+
+    @Test
+    fun theNumbersOfFeatSpellsAreInTheNotes() =
+        runTest {
+            val sheet = map(model("wizard-cleric"), SheetLayout.Sheet2024)
+
+            assertTrue(
+                sheet
+                    .lines(
+                        SheetText.ClassFeatures,
+                    ).any { it.startsWith("Magic Initiate; Wizard spells (Intelligence)") },
+            )
         }
 
     // Wizard 5 (Evoker) / Cleric 3 (Life Domain), 2024
