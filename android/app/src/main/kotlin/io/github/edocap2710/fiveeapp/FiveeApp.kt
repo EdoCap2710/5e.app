@@ -164,7 +164,7 @@ internal fun FiveeApp(
                         charactersEntries(
                             onNewCharacter = { backStack.openBuilder() },
                             onOpenCharacter = { backStack.openCharacter(it) },
-                            onEditCharacter = { backStack.openBuilder(it) },
+                            onEditCharacter = { id, start -> backStack.openBuilder(id, start = start) },
                             onLevelUp = { backStack.openBuilder(it, levelUp = true) },
                             onOpenEntry = { backStack.openFromList(it) },
                             onBack = { backStack.back() },

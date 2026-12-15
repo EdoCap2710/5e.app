@@ -19,6 +19,7 @@ import io.github.edocap2710.fiveeapp.core.rules.PendingDecision
 import io.github.edocap2710.fiveeapp.core.rules.ProficiencyLevel
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.RulesProblem
+import io.github.edocap2710.fiveeapp.core.rules.Size
 import io.github.edocap2710.fiveeapp.core.rules.Skill
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -601,6 +602,37 @@ class LevelUpRulesTest {
             assertEquals(setOf("prepared"), granted.map { it.type }.toSet())
             assertEquals(setOf(3, 5), granted.map { it.level }.toSet())
             assertEquals(6, rules.choices.filter { it.topic == ChoiceTopic.ClassSpells }.sumOf { it.count })
+        }
+
+    @Test
+    fun spellsOfTheSpeciesAndFeatsStayAtHigherLevels() =
+        runTest {
+            val elf = "race:elf|xphb"
+            val initiate = "feat:magic initiate; wizard|xphb"
+            val player =
+                CharacterPlayer(modern, mapOf(wizard to evoker))
+                    .decide(Decision.ChooseSpecies(elf, Size.Medium))
+                    .decide(Decision.ChooseBackground("background:sage|xphb"))
+                    .decide(
+                        Decision.SetBackgroundAbilityIncreases(mapOf(Ability.Intelligence to 2, Ability.Wisdom to 1)),
+                    ).gain(wizard)
+                    .choose("$elf#spells:alt", "1")
+                    .choose("$initiate#spells:1", "spell:light|xphb", "spell:mage hand|xphb")
+            val lineage: suspend () -> List<Int> = {
+                player
+                    .rules()
+                    .grantedSpells
+                    .filter { it.sourceId.value == elf }
+                    .map { it.level }
+                    .sorted()
+            }
+            assertEquals(listOf(1), lineage())
+
+            repeat(19) { player.gain(wizard) }
+
+            assertEquals("a Drow's spells come at levels 1, 3 and 5", listOf(1, 3, 5), lineage())
+            assertEquals(2, player.rules().spec("$initiate#spells:1").count)
+            assertEquals(emptyList<Any>(), player.evaluation().problems)
         }
 
     // Characters and levels

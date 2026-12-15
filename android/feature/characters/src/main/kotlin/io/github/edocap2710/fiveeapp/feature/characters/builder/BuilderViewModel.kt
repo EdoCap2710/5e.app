@@ -59,8 +59,8 @@ data class BuilderUiState(
     val steps: List<BuilderStep> = CHARACTER_STEPS,
     /** The character level being decided, 2 or more; null while the whole character is edited. */
     val level: Int? = null,
-    /** True when the builder was opened to gain a level: it leaves from the level's last step. */
-    val levelUp: Boolean = false,
+    /** True when the builder was opened for a level of a saved character: it leaves from the level's last step. */
+    val levelOnly: Boolean = false,
     /** The classes [level] can be taken in. */
     val levelClasses: List<LevelClassItem> = emptyList(),
     val improvement: ImprovementDraft = ImprovementDraft(),
@@ -382,11 +382,12 @@ internal val RulesProblem.choiceId: ChoiceId?
  *
  * The steps are those of the whole character, or of one level after the first ([BuilderUiState.level]):
  * gaining a level and changing an earlier one are the same steps. [levelUp] opens the builder of a saved
- * character on a new level.
+ * character on a new level, [start] on one of its decisions.
  */
 class BuilderViewModel(
     private val characterId: Long?,
     private val levelUp: Boolean,
+    private val start: BuilderStart?,
     private val characters: CharacterRepository,
     private val preferences: UserPreferencesRepository,
     private val loader: CharacterRulesLoader,
@@ -394,7 +395,8 @@ class BuilderViewModel(
     private val savedState: SavedStateHandle,
     private val roller: DiceRoller = DiceRoller.from(),
 ) : ViewModel() {
-    private val state = MutableStateFlow(BuilderUiState(editing = characterId != null, levelUp = levelUp))
+    private val levelOnly = levelUp || (start != null && start.level > 1)
+    private val state = MutableStateFlow(BuilderUiState(editing = characterId != null, levelOnly = levelOnly))
     val uiState: StateFlow<BuilderUiState> = state.asStateFlow()
 
     private var visibility = ContentVisibility()
@@ -429,8 +431,11 @@ class BuilderViewModel(
             it.copy(
                 edition = log.edition,
                 log = log,
-                level = savedState[KEY_LEVEL] ?: log.characterLevel.takeIf { levelUp && it > 1 },
-                step = savedState.get<String>(KEY_STEP)?.let { step -> BuilderStep.valueOf(step) } ?: it.step,
+                level = savedState[KEY_LEVEL] ?: openedLevel(log),
+                step =
+                    savedState.get<String>(KEY_STEP)?.let { step -> BuilderStep.valueOf(step) }
+                        ?: start?.step
+                        ?: it.step,
                 name = savedState.get<String>(KEY_NAME) ?: saved?.name.orEmpty(),
                 abilities = scores?.let(AbilityDraft::of) ?: it.abilities,
                 increases = increases?.let { decision -> IncreaseDraft.of(decision.increases) } ?: it.increases,
@@ -439,7 +444,7 @@ class BuilderViewModel(
         state.value.level?.let { level ->
             state.update {
                 it.copy(
-                    step = if (savedState.contains(KEY_STEP)) it.step else BuilderStep.LevelClass,
+                    step = if (levelUp && !savedState.contains(KEY_STEP)) BuilderStep.LevelClass else it.step,
                     improvement = improvementDraft(log, level),
                 )
             }
@@ -452,6 +457,13 @@ class BuilderViewModel(
         resolve(log)
     }
 
+    /** The level the builder was opened for, if any. */
+    private fun openedLevel(log: CharacterLog): Int? =
+        when {
+            levelUp -> log.characterLevel.takeIf { it > 1 }
+            else -> start?.level?.takeIf { it in 2..log.characterLevel }
+        }
+
     private fun pick(summary: EntrySummary) = PickItem(summary.id, summary.name, summary.sources)
 
     /** Recomputes the rules and the evaluation of [log], then publishes them; a newer edit cancels this one. */
@@ -462,7 +474,7 @@ class BuilderViewModel(
         resolveJob =
             viewModelScope.launch {
                 // A level up leaves what the character wears alone; building derives it.
-                val resolved = resolver.resolve(log, visibility, wearStartingEquipment = !levelUp)
+                val resolved = resolver.resolve(log, visibility, wearStartingEquipment = !levelOnly)
                 val level = state.value.level
                 val around = level?.let { levelContext(resolved, it) }
                 val subclasses = subclassesFor(subclassClass(resolved, level))
@@ -639,7 +651,7 @@ class BuilderViewModel(
         if (next == log || saving) return
         viewModelScope.launch {
             // Opened to level up a saved character: the level just decided is kept before the next one starts.
-            if (levelUp && state.value.level != null) {
+            if (levelOnly && state.value.level != null) {
                 resolveJob?.join()
                 store()
             }

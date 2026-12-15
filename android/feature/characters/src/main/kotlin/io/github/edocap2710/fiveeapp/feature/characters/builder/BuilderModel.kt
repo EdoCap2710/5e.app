@@ -14,6 +14,7 @@ import io.github.edocap2710.fiveeapp.core.rules.Improvement
 import io.github.edocap2710.fiveeapp.core.rules.PointBuy
 import io.github.edocap2710.fiveeapp.core.rules.StandardArray
 import io.github.edocap2710.fiveeapp.core.rules.manualScoreRange
+import kotlinx.serialization.Serializable
 
 /**
  * The steps of the builder, in order (decision-character-builder §Builder flow), then those only a level
@@ -42,6 +43,13 @@ enum class BuilderStep {
     /** What the level changed. */
     Recap,
 }
+
+/** Where the builder of a saved character opens: at a decision of the character level [level]. */
+@Serializable
+data class BuilderStart(
+    val level: Int,
+    val step: BuilderStep,
+)
 
 /** The step that shows a choice: by [ChoiceSpec.topic], and at a later level by what brings it. */
 internal val ChoiceSpec.step: BuilderStep

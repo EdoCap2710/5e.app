@@ -14,6 +14,7 @@ import io.github.edocap2710.fiveeapp.core.rules.Decision
 import io.github.edocap2710.fiveeapp.core.rules.FeatureId
 import io.github.edocap2710.fiveeapp.core.rules.HitPointGain
 import io.github.edocap2710.fiveeapp.core.rules.Improvement
+import io.github.edocap2710.fiveeapp.core.rules.PendingDecision
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.feature.characters.FakeCharacterRepository
 import io.github.edocap2710.fiveeapp.feature.characters.FakePreferences
@@ -51,12 +52,14 @@ class LevelUpViewModelTest {
     private fun builder(
         characterId: Long? = null,
         levelUp: Boolean = false,
+        start: BuilderStart? = null,
         savedState: SavedStateHandle = SavedStateHandle(),
     ): BuilderViewModel {
         // Every die shows 4.
         return BuilderViewModel(
             characterId,
             levelUp,
+            start,
             characters,
             preferences,
             loader,
@@ -229,6 +232,36 @@ class LevelUpViewModelTest {
             },
         )
     }
+
+    @Test
+    fun anOpenDecisionOfASavedCharacterOpensWhereItIsTaken() =
+        runTest {
+            val model = wizardAtLevelFour()
+            model.onLevelDone()
+            model.onNameChange("Elminster")
+            model.onSave()
+            val log = checkNotNull(saved().log)
+            val rules = loader.load(log, preferences.preferences.value.visibility)
+            val pending = rules.evaluate(log).pending
+
+            val start = startOf(pending.single { it is PendingDecision.AbilityScoreImprovement }, log, rules)
+            assertEquals(BuilderStart(4, BuilderStep.Improvement), start)
+            val opened = builder(saved().id, start = start)
+            assertEquals(4, opened.state.level)
+            assertEquals(BuilderStep.Improvement, opened.state.step)
+            opened.onImproveAbility(Ability.Intelligence)
+            opened.onSave()
+
+            assertEquals(saved().id, opened.state.savedId)
+            assertEquals(4, saved().log?.characterLevel)
+            assertEquals(
+                Improvement.Increase(mapOf(Ability.Intelligence to 2)),
+                saved().log?.improvementAt(ClassLevel(wizard, 4)),
+            )
+            val species = builder(saved().id, start = startOf(PendingDecision.Species, log, rules))
+            assertNull(species.state.level)
+            assertEquals(BuilderStep.Species, species.state.step)
+        }
 
     @Test
     fun anImprovementIsScoresOrAFeatWithItsChoices() {

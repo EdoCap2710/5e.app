@@ -53,6 +53,7 @@ import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import io.github.edocap2710.fiveeapp.feature.characters.LevelActions
 import io.github.edocap2710.fiveeapp.feature.characters.R
+import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderStart
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -61,7 +62,7 @@ import org.koin.core.parameter.parametersOf
 @Composable
 internal fun CharacterSheetRoute(
     characterId: Long,
-    onEdit: () -> Unit,
+    onEdit: (BuilderStart?) -> Unit,
     onLevelUp: () -> Unit,
     onOpenEntry: (EntryId) -> Unit,
     onBack: () -> Unit,
@@ -93,7 +94,7 @@ private val keysSaver =
 internal fun CharacterSheetScreen(
     state: SheetUiState,
     onCorrect: (Map<StatKey, Int?>) -> Unit,
-    onEdit: () -> Unit,
+    onEdit: (BuilderStart?) -> Unit,
     onOpenEntry: (EntryId) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -115,7 +116,7 @@ internal fun CharacterSheetScreen(
                 },
                 actions = {
                     if (ready != null) {
-                        IconButton(onClick = onEdit) {
+                        IconButton(onClick = { onEdit(null) }) {
                             Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.summary_edit))
                         }
                         levelActions()

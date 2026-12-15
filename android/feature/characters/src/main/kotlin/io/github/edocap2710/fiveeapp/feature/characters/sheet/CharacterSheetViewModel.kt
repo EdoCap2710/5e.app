@@ -35,6 +35,8 @@ sealed interface SheetUiState {
 
     data class Ready(
         val sheet: CharacterSheetModel,
+        /** The decisions of the character, to tell at which level something is open. */
+        val log: CharacterLog = CharacterLog(sheet.edition),
         /** Names the choices that [pending] and [problems] are about. */
         val rules: CharacterRules = CharacterRules.Empty,
         val pending: List<PendingDecision> = emptyList(),
@@ -67,6 +69,7 @@ class CharacterSheetViewModel(
             val evaluation = rules.evaluate(log)
             SheetUiState.Ready(
                 sheet = sheetLoader.load(character.name, log, rules, evaluation.sheet, character.names),
+                log = log,
                 rules = rules,
                 pending = evaluation.pending,
                 problems = evaluation.problems,

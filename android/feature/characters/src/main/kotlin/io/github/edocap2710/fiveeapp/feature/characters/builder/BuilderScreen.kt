@@ -33,6 +33,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -101,12 +102,13 @@ internal data class BuilderActions(
 internal fun BuilderRoute(
     characterId: Long?,
     levelUp: Boolean,
+    start: BuilderStart?,
     onOpenEntry: (EntryId) -> Unit,
     onSaved: (Long) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: BuilderViewModel =
-        koinViewModel(key = "builder-$characterId-$levelUp") { parametersOf(characterId, levelUp) },
+        koinViewModel(key = "builder-$characterId-$levelUp-$start") { parametersOf(characterId, levelUp, start) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnSaved by rememberUpdatedState(onSaved)
@@ -178,6 +180,14 @@ internal fun BuilderScreen(
         topBar = {
             TopAppBar(
                 title = { Text(builderTitle(state)) },
+                actions = {
+                    // A saved character can be left at any step, not only at the last one.
+                    if (state.editing) {
+                        TextButton(onClick = onSave, enabled = state.name.isNotBlank() && !state.loading) {
+                            Text(stringResource(R.string.level_save))
+                        }
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = onClose) {
                         Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.builder_close))
@@ -341,7 +351,7 @@ private fun LevelEndButtons(
             Text(stringResource(R.string.level_next))
         }
     }
-    if (state.levelUp) {
+    if (state.levelOnly) {
         Button(onClick = onSave, enabled = !state.loading) { Text(stringResource(R.string.level_save)) }
     } else {
         Button(onClick = actions.onLevelDone, enabled = !state.loading) { Text(stringResource(R.string.level_done)) }

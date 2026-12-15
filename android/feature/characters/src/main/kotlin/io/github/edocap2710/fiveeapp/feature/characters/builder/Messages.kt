@@ -3,9 +3,12 @@ package io.github.edocap2710.fiveeapp.feature.characters.builder
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRules
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceOption
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.AbilityRequirement
+import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
+import io.github.edocap2710.fiveeapp.core.rules.ClassLevel
 import io.github.edocap2710.fiveeapp.core.rules.PendingDecision
 import io.github.edocap2710.fiveeapp.core.rules.RulesProblem
 import io.github.edocap2710.fiveeapp.feature.characters.R
@@ -27,7 +30,7 @@ internal fun pendingText(
 
         is PendingDecision.Subclass -> {
             if (state.log.levels.size > 1) {
-                stringResource(R.string.level_pending_subclass, className(pending.classId, state))
+                stringResource(R.string.sheet_pending_subclass, className(pending.classId, state))
             } else {
                 stringResource(R.string.builder_pending_subclass)
             }
@@ -54,7 +57,7 @@ internal fun pendingText(
         }
 
         is PendingDecision.AbilityScoreImprovement -> {
-            stringResource(R.string.level_pending_improvement, className(pending.classId, state), pending.classLevel)
+            stringResource(R.string.sheet_pending_improvement, className(pending.classId, state), pending.classLevel)
         }
 
         is PendingDecision.Choice -> {
@@ -82,13 +85,74 @@ internal fun pendingStep(
     state: BuilderUiState,
 ): BuilderStep {
     val level = levelOf(pending, state.log, state.rules)
-    return if (state.level == null && level > 1) BuilderStep.Levels else stepIn(pending, state, level)
+    return if (state.level == null && level > 1) BuilderStep.Levels else stepIn(pending, state.rules, level)
+}
+
+/** Where [pending] is decided. */
+internal fun startOf(
+    pending: PendingDecision,
+    log: CharacterLog,
+    rules: CharacterRules,
+): BuilderStart {
+    val level = levelOf(pending, log, rules)
+    return BuilderStart(level, stepIn(pending, rules, level))
+}
+
+/** Where the decision that breaks a rule can be changed. */
+internal fun startOf(
+    problem: RulesProblem,
+    log: CharacterLog,
+    rules: CharacterRules,
+): BuilderStart {
+    val choice = problem.choiceId?.let { id -> rules.choices.firstOrNull { it.id == id } }
+    val atLevel = { classLevel: ClassLevel, step: BuilderStep ->
+        log.characterLevelOf(classLevel)?.takeIf { it > 1 }?.let { BuilderStart(it, step) }
+    }
+    val start =
+        when (problem) {
+            is RulesProblem.MulticlassPrerequisiteNotMet -> {
+                atLevel(ClassLevel(problem.classId, 1), BuilderStep.LevelClass)
+            }
+
+            is RulesProblem.HitPointRollOutOfRange -> {
+                atLevel(ClassLevel(problem.classId, problem.classLevel), BuilderStep.LevelClass)
+            }
+
+            is RulesProblem.InvalidAbilityScoreImprovement -> {
+                atLevel(ClassLevel(problem.classId, problem.classLevel), BuilderStep.Improvement)
+            }
+
+            is RulesProblem.DuplicateFeat -> {
+                rules.choices
+                    .lastOrNull { problem.featId.value in log.selections[it.id].orEmpty() }
+                    ?.let { BuilderStart(it.level, it.step) }
+            }
+
+            is RulesProblem.SizeNotAvailable -> {
+                BuilderStart(1, BuilderStep.Species)
+            }
+
+            is RulesProblem.AbilityScoreOutOfRange,
+            is RulesProblem.AbilityAboveCap,
+            is RulesProblem.InvalidBackgroundIncreases,
+            is RulesProblem.InvalidStandardArray,
+            is RulesProblem.PointBuyOverBudget,
+            -> {
+                BuilderStart(1, BuilderStep.Abilities)
+            }
+
+            else -> {
+                null
+            }
+        }
+    // What has no step of its own is explained on the last one.
+    return choice?.let { BuilderStart(it.level, it.step) } ?: start ?: BuilderStart(1, BuilderStep.Details)
 }
 
 /** The step of the character level [level] where [pending] is decided. */
 internal fun stepIn(
     pending: PendingDecision,
-    state: BuilderUiState,
+    rules: CharacterRules,
     level: Int,
 ): BuilderStep =
     when (pending) {
@@ -113,7 +177,7 @@ internal fun stepIn(
         }
 
         is PendingDecision.Choice -> {
-            state.rules.choices
+            rules.choices
                 .firstOrNull { it.id == pending.choiceId }
                 ?.step
                 ?: BuilderStep.Choices

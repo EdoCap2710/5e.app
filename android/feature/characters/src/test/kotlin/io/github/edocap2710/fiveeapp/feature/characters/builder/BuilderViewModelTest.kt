@@ -51,6 +51,7 @@ class BuilderViewModelTest {
         return BuilderViewModel(
             characterId,
             levelUp = false,
+            start = null,
             characters,
             FakePreferences(edition),
             CharacterRulesLoader(source),

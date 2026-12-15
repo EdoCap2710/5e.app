@@ -273,8 +273,6 @@
     <string name="level_slots">Espacios de conjuro de nivel %1$d</string>
     <string name="level_pact_slots">Espacios de magia del pacto</string>
     <string name="level_pact_slot_level">Nivel de los espacios de magia del pacto</string>
-    <string name="level_pending_subclass">Elige la subclase de %1$s</string>
-    <string name="level_pending_improvement">Aumenta características o elige una dote (%1$s %2$d)</string>
     <string name="level_enemy_humanoids">Dos razas de humanoides</string>
     <string name="level_enemy_aberration">Aberraciones</string>
     <string name="level_enemy_beast">Bestias</string>

@@ -10,6 +10,7 @@ import androidx.navigation3.runtime.NavKey
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderRoute
+import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderStart
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderViewModel
 import io.github.edocap2710.fiveeapp.feature.characters.sheet.CharacterSheetRoute
 import io.github.edocap2710.fiveeapp.feature.characters.sheet.CharacterSheetViewModel
@@ -28,13 +29,14 @@ data class CharacterKey(
 ) : NavKey
 
 /**
- * Navigation 3 key of the builder: a new character, the character [characterId] to edit, or with [levelUp]
- * that character gaining a level.
+ * Navigation 3 key of the builder: a new character, the character [characterId] to edit (from [start], if
+ * given), or with [levelUp] that character gaining a level.
  */
 @Serializable
 data class BuilderKey(
     val characterId: Long? = null,
     val levelUp: Boolean = false,
+    val start: BuilderStart? = null,
 ) : NavKey
 
 /**
@@ -45,7 +47,7 @@ data class BuilderKey(
  *
  * @param onNewCharacter the new character action was tapped.
  * @param onOpenCharacter a character was tapped, or the builder saved one.
- * @param onEditCharacter the sheet's edit action was tapped, or something on it is still to decide.
+ * @param onEditCharacter the sheet's edit action was tapped, or with a start something still to decide on it.
  * @param onLevelUp the sheet's level up action was tapped.
  * @param onOpenEntry an option or feature asks to show its compendium entry.
  * @param onBack the builder or the sheet asks to go back.
@@ -56,7 +58,7 @@ data class BuilderKey(
 fun EntryProviderScope<NavKey>.charactersEntries(
     onNewCharacter: () -> Unit,
     onOpenCharacter: (Long) -> Unit,
-    onEditCharacter: (Long) -> Unit,
+    onEditCharacter: (Long, BuilderStart?) -> Unit,
     onLevelUp: (Long) -> Unit,
     onOpenEntry: (EntryId) -> Unit,
     onBack: () -> Unit,
@@ -74,6 +76,7 @@ fun EntryProviderScope<NavKey>.charactersEntries(
         BuilderRoute(
             characterId = key.characterId,
             levelUp = key.levelUp,
+            start = key.start,
             onOpenEntry = onOpenEntry,
             onSaved = onOpenCharacter,
             onClose = onBack,
@@ -82,7 +85,7 @@ fun EntryProviderScope<NavKey>.charactersEntries(
     entry<CharacterKey>(metadata = if (entryOpen) listPane else emptyMap()) { key ->
         CharacterSheetRoute(
             characterId = key.characterId,
-            onEdit = { onEditCharacter(key.characterId) },
+            onEdit = { start -> onEditCharacter(key.characterId, start) },
             onLevelUp = { onLevelUp(key.characterId) },
             onOpenEntry = onOpenEntry,
             onBack = onBack,
@@ -123,8 +126,9 @@ val charactersModule =
         }
         viewModel { params ->
             BuilderViewModel(
-                characterId = params.getOrNull(),
-                levelUp = params.get(),
+                characterId = params[0],
+                levelUp = params[1],
+                start = params[2],
                 characters = get(),
                 preferences = get(),
                 loader = get(),

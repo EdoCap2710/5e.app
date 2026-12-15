@@ -33,7 +33,7 @@ internal fun RecapStep(
     val level = state.level ?: return
     val pending =
         state.pending.mapNotNull { decision ->
-            pendingText(decision, state)?.let { PendingRow(it, level = 1, stepIn(decision, state, level)) }
+            pendingText(decision, state)?.let { PendingRow(it, level = 1, stepIn(decision, state.rules, level)) }
         }
     val numbers = recapNumbers(recap, state)
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {

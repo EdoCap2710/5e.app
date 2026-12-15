@@ -232,7 +232,7 @@ internal fun DetailsStep(
 ) {
     val pending =
         state.pendingByLevel.mapNotNull { (level, decision) ->
-            pendingText(decision, state)?.let { PendingRow(it, level, stepIn(decision, state, level)) }
+            pendingText(decision, state)?.let { PendingRow(it, level, stepIn(decision, state.rules, level)) }
         }
     val problems =
         state.evaluation

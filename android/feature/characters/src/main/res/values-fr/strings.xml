@@ -273,8 +273,6 @@
     <string name="level_slots">Emplacements de sorts de niveau %1$d</string>
     <string name="level_pact_slots">Emplacements de magie de pacte</string>
     <string name="level_pact_slot_level">Niveau des emplacements de magie de pacte</string>
-    <string name="level_pending_subclass">Choisissez la sous-classe de %1$s</string>
-    <string name="level_pending_improvement">Augmentez vos caractéristiques ou prenez un don (%1$s %2$d)</string>
     <string name="level_enemy_humanoids">Deux races d\'humanoïdes</string>
     <string name="level_enemy_aberration">Aberrations</string>
     <string name="level_enemy_beast">Bêtes</string>

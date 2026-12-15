@@ -273,8 +273,6 @@
     <string name="level_slots">Slot incantesimo di livello %1$d</string>
     <string name="level_pact_slots">Slot della magia del patto</string>
     <string name="level_pact_slot_level">Livello degli slot della magia del patto</string>
-    <string name="level_pending_subclass">Scegli la sottoclasse da %1$s</string>
-    <string name="level_pending_improvement">Aumenta le caratteristiche o prendi un talento (%1$s %2$d)</string>
     <string name="level_enemy_humanoids">Due razze umanoidi</string>
     <string name="level_enemy_aberration">Aberrazioni</string>
     <string name="level_enemy_beast">Bestie</string>
