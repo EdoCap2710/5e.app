@@ -76,7 +76,7 @@ class DetailsEditor(
     fun onRoll(field: ProfileField) = onText(field, suggestedText(field).rolled(random))
 
     private fun suggestedText(field: ProfileField) =
-        SuggestedText(details.profile[field], state.value.suggestions[field], field.suggestionCount)
+        SuggestedText(details.profile[field], state.value.suggestions[field].map { it.text }, field.suggestionCount)
 
     // Portrait
 
