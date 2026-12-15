@@ -385,6 +385,17 @@ data class ItemRules(
     val shield: ShieldRules? = null,
     val weapon: WeaponRules? = null,
     val bonuses: Map<String, Int> = emptyMap(),
+    /** Scores set to a value unless already higher. */
+    val abilityScores: Map<String, Int> = emptyMap(),
+    val abilities: List<AbilityGrant> = emptyList(),
+    val speed: ItemSpeed = ItemSpeed(),
+)
+
+/** What an item does to speeds; only the part the app computes with. */
+@Serializable
+data class ItemSpeed(
+    /** Mode → feet: the creature has that speed, unless its own is higher. */
+    val static: Map<String, Int> = emptyMap(),
 )
 
 @Serializable

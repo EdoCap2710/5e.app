@@ -20,7 +20,6 @@ import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.AbilityRequirement
 import io.github.edocap2710.fiveeapp.core.rules.AbilityScores
 import io.github.edocap2710.fiveeapp.core.rules.Armor
-import io.github.edocap2710.fiveeapp.core.rules.ArmorCategory
 import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
 import io.github.edocap2710.fiveeapp.core.rules.BackgroundDefinition
 import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
@@ -29,6 +28,7 @@ import io.github.edocap2710.fiveeapp.core.rules.ChoiceDefinition
 import io.github.edocap2710.fiveeapp.core.rules.ChoiceId
 import io.github.edocap2710.fiveeapp.core.rules.ClassDefinition
 import io.github.edocap2710.fiveeapp.core.rules.ClassLevel
+import io.github.edocap2710.fiveeapp.core.rules.Coins
 import io.github.edocap2710.fiveeapp.core.rules.CuratedEffects
 import io.github.edocap2710.fiveeapp.core.rules.Decision
 import io.github.edocap2710.fiveeapp.core.rules.Evaluation
@@ -37,6 +37,9 @@ import io.github.edocap2710.fiveeapp.core.rules.FeatureEffect
 import io.github.edocap2710.fiveeapp.core.rules.FeatureId
 import io.github.edocap2710.fiveeapp.core.rules.Grants
 import io.github.edocap2710.fiveeapp.core.rules.Improvement
+import io.github.edocap2710.fiveeapp.core.rules.Inventory
+import io.github.edocap2710.fiveeapp.core.rules.InventoryLine
+import io.github.edocap2710.fiveeapp.core.rules.ItemDefinition
 import io.github.edocap2710.fiveeapp.core.rules.MAX_CHARACTER_LEVEL
 import io.github.edocap2710.fiveeapp.core.rules.RulesCatalog
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
@@ -49,6 +52,9 @@ import io.github.edocap2710.fiveeapp.core.rules.SubclassDefinition
 import io.github.edocap2710.fiveeapp.core.rules.Weapon
 import io.github.edocap2710.fiveeapp.core.rules.WeaponCategory
 import io.github.edocap2710.fiveeapp.core.rules.WeaponProficiency
+import io.github.edocap2710.fiveeapp.core.rules.inventory
+import io.github.edocap2710.fiveeapp.core.rules.withInventory
+import io.github.edocap2710.fiveeapp.core.rules.withoutEquipment
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -114,10 +120,46 @@ data class CharacterRules(
     /** Senses of the species in feet (`darkvision`, …). */
     val senses: Map<String, Int>,
     val improvements: List<ImprovementSpec> = emptyList(),
+    /** The facts of every item the character has. */
+    val itemFacts: Map<EntryId, ItemFacts> = emptyMap(),
 ) {
     fun engine(): RulesEngine = RulesEngine(catalog, effects)
 
-    fun evaluate(log: CharacterLog): Evaluation = engine().evaluate(log)
+    fun evaluate(log: CharacterLog): Evaluation = engine().evaluate(log.carrying(inventoryOf(log)))
+
+    private fun CharacterLog.carrying(carried: Inventory) = if (inventory == null) withInventory(carried) else this
+
+    /**
+     * What the character carries: the inventory the player keeps or, until it is changed for the first time, the
+     * starting equipment ([inventory], [coinsCp]) with what [Decision.Equip] wears and wields of it.
+     */
+    fun inventoryOf(log: CharacterLog): Inventory {
+        log.inventory?.let { return it }
+        val equip = log.decisions.filterIsInstance<Decision.Equip>().lastOrNull() ?: Decision.Equip()
+        val equipped = (listOfNotNull(equip.armorId, equip.shieldId) + equip.weaponIds).toMutableSet()
+        // The same thing from two sources (a robe of the class and of the background) goes on one line.
+        val starting =
+            inventory
+                .filterNot { it.unpicked }
+                .groupBy { it.entryId to it.name }
+                .map { (item, lines) ->
+                    val (id, name) = item
+                    InventoryLine(
+                        key = 0,
+                        itemId = id?.value,
+                        // A name of its own (a "prayer book" that is a book) is kept.
+                        name = name.takeIf { id == null || it != entries[id]?.name },
+                        quantity = lines.sumOf { it.quantity },
+                        inUse = id != null && equipped.remove(id.value),
+                    )
+                }
+        // Worn before, but no longer part of the starting equipment after an update of the content.
+        val missing = equipped.map { InventoryLine(key = 0, itemId = it, inUse = true) }
+        return Inventory(
+            lines = (starting + missing).mapIndexed { index, line -> line.copy(key = index + 1) },
+            coins = Coins.ofCopper(coinsCp),
+        )
+    }
 
     /** The options of [spec] the character still has in [log]: its picks but those replaced at a later level. */
     fun heldPicks(
@@ -166,19 +208,12 @@ data class CharacterRules(
         val armor =
             ids
                 .mapNotNull { catalog.armor[it] }
-                .filter { trainingFor(it) in training }
+                .filter { it.training in training }
                 .maxByOrNull { it.baseArmorClass + it.magicBonus }
         val shield = ids.firstNotNullOfOrNull { catalog.shields[it] }?.takeIf { ArmorTraining.Shield in training }
         val weapons = ids.filter { it in catalog.weapons }.distinct()
         return Decision.Equip(armor?.id, shield?.id, weapons)
     }
-
-    private fun trainingFor(armor: Armor): ArmorTraining =
-        when (armor.category) {
-            ArmorCategory.Light -> ArmorTraining.Light
-            ArmorCategory.Medium -> ArmorTraining.Medium
-            ArmorCategory.Heavy -> ArmorTraining.Heavy
-        }
 
     companion object {
         /** Choices whose picks are spells the character then has. */
@@ -224,6 +259,7 @@ class CharacterRulesLoader(
     private val poolCache = mutableMapOf<Pair<Pool, ContentVisibility>, List<ChoiceOption>>()
     private val titleCache = mutableMapOf<EntryId, List<String>>()
     private val prerequisiteCache = mutableMapOf<EntryId, OptionRules>()
+    private val factsCache = mutableMapOf<EntryId, ItemFacts>()
 
     /** The rules of [log], with pools listed under [visibility]. */
     suspend fun load(
@@ -254,7 +290,8 @@ class CharacterRulesLoader(
         if (current.isEmpty()) return candidates.map { ClassCandidate(it) }
         val scores =
             load(log, visibility)
-                .evaluate(log)
+                // Items that raise a score do not count for what the character itself can do.
+                .evaluate(log.withoutEquipment())
                 .sheet.abilities
                 .mapValues { it.value.score.value }
         val abilityScores = AbilityScores.of(*Ability.entries.map { scores.getValue(it) }.toIntArray())
@@ -432,6 +469,7 @@ class CharacterRulesLoader(
                 coinsCp = mapper.coinsCp,
                 senses = senses,
                 improvements = improvements(requirements),
+                itemFacts = items.facts,
             )
         }
 
@@ -454,6 +492,8 @@ class CharacterRulesLoader(
                 armor = items.armor,
                 shields = items.shields,
                 weapons = items.weapons,
+                items = items.definitions,
+                spellSources = mapper.spellAbilities(),
                 improvementFeats =
                     improvementFeats.mapValues { (slot, feat) ->
                         feat.copy(grants = feat.grants.with(owned[SpecOwner.Improvement(slot)]))
@@ -622,9 +662,11 @@ class CharacterRulesLoader(
             val armor: List<Armor>,
             val shields: List<Shield>,
             val weapons: List<Weapon>,
+            val definitions: List<ItemDefinition>,
+            val facts: Map<EntryId, ItemFacts>,
         )
 
-        /** Armour, shields and weapons of the inventory and of the equipped items. */
+        /** What the engine needs of the starting equipment, of what is equipped and of the inventory. */
         private suspend fun mapItems(): Items {
             val equipped =
                 log.decisions
@@ -633,13 +675,30 @@ class CharacterRulesLoader(
                     ?.let {
                         listOfNotNull(it.armorId, it.shieldId) + it.weaponIds
                     }.orEmpty()
-            val ids = (mapper.inventory.mapNotNull { it.entryId } + equipped.map(::EntryId)).distinct()
+            val carried =
+                log.inventory
+                    ?.lines
+                    .orEmpty()
+                    .mapNotNull { it.itemId }
+            val ids = (mapper.inventory.mapNotNull { it.entryId } + (equipped + carried).map(::EntryId)).distinct()
             val entries = fetch(ids)
-            val rules = entries.mapNotNull { (id, entry) -> entry.rules?.let { id to decodeRules<ItemRules>(it) } }
+            val missing = ids.filter { it !in factsCache }
+            if (missing.isNotEmpty()) factsCache += source.itemFacts(missing)
+            val facts = ids.associateWith { factsCache[it] ?: ItemFacts() }
+            val rules =
+                entries.values.associateWith {
+                    it.rules?.let { json -> decodeRules<ItemRules>(json) }
+                        ?: ItemRules()
+                }
+
+            fun <T : Any> map(of: (RulesEntry, ItemRules, ItemFacts) -> T?): List<T> =
+                rules.mapNotNull { (entry, item) -> of(entry, item, facts.getValue(entry.id)) }
             return Items(
-                armor = rules.mapNotNull { (id, item) -> RulesMapper.armorOf(id, item) },
-                shields = rules.mapNotNull { (id, item) -> RulesMapper.shieldOf(id, item) },
-                weapons = rules.mapNotNull { (id, item) -> RulesMapper.weaponOf(id, item) },
+                armor = map(RulesMapper::armorOf),
+                shields = map(RulesMapper::shieldOf),
+                weapons = map(RulesMapper::weaponOf),
+                definitions = map(CuratedItems::definitionOf),
+                facts = facts,
             )
         }
 
@@ -719,7 +778,8 @@ class CharacterRulesLoader(
             }
 
             private suspend fun contextAt(level: Int): Prerequisites.Context {
-                val sheet = engine.sheet(log.upToLevel(level))
+                // Without what is worn: a magic belt meets no prerequisite.
+                val sheet = engine.sheet(log.upToLevel(level).withoutEquipment())
                 val held =
                     offered.filter { it.level <= level }.flatMap { spec ->
                         chosen[spec.id].orEmpty().filter { it !in spec.replaced }

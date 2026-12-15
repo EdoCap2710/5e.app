@@ -1,0 +1,238 @@
+package io.github.edocap2710.fiveeapp.core.data.rules
+
+import io.github.edocap2710.fiveeapp.core.model.Edition
+import io.github.edocap2710.fiveeapp.core.model.EntryId
+import io.github.edocap2710.fiveeapp.core.model.FiveeJson
+import io.github.edocap2710.fiveeapp.core.model.Kind
+import io.github.edocap2710.fiveeapp.core.model.rules.ItemRules
+import io.github.edocap2710.fiveeapp.core.model.rules.decodeRules
+import io.github.edocap2710.fiveeapp.core.rules.Ability
+import io.github.edocap2710.fiveeapp.core.rules.Armor
+import io.github.edocap2710.fiveeapp.core.rules.ArmorCategory
+import io.github.edocap2710.fiveeapp.core.rules.EffectContext
+import io.github.edocap2710.fiveeapp.core.rules.RuleModifier
+import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
+import io.github.edocap2710.fiveeapp.core.rules.Shield
+import io.github.edocap2710.fiveeapp.core.rules.SpellScope
+import io.github.edocap2710.fiveeapp.core.rules.WeaponScope
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The effects of items against real data: `rules/item-bonuses.json` holds one item of every kind of v2.42.0 with a
+ * bonus, score or walking speed in its rules (all the "defender" swords count as one kind).
+ */
+class CuratedItemsTest {
+    @Serializable
+    private data class Fixture(
+        val items: List<Item>,
+    )
+
+    @Serializable
+    private data class Item(
+        val id: String,
+        val parentId: String? = null,
+        val type: String? = null,
+        val attunement: Boolean,
+        val rules: JsonObject,
+    ) {
+        val entry get() =
+            RulesEntry(
+                EntryId(id),
+                Kind.Item,
+                id.substringAfter(':').substringBefore('|'),
+                id.substringAfter('|'),
+                Edition.Modern,
+                parentId?.let(::EntryId),
+                rules,
+            )
+        val facts get() = ItemFacts(1.0, attunement, type)
+    }
+
+    private val items = FiveeJson.decodeFromString(Fixture.serializer(), rulesFixture("item-bonuses.json")).items
+
+    private val bare = context()
+
+    private fun context(
+        armor: Armor? = null,
+        shield: Shield? = null,
+    ) = EffectContext(RulesEdition.Edition2024, 1, 0, 2, armor, shield)
+
+    private fun modifiers(
+        id: String,
+        context: EffectContext = bare,
+    ): List<RuleModifier> {
+        val item = items.single { it.id == "item:$id" || it.parentId == "item:$id" }
+        val definition = CuratedItems.definitionOf(item.entry, decodeRules<ItemRules>(item.rules), item.facts)
+        return definition.effect?.modifiers(context).orEmpty()
+    }
+
+    @Test
+    fun plainBonusesComeFromTheData() {
+        assertEquals(
+            listOf(RuleModifier.ArmorClassBonus(1), RuleModifier.SavingThrowBonus(1)),
+            modifiers("ring of protection|xdmg"),
+        )
+        assertEquals(
+            listOf(RuleModifier.SavingThrowBonus(1), RuleModifier.AbilityCheckBonus(1)),
+            modifiers("stone of good luck|dmg"),
+        )
+        assertEquals(listOf(RuleModifier.ProficiencyBonusIncrease(1)), modifiers("ioun stone, mastery|xdmg"))
+        assertEquals(
+            listOf(RuleModifier.AbilityScoreSet(Ability.Strength, 19)),
+            modifiers("gauntlets of ogre power|dmg"),
+        )
+        assertEquals(
+            listOf(RuleModifier.AbilityScoreBonus(Ability.Constitution, 2, 20)),
+            modifiers("belt of dwarvenkind|xdmg"),
+        )
+        assertEquals(listOf(RuleModifier.SpeedSet(30)), modifiers("boots of striding and springing|dmg"))
+    }
+
+    @Test
+    fun aStaffGivesItsBonusesWhileItIsWielded() {
+        val staff = modifiers("staff of power|xdmg")
+        assertEquals(
+            listOf(
+                RuleModifier.ArmorClassBonus(2),
+                RuleModifier.SavingThrowBonus(2),
+                RuleModifier.SpellAttackBonus(2),
+            ),
+            staff,
+        )
+    }
+
+    @Test
+    fun bonusesThatHoldOnlyAtTimesAreLeftOut() {
+        listOf(
+            "defender|xdmg",
+            "defender|dmg",
+            "quarterstaff of the acrobat|xdmg",
+            "arrow-catching shield|dmg",
+            "rod of alertness|xdmg",
+            "potion of storm giant strength|dmg",
+            "manual of bodily health|dmg",
+            "tome of understanding|xdmg",
+            "deck of many things|dmg",
+            "book of exalted deeds|xdmg",
+            "war horn of valor|bgg",
+            "teeth of dahlver-nar|tce",
+            "ioun stone of vitality|imr",
+            "hammer of thunderbolts|dmg",
+            "hammer of thunderbolts|xdmg",
+            "+1 arrow|dmg",
+        ).filter { name -> items.any { it.id == "item:$name" || it.parentId == "item:$name" } }
+            .forEach { assertEquals(it, emptyList<RuleModifier>(), modifiers(it)) }
+    }
+
+    @Test
+    fun aShieldAgainstRangedAttacksIsAPlainShield() {
+        val shield = items.single { it.id == "item:arrow-catching shield|dmg" }
+        val rules = decodeRules<ItemRules>(shield.rules)
+        assertEquals(2, RulesMapper.shieldOf(shield.entry, rules, shield.facts)?.armorClassBonus)
+    }
+
+    @Test
+    fun bracersOfDefenseWantNeitherArmorNorShield() {
+        val armor = Armor("item:leather armor|phb", ArmorCategory.Light, 11)
+        assertEquals(listOf(RuleModifier.ArmorClassBonus(2)), modifiers("bracers of defense|dmg"))
+        assertEquals(emptyList<RuleModifier>(), modifiers("bracers of defense|dmg", context(armor = armor)))
+        assertEquals(emptyList<RuleModifier>(), modifiers("bracers of defense|dmg", context(shield = Shield("s"))))
+    }
+
+    @Test
+    fun savesOfOneAbilityStayThere() {
+        assertEquals(
+            listOf(RuleModifier.SavingThrowBonus(1, setOf(Ability.Wisdom))),
+            modifiers("wheel of stars|ai"),
+        )
+        // "+4 to avoid dropping what the hand holds" is not for every save.
+        assertTrue(RuleModifier.SavingThrowBonus(1) in modifiers("netherese ring of protection|pabtso"))
+    }
+
+    @Test
+    fun spellBonusesKnowTheirClass() {
+        val warlock = SpellScope(setOf("warlock"))
+        assertEquals(
+            listOf(RuleModifier.SpellAttackBonus(2), RuleModifier.SpellSaveDcBonus(2, warlock)),
+            modifiers("+2 rod of the pact keeper|dmg"),
+        )
+        assertEquals(
+            listOf(RuleModifier.SpellAttackBonus(1), RuleModifier.SpellSaveDcBonus(1)),
+            modifiers("+1 amulet of the devout|tce"),
+        )
+    }
+
+    @Test
+    fun weaponBonusesOfWornItemsAreForSomeWeapons() {
+        val unarmed = RuleModifier.WeaponBonus(WeaponScope.UnarmedStrike, 1, 1)
+        assertEquals(listOf(unarmed), modifiers("+1 wraps of unarmed power|xdmg"))
+        assertEquals(listOf(unarmed), modifiers("eldritch claw tattoo|tce"))
+        assertTrue(RuleModifier.UnarmedStrikeDie(8, "slashing") in modifiers("demon armor|dmg"))
+        val bows = setOf("longbow", "shortbow")
+        assertEquals(
+            listOf(
+                RuleModifier.WeaponBonus(WeaponScope.Kinds(bows), damage = 2),
+                RuleModifier.WeaponTraining(bows),
+            ),
+            modifiers("bracers of archery|dmg"),
+        )
+    }
+
+    @Test
+    fun theRobeOfTheArchmagiIsWorthNothingUnderArmor() {
+        val formula = RuleModifier.ArmorClassFormula(15, listOf(Ability.Dexterity), allowsShield = true)
+        assertTrue(formula in modifiers("robe of the archmagi|dmg"))
+        val armor = Armor("item:leather armor|phb", ArmorCategory.Light, 11)
+        assertTrue(formula !in modifiers("robe of the archmagi|dmg", context(armor = armor)))
+    }
+
+    /** Every item the data gives a flat bonus either has that bonus or is listed above for a reason. */
+    @Test
+    fun nothingElseIsLeftOut() {
+        val silent = items.filter { modifiersOf(it).isEmpty() }.map { it.entry.name }.toSet()
+        val known =
+            setOf(
+                "potion",
+                "manual",
+                "tome",
+                "deck",
+                "book",
+                "defender",
+                "rod of alertness",
+                "banner",
+                "chariot",
+                "horn",
+                "keelboat",
+                "teeth",
+                "infernal machine",
+                "statuette",
+                "quarterstaff of the acrobat",
+                "true-ice shards",
+                "hammer of thunderbolts",
+                "maul of thunderbolts",
+                "ioun stone of vitality",
+                "leather golem",
+                "shield",
+                "armor",
+                "chain",
+                "ammunition",
+            )
+        val unexplained = silent.filterNot { name -> known.any { it in name } }
+        println(unexplained)
+        assertEquals(emptyList<String>(), unexplained.filterNot { it in weaponsInDisguise })
+    }
+
+    /** Wondrous items that turn into a weapon: the compendium has no weapon statistics for them. */
+    private val weaponsInDisguise = emptySet<String>()
+
+    private fun modifiersOf(item: Item): List<RuleModifier> =
+        CuratedItems
+            .definitionOf(item.entry, decodeRules<ItemRules>(item.rules), item.facts)
+            .effect
+            ?.modifiers(bare)
+            .orEmpty()
+}

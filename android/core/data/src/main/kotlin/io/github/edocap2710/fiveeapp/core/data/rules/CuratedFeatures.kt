@@ -52,6 +52,12 @@ object CuratedFeatures {
             ("jack of all trades" to "bard") to FeatureIds.BARD_JACK_OF_ALL_TRADES,
             ("unarmored defense" to "monk") to FeatureIds.MONK_UNARMORED_DEFENSE,
             ("unarmored movement" to "monk") to FeatureIds.MONK_UNARMORED_MOVEMENT,
+            ("martial arts" to "monk") to FeatureIds.MONK_MARTIAL_ARTS,
+            ("magic item adept" to "artificer") to FeatureIds.ATTUNE_TO_FOUR,
+            ("magic item savant" to "artificer") to FeatureIds.ATTUNE_TO_FIVE,
+            // The 2024 artificer gets the fifth item with another feature.
+            ("advanced artifice" to "artificer") to FeatureIds.ATTUNE_TO_FIVE,
+            ("magic item master" to "artificer") to FeatureIds.ATTUNE_TO_SIX,
         )
 
     /** `subclassfeature:<name>|<class>|<class source>|<subclass>|…` */
@@ -89,29 +95,37 @@ object CuratedFeatures {
             SubclassFeatureRule("remarkable athlete", "fighter", "champion", FeatureIds.FIGHTER_REMARKABLE_ATHLETE),
             // 2024: Remarkable Athlete is part of the level 3 "Champion" feature; the 2014 one has no such part.
             SubclassFeatureRule("champion", "fighter", "champion", FeatureIds.FIGHTER_REMARKABLE_ATHLETE, "xphb"),
+            // 2024 only: the 2014 feature ignores requirements instead.
+            SubclassFeatureRule("use magic device", "rogue", "thief", FeatureIds.ATTUNE_TO_FOUR, "xphb"),
             SubclassFeatureRule("draconic resilience", "sorcerer", "draconic", FeatureIds.SORCERER_DRACONIC_RESILIENCE),
             SubclassFeatureRule("draconic bloodline", "sorcerer", "draconic", FeatureIds.SORCERER_DRACONIC_RESILIENCE),
             SubclassFeatureRule("draconic sorcery", "sorcerer", "draconic", FeatureIds.SORCERER_DRACONIC_RESILIENCE),
         )
 
     /** 2024 fighting styles are feats; 2014 ones are optional features. */
+    private val fightingStyles: Map<String, FeatureId> =
+        mapOf(
+            "archery" to FeatureIds.FIGHTING_STYLE_ARCHERY,
+            "defense" to FeatureIds.FIGHTING_STYLE_DEFENSE,
+            "dueling" to FeatureIds.FIGHTING_STYLE_DUELING,
+            "thrown weapon fighting" to FeatureIds.FIGHTING_STYLE_THROWN_WEAPONS,
+            "two-weapon fighting" to FeatureIds.FIGHTING_STYLE_TWO_WEAPONS,
+            "unarmed fighting" to FeatureIds.FIGHTING_STYLE_UNARMED,
+        )
+
     private val feats: Map<String, FeatureId> =
         mapOf(
             "alert" to FeatureIds.FEAT_ALERT,
+            "dual wielder" to FeatureIds.FEAT_DUAL_WIELDER,
             "medium armor master" to FeatureIds.FEAT_MEDIUM_ARMOR_MASTER,
             "mobile" to FeatureIds.FEAT_MOBILE,
             "observant" to FeatureIds.FEAT_OBSERVANT,
             "speedy" to FeatureIds.FEAT_SPEEDY,
+            "tavern brawler" to FeatureIds.FEAT_TAVERN_BRAWLER,
             "tough" to FeatureIds.FEAT_TOUGH,
-            "archery" to FeatureIds.FIGHTING_STYLE_ARCHERY,
-            "defense" to FeatureIds.FIGHTING_STYLE_DEFENSE,
-        )
+        ) + fightingStyles
 
-    private val optionalFeatures: Map<String, FeatureId> =
-        mapOf(
-            "archery" to FeatureIds.FIGHTING_STYLE_ARCHERY,
-            "defense" to FeatureIds.FIGHTING_STYLE_DEFENSE,
-        )
+    private val optionalFeatures: Map<String, FeatureId> get() = fightingStyles
 
     private val speciesTraits: Map<String, FeatureId> =
         mapOf(

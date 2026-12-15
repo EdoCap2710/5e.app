@@ -2,7 +2,6 @@ package io.github.edocap2710.fiveeapp.core.data.rules
 
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.rules.AbilityGrant
-import io.github.edocap2710.fiveeapp.core.model.rules.ArmorRules
 import io.github.edocap2710.fiveeapp.core.model.rules.ClassEquipment
 import io.github.edocap2710.fiveeapp.core.model.rules.ClassRules
 import io.github.edocap2710.fiveeapp.core.model.rules.EquipmentGroup
@@ -18,7 +17,6 @@ import io.github.edocap2710.fiveeapp.core.model.rules.SpellAlternative
 import io.github.edocap2710.fiveeapp.core.model.rules.SpellGrant
 import io.github.edocap2710.fiveeapp.core.model.rules.SpellcastingRules
 import io.github.edocap2710.fiveeapp.core.model.rules.SubclassRules
-import io.github.edocap2710.fiveeapp.core.model.rules.WeaponRules
 import io.github.edocap2710.fiveeapp.core.rules.ABILITY_SCORE_CAP
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.AbilityRequirement
@@ -198,6 +196,28 @@ internal class RulesMapper(
     /** Feats and optional features whose own definitions the catalog needs, with the level that gives them. */
     val featureIds = linkedMapOf<String, Int>()
     val grantedSpells = mutableListOf<GrantedSpell>()
+
+    /** What gives spells that belong to no class, with how the ability they are cast with is decided. */
+    private val spellSources = mutableMapOf<EntryId, SpellSource>()
+
+    private class SpellSource(
+        /** The ability, or the one picked for it; null when the entry does not say. */
+        val ability: Ability?,
+        /** The ability is the one the entry raises (Fey Touched). */
+        val raised: Boolean,
+        val improvement: ClassLevel?,
+    )
+
+    /** The spellcasting ability of each source of spells that belong to no class, once everything is mapped. */
+    fun spellAbilities(): Map<String, Ability> =
+        spellSources
+            .mapNotNull { (id, source) ->
+                val ability =
+                    source.ability
+                        ?: if (source.raised) raisedAbilities(id, source.improvement).singleOrNull() else null
+                ability?.let { id.value to it }
+            }.toMap()
+
     val inventory = mutableListOf<ItemLine>()
     var coinsCp = 0
         private set
@@ -1124,6 +1144,15 @@ internal class RulesMapper(
                     abilities.map { ChoiceOption(it.id) },
                 ).copy(label = alternative.name)
         }
+        if (source.classId == null) {
+            val picked = chosen[scope.id("$path:ability")]?.firstOrNull()
+            spellSources[scope.sourceId] =
+                SpellSource(
+                    ability = (alternative.ability?.fixed ?: picked)?.let(Keywords::ability),
+                    raised = alternative.ability?.inherit == true,
+                    improvement = (owner as? SpecOwner.Improvement)?.slot,
+                )
+        }
         alternative.grants.forEachIndexed { index, grant ->
             characterLevel = level
             val from = source.beginsAt(if (grant.type == "expanded") grant.copy(spellLevel = null) else grant)
@@ -1550,54 +1579,55 @@ internal class RulesMapper(
 
         /** The engine's armour for an item's rules, if it is armour. */
         fun armorOf(
-            id: EntryId,
+            entry: RulesEntry,
             rules: ItemRules,
+            facts: ItemFacts,
         ): Armor? {
             val armor = rules.armor ?: return null
-            return armor(id, armor, rules.bonuses["ac"] ?: 0)
+            val category = Keywords.armorCategory(armor.category) ?: return null
+            return Armor(
+                id = entry.id.value,
+                category = category,
+                baseArmorClass = armor.ac,
+                dexterityCap = armor.dexCap ?: category.defaultDexterityCap,
+                strengthRequirement = armor.strength,
+                magicBonus = CuratedItems.ownArmorClass(entry, rules),
+                requiresAttunement = facts.requiresAttunement,
+                trainsWearer = CuratedItems.trainsWearer(entry),
+            )
         }
 
         /** The engine's shield for an item's rules, if it is a shield. */
         fun shieldOf(
-            id: EntryId,
+            entry: RulesEntry,
             rules: ItemRules,
-        ): Shield? = rules.shield?.let { Shield(id.value, it.ac + (rules.bonuses["ac"] ?: 0)) }
+            facts: ItemFacts,
+        ): Shield? {
+            val shield = rules.shield ?: return null
+            val bonus = CuratedItems.ownArmorClass(entry, rules)
+            return Shield(entry.id.value, shield.ac + bonus, magicBonus = bonus, facts.requiresAttunement)
+        }
 
         /** The engine's weapon for an item's rules, if it is a weapon of a known category. */
         fun weaponOf(
-            id: EntryId,
+            entry: RulesEntry,
             rules: ItemRules,
-        ): Weapon? = rules.weapon?.let { weapon(id, it, rules.bonuses["weaponAttack"] ?: 0) }
-
-        private fun armor(
-            id: EntryId,
-            rules: ArmorRules,
-            bonus: Int,
-        ): Armor? {
-            val category = Keywords.armorCategory(rules.category) ?: return null
-            return Armor(
-                id = id.value,
-                category = category,
-                baseArmorClass = rules.ac,
-                dexterityCap = rules.dexCap ?: category.defaultDexterityCap,
-                strengthRequirement = rules.strength,
-                magicBonus = bonus,
-            )
-        }
-
-        private fun weapon(
-            id: EntryId,
-            rules: WeaponRules,
-            bonus: Int,
+            facts: ItemFacts,
         ): Weapon? {
-            val category = rules.category?.let(Keywords::weaponCategory) ?: return null
+            val weapon = rules.weapon ?: return null
+            val category = weapon.category?.let(Keywords::weaponCategory) ?: return null
             return Weapon(
-                id = id.value,
+                id = entry.id.value,
                 category = category,
-                ranged = rules.ranged,
-                damage = rules.damage ?: "0",
-                properties = rules.properties.mapNotNull(Keywords::weaponProperty).toSet(),
-                magicBonus = bonus,
+                ranged = weapon.ranged,
+                damage = weapon.damage ?: "0",
+                properties = weapon.properties.mapNotNull(Keywords::weaponProperty).toSet(),
+                magicBonus = rules.bonuses["weaponAttack"] ?: 0,
+                damageBonus = rules.bonuses["weaponDamage"] ?: 0,
+                baseId = rules.baseItem,
+                damageType = weapon.damageType?.takeIf { weapon.damage != null },
+                versatileDamage = weapon.versatileDamage,
+                requiresAttunement = facts.requiresAttunement,
             )
         }
     }

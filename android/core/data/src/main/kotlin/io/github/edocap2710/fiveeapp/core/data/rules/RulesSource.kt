@@ -29,6 +29,15 @@ data class RulesEntry(
     val rules: JsonObject?,
 )
 
+/** What the facets of an item say that its rules do not repeat (contract §11.9). */
+data class ItemFacts(
+    /** Pounds. */
+    val weight: Double = 0.0,
+    val requiresAttunement: Boolean = false,
+    /** The item type code (contract §6.2): `P` for a potion. */
+    val type: String? = null,
+)
+
 /**
  * What the character rules read from the content database: the rules data of single entries (only their
  * header is decoded, never their body) and the members of pools. All functions are main-safe.
@@ -55,6 +64,9 @@ interface RulesSource {
 
     /** Titles of the top-level sections of the entry's text, such as a species' traits. */
     suspend fun sectionTitles(id: EntryId): List<String>
+
+    /** The facts of the items of [ids] that exist. */
+    suspend fun itemFacts(ids: Collection<EntryId>): Map<EntryId, ItemFacts> = emptyMap()
 }
 
 /** [RulesSource] over the Room content database; without a database every result is empty. */
@@ -128,7 +140,31 @@ internal class RoomRulesSource(
             }.filter { it.isNotEmpty() }
     }
 
+    override suspend fun itemFacts(ids: Collection<EntryId>): Map<EntryId, ItemFacts> {
+        if (ids.isEmpty()) return emptyMap()
+        val database = content.get() ?: return emptyMap()
+        return ids
+            .map { it.value }
+            .distinct()
+            .chunked(MAX_IDS_PER_QUERY)
+            .flatMap { database.lookupDao().facetsByIds(it, listOf(WEIGHT, ATTUNEMENT, TYPE)) }
+            .groupBy { EntryId(it.id) }
+            .mapValues { (_, facets) ->
+                ItemFacts(
+                    weight = facets.firstOrNull { it.facet == WEIGHT }?.num ?: 0.0,
+                    requiresAttunement = facets.any { it.facet == ATTUNEMENT },
+                    type = facets.firstOrNull { it.facet == TYPE }?.value,
+                )
+            }
+    }
+
     private companion object {
+        const val WEIGHT = "weightLb"
+
+        /** A false boolean has no row (contract §6.1). */
+        const val ATTUNEMENT = "attunement"
+        const val TYPE = "type"
+
         /** Below SQLite's oldest limit of 999 bound parameters. */
         const val MAX_IDS_PER_QUERY = 500
         const val PAGE_SIZE = 500
