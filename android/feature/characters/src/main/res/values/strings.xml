@@ -17,7 +17,7 @@
     <string name="characters_no_class">No class yet</string>
     <string name="characters_unreadable">Saved by a newer version of the app</string>
     <string name="characters_pane_title">Nothing open</string>
-    <string name="characters_pane_message">Pick a character to see it here. In the builder, the info button of an option shows its entry here.</string>
+    <string name="characters_pane_message">Pick a character to open its sheet. In the builder, the info button of an option shows its entry here.</string>
     <string name="characters_edition_2014">2014 rules</string>
     <string name="characters_edition_2024">2024 rules</string>
 
@@ -197,25 +197,17 @@
     <string name="builder_problem_expertise">Expertise needs proficiency in %1$s</string>
     <string name="builder_problem_other">A pick breaks the rules</string>
 
-    <!-- Summary of a saved character -->
+    <!-- Sheet of a saved character -->
     <string name="summary_edit">Edit</string>
     <string name="summary_unavailable_title">Character unavailable</string>
     <string name="summary_unavailable">It was deleted, or saved by a newer version of the app.</string>
-    <plurals name="summary_pending">
-        <item quantity="one">%d decision still open: edit the character to finish it.</item>
-        <item quantity="other">%d decisions still open: edit the character to finish it.</item>
-    </plurals>
     <string name="summary_armor_class">Armor Class</string>
     <string name="summary_hit_points">Hit Points</string>
     <string name="summary_initiative">Initiative</string>
     <string name="summary_speed">Speed</string>
     <string name="summary_proficiency_bonus">Proficiency Bonus</string>
-    <string name="summary_passive_perception">Passive Perception</string>
     <string name="summary_darkvision">Darkvision</string>
     <string name="summary_feet">%1$d ft.</string>
-    <string name="summary_abilities">Abilities</string>
-    <string name="summary_save">Save %1$s</string>
-    <string name="summary_skills">Skills and proficiencies</string>
     <string name="summary_armor">Armor</string>
     <string name="summary_weapons">Weapons</string>
     <string name="summary_weapons_simple">Simple weapons</string>
@@ -223,14 +215,9 @@
     <string name="summary_tools">Tools</string>
     <string name="summary_languages">Languages</string>
     <string name="summary_spellcasting">Spellcasting</string>
-    <string name="summary_casting_line">%1$s · spell save DC %2$d · spell attack %3$s</string>
-    <string name="summary_spell_slots">Spell slots by level: %1$s</string>
-    <string name="summary_pact_slots">Pact Magic slots: %1$d, level %2$d</string>
     <string name="summary_features">Features and traits</string>
     <string name="summary_spells">Spells</string>
     <string name="summary_equipment">Equipment</string>
-    <!-- A weapon attack: weapon, attack bonus, damage dice, damage bonus. -->
-    <string name="summary_attack">%1$s: %2$s to hit, %3$s%4$s</string>
 
     <!-- Levels after the first -->
     <string name="level_title">Level %1$d</string>

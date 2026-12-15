@@ -17,7 +17,7 @@
     <string name="characters_no_class">Noch keine Klasse</string>
     <string name="characters_unreadable">Mit einer neueren App-Version gespeichert</string>
     <string name="characters_pane_title">Nichts geöffnet</string>
-    <string name="characters_pane_message">Wähle einen Charakter, um ihn hier zu sehen. Im Assistenten zeigt die Info-Schaltfläche einer Option hier ihren Eintrag.</string>
+    <string name="characters_pane_message">Wähle einen Charakter, um seinen Bogen zu öffnen. Im Assistenten zeigt die Info-Schaltfläche einer Option hier ihren Eintrag.</string>
     <string name="characters_edition_2014">Regeln von 2014</string>
     <string name="characters_edition_2024">Regeln von 2024</string>
 
@@ -197,25 +197,17 @@
     <string name="builder_problem_expertise">Expertise erfordert Übung in %1$s</string>
     <string name="builder_problem_other">Eine Wahl verstößt gegen die Regeln</string>
 
-    <!-- Summary of a saved character -->
+    <!-- Sheet of a saved character -->
     <string name="summary_edit">Bearbeiten</string>
     <string name="summary_unavailable_title">Charakter nicht verfügbar</string>
     <string name="summary_unavailable">Er wurde gelöscht oder mit einer neueren App-Version gespeichert.</string>
-    <plurals name="summary_pending">
-        <item quantity="one">%d Entscheidung noch offen: Bearbeite den Charakter, um ihn fertigzustellen.</item>
-        <item quantity="other">%d Entscheidungen noch offen: Bearbeite den Charakter, um ihn fertigzustellen.</item>
-    </plurals>
     <string name="summary_armor_class">Rüstungsklasse</string>
     <string name="summary_hit_points">Trefferpunkte</string>
     <string name="summary_initiative">Initiative</string>
     <string name="summary_speed">Bewegungsrate</string>
     <string name="summary_proficiency_bonus">Übungsbonus</string>
-    <string name="summary_passive_perception">Passive Wahrnehmung</string>
     <string name="summary_darkvision">Dunkelsicht</string>
     <string name="summary_feet">%1$d Fuß</string>
-    <string name="summary_abilities">Attribute</string>
-    <string name="summary_save">RW %1$s</string>
-    <string name="summary_skills">Fertigkeiten und Übung</string>
     <string name="summary_armor">Rüstungen</string>
     <string name="summary_weapons">Waffen</string>
     <string name="summary_weapons_simple">Einfache Waffen</string>
@@ -223,14 +215,9 @@
     <string name="summary_tools">Werkzeuge</string>
     <string name="summary_languages">Sprachen</string>
     <string name="summary_spellcasting">Zauberwirken</string>
-    <string name="summary_casting_line">%1$s · Zauberrettungswurf-SG %2$d · Zauberangriff %3$s</string>
-    <string name="summary_spell_slots">Zauberplätze nach Grad: %1$s</string>
-    <string name="summary_pact_slots">Paktmagie-Plätze: %1$d, Grad %2$d</string>
     <string name="summary_features">Merkmale</string>
     <string name="summary_spells">Zauber</string>
     <string name="summary_equipment">Ausrüstung</string>
-    <!-- A weapon attack: weapon, attack bonus, damage dice, damage bonus. -->
-    <string name="summary_attack">%1$s: %2$s zum Treffen, %3$s%4$s</string>
 
     <!-- Levels after the first -->
     <string name="level_title">Stufe %1$d</string>

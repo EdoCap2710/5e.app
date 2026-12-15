@@ -56,7 +56,6 @@ internal fun CharactersRoute(
     onNewCharacter: () -> Unit,
     onOpenCharacter: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    selectedCharacter: Long? = null,
     viewModel: CharactersViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -71,7 +70,6 @@ internal fun CharactersRoute(
         modifier = modifier,
         onUndoDelete = viewModel::onUndoDelete,
         onUndoDismissed = viewModel::onUndoDismissed,
-        selectedCharacter = selectedCharacter,
     )
 }
 
@@ -89,7 +87,6 @@ internal fun CharactersScreen(
     modifier: Modifier = Modifier,
     onUndoDelete: () -> Unit = {},
     onUndoDismissed: () -> Unit = {},
-    selectedCharacter: Long? = null,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     UndoSnackbarEffect(
@@ -131,7 +128,7 @@ internal fun CharactersScreen(
                 }
 
                 else -> {
-                    CharacterList(state.characters, selectedCharacter, onOpenCharacter, onRename, onDelete)
+                    CharacterList(state.characters, onOpenCharacter, onRename, onDelete)
                 }
             }
         }
@@ -168,7 +165,6 @@ private fun EmptyCharacters(onNewCharacter: () -> Unit) {
 @Composable
 private fun CharacterList(
     characters: List<CharacterRow>,
-    selected: Long?,
     onOpen: (Long) -> Unit,
     onRename: (CharacterRow) -> Unit,
     onDelete: (Long) -> Unit,
@@ -182,7 +178,6 @@ private fun CharacterList(
                 position = RowPosition.of(index, characters.size),
                 subtitle = row.subtitle(),
                 source = row.edition?.let { stringResource(it.labelRes) },
-                selected = row.id == selected,
                 trailing = {
                     CharacterMenu(
                         onRename = { onRename(row) },
@@ -257,7 +252,7 @@ private fun CharactersScreenPreview() {
 @Composable
 private fun CharactersScreenWidePreview() {
     FiveeTheme(dynamicColor = false) {
-        CharactersScreen(CharactersUiState(false, previewCharacters), {}, {}, {}, {}, {}, {}, selectedCharacter = 1)
+        CharactersScreen(CharactersUiState(false, previewCharacters), {}, {}, {}, {}, {}, {})
     }
 }
 

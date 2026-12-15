@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The character sheet -->
+    <string name="sheet_section_overview">Overview</string>
+    <string name="sheet_section_skills">Skills</string>
+    <string name="sheet_section_attacks">Attacks</string>
+    <string name="sheet_level">Level</string>
+    <!-- A class and its level, e.g. "Wizard 5". -->
+    <string name="sheet_class_level">%1$s %2$d</string>
+    <!-- Reads a number of the sheet aloud: its name and value. -->
+    <string name="sheet_number">%1$s: %2$s</string>
+    <string name="sheet_number_corrected">%1$s: %2$s, corrected by hand, computed %3$s</string>
+    <string name="sheet_correct_hint">Tap a number to correct it by hand.</string>
+    <plurals name="sheet_corrected_count">
+        <item quantity="one">%d number corrected by hand.</item>
+        <item quantity="other">%d numbers corrected by hand.</item>
+    </plurals>
+    <string name="sheet_correct">Correct</string>
+    <string name="sheet_computed">Computed by the rules: %1$s</string>
+    <!-- Goes back from a number corrected by hand to the computed one, e.g. "Restore 16". -->
+    <string name="sheet_restore">Restore %1$s</string>
+    <string name="sheet_correct_dependents">The numbers that depend on it change too.</string>
+    <string name="sheet_hit_dice">Hit Dice</string>
+    <!-- The hit dice of one size, e.g. "Hit Dice d8". -->
+    <string name="sheet_hit_dice_of">Hit Dice d%1$d</string>
+    <!-- An ability with its modifier and score, read aloud. -->
+    <string name="sheet_ability_description">%1$s: modifier %2$s, score %3$s, saving throw %4$s, %5$s</string>
+    <!-- The name of a correctable number: ability and what of it. -->
+    <string name="sheet_ability_score">%1$s, score</string>
+    <string name="sheet_saving_throw">%1$s, saving throw</string>
+    <!-- Label of a saving throw bonus in a small box. -->
+    <string name="sheet_save_short">Save</string>
+    <!-- How proficient the character is; explains the marks beside skills and saving throws. -->
+    <string name="sheet_mark_none">Not proficient</string>
+    <string name="sheet_mark_half">Half proficiency</string>
+    <string name="sheet_mark_proficient">Proficient</string>
+    <string name="sheet_mark_expertise">Expertise</string>
+    <string name="sheet_passives">Passive scores</string>
+    <!-- The passive score of a skill, e.g. "Perception (passive)". -->
+    <string name="sheet_passive_of">%1$s (passive)</string>
+    <string name="sheet_senses">Senses</string>
+    <string name="sheet_sense_blindsight">Blindsight</string>
+    <string name="sheet_sense_tremorsense">Tremorsense</string>
+    <string name="sheet_sense_truesight">Truesight</string>
+    <!-- Under an attack bonus. -->
+    <string name="sheet_to_hit">to hit</string>
+    <!-- Under a damage roll whose type is unknown. -->
+    <string name="sheet_damage">damage</string>
+    <string name="sheet_mastery">Mastery: %1$s</string>
+    <string name="sheet_no_attacks">No weapons yet.</string>
+    <string name="sheet_save_dc">Save DC</string>
+    <string name="sheet_spell_attack">Spell attack</string>
+    <!-- A number of one class of a multiclass character, e.g. "Save DC (Wizard)". -->
+    <string name="sheet_of_class">%1$s (%2$s)</string>
+    <plurals name="sheet_prepared_daily">
+        <item quantity="one">Prepares %d spell after each long rest</item>
+        <item quantity="other">Prepares %d spells after each long rest</item>
+    </plurals>
+    <string name="sheet_spell_slots">Spell slots</string>
+    <string name="sheet_pact_slots">Pact Magic slots</string>
+    <!-- A spell level, e.g. "Level 3". -->
+    <string name="sheet_spell_level">Level %1$d</string>
+    <string name="sheet_spell_level_short">Lv. %1$d</string>
+    <!-- The slots of one spell level, e.g. "Spell slots, Level 3". -->
+    <string name="sheet_slots_of_level">%1$s, %2$s</string>
+    <string name="sheet_concentration">Concentration</string>
+    <string name="sheet_ritual">Ritual</string>
+    <string name="sheet_not_prepared">In the spellbook, not prepared</string>
+    <!-- Class levels that give a feature, e.g. "Lv. 9, 13". -->
+    <string name="sheet_feature_levels">Lv. %1$s</string>
+    <string name="sheet_class_features">%1$s features</string>
+    <string name="sheet_species_traits">%1$s traits</string>
+    <string name="sheet_background_feature">Background feature</string>
+    <string name="sheet_feats">Feats</string>
+    <string name="sheet_proficiencies">Proficiencies</string>
+    <!-- Weapons with some properties only, e.g. "Martial weapons (Finesse, Light)". -->
+    <string name="sheet_weapons_with">%1$s (%2$s)</string>
+    <string name="sheet_property_ammunition">Ammunition</string>
+    <string name="sheet_property_finesse">Finesse</string>
+    <string name="sheet_property_heavy">Heavy</string>
+    <string name="sheet_property_light">Light</string>
+    <string name="sheet_property_loading">Loading</string>
+    <string name="sheet_property_reach">Reach</string>
+    <string name="sheet_property_thrown">Thrown</string>
+    <string name="sheet_property_two_handed">Two-Handed</string>
+    <string name="sheet_property_versatile">Versatile</string>
+    <string name="sheet_no_equipment">No equipment yet.</string>
+    <!-- Beside the armor and shield the character is wearing. -->
+    <string name="sheet_worn">Worn</string>
+    <string name="sheet_money">Money</string>
+    <string name="sheet_carrying_capacity">Carrying capacity</string>
+    <string name="sheet_drag_lift_push">Drag, lift, push</string>
+    <string name="sheet_pounds">%1$s lb.</string>
+    <plurals name="sheet_more_decisions">
+        <item quantity="one">and %d more</item>
+        <item quantity="other">and %d more</item>
+    </plurals>
+    <string name="sheet_open_builder">Open the builder</string>
+    <!-- Still to decide: the subclass of a class. -->
+    <string name="sheet_pending_subclass">Pick the subclass of %1$s</string>
+    <!-- Still to decide: the improvement or feat of a class level, e.g. "Wizard 4". -->
+    <string name="sheet_pending_improvement">Ability Score Improvement or feat of %1$s %2$d</string>
+</resources>

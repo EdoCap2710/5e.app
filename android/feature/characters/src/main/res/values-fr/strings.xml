@@ -17,7 +17,7 @@
     <string name="characters_no_class">Pas encore de classe</string>
     <string name="characters_unreadable">Enregistré par une version plus récente de l\'app</string>
     <string name="characters_pane_title">Rien d\'ouvert</string>
-    <string name="characters_pane_message">Choisissez un personnage pour l\'afficher ici. Dans l\'assistant, le bouton d\'information d\'une option affiche ici sa fiche.</string>
+    <string name="characters_pane_message">Choisissez un personnage pour ouvrir sa feuille. Dans l\'assistant, le bouton d\'information d\'une option affiche ici sa fiche.</string>
     <string name="characters_edition_2014">Règles 2014</string>
     <string name="characters_edition_2024">Règles 2024</string>
 
@@ -200,26 +200,17 @@
     <string name="builder_problem_expertise">L\'expertise demande la maîtrise de %1$s</string>
     <string name="builder_problem_other">Un choix enfreint les règles</string>
 
-    <!-- Summary of a saved character -->
+    <!-- Sheet of a saved character -->
     <string name="summary_edit">Modifier</string>
     <string name="summary_unavailable_title">Personnage indisponible</string>
     <string name="summary_unavailable">Il a été supprimé, ou enregistré par une version plus récente de l\'app.</string>
-    <plurals name="summary_pending">
-        <item quantity="one">%d décision encore ouverte : modifiez le personnage pour le terminer.</item>
-        <item quantity="many">%d décisions encore ouvertes : modifiez le personnage pour le terminer.</item>
-        <item quantity="other">%d décisions encore ouvertes : modifiez le personnage pour le terminer.</item>
-    </plurals>
     <string name="summary_armor_class">Classe d\'armure</string>
     <string name="summary_hit_points">Points de vie</string>
     <string name="summary_initiative">Initiative</string>
     <string name="summary_speed">Vitesse</string>
     <string name="summary_proficiency_bonus">Bonus de maîtrise</string>
-    <string name="summary_passive_perception">Perception passive</string>
     <string name="summary_darkvision">Vision dans le noir</string>
     <string name="summary_feet">%1$d pieds</string>
-    <string name="summary_abilities">Caractéristiques</string>
-    <string name="summary_save">JS %1$s</string>
-    <string name="summary_skills">Compétences et maîtrises</string>
     <string name="summary_armor">Armures</string>
     <string name="summary_weapons">Armes</string>
     <string name="summary_weapons_simple">Armes courantes</string>
@@ -227,14 +218,9 @@
     <string name="summary_tools">Outils</string>
     <string name="summary_languages">Langues</string>
     <string name="summary_spellcasting">Incantation</string>
-    <string name="summary_casting_line">%1$s · DD des sorts %2$d · attaque de sort %3$s</string>
-    <string name="summary_spell_slots">Emplacements de sorts par niveau : %1$s</string>
-    <string name="summary_pact_slots">Emplacements de magie de pacte : %1$d, niveau %2$d</string>
     <string name="summary_features">Aptitudes et traits</string>
     <string name="summary_spells">Sorts</string>
     <string name="summary_equipment">Équipement</string>
-    <!-- A weapon attack: weapon, attack bonus, damage dice, damage bonus. -->
-    <string name="summary_attack">%1$s : %2$s au toucher, %3$s%4$s</string>
 
     <!-- Levels after the first -->
     <string name="level_title">Niveau %1$d</string>

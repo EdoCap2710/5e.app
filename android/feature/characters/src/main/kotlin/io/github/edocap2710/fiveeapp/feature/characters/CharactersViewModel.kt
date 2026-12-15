@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.edocap2710.fiveeapp.core.data.character.CharacterRepository
 import io.github.edocap2710.fiveeapp.core.data.character.SavedCharacter
+import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Decision
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,7 +35,7 @@ data class CharacterRow(
                 levels
                     .groupingBy { it.classId }
                     .eachCount()
-                    .map { (classId, level) -> (names[classId] ?: classId) to level }
+                    .map { (classId, level) -> (names[classId] ?: EntryId(classId).fallbackName()) to level }
             val species =
                 log
                     ?.decisions
@@ -44,7 +45,7 @@ data class CharacterRow(
             return CharacterRow(
                 id = character.id,
                 name = character.name,
-                species = species?.let { names[it] ?: it },
+                species = species?.let { names[it] ?: EntryId(it).fallbackName() },
                 classes = classes,
                 edition = log?.edition,
             )

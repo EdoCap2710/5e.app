@@ -1,0 +1,248 @@
+{
+ "version": 1,
+ "edition": "2024",
+ "decisions": [
+  {
+   "type": "abilityScores",
+   "method": "standardArray",
+   "scores": [
+    15,
+    10,
+    13,
+    8,
+    12,
+    14
+   ]
+  },
+  {
+   "type": "species",
+   "id": "race:orc|xphb"
+  },
+  {
+   "type": "background",
+   "id": "background:noble|xphb"
+  },
+  {
+   "type": "backgroundIncreases",
+   "increases": {
+    "cha": 2,
+    "str": 1
+   }
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:paladin|xphb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:paladin|xphb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:warlock|xphb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:warlock|xphb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:warlock|xphb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:warlock|xphb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:warlock|xphb"
+  },
+  {
+   "type": "subclass",
+   "classId": "class:warlock|xphb",
+   "subclassId": "subclass:fiend|warlock|xphb|xphb"
+  },
+  {
+   "type": "improvement",
+   "classId": "class:warlock|xphb",
+   "classLevel": 4,
+   "featId": "feat:war caster|xphb",
+   "choices": {
+    "feat:war caster|xphb#abilities:0:+1": [
+     "cha"
+    ]
+   }
+  },
+  {
+   "type": "choice",
+   "id": "race:orc|xphb#languages:starting",
+   "options": [
+    "language:orc|xphb",
+    "language:giant|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:paladin|xphb#proficiencies:skills:0",
+   "options": [
+    "athletics",
+    "insight"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:paladin|xphb#masteries:1",
+   "options": [
+    "item:longsword|xphb",
+    "item:javelin|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:paladin|xphb#slot:Fighting Style:2",
+   "options": [
+    "feat:defense|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:paladin|xphb#spells:1",
+   "options": [
+    "spell:cure wounds|xphb",
+    "spell:heroism|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:paladin|xphb#spells:2",
+   "options": [
+    "spell:shield of faith|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "feat:skilled|xphb#skillsToolsLanguages:0",
+   "options": [
+    "perception",
+    "deception",
+    "item:thieves' tools|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "background:noble|xphb#tools:0",
+   "options": [
+    "item:dragonchess set|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:warlock|xphb#cantrips:1",
+   "options": [
+    "spell:eldritch blast|xphb",
+    "spell:chill touch|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:warlock|xphb#cantrips:4",
+   "options": [
+    "spell:minor illusion|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:warlock|xphb#spells:1",
+   "options": [
+    "spell:hex|xphb",
+    "spell:armor of agathys|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:warlock|xphb#spells:2",
+   "options": [
+    "spell:hellish rebuke|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:warlock|xphb#spells:3",
+   "options": [
+    "spell:mirror image|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:warlock|xphb#spells:4",
+   "options": [
+    "spell:misty step|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:warlock|xphb#spells:5",
+   "options": [
+    "spell:hunger of hadar|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:warlock|xphb#slot:Eldritch Invocations:1",
+   "options": [
+    "optfeature:armor of shadows|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:warlock|xphb#slot:Eldritch Invocations:2",
+   "options": [
+    "optfeature:devil's sight|xphb",
+    "optfeature:pact of the blade|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:warlock|xphb#slot:Eldritch Invocations:5",
+   "options": [
+    "optfeature:eldritch mind|xphb",
+    "optfeature:misty visions|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:paladin|xphb#equipment:0",
+   "options": [
+    "A"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "background:noble|xphb#equipment:0",
+   "options": [
+    "A"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "background:noble|xphb#equipment:0:A:0",
+   "options": [
+    "item:dragonchess set|xphb"
+   ]
+  },
+  {
+   "type": "equip",
+   "armor": "item:chain mail|xphb",
+   "shield": "item:shield|xphb",
+   "weapons": [
+    "item:longsword|xphb",
+    "item:javelin|xphb"
+   ]
+  },
+  {
+   "type": "override",
+   "key": "armorClass",
+   "value": 20
+  }
+ ]
+}

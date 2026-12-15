@@ -11,6 +11,8 @@ import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderRoute
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderViewModel
+import io.github.edocap2710.fiveeapp.feature.characters.sheet.CharacterSheetRoute
+import io.github.edocap2710.fiveeapp.feature.characters.sheet.CharacterSheetViewModel
 import kotlinx.serialization.Serializable
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -19,7 +21,7 @@ import org.koin.dsl.module
 @Serializable
 data object CharactersKey : NavKey
 
-/** Navigation 3 key of a saved character's summary. */
+/** Navigation 3 key of a saved character's sheet. */
 @Serializable
 data class CharacterKey(
     val characterId: Long,
@@ -37,17 +39,18 @@ data class BuilderKey(
 
 /**
  * Registers the characters destinations; call it inside the app's `entryProvider { }`. The list and the
- * builder are list panes and a character's summary is a detail pane, so on wide windows the builder
- * shows the compendium entry of an option beside it, and the list shows the open character.
+ * builder are list panes, so on wide windows the builder shows the compendium entry of an option beside it.
+ * A character's sheet has the whole window to itself, for its columns, until an entry is opened from it:
+ * then it is the list pane beside that entry.
  *
  * @param onNewCharacter the new character action was tapped.
  * @param onOpenCharacter a character was tapped, or the builder saved one.
- * @param onEditCharacter the summary's edit action was tapped.
- * @param onLevelUp the summary's level up action was tapped.
+ * @param onEditCharacter the sheet's edit action was tapped, or something on it is still to decide.
+ * @param onLevelUp the sheet's level up action was tapped.
  * @param onOpenEntry an option or feature asks to show its compendium entry.
- * @param onBack the builder or the summary asks to go back.
+ * @param onBack the builder or the sheet asks to go back.
  * @param detailPlaceholder shown in the detail pane on wide windows while nothing is open there.
- * @param selectedCharacter the character open in the detail pane, highlighted in the list.
+ * @param entryOpen whether a compendium entry is on top of the back stack.
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.charactersEntries(
@@ -58,14 +61,13 @@ fun EntryProviderScope<NavKey>.charactersEntries(
     onOpenEntry: (EntryId) -> Unit,
     onBack: () -> Unit,
     detailPlaceholder: @Composable () -> Unit,
-    selectedCharacter: Long? = null,
+    entryOpen: Boolean = false,
 ) {
     val listPane = ListDetailSceneStrategy.listPane(detailPlaceholder = { detailPlaceholder() })
     entry<CharactersKey>(metadata = listPane) {
         CharactersRoute(
             onNewCharacter = onNewCharacter,
             onOpenCharacter = onOpenCharacter,
-            selectedCharacter = selectedCharacter,
         )
     }
     entry<BuilderKey>(metadata = listPane) { key ->
@@ -77,8 +79,8 @@ fun EntryProviderScope<NavKey>.charactersEntries(
             onClose = onBack,
         )
     }
-    entry<CharacterKey>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
-        CharacterSummaryRoute(
+    entry<CharacterKey>(metadata = if (entryOpen) listPane else emptyMap()) { key ->
+        CharacterSheetRoute(
             characterId = key.characterId,
             onEdit = { onEditCharacter(key.characterId) },
             onLevelUp = { onLevelUp(key.characterId) },
@@ -103,11 +105,12 @@ val charactersModule =
     module {
         viewModel { CharactersViewModel(repository = get()) }
         viewModel { params ->
-            CharacterSummaryViewModel(
+            CharacterSheetViewModel(
                 characterId = params.get(),
                 repository = get(),
                 preferences = get(),
-                loader = get(),
+                rulesLoader = get(),
+                sheetLoader = get(),
             )
         }
         viewModel { params ->

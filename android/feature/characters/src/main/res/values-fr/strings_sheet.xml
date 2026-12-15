@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The character sheet -->
+    <string name="sheet_section_overview">Aperçu</string>
+    <string name="sheet_section_skills">Compétences</string>
+    <string name="sheet_section_attacks">Attaques</string>
+    <string name="sheet_level">Niveau</string>
+    <!-- A class and its level, e.g. "Wizard 5". -->
+    <string name="sheet_class_level">%1$s %2$d</string>
+    <!-- Reads a number of the sheet aloud: its name and value. -->
+    <string name="sheet_number">%1$s : %2$s</string>
+    <string name="sheet_number_corrected">%1$s : %2$s, corrigé à la main, calculé %3$s</string>
+    <string name="sheet_correct_hint">Touchez un nombre pour le corriger à la main.</string>
+    <plurals name="sheet_corrected_count">
+        <item quantity="one">%d nombre corrigé à la main.</item>
+        <item quantity="many">%d nombres corrigés à la main.</item>
+        <item quantity="other">%d nombres corrigés à la main.</item>
+    </plurals>
+    <string name="sheet_correct">Corriger</string>
+    <string name="sheet_computed">Calculé selon les règles : %1$s</string>
+    <!-- Goes back from a number corrected by hand to the computed one, e.g. "Restore 16". -->
+    <string name="sheet_restore">Rétablir %1$s</string>
+    <string name="sheet_correct_dependents">Les nombres qui en dépendent changent aussi.</string>
+    <string name="sheet_hit_dice">Dés de vie</string>
+    <!-- The hit dice of one size, e.g. "Hit Dice d8". -->
+    <string name="sheet_hit_dice_of">Dés de vie d%1$d</string>
+    <!-- An ability with its modifier and score, read aloud. -->
+    <string name="sheet_ability_description">%1$s : modificateur %2$s, valeur %3$s, jet de sauvegarde %4$s, %5$s</string>
+    <!-- The name of a correctable number: ability and what of it. -->
+    <string name="sheet_ability_score">%1$s, valeur</string>
+    <string name="sheet_saving_throw">%1$s, jet de sauvegarde</string>
+    <!-- Label of a saving throw bonus in a small box. -->
+    <string name="sheet_save_short">JS</string>
+    <!-- How proficient the character is; explains the marks beside skills and saving throws. -->
+    <string name="sheet_mark_none">Non maîtrisé</string>
+    <string name="sheet_mark_half">Demi-maîtrise</string>
+    <string name="sheet_mark_proficient">Maîtrise</string>
+    <string name="sheet_mark_expertise">Expertise</string>
+    <string name="sheet_passives">Valeurs passives</string>
+    <!-- The passive score of a skill, e.g. "Perception (passive)". -->
+    <string name="sheet_passive_of">%1$s (passive)</string>
+    <string name="sheet_senses">Sens</string>
+    <string name="sheet_sense_blindsight">Vision aveugle</string>
+    <string name="sheet_sense_tremorsense">Perception des vibrations</string>
+    <string name="sheet_sense_truesight">Vision lucide</string>
+    <!-- Under an attack bonus. -->
+    <string name="sheet_to_hit">au toucher</string>
+    <!-- Under a damage roll whose type is unknown. -->
+    <string name="sheet_damage">dégâts</string>
+    <string name="sheet_mastery">Maîtrise : %1$s</string>
+    <string name="sheet_no_attacks">Pas encore d\'arme.</string>
+    <string name="sheet_save_dc">DD de sauvegarde</string>
+    <string name="sheet_spell_attack">Attaque de sort</string>
+    <!-- A number of one class of a multiclass character, e.g. "Save DC (Wizard)". -->
+    <string name="sheet_of_class">%1$s (%2$s)</string>
+    <plurals name="sheet_prepared_daily">
+        <item quantity="one">Prépare %d sort après chaque repos long</item>
+        <item quantity="many">Prépare %d sorts après chaque repos long</item>
+        <item quantity="other">Prépare %d sorts après chaque repos long</item>
+    </plurals>
+    <string name="sheet_spell_slots">Emplacements de sorts</string>
+    <string name="sheet_pact_slots">Emplacements de magie de pacte</string>
+    <!-- A spell level, e.g. "Level 3". -->
+    <string name="sheet_spell_level">Niveau %1$d</string>
+    <string name="sheet_spell_level_short">Niv. %1$d</string>
+    <!-- The slots of one spell level, e.g. "Spell slots, Level 3". -->
+    <string name="sheet_slots_of_level">%1$s, %2$s</string>
+    <string name="sheet_concentration">Concentration</string>
+    <string name="sheet_ritual">Rituel</string>
+    <string name="sheet_not_prepared">Dans le grimoire, non préparé</string>
+    <!-- Class levels that give a feature, e.g. "Lv. 9, 13". -->
+    <string name="sheet_feature_levels">Niv. %1$s</string>
+    <string name="sheet_class_features">Aptitudes : %1$s</string>
+    <string name="sheet_species_traits">Traits : %1$s</string>
+    <string name="sheet_background_feature">Aptitude d\'historique</string>
+    <string name="sheet_feats">Dons</string>
+    <string name="sheet_proficiencies">Maîtrises</string>
+    <!-- Weapons with some properties only, e.g. "Martial weapons (Finesse, Light)". -->
+    <string name="sheet_weapons_with">%1$s (%2$s)</string>
+    <string name="sheet_property_ammunition">Munitions</string>
+    <string name="sheet_property_finesse">Finesse</string>
+    <string name="sheet_property_heavy">Lourde</string>
+    <string name="sheet_property_light">Légère</string>
+    <string name="sheet_property_loading">Chargement</string>
+    <string name="sheet_property_reach">Allonge</string>
+    <string name="sheet_property_thrown">Lancer</string>
+    <string name="sheet_property_two_handed">À deux mains</string>
+    <string name="sheet_property_versatile">Polyvalente</string>
+    <string name="sheet_no_equipment">Pas encore d\'équipement.</string>
+    <!-- Beside the armor and shield the character is wearing. -->
+    <string name="sheet_worn">Porté</string>
+    <string name="sheet_money">Argent</string>
+    <string name="sheet_carrying_capacity">Capacité de charge</string>
+    <string name="sheet_drag_lift_push">Tirer, soulever, pousser</string>
+    <string name="sheet_pounds">%1$s lb</string>
+    <plurals name="sheet_more_decisions">
+        <item quantity="one">et %d autre</item>
+        <item quantity="many">et %d autres</item>
+        <item quantity="other">et %d autres</item>
+    </plurals>
+    <string name="sheet_open_builder">Ouvrir l\'assistant</string>
+    <!-- Still to decide: the subclass of a class. -->
+    <string name="sheet_pending_subclass">Choisissez la sous-classe de %1$s</string>
+    <!-- Still to decide: the improvement or feat of a class level, e.g. "Wizard 4". -->
+    <string name="sheet_pending_improvement">Amélioration de caractéristiques ou don de %1$s %2$d</string>
+</resources>

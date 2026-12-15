@@ -17,7 +17,7 @@
     <string name="characters_no_class">Aún sin clase</string>
     <string name="characters_unreadable">Guardado con una versión más reciente de la app</string>
     <string name="characters_pane_title">Nada abierto</string>
-    <string name="characters_pane_message">Elige un personaje para verlo aquí. En el creador, el botón de información de una opción muestra aquí su entrada.</string>
+    <string name="characters_pane_message">Elige un personaje para abrir su hoja. En el creador, el botón de información de una opción muestra aquí su entrada.</string>
     <string name="characters_edition_2014">Reglas de 2014</string>
     <string name="characters_edition_2024">Reglas de 2024</string>
 
@@ -200,26 +200,17 @@
     <string name="builder_problem_expertise">La pericia requiere competencia en %1$s</string>
     <string name="builder_problem_other">Una elección incumple las reglas</string>
 
-    <!-- Summary of a saved character -->
+    <!-- Sheet of a saved character -->
     <string name="summary_edit">Editar</string>
     <string name="summary_unavailable_title">Personaje no disponible</string>
     <string name="summary_unavailable">Se eliminó o se guardó con una versión más reciente de la app.</string>
-    <plurals name="summary_pending">
-        <item quantity="one">%d decisión aún abierta: edita el personaje para terminarlo.</item>
-        <item quantity="many">%d decisiones aún abiertas: edita el personaje para terminarlo.</item>
-        <item quantity="other">%d decisiones aún abiertas: edita el personaje para terminarlo.</item>
-    </plurals>
     <string name="summary_armor_class">Clase de Armadura</string>
     <string name="summary_hit_points">Puntos de golpe</string>
     <string name="summary_initiative">Iniciativa</string>
     <string name="summary_speed">Velocidad</string>
     <string name="summary_proficiency_bonus">Bonificador por competencia</string>
-    <string name="summary_passive_perception">Percepción pasiva</string>
     <string name="summary_darkvision">Visión en la oscuridad</string>
     <string name="summary_feet">%1$d pies</string>
-    <string name="summary_abilities">Características</string>
-    <string name="summary_save">TS %1$s</string>
-    <string name="summary_skills">Habilidades y competencias</string>
     <string name="summary_armor">Armaduras</string>
     <string name="summary_weapons">Armas</string>
     <string name="summary_weapons_simple">Armas sencillas</string>
@@ -227,14 +218,9 @@
     <string name="summary_tools">Herramientas</string>
     <string name="summary_languages">Idiomas</string>
     <string name="summary_spellcasting">Lanzamiento de conjuros</string>
-    <string name="summary_casting_line">%1$s · CD de salvación de conjuros %2$d · ataque de conjuro %3$s</string>
-    <string name="summary_spell_slots">Espacios de conjuro por nivel: %1$s</string>
-    <string name="summary_pact_slots">Espacios de magia del pacto: %1$d, nivel %2$d</string>
     <string name="summary_features">Rasgos</string>
     <string name="summary_spells">Conjuros</string>
     <string name="summary_equipment">Equipo</string>
-    <!-- A weapon attack: weapon, attack bonus, damage dice, damage bonus. -->
-    <string name="summary_attack">%1$s: %2$s al ataque, %3$s%4$s</string>
 
     <!-- Levels after the first -->
     <string name="level_title">Nivel %1$d</string>

@@ -1,0 +1,59 @@
+package io.github.edocap2710.fiveeapp.core.data.sheet
+
+import io.github.edocap2710.fiveeapp.core.data.db.ContentDatabase
+import io.github.edocap2710.fiveeapp.core.data.db.JsonColumnCodec
+import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
+import io.github.edocap2710.fiveeapp.core.data.rules.RulesSource
+import io.github.edocap2710.fiveeapp.core.model.EntryId
+import io.github.edocap2710.fiveeapp.core.model.FiveeJson
+import io.github.edocap2710.fiveeapp.core.model.header.Header
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * What the sheet shows of entries beyond their rules data: the facts of spells and weapons and the names
+ * of traits. All functions are main-safe; unknown ids are left out.
+ */
+interface SheetSource {
+    /** Spell level of each spell of [ids], 0 for cantrips. */
+    suspend fun spellLevels(ids: Collection<EntryId>): Map<EntryId, Int>
+
+    /** The headers (contract §5) of the entries of [ids]. */
+    suspend fun headers(ids: Collection<EntryId>): Map<EntryId, Header>
+
+    /** Titles of the top-level sections of the entry's text, such as a species' traits. */
+    suspend fun sectionTitles(id: EntryId): List<String>
+}
+
+/** [SheetSource] over the Room content database; without a database every result is empty. */
+internal class RoomSheetSource(
+    private val content: ContentDatabase,
+    private val entryRepository: EntryRepository,
+    private val rulesSource: RulesSource,
+) : SheetSource {
+    override suspend fun spellLevels(ids: Collection<EntryId>): Map<EntryId, Int> = entryRepository.levels(ids)
+
+    override suspend fun headers(ids: Collection<EntryId>): Map<EntryId, Header> {
+        val database = content.get() ?: return emptyMap()
+        val dictionary = database.entryDao().jsonDictionary() ?: return emptyMap()
+        val codec = JsonColumnCodec.fromBase64(dictionary)
+        val rows =
+            ids
+                .map { it.value }
+                .distinct()
+                .chunked(MAX_IDS_PER_QUERY)
+                .flatMap { database.lookupDao().headersByIds(it) }
+        return withContext(Dispatchers.Default) {
+            rows.associate { row ->
+                EntryId(row.id) to FiveeJson.decodeFromString(Header.serializer(), codec.decode(row.header))
+            }
+        }
+    }
+
+    override suspend fun sectionTitles(id: EntryId): List<String> = rulesSource.sectionTitles(id)
+
+    private companion object {
+        /** Below SQLite's oldest limit of 999 bound parameters. */
+        const val MAX_IDS_PER_QUERY = 500
+    }
+}
