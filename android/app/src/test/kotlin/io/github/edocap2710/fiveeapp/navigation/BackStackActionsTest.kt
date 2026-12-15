@@ -121,6 +121,15 @@ class BackStackActionsTest {
     }
 
     @Test
+    fun aNewCharacterClosesTheOpenOne() {
+        val stack = mutableListOf<NavKey>(CharactersKey, CharacterKey(1))
+
+        stack.openBuilder()
+
+        assertEquals(listOf(CharactersKey, BuilderKey()), stack)
+    }
+
+    @Test
     fun editingPushesTheBuilderAboveTheSummaryOnce() {
         val stack = mutableListOf<NavKey>(CharactersKey, CharacterKey(1))
 

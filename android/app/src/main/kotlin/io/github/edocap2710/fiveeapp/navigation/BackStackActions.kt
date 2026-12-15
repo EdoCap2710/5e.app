@@ -62,11 +62,13 @@ internal fun MutableList<NavKey>.openCharacter(characterId: Long) {
 }
 
 /**
- * The builder was asked for, for a new character or to edit [characterId]: push it above what is open (the
- * character's summary when editing, so closing the builder returns there), unless a builder is on top.
+ * The builder was asked for. A new character starts from the list, so no other character stays open beside
+ * it on a wide window; editing [characterId] goes above its summary, where closing the builder returns.
+ * Nothing happens when a builder is already on top.
  */
 internal fun MutableList<NavKey>.openBuilder(characterId: Long? = null) {
     if (lastOrNull() is BuilderKey) return
+    if (characterId == null) backToRoot()
     add(BuilderKey(characterId))
 }
 

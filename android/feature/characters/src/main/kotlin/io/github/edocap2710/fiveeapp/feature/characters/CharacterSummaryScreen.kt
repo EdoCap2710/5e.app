@@ -241,6 +241,8 @@ private fun Abilities(sheet: CharacterSheet) {
         Modifier.fillMaxWidth().padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
+        // Two even rows on every width.
+        maxItemsInEachRow = 3,
     ) {
         Ability.entries.forEach { ability ->
             val line = sheet.abilities.getValue(ability)
@@ -301,10 +303,8 @@ private fun Proficiencies(
         }
     LabeledLine(stringResource(R.string.summary_armor), armor.joinToString(", ").ifEmpty { "—" })
     LabeledLine(stringResource(R.string.summary_weapons), weapons.joinToString(", ").ifEmpty { "—" })
-    val tools =
-        sheet.proficiencies.tools
-            .map(name)
-            .joinToString(", ")
+    val expertise = sheet.proficiencies.toolExpertise
+    val tools = sheet.proficiencies.tools.joinToString(", ") { name(it) + if (it in expertise) " \u25CF\u25CF" else "" }
     val languages =
         sheet.proficiencies.languages
             .map(name)
