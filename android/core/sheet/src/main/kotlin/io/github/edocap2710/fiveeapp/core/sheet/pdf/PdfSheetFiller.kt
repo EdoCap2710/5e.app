@@ -117,7 +117,7 @@ class PdfSheetFiller(
                     PdfFontMetrics(PAGE_FONT),
                 ).compose(values(detection.template))
             composed.fields.forEach { paint -> writeText(document, form, formFont, paint) }
-            composed.checks.forEach { paint -> writeCheck(form, paint) }
+            composed.checks.forEach { paint -> writeCheck(document, form, paint) }
             writePageTexts(document, composed.pageTexts)
             acroForm.needAppearances = false
             document.documentInformation.setCustomMetadataValue(FILLED_KEY, "true")
@@ -268,6 +268,7 @@ class PdfSheetFiller(
     }
 
     private fun writeCheck(
+        document: PDDocument,
         form: Form,
         paint: CheckPaint,
     ) {
@@ -275,14 +276,20 @@ class PdfSheetFiller(
         val state = if (paint.checked) paint.onState else OFF
         field.cosObject.setName(COSName.V, state)
         field.widgets.forEach { widget ->
+            val appearance = widget.appearance?.normalAppearance?.takeIf { it.isSubDictionary }
             val states =
-                widget.appearance
-                    ?.normalAppearance
+                appearance
                     ?.subDictionary
                     ?.keys
                     .orEmpty()
                     .map { it.name }
             widget.cosObject.setName(COSName.AS, if (state in states) state else OFF)
+            if (appearance != null && OFF !in states) {
+                // Android's renderer draws a grey frame around an unchecked box without an appearance.
+                val rect = widget.rectangle
+                val empty = PDAppearanceStream(document).apply { bBox = PDRectangle(rect.width, rect.height) }
+                (appearance.cosObject as COSDictionary).setItem(COSName.Off, empty)
+            }
         }
     }
 
@@ -378,24 +385,33 @@ class PdfSheetFiller(
     }
 }
 
-/** [FontMetrics] of a PdfBox font. */
+/**
+ * [FontMetrics] of a PdfBox font.
+ *
+ * The sheets name their font (Helvetica) without embedding it. Unless its encoding is a plain one, PdfBox then
+ * measures whatever font the device has instead, which is not what PDF viewers draw: the metrics come from PdfBox's
+ * own Helvetica tables ([reference]), and characters must exist in both.
+ */
 internal class PdfFontMetrics(
     private val font: PDFont,
 ) : FontMetrics {
+    private val reference =
+        PDType1Font.HELVETICA.takeIf { !font.isEmbedded && font.name.orEmpty().startsWith("Helvetica") } ?: font
     private val encodable = HashMap<Char, Boolean>()
 
-    override fun width(text: String): Float = font.getStringWidth(text) / FONT_UNITS
+    override fun width(text: String): Float = reference.getStringWidth(text) / FONT_UNITS
 
     override fun canEncode(char: Char): Boolean =
-        encodable.getOrPut(char) {
-            try {
-                font.encode(char.toString())
-                true
-            } catch (_: IllegalArgumentException) {
-                false
-            } catch (_: IOException) {
-                false
-            }
+        encodable.getOrPut(char) { font.encodes(char) && (reference === font || reference.encodes(char)) }
+
+    private fun PDFont.encodes(char: Char): Boolean =
+        try {
+            encode(char.toString())
+            true
+        } catch (_: IllegalArgumentException) {
+            false
+        } catch (_: IOException) {
+            false
         }
 
     private companion object {

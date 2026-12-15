@@ -15,6 +15,9 @@ import io.github.edocap2710.fiveeapp.core.rules.Skill
 internal object Sheet2024Book {
     private const val BIG_NUMBER = 16f
     private const val NUMBER = 12f
+
+    /** Small enough for most cells of the spell list, so its rows look alike. */
+    private const val SPELL_CELL = 8f
     private const val SPELL_PAGE = 1
 
     /** Every field of the sheet; [id] extracts the leading number. */
@@ -575,11 +578,11 @@ internal object Sheet2024Book {
                 put(SpellSlotsTotal(level), listOf(TextTarget.PageText(SPELL_PAGE, slotTotalRect(level))))
             }
             for (row in 0 until SPELL_ROWS) {
-                put(SpellListCell(row, SpellColumn.Level), number(276 + row))
-                put(SpellListCell(row, SpellColumn.Name), box(306 + row))
-                put(SpellListCell(row, SpellColumn.CastingTime), box(336 + row))
-                put(SpellListCell(row, SpellColumn.Range), box(366 + row))
-                put(SpellListCell(row, SpellColumn.Notes), box(396 + row))
+                put(SpellListCell(row, SpellColumn.Level), number(276 + row, SPELL_CELL))
+                put(SpellListCell(row, SpellColumn.Name), box(306 + row, maxFontSize = SPELL_CELL))
+                put(SpellListCell(row, SpellColumn.CastingTime), box(336 + row, maxFontSize = SPELL_CELL))
+                put(SpellListCell(row, SpellColumn.Range), box(366 + row, maxFontSize = SPELL_CELL))
+                put(SpellListCell(row, SpellColumn.Notes), box(396 + row, maxFontSize = SPELL_CELL))
             }
             put(SheetText.Appearance, box(273))
             put(SheetText.Backstory, box(274))

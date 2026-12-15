@@ -14,6 +14,9 @@ import io.github.edocap2710.fiveeapp.core.rules.Skill
 internal object Sheet2024 {
     private const val BIG_NUMBER = 18f
     private const val NUMBER = 12f
+
+    /** Small enough for most cells of the spell list, so its rows look alike. */
+    private const val SPELL_CELL = 8f
     private const val ATTACK_ROWS = 6
     private const val SPELL_ROWS = 30
     private const val ATTUNEMENT_SLOTS = 3
@@ -24,7 +27,10 @@ internal object Sheet2024 {
         maxFontSize: Float? = null,
     ) = listOf(TextTarget.Box(field, align, maxFontSize))
 
-    private fun text(id: Int) = box("Text$id")
+    private fun text(
+        id: Int,
+        maxFontSize: Float? = null,
+    ) = box("Text$id", maxFontSize = maxFontSize)
 
     private fun number(
         id: Int,
@@ -158,11 +164,11 @@ internal object Sheet2024 {
             put(SheetText.SpellAttackBonus, number(95, BIG_NUMBER))
             slotTotals.forEachIndexed { index, id -> put(SpellSlotsTotal(index + 1), number(id)) }
             for (row in 0 until SPELL_ROWS) {
-                put(SpellListCell(row, SpellColumn.Level), box("Text105.$row", TextAlign.Center))
-                put(SpellListCell(row, SpellColumn.Name), box("Text106.$row"))
-                put(SpellListCell(row, SpellColumn.CastingTime), box("Text107.$row"))
-                put(SpellListCell(row, SpellColumn.Range), box("Text109.$row"))
-                put(SpellListCell(row, SpellColumn.Notes), text(spellNotes[row]))
+                put(SpellListCell(row, SpellColumn.Level), box("Text105.$row", TextAlign.Center, SPELL_CELL))
+                put(SpellListCell(row, SpellColumn.Name), box("Text106.$row", maxFontSize = SPELL_CELL))
+                put(SpellListCell(row, SpellColumn.CastingTime), box("Text107.$row", maxFontSize = SPELL_CELL))
+                put(SpellListCell(row, SpellColumn.Range), box("Text109.$row", maxFontSize = SPELL_CELL))
+                put(SpellListCell(row, SpellColumn.Notes), text(spellNotes[row], SPELL_CELL))
             }
             put(SheetText.Appearance, text(96))
             put(SheetText.Backstory, text(97))
