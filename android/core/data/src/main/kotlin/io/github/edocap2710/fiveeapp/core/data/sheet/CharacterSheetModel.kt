@@ -275,6 +275,8 @@ data class SheetEquipment(
     val carryingCapacity: SheetNumber,
     /** Weight the character can drag, lift or push, in pounds. */
     val dragLiftPush: SheetNumber,
+    /** True if a shield counts in the Armor Class. */
+    val shieldWorn: Boolean = false,
 )
 
 data class SheetItem(

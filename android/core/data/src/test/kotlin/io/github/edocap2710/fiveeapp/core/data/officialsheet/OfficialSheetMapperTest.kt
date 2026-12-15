@@ -1,0 +1,366 @@
+package io.github.edocap2710.fiveeapp.core.data.officialsheet
+
+import io.github.edocap2710.fiveeapp.core.data.sheet.CharacterSheetModel
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetEntry
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetFixture
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSpellLevel
+import io.github.edocap2710.fiveeapp.core.model.EntryId
+import io.github.edocap2710.fiveeapp.core.rules.Ability
+import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
+import io.github.edocap2710.fiveeapp.core.rules.Decision
+import io.github.edocap2710.fiveeapp.core.rules.HitDie
+import io.github.edocap2710.fiveeapp.core.rules.Skill
+import io.github.edocap2710.fiveeapp.core.rules.StatKey
+import io.github.edocap2710.fiveeapp.core.sheet.AbilityModifier
+import io.github.edocap2710.fiveeapp.core.sheet.AbilityScore
+import io.github.edocap2710.fiveeapp.core.sheet.ArmorTrainingMark
+import io.github.edocap2710.fiveeapp.core.sheet.AttackCell
+import io.github.edocap2710.fiveeapp.core.sheet.AttackColumn
+import io.github.edocap2710.fiveeapp.core.sheet.DeathSaveFailure
+import io.github.edocap2710.fiveeapp.core.sheet.DeathSaveSuccess
+import io.github.edocap2710.fiveeapp.core.sheet.SavingThrowBonus
+import io.github.edocap2710.fiveeapp.core.sheet.SavingThrowProficiency
+import io.github.edocap2710.fiveeapp.core.sheet.SheetField
+import io.github.edocap2710.fiveeapp.core.sheet.SheetLayout
+import io.github.edocap2710.fiveeapp.core.sheet.SheetMark
+import io.github.edocap2710.fiveeapp.core.sheet.SheetTemplates
+import io.github.edocap2710.fiveeapp.core.sheet.SheetText
+import io.github.edocap2710.fiveeapp.core.sheet.SkillBonus
+import io.github.edocap2710.fiveeapp.core.sheet.SkillProficiency
+import io.github.edocap2710.fiveeapp.core.sheet.SpellByLevelName
+import io.github.edocap2710.fiveeapp.core.sheet.SpellByLevelPrepared
+import io.github.edocap2710.fiveeapp.core.sheet.SpellColumn
+import io.github.edocap2710.fiveeapp.core.sheet.SpellListCell
+import io.github.edocap2710.fiveeapp.core.sheet.SpellListTag
+import io.github.edocap2710.fiveeapp.core.sheet.SpellSlotExpendedMark
+import io.github.edocap2710.fiveeapp.core.sheet.SpellSlotsExpended
+import io.github.edocap2710.fiveeapp.core.sheet.SpellSlotsTotal
+import io.github.edocap2710.fiveeapp.core.sheet.SpellTag
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Fills the values of both official sheets from whole characters. */
+class OfficialSheetMapperTest {
+    private val fixture = SheetFixture()
+
+    private suspend fun model(name: String): CharacterSheetModel = fixture.load(fixture.log(name)).model
+
+    private fun map(
+        model: CharacterSheetModel,
+        layout: SheetLayout,
+    ) = OfficialSheetMapper(SheetTemplates.of(layout)).map(model)
+
+    private operator fun MappedSheet.get(field: SheetField.Text) = values.texts[field]
+
+    private fun MappedSheet.lines(field: SheetField.Text) = this[field].orEmpty().split('\n')
+
+    private fun MappedSheet.row(
+        row: Int,
+        vararg columns: AttackColumn = AttackColumn.entries.toTypedArray(),
+    ) = columns.map { this[AttackCell(row, it)] }
+
+    private fun MappedSheet.spell(row: Int) = SpellColumn.entries.map { this[SpellListCell(row, it)] }
+
+    // Cleric 5 (Life Domain), 2014
+
+    @Test
+    fun a2014CasterFillsIdentityAndNumbers() =
+        runTest {
+            val sheet = map(model("cleric-2014"), SheetLayout.Sheet2014)
+
+            assertEquals("Test", sheet[SheetText.CharacterName])
+            assertEquals("Cleric (Life Domain) 5", sheet[SheetText.ClassAndLevel])
+            assertEquals("Dwarf (Hill)", sheet[SheetText.Species])
+            assertEquals("Acolyte", sheet[SheetText.Background])
+            assertEquals("5d8", sheet[SheetText.HitDiceTotal])
+            assertEquals("25 ft.", sheet[SheetText.Speed])
+            assertEquals("14", sheet[SheetText.PassivePerception])
+            assertEquals("18", sheet[AbilityScore(Ability.Wisdom)])
+            assertEquals("+4", sheet[AbilityModifier(Ability.Wisdom)])
+            assertEquals("+7", sheet[SavingThrowBonus(Ability.Wisdom)])
+            assertTrue(SavingThrowProficiency(Ability.Wisdom) in sheet.values.marks)
+            assertFalse(SavingThrowProficiency(Ability.Strength) in sheet.values.marks)
+            assertEquals("+7", sheet[SkillBonus(Skill.Medicine)])
+            assertTrue(SkillProficiency(Skill.Medicine) in sheet.values.marks)
+            assertFalse(SkillProficiency(Skill.Stealth) in sheet.values.marks)
+        }
+
+    @Test
+    fun a2014CasterFillsItsSpellPage() =
+        runTest {
+            val sheet = map(model("cleric-2014"), SheetLayout.Sheet2014)
+
+            assertEquals("Cleric", sheet[SheetText.SpellcastingClass])
+            assertEquals("Wisdom", sheet[SheetText.SpellcastingAbility])
+            assertEquals("15", sheet[SheetText.SpellSaveDc])
+            assertEquals("+7", sheet[SheetText.SpellAttackBonus])
+            assertEquals(listOf("4", "3", "2", null), (1..4).map { sheet[SpellSlotsTotal(it)] })
+            // Domain spells are always prepared.
+            assertEquals("Bless", sheet[SpellByLevelName(1, 0)])
+            assertTrue(SpellByLevelPrepared(1, 0) in sheet.values.marks)
+            assertTrue("Prepared Cleric spells: 9 a day" in sheet.lines(SheetText.AttacksAndSpellcasting))
+        }
+
+    @Test
+    fun the2014FreeTextListsProficienciesFeaturesAndSenses() =
+        runTest {
+            val sheet = map(model("cleric-2014"), SheetLayout.Sheet2014)
+
+            val known = sheet.lines(SheetText.OtherProficienciesAndLanguages)
+            assertEquals("Armor: Light, Medium, Heavy, Shields", known.first())
+            assertEquals(listOf("Armor", "Weapons", "Tools", "Languages"), known.map { it.substringBefore(':') })
+            val features = sheet.lines(SheetText.FeaturesAndTraits)
+            assertEquals("CLERIC, LIFE DOMAIN", features.first())
+            assertTrue(listOf("DWARF (HILL)", "ACOLYTE", "Shelter of the Faithful").all { it in features })
+            assertEquals(listOf("SENSES", "Darkvision 60 ft."), features.takeLast(2))
+            assertFalse(features.any { it.startsWith("Ability Score Improvement") })
+        }
+
+    // Fighter 4, 2024
+
+    @Test
+    fun a2024MartialFillsItsWeaponsAndTraining() =
+        runTest {
+            val sheet = map(model("unfinished"), SheetLayout.Sheet2024)
+
+            assertEquals("Fighter", sheet[SheetText.Class])
+            assertEquals("4", sheet[SheetText.Level])
+            assertNull(sheet[SheetText.Subclass])
+            assertEquals("Greatsword", sheet[AttackCell(0, AttackColumn.Name)])
+            assertEquals("2d6+2 slashing", sheet[AttackCell(0, AttackColumn.Damage)])
+            assertEquals("Heavy, Two\u2011Handed", sheet[AttackCell(0, AttackColumn.Notes)])
+            assertEquals("Simple weapons, Martial weapons", sheet[SheetText.WeaponProficiencies])
+            assertTrue(ArmorTraining.entries.all { ArmorTrainingMark(it) in sheet.values.marks })
+            assertFalse(SheetMark.ShieldEquipped in sheet.values.marks)
+            assertTrue("Chain Mail (worn)" in sheet[SheetText.Equipment].orEmpty())
+            assertTrue("Second Wind" in sheet.lines(SheetText.ClassFeatures))
+            // Nothing about spells.
+            val spellFields = listOf(SheetText.SpellcastingAbility, SheetText.SpellSaveDc, SpellSlotsTotal(1))
+            assertTrue(spellFields.all { sheet[it] == null })
+        }
+
+    @Test
+    fun attacksBeyondTheRowsGoOnAsText() =
+        runTest {
+            val model = model("unfinished")
+            val many = model.copy(attacks = List(8) { model.attacks[0].copy(name = "Sword ${it + 1}") })
+
+            val modern = map(many, SheetLayout.Sheet2024)
+            assertEquals(2, modern.attacksInText)
+            assertEquals(
+                listOf("MORE WEAPONS", "Sword 7: +4, 2d6+2 slashing", "Sword 8: +4, 2d6+2 slashing"),
+                modern.lines(SheetText.ClassFeatures).takeLast(3),
+            )
+            val classic = map(many, SheetLayout.Sheet2014)
+            assertEquals(5, classic.attacksInText)
+            assertEquals("Sword 4: +4, 2d6+2 slashing", classic.lines(SheetText.AttacksAndSpellcasting).first())
+        }
+
+    // Wizard 5 (Evoker) / Cleric 3 (Life Domain), 2024
+
+    @Test
+    fun twoCastingClassesShareTheBoxesInOrder() =
+        runTest {
+            val sheet = map(model("wizard-cleric"), SheetLayout.Sheet2024)
+
+            assertEquals("Wizard 5 / Cleric 3", sheet[SheetText.Class])
+            assertEquals("Evoker / Life Domain", sheet[SheetText.Subclass])
+            assertEquals("8", sheet[SheetText.Level])
+            assertEquals("5d6+3d8", sheet[SheetText.HitDiceTotal])
+            assertEquals("Int (Wizard) / Wis (Cleric)", sheet[SheetText.SpellcastingAbility])
+            assertEquals("+4/+2", sheet[SheetText.SpellcastingModifier])
+            assertEquals("15/13", sheet[SheetText.SpellSaveDc])
+            assertEquals("+7/+5", sheet[SheetText.SpellAttackBonus])
+            assertEquals(listOf("4", "3", "3", "2", null), (1..5).map { sheet[SpellSlotsTotal(it)] })
+        }
+
+    @Test
+    fun theSpellListHoldsCantripsAndPreparedSpellsOnly() =
+        runTest {
+            val model = model("wizard-cleric")
+            val sheet = map(model, SheetLayout.Sheet2024)
+
+            val ready = model.spells.flatMap { it.spells }.filter { it.ready }
+            val names = ready.indices.map { sheet[SpellListCell(it, SpellColumn.Name)] }
+            assertEquals(ready.map { it.entry.name }, names)
+            assertNull(sheet[SpellListCell(ready.size, SpellColumn.Name)])
+            assertFalse("Find Familiar" in names)
+            val features = sheet.lines(SheetText.ClassFeatures)
+            val spellbook = features.drop(features.indexOf("IN THE SPELLBOOK, NOT PREPARED") + 1)
+            assertTrue("Find Familiar" in spellbook.single { it.startsWith("Level 1:") })
+            assertEquals(0, sheet.spellsInText)
+
+            val detectMagic = names.indexOf("Detect Magic")
+            assertEquals(
+                listOf("1", "Detect Magic", "Action", "Self", "V, S; 10 min; Wizard"),
+                sheet.spell(detectMagic),
+            )
+            assertTrue(SpellListTag(detectMagic, SpellTag.Concentration) in sheet.values.marks)
+            assertTrue(SpellListTag(detectMagic, SpellTag.Ritual) in sheet.values.marks)
+            assertFalse(SpellListTag(detectMagic, SpellTag.Material) in sheet.values.marks)
+        }
+
+    @Test
+    fun aMulticlassCharacterOnThe2014SheetListsFeaturesPerClass() =
+        runTest {
+            val sheet = map(model("wizard-cleric"), SheetLayout.Sheet2014)
+
+            assertEquals("Wizard 5 / Cleric 3", sheet[SheetText.ClassAndLevel])
+            assertEquals("Wizard / Cleric", sheet[SheetText.SpellcastingClass])
+            assertEquals("Int / Wis", sheet[SheetText.SpellcastingAbility])
+            val features = sheet.lines(SheetText.FeaturesAndTraits)
+            assertTrue("WIZARD, EVOKER" in features && "CLERIC, LIFE DOMAIN" in features)
+            assertTrue("Divine Order: Thaumaturge" in features)
+            assertTrue(sheet[SpellByLevelName(0, 0)].orEmpty().endsWith("(Wizard)"))
+        }
+
+    // Paladin 2 / Warlock 5 (Fiend), 2024, Armor Class corrected to 20
+
+    @Test
+    fun correctionsWinOverComputedNumbers() =
+        runTest {
+            val log =
+                fixture.log("paladin-warlock") +
+                    Decision.Override(StatKey.HitDice(HitDie.D10), 1) +
+                    Decision.Override(StatKey.SkillBonus(Skill.Stealth), -2) +
+                    Decision.Override(StatKey.PactSlots, 4)
+            val sheet = map(fixture.load(log).model, SheetLayout.Sheet2024)
+
+            assertEquals("20", sheet[SheetText.ArmorClass])
+            assertEquals("5d8+1d10", sheet[SheetText.HitDiceTotal])
+            assertEquals("−2", sheet[SkillBonus(Skill.Stealth)])
+            assertEquals("4", sheet[SpellSlotsTotal(3)])
+        }
+
+    @Test
+    fun pactSlotsAreWrittenOnTheRowOfTheirLevel() =
+        runTest {
+            val model = model("paladin-warlock")
+            val sheet = map(model, SheetLayout.Sheet2024)
+
+            // Both classes cast with the same numbers.
+            assertEquals("Charisma", sheet[SheetText.SpellcastingAbility])
+            assertEquals("14", sheet[SheetText.SpellSaveDc])
+            assertEquals(listOf("2", null, "2"), (1..3).map { sheet[SpellSlotsTotal(it)] })
+            val note = "Pact Magic: 2 of the level 3 slots, back after a Short Rest"
+            assertTrue(note in sheet.lines(SheetText.ClassFeatures))
+
+            val pact = checkNotNull(model.pactSlots).copy(level = 1)
+            assertEquals("2+2", map(model.copy(pactSlots = pact), SheetLayout.Sheet2024)[SpellSlotsTotal(1)])
+        }
+
+    @Test
+    fun picksAreWrittenBesideTheFeatureThatGivesThem() =
+        runTest {
+            val sheet = map(model("paladin-warlock"), SheetLayout.Sheet2024)
+
+            val features = sheet.lines(SheetText.ClassFeatures)
+            assertEquals(1, features.count { it.startsWith("Eldritch Invocations: ") })
+            assertTrue("Pact of the Blade" in features.single { it.startsWith("Eldritch Invocations") })
+            assertTrue("Defense" in sheet.lines(SheetText.Feats))
+            assertTrue(SheetMark.ShieldEquipped in sheet.values.marks)
+            assertEquals("Sap; Versatile (1d10)", sheet[AttackCell(0, AttackColumn.Notes)])
+            val weapons = sheet.lines(SheetText.WeaponProficiencies)
+            assertEquals("Weapon Mastery: Javelin, Longsword", weapons.last())
+        }
+
+    // Level 20
+
+    /** A level 20 wizard with [perLevel] prepared spells of each level and as many only in the spellbook. */
+    private suspend fun archmage(perLevel: Int): CharacterSheetModel {
+        val log = fixture.log("wizard-cleric")
+        val levels = List(12) { Decision.GainClassLevel("class:wizard|xphb") }
+        val model = fixture.load(log.copy(decisions = log.decisions + levels)).model
+        val sample =
+            model.spells
+                .flatMap { it.spells }
+                .first { it.ready && it.sources == listOf("Wizard") }
+        val spells =
+            (0..9).map { level ->
+                val known =
+                    List(2 * perLevel) {
+                        val name = "Spell $level-${it + 1}"
+                        sample.copy(entry = SheetEntry(EntryId("spell:$name|xphb"), name), ready = it < perLevel)
+                    }
+                SheetSpellLevel(level, known)
+            }
+        return model.copy(spells = spells)
+    }
+
+    @Test
+    fun noSpellOfALevel20CharacterIsLost() =
+        runTest {
+            val model = archmage(perLevel = 8)
+            assertEquals(20, model.characterLevel)
+            val names = model.spells.flatMap { it.spells }.map { it.entry.name }
+
+            listOf(
+                SheetLayout.Sheet2014 to SheetText.FeaturesAndTraits,
+                SheetLayout.Sheet2024 to SheetText.ClassFeatures,
+            ).forEach { (layout, free) ->
+                val sheet = map(model, layout)
+                val rows =
+                    sheet.values.texts
+                        .filterKeys { it is SpellByLevelName || (it as? SpellListCell)?.column == SpellColumn.Name }
+                        .values
+                        .map { it.removeSuffix(" (Wizard)") }
+                val text = sheet.lines(free).joinToString(", ")
+                val missing = names.filterNot { it in rows || Regex("${Regex.escape(it)}\\b") in text }
+                assertEquals("$layout", emptyList<String>(), missing)
+                assertTrue(sheet.spellsInText > 0)
+            }
+        }
+
+    @Test
+    fun the2014RowsGoToSpellsThatCanBeCastFirst() =
+        runTest {
+            val sheet = map(archmage(perLevel = 6), SheetLayout.Sheet2014)
+
+            // Nine rows for twelve 5th level spells: the six prepared ones and three others.
+            val rows = (0 until 9).map { sheet[SpellByLevelName(5, it)].orEmpty().substringBefore(" (") }
+            assertEquals((1..9).map { "Spell 5-$it" }, rows)
+            assertEquals(6, (0 until 9).count { SpellByLevelPrepared(5, it) in sheet.values.marks })
+        }
+
+    @Test
+    fun whatChangesInPlayStaysBlank() =
+        runTest {
+            listOf("cleric-2014", "paladin-warlock").forEach { name ->
+                SheetLayout.entries.forEach { layout ->
+                    val values = map(model(name), layout).values
+                    val play =
+                        setOf(
+                            SheetText.HitPointsCurrent,
+                            SheetText.HitPointsTemporary,
+                            SheetText.HitDiceCurrent,
+                            SheetText.HitDiceSpent,
+                            SheetText.ExperiencePoints,
+                        )
+                    assertTrue(values.texts.keys.none { it in play || it is SpellSlotsExpended })
+                    assertTrue(
+                        values.marks.none {
+                            it is DeathSaveSuccess || it is DeathSaveFailure || it is SpellSlotExpendedMark ||
+                                it == SheetMark.Inspiration
+                        },
+                    )
+                }
+            }
+        }
+
+    @Test
+    fun theWordsOfSpellsAreShortened() {
+        assertEquals("Action", SheetAbbreviations.castingTime("1 action"))
+        assertEquals("Bonus", SheetAbbreviations.castingTime("Bonus action"))
+        assertEquals("Reaction", SheetAbbreviations.castingTime("1 reaction"))
+        assertEquals("10 min", SheetAbbreviations.castingTime("10 minutes"))
+        assertEquals("Action/8 h", SheetAbbreviations.castingTime("Action (Overgrowth) or 8 hours (Enrichment)"))
+        assertEquals("Self (30 ft radius)", SheetAbbreviations.range("Self (30-foot radius)"))
+        assertEquals("120 ft", SheetAbbreviations.range("120 feet"))
+        assertEquals("1 h", SheetAbbreviations.duration("1 hour"))
+        assertNull(SheetAbbreviations.duration("Instantaneous"))
+    }
+}

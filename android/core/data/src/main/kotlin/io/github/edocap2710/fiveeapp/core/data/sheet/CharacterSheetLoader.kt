@@ -128,12 +128,8 @@ internal class SheetAssembler(
     private val picks: SheetPicks,
     private val facts: SheetFacts,
 ) {
-    private val worn =
-        log.decisions
-            .filterIsInstance<Decision.Equip>()
-            .lastOrNull()
-            ?.let { setOfNotNull(it.armorId, it.shieldId) }
-            .orEmpty()
+    private val equipped = log.decisions.filterIsInstance<Decision.Equip>().lastOrNull()
+    private val worn = equipped?.let { setOfNotNull(it.armorId, it.shieldId) }.orEmpty()
 
     // The engine leaves out what is no longer in the content; the sheet still names it.
     private val species =
@@ -194,6 +190,7 @@ internal class SheetAssembler(
                     coins = SheetCoins.of(rules.coinsCp),
                     carryingCapacity = number(StatKey.CarryingCapacity, sheet.carryingCapacity),
                     dragLiftPush = number(StatKey.DragLiftPush, sheet.dragLiftPush),
+                    shieldWorn = equipped?.shieldId != null,
                 ),
         )
 

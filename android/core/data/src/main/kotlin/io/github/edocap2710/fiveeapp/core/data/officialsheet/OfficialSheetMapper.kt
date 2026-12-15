@@ -1,0 +1,466 @@
+package io.github.edocap2710.fiveeapp.core.data.officialsheet
+
+import io.github.edocap2710.fiveeapp.core.data.sheet.CharacterSheetModel
+import io.github.edocap2710.fiveeapp.core.data.sheet.FeatureSource
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetAttack
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetCasting
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetEntry
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetFeature
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetFeatureGroup
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetItem
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSpell
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetWeaponTraining
+import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
+import io.github.edocap2710.fiveeapp.core.rules.ProficiencyLevel
+import io.github.edocap2710.fiveeapp.core.rules.Skill
+import io.github.edocap2710.fiveeapp.core.rules.WeaponCategory
+import io.github.edocap2710.fiveeapp.core.rules.WeaponProperty
+import io.github.edocap2710.fiveeapp.core.sheet.AbilityModifier
+import io.github.edocap2710.fiveeapp.core.sheet.AbilityScore
+import io.github.edocap2710.fiveeapp.core.sheet.ArmorTrainingMark
+import io.github.edocap2710.fiveeapp.core.sheet.AttackCell
+import io.github.edocap2710.fiveeapp.core.sheet.AttackColumn
+import io.github.edocap2710.fiveeapp.core.sheet.SavingThrowBonus
+import io.github.edocap2710.fiveeapp.core.sheet.SavingThrowProficiency
+import io.github.edocap2710.fiveeapp.core.sheet.SheetEdition
+import io.github.edocap2710.fiveeapp.core.sheet.SheetField
+import io.github.edocap2710.fiveeapp.core.sheet.SheetMark
+import io.github.edocap2710.fiveeapp.core.sheet.SheetTemplate
+import io.github.edocap2710.fiveeapp.core.sheet.SheetText
+import io.github.edocap2710.fiveeapp.core.sheet.SheetValues
+import io.github.edocap2710.fiveeapp.core.sheet.SkillBonus
+import io.github.edocap2710.fiveeapp.core.sheet.SkillProficiency
+import io.github.edocap2710.fiveeapp.core.sheet.SpellByLevelName
+import io.github.edocap2710.fiveeapp.core.sheet.SpellByLevelPrepared
+import io.github.edocap2710.fiveeapp.core.sheet.SpellColumn
+import io.github.edocap2710.fiveeapp.core.sheet.SpellListCell
+import io.github.edocap2710.fiveeapp.core.sheet.SpellListTag
+import io.github.edocap2710.fiveeapp.core.sheet.SpellSlotsTotal
+import io.github.edocap2710.fiveeapp.core.sheet.SpellTag
+
+/** The values of a character for one official sheet, and how many rows went on in its free text. */
+internal class MappedSheet(
+    val values: SheetValues,
+    /** Attacks beyond the rows of the attack table. */
+    val attacksInText: Int,
+    /** Spells beyond the rows of the spell lists. */
+    val spellsInText: Int,
+)
+
+/**
+ * Writes a [CharacterSheetModel] into the boxes of an official sheet, with the words of the printed sheet: English,
+ * like the names of the content.
+ *
+ * The tables have a fixed number of rows. What does not fit goes on as text in the box for class features, which on
+ * both sheets is the largest and runs through two fields; so do the notes the sheet has no box for. Features are
+ * listed by name. Values that change in play (current hit points, spent slots, death saves) are left to the player.
+ */
+internal class OfficialSheetMapper(
+    private val template: SheetTemplate,
+) {
+    fun map(sheet: CharacterSheetModel): MappedSheet = Mapping(sheet).run()
+
+    private inner class Mapping(
+        private val sheet: CharacterSheetModel,
+    ) {
+        private val texts = mutableMapOf<SheetField.Text, String>()
+        private val marks = mutableSetOf<SheetField.Mark>()
+
+        /** Paragraphs added after the class features. */
+        private val notes = mutableListOf<String>()
+        private var attacksInText = 0
+        private var spellsInText = 0
+
+        fun run(): MappedSheet {
+            identity()
+            numbers()
+            proficiencies()
+            attacks()
+            equipment()
+            casting()
+            if (template.spellListRows > 0) spellList() else spellsByLevel()
+            features()
+            return MappedSheet(SheetValues(texts.filterValues(String::isNotBlank), marks), attacksInText, spellsInText)
+        }
+
+        private fun put(
+            field: SheetField.Text,
+            text: String?,
+        ) {
+            if (!text.isNullOrBlank()) texts[field] = text
+        }
+
+        private fun identity() {
+            put(SheetText.CharacterName, sheet.name)
+            put(SheetText.Species, sheet.species?.name)
+            put(SheetText.Background, sheet.background?.name)
+            put(SheetText.Level, sheet.characterLevel.takeIf { it > 0 }?.toString())
+            put(SheetText.Size, sheet.size.name)
+            val single = sheet.classes.singleOrNull()
+            val levels = sheet.classes.joinToString(SEPARATOR) { "${it.entry.name} ${it.level}" }
+            put(SheetText.Class, single?.entry?.name ?: levels)
+            put(SheetText.Subclass, sheet.classes.mapNotNull { it.subclass?.name }.joinToString(SEPARATOR))
+            // The subclasses of a multiclass character would not fit: they head the lists of features.
+            put(SheetText.ClassAndLevel, single?.run { "${entry.name}${subclass.inBrackets()} $level" } ?: levels)
+        }
+
+        private fun numbers() {
+            put(SheetText.ArmorClass, sheet.armorClass.text)
+            put(SheetText.HitPointMaximum, sheet.hitPoints.text)
+            put(SheetText.HitDiceTotal, sheet.hitDice.joinToString("+") { it.text })
+            put(SheetText.Initiative, sheet.initiative.text)
+            put(SheetText.Speed, "${sheet.speed.text} ft.")
+            put(SheetText.ProficiencyBonus, sheet.proficiencyBonus.text)
+            put(
+                SheetText.PassivePerception,
+                sheet.passives
+                    .firstOrNull { it.skill == Skill.Perception }
+                    ?.score
+                    ?.text,
+            )
+            sheet.abilities.forEach { line ->
+                put(AbilityScore(line.ability), line.score.text)
+                put(AbilityModifier(line.ability), line.modifier)
+                put(SavingThrowBonus(line.ability), line.save.bonus.text)
+                if (line.save.proficiency.isMarked) marks += SavingThrowProficiency(line.ability)
+            }
+            sheet.skills.forEach { line ->
+                put(SkillBonus(line.skill), line.check.bonus.text)
+                if (line.check.proficiency.isMarked) marks += SkillProficiency(line.skill)
+            }
+        }
+
+        private fun proficiencies() {
+            val known = sheet.proficiencies
+            val weapons = known.weapons.joinToString { it.label() }
+            val masteries = known.masteries.joinToString { it.name }
+            val tools = known.tools.joinToString { it.tool.name + if (it.expertise) " (expertise)" else "" }
+            val languages = known.languages.joinToString { it.name }
+            put(
+                SheetText.WeaponProficiencies,
+                lines(weapons, masteries.labelled("Weapon Mastery")),
+            )
+            put(SheetText.ToolProficiencies, tools)
+            put(SheetText.Languages, languages)
+            put(
+                SheetText.OtherProficienciesAndLanguages,
+                lines(
+                    known.armor.joinToString { it.label }.labelled("Armor"),
+                    weapons.labelled("Weapons"),
+                    tools.labelled("Tools"),
+                    languages.labelled("Languages"),
+                ),
+            )
+            known.armor.forEach { marks += ArmorTrainingMark(it) }
+            if (sheet.equipment.shieldWorn) marks += SheetMark.ShieldEquipped
+        }
+
+        private fun attacks() {
+            val rows = sheet.attacks.take(template.attackRows)
+            rows.forEachIndexed { row, attack ->
+                put(AttackCell(row, AttackColumn.Name), attack.name)
+                put(AttackCell(row, AttackColumn.AttackBonus), attack.attackBonus)
+                put(AttackCell(row, AttackColumn.Damage), attack.damageText)
+                put(AttackCell(row, AttackColumn.Notes), attack.notes)
+            }
+            val rest = sheet.attacks.drop(template.attackRows)
+            attacksInText = rest.size
+            val lines = rest.map { "${it.name}: ${listOfNotNull(it.attackBonus, it.damageText).joinToString()}" }
+            if (hasAttackText) {
+                // The 2014 rows have no column for what the weapon can do.
+                val properties = sheet.attacks.mapNotNull { attack -> attack.notes?.let { "${attack.name}: $it" } }
+                put(SheetText.AttacksAndSpellcasting, (lines + properties + castingNotes()).joinToString("\n"))
+            } else {
+                notes += paragraph("More weapons", lines)
+            }
+        }
+
+        private val hasAttackText get() = template.supports(SheetText.AttacksAndSpellcasting)
+
+        private fun equipment() {
+            put(SheetText.Equipment, sheet.equipment.items.joinToString { it.label() })
+            val coins = sheet.equipment.coins
+            put(SheetText.GoldPieces, coins.gold.orBlank())
+            put(SheetText.SilverPieces, coins.silver.orBlank())
+            put(SheetText.CopperPieces, coins.copper.orBlank())
+        }
+
+        private fun Int.orBlank(): String = if (this == 0) "" else toString()
+
+        /**
+         * The sheets have one box each for the spellcasting ability, save DC and attack bonus. Several classes share
+         * it in the same order, unless they all cast alike.
+         */
+        private fun casting() {
+            val lines = sheet.casting
+            put(SheetText.SpellcastingClass, lines.joinToString(SEPARATOR) { it.source.name })
+            val alike = lines.distinctBy { listOf(it.ability, it.saveDc.text, it.attackBonus.text) }
+            if (alike.size == 1) {
+                put(SheetText.SpellcastingAbility, alike.single().ability.name)
+            } else {
+                val named = template.supports(SheetText.SpellcastingClass)
+                put(
+                    SheetText.SpellcastingAbility,
+                    lines.joinToString(SEPARATOR) { it.abbreviation + if (named) "" else " (${it.source.name})" },
+                )
+            }
+            put(SheetText.SpellcastingModifier, alike.joinToString("/") { it.modifier })
+            put(SheetText.SpellSaveDc, alike.joinToString("/") { it.saveDc.text })
+            put(SheetText.SpellAttackBonus, alike.joinToString("/") { it.attackBonus.text })
+            slots()
+            if (!hasAttackText) notes += paragraph("Spellcasting", castingNotes())
+        }
+
+        private val SheetCasting.abbreviation get() = ability.name.take(ABBREVIATION_LENGTH)
+
+        /** Pact Magic slots share the row of their level: "3+2" is three slots and two of Pact Magic. */
+        private fun slots() {
+            val pact = sheet.pactSlots
+            sheet.spellSlots.forEach { put(SpellSlotsTotal(it.level), it.count.text) }
+            if (pact != null) {
+                val field = SpellSlotsTotal(pact.level)
+                put(field, listOfNotNull(texts[field], pact.count.text).joinToString("+"))
+            }
+        }
+
+        private fun castingNotes(): List<String> =
+            buildList {
+                sheet.casting.forEach { line ->
+                    line.preparedDaily?.let { add("Prepared ${line.source.name} spells: $it a day") }
+                }
+                sheet.pactSlots?.takeIf { sheet.spellSlots.isNotEmpty() }?.let {
+                    add("Pact Magic: ${it.count.text} of the level ${it.level} slots, back after a Short Rest")
+                }
+            }
+
+        /** 2014: a block of rows per spell level. Spells that can be cast come before those only in the spellbook. */
+        private fun spellsByLevel() {
+            val rest =
+                sheet.spells.mapNotNull { group ->
+                    val rows = template.spellRowsByLevel[group.level] ?: 0
+                    val chosen = group.spells.sortedByDescending { it.ready }.take(rows)
+                    val listed = group.spells.filter { it in chosen }
+                    listed.forEachIndexed { row, spell ->
+                        put(SpellByLevelName(group.level, row), spell.nameWithSource())
+                        if (spell.ready && group.level > 0) marks += SpellByLevelPrepared(group.level, row)
+                    }
+                    (group.level to (group.spells - listed.toSet())).takeIf { it.second.isNotEmpty() }
+                }
+            continueSpells("More spells", rest)
+        }
+
+        /** 2024: one list of cantrips and prepared spells; the rest of a spellbook is no part of it. */
+        private fun spellList() {
+            val ready = sheet.spells.flatMap { group -> group.spells.filter { it.ready }.map { group.level to it } }
+            ready.take(template.spellListRows).forEachIndexed { row, (level, spell) ->
+                put(SpellListCell(row, SpellColumn.Level), "$level")
+                put(SpellListCell(row, SpellColumn.Name), spell.entry.name)
+                put(
+                    SpellListCell(row, SpellColumn.CastingTime),
+                    spell.castingTime?.let(SheetAbbreviations::castingTime),
+                )
+                put(SpellListCell(row, SpellColumn.Range), spell.range?.let(SheetAbbreviations::range))
+                put(SpellListCell(row, SpellColumn.Notes), spell.notes())
+                if (spell.concentration) marks += SpellListTag(row, SpellTag.Concentration)
+                if (spell.ritual) marks += SpellListTag(row, SpellTag.Ritual)
+                if (spell.material) marks += SpellListTag(row, SpellTag.Material)
+            }
+            val rest = ready.drop(template.spellListRows).groupBy({ it.first }, { it.second })
+            continueSpells("More prepared spells", rest.toList())
+            val unprepared = sheet.spells.map { group -> group.level to group.spells.filterNot { it.ready } }
+            notes += spellParagraph("In the spellbook, not prepared", unprepared)
+        }
+
+        private fun continueSpells(
+            title: String,
+            rest: List<Pair<Int, List<SheetSpell>>>,
+        ) {
+            spellsInText = rest.sumOf { it.second.size }
+            notes += spellParagraph(title, rest)
+        }
+
+        private fun spellParagraph(
+            title: String,
+            groups: List<Pair<Int, List<SheetSpell>>>,
+        ): List<String> =
+            paragraph(
+                title,
+                groups.filter { it.second.isNotEmpty() }.map { (level, spells) ->
+                    val label = if (level == 0) "Cantrips" else "Level $level"
+                    "$label: ${spells.joinToString { it.nameWithSource() }}"
+                },
+            )
+
+        /** A spell needs its source only when it is not cast like most others: with another class's numbers. */
+        private fun SheetSpell.sourceLabel(): String? {
+            val subclasses = sheet.classes.mapNotNull { line -> line.subclass?.let { it.name to line.entry.name } }
+            val classOf = subclasses.toMap()
+            val labels = sources.map { classOf[it] ?: it }.distinct()
+            val only =
+                sheet.casting
+                    .singleOrNull()
+                    ?.source
+                    ?.name
+            return labels.joinToString("/").takeUnless { labels.isEmpty() || only in labels }
+        }
+
+        private fun SheetSpell.nameWithSource(): String = entry.name + sourceLabel()?.let { " ($it)" }.orEmpty()
+
+        private fun SheetSpell.notes(): String {
+            // The list has a mark for the material components.
+            val components =
+                components
+                    ?.split(", ")
+                    .orEmpty()
+                    .filter { it != "M" }
+                    .joinToString()
+            val time = duration?.let(SheetAbbreviations::duration)
+            return listOfNotNull(components.ifEmpty { null }, time, sourceLabel()).joinToString("; ")
+        }
+
+        private fun features() {
+            val bySource = sheet.features.groupBy { it.source }
+
+            fun groups(vararg sources: FeatureSource) = sources.flatMap { bySource[it].orEmpty() }
+            val senses = sheet.senses.map { "${it.id.replaceFirstChar(Char::titlecase)} ${it.feet} ft." }
+            if (template.edition == SheetEdition.Sheet2014) {
+                val lists =
+                    groups(FeatureSource.Class, FeatureSource.Species, FeatureSource.Background, FeatureSource.Feats)
+                        .flatMap { paragraph(it.title(), it.featureLines()) }
+                put(SheetText.FeaturesAndTraits, (lists + paragraph("Senses", senses) + notes).joinToString("\n"))
+                return
+            }
+            val ofClasses = groups(FeatureSource.Class)
+            val classLines =
+                ofClasses.flatMap {
+                    if (ofClasses.size ==
+                        1
+                    ) {
+                        it.featureLines()
+                    } else {
+                        paragraph(it.title(), it.featureLines())
+                    }
+                }
+            put(SheetText.ClassFeatures, (classLines + notes).joinToString("\n"))
+            put(
+                SheetText.SpeciesTraits,
+                (senses + groups(FeatureSource.Species).flatMap { it.featureLines() }).joinToString("\n"),
+            )
+            val ofBackground =
+                groups(FeatureSource.Background).flatMap { group ->
+                    group.featureLines().map { "$it${group.entry.inBrackets()}" }
+                }
+            put(
+                SheetText.Feats,
+                (groups(FeatureSource.Feats).flatMap { it.featureLines() } + ofBackground).joinToString("\n"),
+            )
+        }
+
+        private fun SheetFeatureGroup.title(): String =
+            when (source) {
+                FeatureSource.Class -> {
+                    val line = sheet.classes.firstOrNull { it.entry.id == entry?.id }
+                    listOfNotNull(entry?.name, line?.subclass?.name).joinToString(", ")
+                }
+
+                FeatureSource.Species, FeatureSource.Background -> {
+                    entry?.name.orEmpty()
+                }
+
+                FeatureSource.Feats -> {
+                    "Feats"
+                }
+            }
+
+        /**
+         * One line per feature with what was picked for it. Options that fill the slots of a feature (Eldritch
+         * Invocations) go on its line.
+         */
+        private fun SheetFeatureGroup.featureLines(): List<String> {
+            val (options, own) = features.partition { source == FeatureSource.Class && it.isOption }
+            val picked = options.groupBy({ it.detail.orEmpty() }, { it.name }).toMutableMap()
+            val lines =
+                own.filterNot { it.name == SCORE_IMPROVEMENT }.map { feature ->
+                    val details = listOfNotNull(feature.detail) + picked.remove(feature.name).orEmpty()
+                    val again = if (feature.levels.size > 1) " (levels ${feature.levels.joinToString()})" else ""
+                    feature.name + again + if (details.isEmpty()) "" else ": ${details.joinToString()}"
+                }
+            return lines + picked.map { (slot, names) -> "$slot: ${names.joinToString()}" }
+        }
+
+        private val SheetFeature.isOption get() = levels.isEmpty() && detail != null
+
+        private fun paragraph(
+            title: String,
+            lines: List<String>,
+        ): List<String> = if (lines.isEmpty()) emptyList() else listOf(title.uppercase()) + lines
+    }
+
+    private companion object {
+        const val SEPARATOR = " / "
+        const val ABBREVIATION_LENGTH = 3
+
+        /** Already part of the scores, or listed as a feat. */
+        const val SCORE_IMPROVEMENT = "Ability Score Improvement"
+
+        /** The sheets have one mark for proficiency; expertise shows in the bonus. */
+        val ProficiencyLevel.isMarked get() = this == ProficiencyLevel.Proficient || this == ProficiencyLevel.Expertise
+
+        val ArmorTraining.label get() = if (this == ArmorTraining.Shield) "Shields" else name
+
+        fun String.labelled(label: String): String = if (isEmpty()) "" else "$label: $this"
+
+        fun lines(vararg lines: String): String = lines.filter { it.isNotEmpty() }.joinToString("\n")
+
+        fun SheetEntry?.inBrackets(): String = this?.let { " (${it.name})" }.orEmpty()
+
+        val SheetAttack.damageText get() = damage?.let { listOfNotNull(it, damageType).joinToString(" ") }
+
+        val SheetAttack.notes get() = listOfNotNull(mastery, properties).joinToString("; ").ifEmpty { null }
+
+        fun SheetItem.label(): String {
+            val count = if (quantity > 1) " ($quantity)" else ""
+            return name + count + if (worn) " (worn)" else ""
+        }
+
+        fun SheetWeaponTraining.label(): String =
+            when (this) {
+                is SheetWeaponTraining.Kind -> {
+                    weapon.name
+                }
+
+                is SheetWeaponTraining.Category -> {
+                    val name = if (category == WeaponCategory.Simple) "Simple weapons" else "Martial weapons"
+                    val with = properties.sorted().joinToString { it.label }
+                    if (with.isEmpty()) name else "$name ($with)"
+                }
+            }
+
+        val WeaponProperty.label get() = if (this == WeaponProperty.TwoHanded) "Two-Handed" else name
+    }
+}
+
+/** Shortens the words of a spell for the narrow columns of the 2024 list. */
+internal object SheetAbbreviations {
+    private val brackets = Regex("""\s*\([^)]*\)""")
+    private val count = Regex("""^1 (?=action|bonus|reaction)""")
+
+    /** `Action`, `Bonus`, `Reaction`, `10 min`; two ways to cast are separated by a slash. */
+    fun castingTime(time: String): String =
+        time.replace(brackets, "").split(" or ").joinToString("/") { part ->
+            units(part.trim().replace(count, "").replace(" action", ""))
+                .replaceFirstChar(Char::titlecase)
+        }
+
+    fun range(range: String): String = units(range)
+
+    /** Null for spells without a duration. */
+    fun duration(duration: String): String? = units(duration).takeUnless { it == "Instantaneous" }
+
+    private fun units(text: String): String =
+        text
+            .replace(Regex(" minutes?"), " min")
+            .replace(Regex(" hours?"), " h")
+            .replace(Regex("[ -](feet|foot)"), " ft")
+            .replace(Regex(" miles?"), " mi")
+}
