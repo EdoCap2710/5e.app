@@ -48,6 +48,7 @@ import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.component.TextInputDialog
 import io.github.edocap2710.fiveeapp.core.ui.component.UndoSnackbarEffect
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
+import io.github.edocap2710.fiveeapp.feature.characters.export.ImportAction
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Stateful entry point: binds [CharactersScreen] to its [CharactersViewModel]. */
@@ -70,6 +71,7 @@ internal fun CharactersRoute(
         modifier = modifier,
         onUndoDelete = viewModel::onUndoDelete,
         onUndoDismissed = viewModel::onUndoDismissed,
+        importAction = { ImportAction(onImported = onOpenCharacter) },
     )
 }
 
@@ -87,6 +89,7 @@ internal fun CharactersScreen(
     modifier: Modifier = Modifier,
     onUndoDelete: () -> Unit = {},
     onUndoDismissed: () -> Unit = {},
+    importAction: @Composable () -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     UndoSnackbarEffect(
@@ -100,6 +103,7 @@ internal fun CharactersScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.characters_title)) },
+                actions = { importAction() },
                 // The app shell already pads the content for the status bar.
                 windowInsets = WindowInsets(0.dp),
             )

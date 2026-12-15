@@ -56,6 +56,7 @@ internal fun SettingsRoute(
     onRestartApp: () -> Unit,
     modifier: Modifier = Modifier,
     onSearch: () -> Unit = {},
+    onOpenOfficialSheets: () -> Unit = {},
     appVersion: String? = null,
     viewModel: SettingsViewModel = koinViewModel(),
     appearanceViewModel: AppearanceViewModel = koinViewModel(),
@@ -67,6 +68,7 @@ internal fun SettingsRoute(
         onEditionSelected = viewModel::onEditionSelected,
         onOpenBooks = onOpenBooks,
         onSearch = onSearch,
+        onOpenOfficialSheets = onOpenOfficialSheets,
         appearance = appearance,
         appearanceActions =
             AppearanceActions(
@@ -96,6 +98,7 @@ internal fun SettingsScreen(
     modifier: Modifier = Modifier,
     onOpenBooks: () -> Unit = {},
     onSearch: () -> Unit = {},
+    onOpenOfficialSheets: () -> Unit = {},
     appearance: AppearanceUiState = AppearanceUiState(),
     appearanceActions: AppearanceActions = AppearanceActions(),
     onImageLoadingSelected: (ImageLoading) -> Unit = {},
@@ -113,6 +116,7 @@ internal fun SettingsScreen(
             state = state,
             onEditionSelected = onEditionSelected,
             onOpenBooks = onOpenBooks,
+            onOpenOfficialSheets = onOpenOfficialSheets,
             appearance = appearance,
             appearanceActions = appearanceActions,
             onImageLoadingSelected = onImageLoadingSelected,
@@ -131,6 +135,7 @@ private fun SettingsContent(
     state: SettingsUiState,
     onEditionSelected: (Edition) -> Unit,
     onOpenBooks: () -> Unit,
+    onOpenOfficialSheets: () -> Unit,
     appearance: AppearanceUiState,
     appearanceActions: AppearanceActions,
     onImageLoadingSelected: (ImageLoading) -> Unit,
@@ -151,6 +156,7 @@ private fun SettingsContent(
             )
             BooksItem(state = state, onClick = onOpenBooks)
             ImageLoadingItem(selected = state.imageLoading, onSelected = onImageLoadingSelected)
+            OfficialSheetsItem(onClick = onOpenOfficialSheets)
 
             SectionHeader(stringResource(R.string.settings_appearance))
             AppearanceSection(
@@ -277,6 +283,18 @@ private fun BooksItem(
         trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
     ) {
         Text(stringResource(R.string.settings_books))
+    }
+}
+
+/** Opens the blank sheets that characters are exported on. */
+@Composable
+private fun OfficialSheetsItem(onClick: () -> Unit) {
+    ListItem(
+        onClick = onClick,
+        supportingContent = { Text(stringResource(R.string.settings_official_sheets_summary)) },
+        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+    ) {
+        Text(stringResource(R.string.settings_official_sheets))
     }
 }
 

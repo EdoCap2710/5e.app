@@ -17,7 +17,7 @@ interface UserFiles {
     /** The content of a picked file; null when it is gone. Blocking. */
     fun open(uri: String): InputStream?
 
-    /** The text of a picked file; null when it cannot be read or is longer than [maxBytes]. */
+    /** The text of a picked file, cut after [maxBytes]; null when it cannot be read. */
     suspend fun readText(
         uri: String,
         maxBytes: Int,
@@ -67,8 +67,7 @@ internal class AndroidUserFiles(
     ): String? =
         withContext(Dispatchers.IO) {
             try {
-                val bytes = open(uri)?.use { it.readAtMost(maxBytes + 1) }
-                bytes?.takeIf { it.size <= maxBytes }?.toString(Charsets.UTF_8)
+                open(uri)?.use { it.readAtMost(maxBytes) }?.toString(Charsets.UTF_8)
             } catch (_: IOException) {
                 null
             } catch (_: SecurityException) {

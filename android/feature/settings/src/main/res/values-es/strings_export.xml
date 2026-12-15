@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_official_sheets">Hojas de personaje oficiales</string>
+    <string name="settings_official_sheets_summary">PDF en blanco que la aplicación rellena al exportar personajes</string>
+</resources>

@@ -11,6 +11,10 @@ import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderRoute
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderViewModel
+import io.github.edocap2710.fiveeapp.feature.characters.export.ExportViewModel
+import io.github.edocap2710.fiveeapp.feature.characters.export.ImportViewModel
+import io.github.edocap2710.fiveeapp.feature.characters.export.OfficialSheetsRoute
+import io.github.edocap2710.fiveeapp.feature.characters.export.OfficialSheetsViewModel
 import io.github.edocap2710.fiveeapp.feature.characters.sheet.CharacterSheetRoute
 import io.github.edocap2710.fiveeapp.feature.characters.sheet.CharacterSheetViewModel
 import kotlinx.serialization.Serializable
@@ -32,6 +36,10 @@ data class CharacterKey(
 data class BuilderKey(
     val characterId: Long? = null,
 ) : NavKey
+
+/** Navigation 3 key of the blank official sheets the app fills in; opened from the settings. */
+@Serializable
+data object OfficialSheetsKey : NavKey
 
 /**
  * Registers the characters destinations; call it inside the app's `entryProvider { }`. The list and the
@@ -80,6 +88,7 @@ fun EntryProviderScope<NavKey>.charactersEntries(
             onBack = onBack,
         )
     }
+    entry<OfficialSheetsKey> { OfficialSheetsRoute(onBack = onBack) }
 }
 
 /** Shown in the detail pane of a wide window while no character or entry is open there. */
@@ -96,6 +105,17 @@ fun CharactersPanePlaceholder(modifier: Modifier = Modifier) {
 val charactersModule =
     module {
         viewModel { CharactersViewModel(repository = get()) }
+        viewModel { ImportViewModel(transfer = get(), files = get()) }
+        viewModel { OfficialSheetsViewModel(repository = get(), files = get()) }
+        viewModel { params ->
+            ExportViewModel(
+                characterId = params.get(),
+                officialSheets = get(),
+                transfer = get(),
+                files = get(),
+                savedState = get(),
+            )
+        }
         viewModel { params ->
             CharacterSheetViewModel(
                 characterId = params.get(),

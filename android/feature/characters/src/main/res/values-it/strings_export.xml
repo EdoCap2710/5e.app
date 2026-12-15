@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Exports: the menu of the character sheet and the dialogs that follow -->
+    <string name="export_action">Esporta</string>
+    <string name="export_official_sheet">Scheda ufficiale (PDF)</string>
+    <string name="export_character_file">File del personaggio</string>
+    <string name="export_sheet_2014">Scheda 2014</string>
+    <string name="export_sheet_2024">Scheda 2024</string>
+    <string name="export_needs_sheet_title">Aggiungi la scheda vuota</string>
+    <!-- %1$s: "2024 sheet" or "2014 sheet". -->
+    <string name="export_needs_sheet">L\'app scrive il tuo personaggio sulla scheda ufficiale. La scheda appartiene a Wizards of the Coast, quindi l\'app non può includerla: per questo personaggio serve quella vuota (%1$s). La aggiungi una volta e resta nell\'app.</string>
+    <string name="export_needs_sheet_steps">Scarica il PDF compilabile dall\'editore con il pulsante qui sotto, poi torna qui e scegli il file.</string>
+    <string name="export_get_sheet">Apri nel browser</string>
+    <string name="export_choose_file">Scegli file</string>
+    <string name="export_no_picker">Questo dispositivo non ha un\'app per scegliere i file</string>
+    <!-- %1$s: the sheet just picked, e.g. "2014 sheet"; %2$s: the one needed. -->
+    <string name="export_other_edition">Questo file è l\'altra scheda (%1$s). È stata conservata per i personaggi che la usano; per questo serve: %2$s.</string>
+    <string name="export_working">Compilo la scheda…</string>
+    <string name="export_failed_title">Esportazione non riuscita</string>
+    <string name="export_failed">Non è stato possibile creare il file. Controlla che ci sia spazio libero sul dispositivo. Se succede ancora, sostituisci la scheda vuota nelle impostazioni.</string>
+    <string name="export_sheet_ready">La scheda è pronta</string>
+    <string name="export_character_ready">Il file è pronto</string>
+    <string name="export_sheet_hint">I punti ferita attuali, gli slot incantesimo spesi e tutto ciò che cambia in gioco restano vuoti, da compilare a mano.</string>
+    <string name="export_character_hint">Conservalo come copia di sicurezza, oppure aprilo con Importa tra i personaggi di quest\'app su un altro dispositivo.</string>
+    <string name="export_share">Condividi</string>
+    <string name="export_close">Chiudi</string>
+    <string name="export_saved">Salvato.</string>
+    <string name="export_save_failed">Non è stato possibile salvare il file lì. Prova in un altro posto.</string>
+    <plurals name="export_note_attacks">
+        <item quantity="one">%d attacco non ha una riga propria ed è scritto come testo.</item>
+        <item quantity="many">%d attacchi non hanno una riga propria e sono scritti come testo.</item>
+        <item quantity="other">%d attacchi non hanno una riga propria e sono scritti come testo.</item>
+    </plurals>
+    <plurals name="export_note_spells">
+        <item quantity="one">%d incantesimo non entrava nelle righe ed è elencato con i privilegi.</item>
+        <item quantity="many">%d incantesimi non entravano nelle righe e sono elencati con i privilegi.</item>
+        <item quantity="other">%d incantesimi non entravano nelle righe e sono elencati con i privilegi.</item>
+    </plurals>
+    <!-- %1$s: sections of the sheet, e.g. "Spells, Equipment". -->
+    <string name="export_note_cut">Troppo lungo anche con il carattere più piccolo, quindi qualcosa è stato tagliato: %1$s.</string>
+    <string name="export_note_unprintable">Il carattere della scheda non ha alcuni simboli, che sono diventati punti interrogativi: %1$s.</string>
+    <string name="export_note_incomplete">Alla tua copia della scheda mancano alcune caselle: ciò che va lì non è stato scritto.</string>
+    <!-- Sections of the official sheet named in the notes above -->
+    <string name="export_section_identity">Nome e dettagli</string>
+    <string name="export_section_numbers">Numeri</string>
+    <!-- Why a picked file is no blank official sheet -->
+    <string name="export_reject_unreadable">Non è stato possibile leggere il file. Controlla che ci sia ancora e che il dispositivo abbia spazio libero, poi riprova.</string>
+    <string name="export_reject_not_pdf">Questo file non è un PDF. Scegli il PDF della scheda vuota.</string>
+    <string name="export_reject_damaged">Questo PDF è danneggiato o incompleto. Scaricalo di nuovo.</string>
+    <string name="export_reject_encrypted">Questo PDF è protetto, quindi l\'app non può compilarlo. Scarica l\'originale.</string>
+    <string name="export_reject_no_fields">Questo PDF non ha caselle da compilare: forse è la versione solo da stampare. Scarica quella compilabile.</string>
+    <string name="export_reject_filled">Questa scheda è già stata compilata dall\'app. Scegli quella vuota.</string>
+    <string name="export_reject_other_form">Questo PDF è un modulo, ma non è una scheda ufficiale che l\'app conosce.</string>
+    <!-- Adding a character from a file -->
+    <string name="import_action">Importa</string>
+    <string name="import_rejected_title">Nessun personaggio importato</string>
+    <string name="import_reject_unreadable">Non è stato possibile leggere il file. Controlla che ci sia ancora, poi riprova.</string>
+    <string name="import_reject_other_file">Questo file non è un personaggio esportato da quest\'app.</string>
+    <string name="import_reject_damaged">Questo file del personaggio è danneggiato o incompleto. Esporta di nuovo il personaggio.</string>
+    <string name="import_reject_newer">Questo personaggio è stato esportato da una versione più recente dell\'app. Aggiorna l\'app, poi importalo di nuovo.</string>
+    <!-- The screen of the blank official sheets -->
+    <string name="official_sheets_title">Schede ufficiali</string>
+    <string name="official_sheets_intro">Per esportare i personaggi, l\'app compila le schede ufficiali di Wizards of the Coast. Aggiungi una volta il PDF vuoto di ogni edizione: resta solo su questo dispositivo.</string>
+    <string name="official_sheets_missing">Non ancora aggiunta</string>
+    <!-- When the sheet was added and its size, e.g. "Added on 15 Dec 2026, 386 kB". -->
+    <string name="official_sheets_summary">Aggiunta il %1$s, %2$s</string>
+    <string name="official_sheets_replace">Sostituisci</string>
+    <string name="official_sheets_remove">Rimuovi</string>
+    <string name="official_sheets_added">Aggiunta: i personaggi di questa edizione si possono esportare.</string>
+    <string name="official_sheets_added_other">Questo file è l\'altra scheda, quindi è stata aggiunta lì: %1$s.</string>
+</resources>

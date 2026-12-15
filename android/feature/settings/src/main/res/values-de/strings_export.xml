@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_official_sheets">Offizielle Charakterbögen</string>
+    <string name="settings_official_sheets_summary">Leere PDFs, die die App beim Export von Charakteren ausfüllt</string>
+</resources>

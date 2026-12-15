@@ -46,12 +46,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.edocap2710.fiveeapp.core.data.character.StoredDecision
+import io.github.edocap2710.fiveeapp.core.data.sheet.CharacterSheetModel
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.PendingDecision
 import io.github.edocap2710.fiveeapp.core.rules.StatKey
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import io.github.edocap2710.fiveeapp.feature.characters.R
+import io.github.edocap2710.fiveeapp.feature.characters.export.ExportAction
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -67,7 +69,15 @@ internal fun CharacterSheetRoute(
     viewModel: CharacterSheetViewModel = koinViewModel(key = "character-$characterId") { parametersOf(characterId) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    CharacterSheetScreen(state, viewModel::onCorrect, onEdit, onOpenEntry, onBack, modifier)
+    CharacterSheetScreen(
+        state = state,
+        onCorrect = viewModel::onCorrect,
+        onEdit = onEdit,
+        onOpenEntry = onOpenEntry,
+        onBack = onBack,
+        modifier = modifier,
+        exportAction = { sheet -> ExportAction(characterId, sheet) },
+    )
 }
 
 /** The numbers being corrected survive a rotation by their stored ids. */
@@ -87,6 +97,7 @@ internal fun CharacterSheetScreen(
     onOpenEntry: (EntryId) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    exportAction: @Composable (CharacterSheetModel) -> Unit = {},
 ) {
     val ready = state as? SheetUiState.Ready
     Scaffold(
@@ -107,6 +118,7 @@ internal fun CharacterSheetScreen(
                         IconButton(onClick = onEdit) {
                             Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.summary_edit))
                         }
+                        exportAction(ready.sheet)
                     }
                 },
                 windowInsets = WindowInsets(0.dp),

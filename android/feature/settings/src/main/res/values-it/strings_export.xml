@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_official_sheets">Schede ufficiali del personaggio</string>
+    <string name="settings_official_sheets_summary">PDF vuoti che l\'app compila per esportare i personaggi</string>
+</resources>

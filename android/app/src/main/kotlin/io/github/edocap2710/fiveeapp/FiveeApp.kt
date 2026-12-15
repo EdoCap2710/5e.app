@@ -36,6 +36,7 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.window.core.layout.WindowSizeClass
 import io.github.edocap2710.fiveeapp.feature.browse.browseEntries
 import io.github.edocap2710.fiveeapp.feature.characters.CharactersPanePlaceholder
+import io.github.edocap2710.fiveeapp.feature.characters.OfficialSheetsKey
 import io.github.edocap2710.fiveeapp.feature.characters.charactersEntries
 import io.github.edocap2710.fiveeapp.feature.detail.DetailKey
 import io.github.edocap2710.fiveeapp.feature.detail.DetailPanePlaceholder
@@ -172,6 +173,9 @@ internal fun FiveeApp(
                         )
                         settingsEntries(
                             onOpenBooks = { if (backStack.lastOrNull() != BooksKey) backStack.add(BooksKey) },
+                            onOpenOfficialSheets = {
+                                if (backStack.lastOrNull() != OfficialSheetsKey) backStack.add(OfficialSheetsKey)
+                            },
                             onSearch = { backStack.openSearch() },
                             onBack = { backStack.back() },
                             onRestartApp = onRestartApp,

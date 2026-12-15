@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Exports: the menu of the character sheet and the dialogs that follow -->
+    <string name="export_action">Exporter</string>
+    <string name="export_official_sheet">Fiche officielle (PDF)</string>
+    <string name="export_character_file">Fichier du personnage</string>
+    <string name="export_sheet_2014">Fiche 2014</string>
+    <string name="export_sheet_2024">Fiche 2024</string>
+    <string name="export_needs_sheet_title">Ajoutez la fiche vierge</string>
+    <!-- %1$s: "2024 sheet" or "2014 sheet". -->
+    <string name="export_needs_sheet">L\'application écrit votre personnage sur la fiche officielle. Celle-ci appartient à Wizards of the Coast, l\'application ne peut donc pas l\'inclure : il faut la fiche vierge pour ce personnage (%1$s). Vous l\'ajoutez une seule fois et elle reste dans l\'application.</string>
+    <string name="export_needs_sheet_steps">Téléchargez le PDF à remplir chez l\'éditeur avec le bouton ci-dessous, puis revenez choisir le fichier.</string>
+    <string name="export_get_sheet">Ouvrir dans le navigateur</string>
+    <string name="export_choose_file">Choisir le fichier</string>
+    <string name="export_no_picker">Cet appareil n\'a pas d\'application pour choisir des fichiers</string>
+    <!-- %1$s: the sheet just picked, e.g. "2014 sheet"; %2$s: the one needed. -->
+    <string name="export_other_edition">Ce fichier est l\'autre fiche (%1$s). Elle a été gardée pour les personnages qui l\'utilisent ; celui-ci a besoin de : %2$s.</string>
+    <string name="export_working">Remplissage de la fiche…</string>
+    <string name="export_failed_title">Échec de l\'export</string>
+    <string name="export_failed">Le fichier n\'a pas pu être créé. Vérifiez qu\'il reste de la place sur l\'appareil. Si cela se reproduit, remplacez la fiche vierge dans les paramètres.</string>
+    <string name="export_sheet_ready">La fiche est prête</string>
+    <string name="export_character_ready">Le fichier est prêt</string>
+    <string name="export_sheet_hint">Les points de vie actuels, les emplacements de sort dépensés et tout ce qui change en jeu restent vides, à remplir à la main.</string>
+    <string name="export_character_hint">Gardez-le comme sauvegarde, ou ouvrez-le avec Importer dans les personnages de cette application sur un autre appareil.</string>
+    <string name="export_share">Partager</string>
+    <string name="export_close">Fermer</string>
+    <string name="export_saved">Enregistré.</string>
+    <string name="export_save_failed">Le fichier n\'a pas pu être enregistré à cet endroit. Essayez ailleurs.</string>
+    <plurals name="export_note_attacks">
+        <item quantity="one">%d attaque n\'a pas sa propre ligne et est écrite en texte.</item>
+        <item quantity="many">%d attaques n\'ont pas leur propre ligne et sont écrites en texte.</item>
+        <item quantity="other">%d attaques n\'ont pas leur propre ligne et sont écrites en texte.</item>
+    </plurals>
+    <plurals name="export_note_spells">
+        <item quantity="one">%d sort ne tenait pas dans les lignes et figure avec les aptitudes.</item>
+        <item quantity="many">%d sorts ne tenaient pas dans les lignes et figurent avec les aptitudes.</item>
+        <item quantity="other">%d sorts ne tenaient pas dans les lignes et figurent avec les aptitudes.</item>
+    </plurals>
+    <!-- %1$s: sections of the sheet, e.g. "Spells, Equipment". -->
+    <string name="export_note_cut">Trop long même en petits caractères, une partie a été coupée : %1$s.</string>
+    <string name="export_note_unprintable">La police de la fiche n\'a pas certains caractères, remplacés par des points d\'interrogation : %1$s.</string>
+    <string name="export_note_incomplete">Il manque des cases à votre copie de la fiche : ce qui devait y figurer est absent.</string>
+    <!-- Sections of the official sheet named in the notes above -->
+    <string name="export_section_identity">Nom et détails</string>
+    <string name="export_section_numbers">Valeurs chiffrées</string>
+    <!-- Why a picked file is no blank official sheet -->
+    <string name="export_reject_unreadable">Le fichier n\'a pas pu être lu. Vérifiez qu\'il existe encore et qu\'il reste de la place sur l\'appareil, puis réessayez.</string>
+    <string name="export_reject_not_pdf">Ce fichier n\'est pas un PDF. Choisissez le PDF de la fiche vierge.</string>
+    <string name="export_reject_damaged">Ce PDF est endommagé ou incomplet. Téléchargez-le à nouveau.</string>
+    <string name="export_reject_encrypted">Ce PDF est protégé, l\'application ne peut donc pas le remplir. Téléchargez l\'original.</string>
+    <string name="export_reject_no_fields">Ce PDF n\'a pas de cases à remplir : c\'est peut-être la version à imprimer. Téléchargez la version à remplir.</string>
+    <string name="export_reject_filled">Cette fiche a déjà été remplie par l\'application. Choisissez la fiche vierge.</string>
+    <string name="export_reject_other_form">Ce PDF est un formulaire, mais pas une fiche officielle que l\'application connaît.</string>
+    <!-- Adding a character from a file -->
+    <string name="import_action">Importer</string>
+    <string name="import_rejected_title">Aucun personnage importé</string>
+    <string name="import_reject_unreadable">Le fichier n\'a pas pu être lu. Vérifiez qu\'il existe encore, puis réessayez.</string>
+    <string name="import_reject_other_file">Ce fichier n\'est pas un personnage exporté depuis cette application.</string>
+    <string name="import_reject_damaged">Ce fichier de personnage est endommagé ou incomplet. Exportez à nouveau le personnage.</string>
+    <string name="import_reject_newer">Ce personnage a été exporté par une version plus récente de l\'application. Mettez-la à jour, puis importez-le à nouveau.</string>
+    <!-- The screen of the blank official sheets -->
+    <string name="official_sheets_title">Fiches officielles</string>
+    <string name="official_sheets_intro">Pour exporter les personnages, l\'application remplit les fiches officielles de Wizards of the Coast. Ajoutez une fois le PDF vierge de chaque édition ; il reste uniquement sur cet appareil.</string>
+    <string name="official_sheets_missing">Pas encore ajoutée</string>
+    <!-- When the sheet was added and its size, e.g. "Added on 15 Dec 2026, 386 kB". -->
+    <string name="official_sheets_summary">Ajoutée le %1$s, %2$s</string>
+    <string name="official_sheets_replace">Remplacer</string>
+    <string name="official_sheets_remove">Supprimer</string>
+    <string name="official_sheets_added">Ajoutée : les personnages de cette édition peuvent être exportés.</string>
+    <string name="official_sheets_added_other">Ce fichier est l\'autre fiche, elle a donc été ajoutée à sa place : %1$s.</string>
+</resources>

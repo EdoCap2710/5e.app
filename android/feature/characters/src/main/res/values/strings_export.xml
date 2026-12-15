@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Exports: the menu of the character sheet and the dialogs that follow -->
+    <string name="export_action">Export</string>
+    <string name="export_official_sheet">Official sheet (PDF)</string>
+    <string name="export_character_file">Character file</string>
+    <string name="export_sheet_2014">2014 sheet</string>
+    <string name="export_sheet_2024">2024 sheet</string>
+    <string name="export_needs_sheet_title">Add the blank sheet</string>
+    <!-- %1$s: "2024 sheet" or "2014 sheet". -->
+    <string name="export_needs_sheet">The app writes your character on the official character sheet. The sheet belongs to Wizards of the Coast, so the app cannot include it: this character needs the blank one (%1$s). You add it once and it stays in the app.</string>
+    <string name="export_needs_sheet_steps">Download the fillable PDF from the publisher with the button below, then come back and choose the file.</string>
+    <string name="export_get_sheet">Open in the browser</string>
+    <string name="export_choose_file">Choose file</string>
+    <string name="export_no_picker">This device has no app to choose files with</string>
+    <!-- %1$s: the sheet just picked, e.g. "2014 sheet"; %2$s: the one needed. -->
+    <string name="export_other_edition">This file is the other sheet (%1$s). It was kept for characters that use it; this one needs the %2$s.</string>
+    <string name="export_working">Writing the sheet…</string>
+    <string name="export_failed_title">Export failed</string>
+    <string name="export_failed">The file could not be made. Check that the device has free space. If it happens again, replace the blank sheet in the settings.</string>
+    <string name="export_sheet_ready">The sheet is ready</string>
+    <string name="export_character_ready">The file is ready</string>
+    <string name="export_sheet_hint">Current hit points, spent spell slots and whatever else changes in play are left blank for you to fill in.</string>
+    <string name="export_character_hint">Keep it as a backup, or open it with Import in the characters of this app on another device.</string>
+    <string name="export_share">Share</string>
+    <string name="export_close">Close</string>
+    <string name="export_saved">Saved.</string>
+    <string name="export_save_failed">The file could not be saved there. Try another place.</string>
+    <plurals name="export_note_attacks">
+        <item quantity="one">%d attack has no row of its own and is written as text.</item>
+        <item quantity="other">%d attacks have no row of their own and are written as text.</item>
+    </plurals>
+    <plurals name="export_note_spells">
+        <item quantity="one">%d spell did not fit in the rows and is listed with the features.</item>
+        <item quantity="other">%d spells did not fit in the rows and are listed with the features.</item>
+    </plurals>
+    <!-- %1$s: sections of the sheet, e.g. "Spells, Equipment". -->
+    <string name="export_note_cut">Too long even in the smallest print, so something was cut: %1$s.</string>
+    <string name="export_note_unprintable">The font of the sheet lacks some characters, which became question marks: %1$s.</string>
+    <string name="export_note_incomplete">Your copy of the sheet lacks some of its boxes: what goes there is missing.</string>
+    <!-- Sections of the official sheet named in the notes above -->
+    <string name="export_section_identity">Name and details</string>
+    <string name="export_section_numbers">Numbers</string>
+    <!-- Why a picked file is no blank official sheet -->
+    <string name="export_reject_unreadable">The file could not be read. Check that it is still there and that the device has free space, then try again.</string>
+    <string name="export_reject_not_pdf">This file is not a PDF. Choose the PDF of the blank sheet.</string>
+    <string name="export_reject_damaged">This PDF is damaged or incomplete. Download it again.</string>
+    <string name="export_reject_encrypted">This PDF is protected, so the app cannot fill it in. Download the original one.</string>
+    <string name="export_reject_no_fields">This PDF has no boxes to fill in: it may be the version made only for printing. Download the fillable one.</string>
+    <string name="export_reject_filled">This sheet was already filled in by the app. Choose the blank one.</string>
+    <string name="export_reject_other_form">This PDF is a form, but not an official character sheet the app knows.</string>
+    <!-- Adding a character from a file -->
+    <string name="import_action">Import</string>
+    <string name="import_rejected_title">Nothing was imported</string>
+    <string name="import_reject_unreadable">The file could not be read. Check that it is still there, then try again.</string>
+    <string name="import_reject_other_file">This file is not a character exported from this app.</string>
+    <string name="import_reject_damaged">This character file is damaged or incomplete. Export the character again.</string>
+    <string name="import_reject_newer">This character was exported by a newer version of the app. Update the app, then import it again.</string>
+    <!-- The screen of the blank official sheets -->
+    <string name="official_sheets_title">Official sheets</string>
+    <string name="official_sheets_intro">To export characters, the app fills in the official character sheets of Wizards of the Coast. Add the blank PDF of each edition once; it is kept only on this device.</string>
+    <string name="official_sheets_missing">Not added yet</string>
+    <!-- When the sheet was added and its size, e.g. "Added on 15 Dec 2026, 386 kB". -->
+    <string name="official_sheets_summary">Added on %1$s, %2$s</string>
+    <string name="official_sheets_replace">Replace</string>
+    <string name="official_sheets_remove">Remove</string>
+    <string name="official_sheets_added">Added: characters of this edition can be exported.</string>
+    <string name="official_sheets_added_other">This file is the other sheet, so it was added there: %1$s.</string>
+</resources>
