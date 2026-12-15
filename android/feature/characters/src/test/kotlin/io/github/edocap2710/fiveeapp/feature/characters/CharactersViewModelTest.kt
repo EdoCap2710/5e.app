@@ -54,6 +54,19 @@ class CharactersViewModelTest {
         }
 
     @Test
+    fun anEntryWithoutASavedNameIsNamedAfterItsId() =
+        runTest {
+            repository.create("Grom", log, emptyMap())
+
+            val row =
+                collecting()
+                    .uiState.value.characters
+                    .single()
+
+            assertEquals("Orc" to listOf("Fighter" to 1), row.species to row.classes)
+        }
+
+    @Test
     fun aDeletedCharacterComesBackOnUndo() =
         runTest {
             val id = repository.create("Grom", log, names)

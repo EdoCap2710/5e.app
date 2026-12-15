@@ -35,8 +35,9 @@ data class BuilderKey(
 
 /**
  * Registers the characters destinations; call it inside the app's `entryProvider { }`. The list and the
- * builder are list panes and a character's sheet is a detail pane, so on wide windows the builder
- * shows the compendium entry of an option beside it, and the list shows the open character.
+ * builder are list panes, so on wide windows the builder shows the compendium entry of an option beside it.
+ * A character's sheet has the whole window to itself, for its columns, until an entry is opened from it:
+ * then it is the list pane beside that entry.
  *
  * @param onNewCharacter the new character action was tapped.
  * @param onOpenCharacter a character was tapped, or the builder saved one.
@@ -44,7 +45,7 @@ data class BuilderKey(
  * @param onOpenEntry an option or feature asks to show its compendium entry.
  * @param onBack the builder or the sheet asks to go back.
  * @param detailPlaceholder shown in the detail pane on wide windows while nothing is open there.
- * @param selectedCharacter the character open in the detail pane, highlighted in the list.
+ * @param entryOpen whether a compendium entry is on top of the back stack.
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.charactersEntries(
@@ -54,14 +55,13 @@ fun EntryProviderScope<NavKey>.charactersEntries(
     onOpenEntry: (EntryId) -> Unit,
     onBack: () -> Unit,
     detailPlaceholder: @Composable () -> Unit,
-    selectedCharacter: Long? = null,
+    entryOpen: Boolean = false,
 ) {
     val listPane = ListDetailSceneStrategy.listPane(detailPlaceholder = { detailPlaceholder() })
     entry<CharactersKey>(metadata = listPane) {
         CharactersRoute(
             onNewCharacter = onNewCharacter,
             onOpenCharacter = onOpenCharacter,
-            selectedCharacter = selectedCharacter,
         )
     }
     entry<BuilderKey>(metadata = listPane) { key ->
@@ -72,7 +72,7 @@ fun EntryProviderScope<NavKey>.charactersEntries(
             onClose = onBack,
         )
     }
-    entry<CharacterKey>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
+    entry<CharacterKey>(metadata = if (entryOpen) listPane else emptyMap()) { key ->
         CharacterSheetRoute(
             characterId = key.characterId,
             onEdit = { onEditCharacter(key.characterId) },

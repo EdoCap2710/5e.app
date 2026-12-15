@@ -17,7 +17,7 @@
     <string name="characters_no_class">Aún sin clase</string>
     <string name="characters_unreadable">Guardado con una versión más reciente de la app</string>
     <string name="characters_pane_title">Nada abierto</string>
-    <string name="characters_pane_message">Elige un personaje para verlo aquí. En el creador, el botón de información de una opción muestra aquí su entrada.</string>
+    <string name="characters_pane_message">Elige un personaje para abrir su hoja. En el creador, el botón de información de una opción muestra aquí su entrada.</string>
     <string name="characters_edition_2014">Reglas de 2014</string>
     <string name="characters_edition_2024">Reglas de 2024</string>
 

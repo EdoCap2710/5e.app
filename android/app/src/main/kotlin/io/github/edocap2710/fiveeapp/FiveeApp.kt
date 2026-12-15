@@ -17,12 +17,16 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -31,7 +35,6 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.window.core.layout.WindowSizeClass
 import io.github.edocap2710.fiveeapp.feature.browse.browseEntries
-import io.github.edocap2710.fiveeapp.feature.characters.CharacterKey
 import io.github.edocap2710.fiveeapp.feature.characters.CharactersPanePlaceholder
 import io.github.edocap2710.fiveeapp.feature.characters.charactersEntries
 import io.github.edocap2710.fiveeapp.feature.detail.DetailKey
@@ -113,7 +116,7 @@ internal fun FiveeApp(
                         selected = destination
                     },
                     icon = { Icon(destination.icon(), contentDescription = null) },
-                    label = { Text(stringResource(destination.labelRes)) },
+                    label = { NavigationLabel(stringResource(destination.labelRes)) },
                 )
             }
         },
@@ -162,20 +165,10 @@ internal fun FiveeApp(
                             onNewCharacter = { backStack.openBuilder() },
                             onOpenCharacter = { backStack.openCharacter(it) },
                             onEditCharacter = { backStack.openBuilder(it) },
-                            onOpenEntry = { id ->
-                                // From the builder (a list pane) the entry replaces the one shown beside it;
-                                // from a character's sheet it is pushed, so Back returns to the sheet.
-                                if (backStack.lastOrNull() is CharacterKey) {
-                                    backStack.openLinked(
-                                        id,
-                                    )
-                                } else {
-                                    backStack.openFromList(id)
-                                }
-                            },
+                            onOpenEntry = { backStack.openFromList(it) },
                             onBack = { backStack.back() },
                             detailPlaceholder = { CharactersPanePlaceholder() },
-                            selectedCharacter = (backStack.lastOrNull() as? CharacterKey)?.characterId,
+                            entryOpen = selectedEntry != null,
                         )
                         settingsEntries(
                             onOpenBooks = { if (backStack.lastOrNull() != BooksKey) backStack.add(BooksKey) },
@@ -191,5 +184,18 @@ internal fun FiveeApp(
                     },
             )
         }
+    }
+}
+
+/** Navigation labels grow with the font up to here: four of them share the width of a phone. */
+private const val MAX_LABEL_FONT_SCALE = 1.3f
+
+/** A label of the navigation bar or rail, always on one line. */
+@Composable
+private fun NavigationLabel(text: String) {
+    val density = LocalDensity.current
+    val capped = Density(density.density, density.fontScale.coerceAtMost(MAX_LABEL_FONT_SCALE))
+    CompositionLocalProvider(LocalDensity provides capped) {
+        Text(text, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }

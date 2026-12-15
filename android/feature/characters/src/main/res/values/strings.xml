@@ -17,7 +17,7 @@
     <string name="characters_no_class">No class yet</string>
     <string name="characters_unreadable">Saved by a newer version of the app</string>
     <string name="characters_pane_title">Nothing open</string>
-    <string name="characters_pane_message">Pick a character to see it here. In the builder, the info button of an option shows its entry here.</string>
+    <string name="characters_pane_message">Pick a character to open its sheet. In the builder, the info button of an option shows its entry here.</string>
     <string name="characters_edition_2014">2014 rules</string>
     <string name="characters_edition_2024">2024 rules</string>
 
