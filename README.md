@@ -13,7 +13,8 @@ Android app for phones and tablets that brings [5e.tools](https://5e.tools/) con
 - **Subclasses in the class page:** choose one and its features appear at their levels.
 - **Quick links:** tap a condition or spell mentioned in the text to open a preview without leaving the page.
 - **Tappable dice:** tap `2d6+3` and get the roll.
-- **Favorites and collections** for characters and sessions.
+- **Character builder:** create a 2014 or 2024 character step by step and level it up to 20, with multiclassing, spells and class options. The sheet is worked out for you, every number can be corrected, and it can be exported to the official character sheet PDF.
+- **Favorites and collections** for your sessions.
 - **Images and monster tokens,** loaded when you are online.
 - **Six themes** in light and dark, some with drawn decorations, such as a dragon coiled around the cards.
 - **Five languages:** the app's interface in English, Italian, French, German or Spanish, picked in Settings; the rules content stays in English, as on 5e.tools.
@@ -35,10 +36,6 @@ Data comes from the public mirror [5etools-mirror-3/5etools-src](https://github.
 | Data pipeline | Python, uv, SQLite (FTS) |
 | App | Kotlin, Jetpack Compose, Material 3, Room |
 | Automation | GitHub Actions |
-
-## Coming soon…
-
-- **Character builder:** create a 2014 or 2024 character step by step, level it up to 20 with multiclassing, see it on an in-app sheet and export it to the official character sheet.
 
 ## Development
 

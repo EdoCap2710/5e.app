@@ -4,6 +4,17 @@ What changed in each release of the app, written for the people who use it. The 
 
 Write only what a user notices. Leave out what is expected anyway (for example that an update installs over the previous version) and mention it only when it does not hold.
 
+## 1.2
+
+### New
+
+- **Characters:** a new tab to build your characters, with the 2014 or 2024 rules and the books you have turned on.
+- The builder goes step by step: class, species, background, ability scores (standard array, point buy, rolled or typed in), skills and other choices, equipment and spells. Every option opens its page, and what is still to decide is always listed.
+- **Level up to 20, with multiclassing:** each level asks only for what it brings, such as a subclass, a feat, new spells or class options. You can undo the last level or go back and change an earlier one.
+- **Character sheet** with everything worked out: Armor Class, hit points, saving throws, skills, attacks, spell slots and more. Tap a number to correct it by hand; tap a feature, spell or item to read it.
+- **Official character sheet:** pick the blank 2014 or 2024 PDF once, and the app fills it in for you to save, print or share.
+- Save a character to a file and open it on another device.
+
 ## 1.1.1
 
 ### New
