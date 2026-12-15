@@ -188,6 +188,9 @@ class RulesCatalog(
     armor: Collection<Armor> = emptyList(),
     shields: Collection<Shield> = emptyList(),
     weapons: Collection<Weapon> = emptyList(),
+    items: Collection<ItemDefinition> = emptyList(),
+    /** The ability of spells that come from no class, by the species, background or feat that gives them. */
+    val spellSources: Map<String, Ability> = emptyMap(),
     /**
      * Feats taken as an Ability Score Improvement, by the class level that gave it. Two takings of a repeatable
      * feat differ in their choices, so each slot has its own definition; a slot without one uses [feats].
@@ -202,4 +205,5 @@ class RulesCatalog(
     val armor: Map<String, Armor> = armor.associateBy { it.id }
     val shields: Map<String, Shield> = shields.associateBy { it.id }
     val weapons: Map<String, Weapon> = weapons.associateBy { it.id }
+    val items: Map<String, ItemDefinition> = items.associateBy { it.id }
 }

@@ -94,6 +94,20 @@ sealed interface Decision {
         val weaponIds: List<String> = emptyList(),
     ) : Decision
 
+    /** Everything the character carries; once there it stands for [Equip] and the starting equipment. */
+    data class SetInventory(
+        val inventory: Inventory,
+    ) : Decision
+
+    /**
+     * Attacks as the player wrote them: [corrections] to computed ones by their key, and [added] ones. The engine
+     * keeps them as they are, for the sheet.
+     */
+    data class SetAttacks(
+        val corrections: Map<String, AttackText> = emptyMap(),
+        val added: List<AttackText> = emptyList(),
+    ) : Decision
+
     /** Replaces a computed value by hand; a null [value] removes the override. */
     data class Override(
         val key: StatKey,

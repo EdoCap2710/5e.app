@@ -116,6 +116,43 @@ sealed interface RulesProblem {
         val choiceId: ChoiceId,
         val option: String,
     ) : RulesProblem
+
+    /** Something about what the character wears, wields or carries. The player may keep it that way. */
+    sealed interface Equipment : RulesProblem
+
+    /** More than one suit of armour worn; only the best one counts. */
+    data class SeveralArmors(
+        val count: Int,
+    ) : Equipment
+
+    /** More than one shield worn; only the best one counts. */
+    data class SeveralShields(
+        val count: Int,
+    ) : Equipment
+
+    /** A shield and a weapon in the same hand. */
+    data object ShieldInOffHand : Equipment
+
+    /** Armour or a shield ([itemId]) worn without the training. */
+    data class ArmorWithoutTraining(
+        val itemId: String,
+    ) : Equipment
+
+    data class TooManyAttuned(
+        val count: Int,
+        val limit: Int,
+    ) : Equipment
+
+    /** Two copies of the item [itemId] attuned; they count once. */
+    data class AttunedTwice(
+        val itemId: String,
+    ) : Equipment
+
+    /** Weights in pounds. */
+    data class TooMuchWeight(
+        val weight: Double,
+        val capacity: Double,
+    ) : Equipment
 }
 
 /** A decision the player still has to make; not an error. */

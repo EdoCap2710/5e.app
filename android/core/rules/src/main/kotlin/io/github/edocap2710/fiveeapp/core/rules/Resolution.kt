@@ -22,6 +22,12 @@ internal data class ActiveFeature(
     val sourceClassId: String?,
 )
 
+/** A weapon in use and the inventory line it is on, if the character keeps an inventory. */
+internal data class HeldWeapon(
+    val weapon: Weapon,
+    val line: InventoryLine? = null,
+)
+
 /**
  * Folds a decision log into the character's resolved state: class levels, subclasses, ability scores,
  * proficiencies, features and choices, collecting rule problems and pending decisions on the way.
@@ -45,6 +51,7 @@ internal class Resolution(
     private val improvementDecisions = linkedMapOf<Pair<String, Int>, Improvement>()
     private val choiceDecisions = linkedMapOf<ChoiceId, List<String>>()
     private var equipDecision: Decision.Equip? = null
+    private var inventory: Inventory? = null
     private var ignoredLevels = 0
 
     /** Class level decisions read so far, unknown classes included. */
@@ -65,7 +72,16 @@ internal class Resolution(
         private set
     var shield: Shield? = null
         private set
-    val weapons = mutableListOf<Weapon>()
+    val weapons = mutableListOf<HeldWeapon>()
+
+    /** Items in use whose magic works, once per item: effects of the same name do not add up (both editions). */
+    val activeItems = mutableListOf<ItemDefinition>()
+
+    /** Pounds, coins included. */
+    var carriedWeight = 0.0
+        private set
+    var attunedItems = 0
+        private set
 
     val features = mutableListOf<ActiveFeature>()
     val savingThrows = linkedSetOf<Ability>()
@@ -146,6 +162,13 @@ internal class Resolution(
             is Decision.Equip -> {
                 equipDecision = decision
             }
+
+            is Decision.SetInventory -> {
+                inventory = decision.inventory
+            }
+
+            // Kept for the sheet: the engine has nothing to compute from them.
+            is Decision.SetAttacks -> {}
 
             is Decision.Override -> {
                 if (decision.value == null) overrides.remove(decision.key) else overrides[decision.key] = decision.value
@@ -294,10 +317,67 @@ internal class Resolution(
     }
 
     private fun resolveEquipment() {
+        val carried = inventory
+        if (carried != null) {
+            resolveInventory(carried)
+            return
+        }
         val equip = equipDecision ?: return
         armor = equip.armorId?.let { lookup(catalog.armor, it, ReferenceKind.Armor) }
         shield = equip.shieldId?.let { lookup(catalog.shields, it, ReferenceKind.Shield) }
-        equip.weaponIds.mapNotNullTo(weapons) { lookup(catalog.weapons, it, ReferenceKind.Weapon) }
+        equip.weaponIds.mapNotNullTo(weapons) { id ->
+            lookup(catalog.weapons, id, ReferenceKind.Weapon)?.let { HeldWeapon(it) }
+        }
+    }
+
+    /** What an item the catalog does not know does is for the player to add: it is no problem. */
+    private fun resolveInventory(carried: Inventory) {
+        val inUse = carried.lines.filter { it.inUse && it.quantity > 0 }
+
+        fun <T> used(map: Map<String, T>): List<Pair<InventoryLine, T>> =
+            inUse.mapNotNull { line -> line.itemId?.let { map[it] }?.let { line to it } }
+
+        val armors =
+            used(catalog.armor).map { (line, worn) ->
+                if (worn.requiresAttunement && !line.attuned) worn.copy(magicBonus = 0) else worn
+            }
+        val shields =
+            used(catalog.shields).map { (line, held) ->
+                if (held.requiresAttunement && !line.attuned) {
+                    held.copy(armorClassBonus = held.armorClassBonus - held.magicBonus, magicBonus = 0)
+                } else {
+                    held
+                }
+            }
+        armor = armors.maxByOrNull { it.baseArmorClass + it.magicBonus }
+        shield = shields.maxByOrNull { it.armorClassBonus }
+        used(catalog.weapons).mapTo(weapons) { (line, weapon) ->
+            val mundane = weapon.requiresAttunement && !line.attuned
+            HeldWeapon(
+                weapon = if (mundane) weapon.copy(magicBonus = 0, damageBonus = 0) else weapon,
+                line = line,
+            )
+        }
+        used(catalog.items)
+            .filter { (line, item) -> item.effect != null && (line.attuned || !item.requiresAttunement) }
+            .map { it.second }
+            .distinctBy { Weapon.kindOf(it.id) }
+            .toCollection(activeItems)
+        carriedWeight =
+            carried.coins.weight +
+            carried.lines.sumOf { (it.weight ?: catalog.items[it.itemId]?.weight ?: 0.0) * it.quantity }
+        val attuned = carried.lines.filter { it.attuned }
+        attunedItems = attuned.size
+
+        if (armors.size > 1) problems += RulesProblem.SeveralArmors(armors.size)
+        if (shields.size > 1) problems += RulesProblem.SeveralShields(shields.size)
+        if (shields.isNotEmpty() && weapons.any { it.line?.offHand == true }) problems += RulesProblem.ShieldInOffHand
+        attuned
+            .mapNotNull { it.itemId }
+            .groupBy(Weapon::kindOf)
+            .values
+            .filter { it.size > 1 }
+            .forEach { problems += RulesProblem.AttunedTwice(it.first()) }
     }
 
     private fun <T> lookup(

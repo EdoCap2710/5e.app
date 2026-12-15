@@ -23,7 +23,9 @@ class CuratedEffectsTest {
         engine: RulesEngine = Fixtures.engine(edition),
     ): CharacterSheet {
         val evaluation = engine.evaluate(log(edition, decisions.toList()))
-        assertEquals("problems", emptyList<RulesProblem>(), evaluation.problems)
+        // Some tests put a class in armour it is not trained in: that is the point of them.
+        val problems = evaluation.problems.filterNot { it is RulesProblem.ArmorWithoutTraining }
+        assertEquals("problems", emptyList<RulesProblem>(), problems)
         return evaluation.sheet
     }
 

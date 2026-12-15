@@ -11,8 +11,9 @@ class RulesEngine(
     /** The sheet, the rule problems and the decisions still pending for [log]. */
     fun evaluate(log: CharacterLog): Evaluation {
         val resolution = Resolution(catalog, log.edition, log.decisions)
-        val sheet = SheetCalculator(resolution, effects).sheet()
-        return Evaluation(sheet, resolution.problems.toList(), resolution.pending)
+        val calculator = SheetCalculator(catalog, resolution, effects)
+        val sheet = calculator.sheet()
+        return Evaluation(sheet, resolution.problems + calculator.equipmentProblems(sheet), resolution.pending)
     }
 
     /** The rule problems of [log]; empty if it is legal. */
@@ -24,34 +25,62 @@ class RulesEngine(
 
 /** Computes the sheet from a [Resolution]: modifiers of the registry first, then every derived number. */
 private class SheetCalculator(
+    private val catalog: RulesCatalog,
     private val resolution: Resolution,
     effects: Map<FeatureId, FeatureEffect>,
 ) {
     private val overrides = resolution.overrides
     private val level = resolution.characterLevel
+    private val baseProficiency = proficiencyBonus(level.coerceIn(1, MAX_CHARACTER_LEVEL))
+
+    /** What the items in use do. Nothing they look at depends on a score, so they come before the scores. */
+    private val itemModifiers: List<RuleModifier> =
+        resolution.activeItems.flatMap { it.effect?.modifiers(contextOf(null, baseProficiency)).orEmpty() }
     private val proficiency =
-        StatValue(proficiencyBonus(level.coerceIn(1, MAX_CHARACTER_LEVEL)), overrides[StatKey.ProficiencyBonus])
+        StatValue(
+            baseProficiency +
+                itemModifiers.filterIsInstance<RuleModifier.ProficiencyBonusIncrease>().sumOf { it.amount },
+            overrides[StatKey.ProficiencyBonus],
+        )
     private val pb = proficiency.value
+    private val equippedScores = withItems(resolution.scores)
     private val scores =
-        Ability.entries.fold(resolution.scores) { scores, ability ->
+        Ability.entries.fold(equippedScores) { scores, ability ->
             overrides[StatKey.AbilityScore(ability)]?.let { scores.with(ability, it) } ?: scores
         }
     private val modifiers: List<RuleModifier> =
-        resolution.features.flatMap { feature ->
-            val effect = effects[feature.id] ?: return@flatMap emptyList()
-            effect.modifiers(
-                EffectContext(
-                    edition = resolution.edition,
-                    characterLevel = level,
-                    sourceClassLevel =
-                        resolution.classes.firstOrNull { it.definition.id == feature.sourceClassId }?.level ?: 0,
-                    proficiencyBonus = pb,
-                    armor = resolution.armor,
-                    shield = resolution.shield,
-                ),
-            )
-        }
+        itemModifiers +
+            resolution.features.flatMap { feature ->
+                effects[feature.id]?.modifiers(contextOf(feature, pb)).orEmpty()
+            }
     private val halfProficiencies = modifiers.filterIsInstance<RuleModifier.HalfProficiency>()
+
+    private fun contextOf(
+        feature: ActiveFeature?,
+        proficiencyBonus: Int,
+    ) = EffectContext(
+        edition = resolution.edition,
+        characterLevel = level,
+        sourceClassLevel = resolution.classes.firstOrNull { it.definition.id == feature?.sourceClassId }?.level ?: 0,
+        proficiencyBonus = proficiencyBonus,
+        armor = resolution.armor,
+        shield = resolution.shield,
+        offHandMelee = resolution.weapons.any { it.line?.offHand == true && !it.weapon.ranged },
+    )
+
+    /** Increases first, then the scores an item sets: those change nothing for who is stronger without them. */
+    private fun withItems(base: AbilityScores): AbilityScores {
+        val raised =
+            itemModifiers.filterIsInstance<RuleModifier.AbilityScoreBonus>().fold(base) { scores, bonus ->
+                val before = scores[bonus.ability]
+                val after = before + bonus.amount
+                val capped = bonus.maximum?.let { maxOf(before, minOf(after, it)) } ?: after
+                scores.with(bonus.ability, capped)
+            }
+        return itemModifiers.filterIsInstance<RuleModifier.AbilityScoreSet>().fold(raised) { scores, set ->
+            scores.with(set.ability, maxOf(scores[set.ability], set.score))
+        }
+    }
 
     private fun mod(ability: Ability): Int = abilityModifier(scores[ability])
 
@@ -75,7 +104,7 @@ private class SheetCalculator(
             size = resolution.size,
             abilities =
                 Ability.entries.associateWith {
-                    AbilityLine(StatValue(resolution.scores[it], overrides[StatKey.AbilityScore(it)]), mod(it))
+                    AbilityLine(StatValue(equippedScores[it], overrides[StatKey.AbilityScore(it)]), mod(it))
                 },
             proficiencyBonus = proficiency,
             savingThrows = savingThrows(),
@@ -111,15 +140,59 @@ private class SheetCalculator(
                 ),
             features = resolution.features.map { it.id }.distinct(),
             otherChoices = resolution.otherChoices.toMap(),
-            weaponAttacks = resolution.weapons.map(::weaponAttack),
+            weaponAttacks = attacks.all(),
+            grantedSpellcasting =
+                catalog.spellSources.map { (source, ability) -> spellcastingLine(source, ability, className = null) },
+            load =
+                LoadSummary(
+                    weight = resolution.carriedWeight,
+                    attuned = resolution.attunedItems,
+                    attunementLimit = attunementLimit,
+                ),
         )
     }
+
+    /** Initiative is a Dexterity check (both editions). */
+    private val checkBonus get() = sumOf<RuleModifier.AbilityCheckBonus> { it.amount }
+
+    private val attunementLimit
+        get() = modifiers.filterIsInstance<RuleModifier.AttunementLimit>().maxOfOrNull { it.items } ?: ATTUNEMENT_LIMIT
+
+    /** 2024: "You gain the Armor Class benefit of a Shield only if you have training with it." */
+    private val shieldBonus: Int
+        get() {
+            val shield = resolution.shield ?: return 0
+            val useless =
+                resolution.edition == RulesEdition.Edition2024 && ArmorTraining.Shield !in resolution.armorTraining
+            return if (useless) 0 else shield.armorClassBonus
+        }
+
+    /** What is worn without training and what is too much, once the [sheet] is known. */
+    fun equipmentProblems(sheet: CharacterSheet): List<RulesProblem> =
+        buildList {
+            val training = resolution.armorTraining
+            resolution.armor
+                ?.takeUnless { it.trainsWearer || it.training in training }
+                ?.let { add(RulesProblem.ArmorWithoutTraining(it.id)) }
+            resolution.shield
+                ?.takeUnless { ArmorTraining.Shield in training }
+                ?.let { add(RulesProblem.ArmorWithoutTraining(it.id)) }
+            val load = sheet.load
+            if (load.attuned > load.attunementLimit) {
+                add(RulesProblem.TooManyAttuned(load.attuned, load.attunementLimit))
+            }
+            val capacity = sheet.carryingCapacity.value
+            if (load.weight > capacity) add(RulesProblem.TooMuchWeight(load.weight, capacity))
+        }
 
     private fun savingThrows(): Map<Ability, CheckLine> =
         Ability.entries.associateWith { ability ->
             val level = if (ability in resolution.savingThrows) ProficiencyLevel.Proficient else ProficiencyLevel.None
-            CheckLine(level, stat(StatKey.SavingThrow(ability), mod(ability) + level.bonus(pb)))
+            CheckLine(level, stat(StatKey.SavingThrow(ability), mod(ability) + level.bonus(pb) + itemBonus(ability)))
         }
+
+    private fun itemBonus(save: Ability): Int =
+        sumOf<RuleModifier.SavingThrowBonus> { if (save in it.abilities) it.amount else 0 }
 
     private fun skills(): Map<Skill, CheckLine> =
         Skill.entries.associateWith { skill ->
@@ -132,7 +205,7 @@ private class SheetCalculator(
                     else -> ProficiencyLevel.None
                 }
             val bonus = level.bonus(pb, roundHalfUp = half.any { it.roundUp })
-            CheckLine(level, stat(StatKey.SkillBonus(skill), mod(skill.ability) + bonus))
+            CheckLine(level, stat(StatKey.SkillBonus(skill), mod(skill.ability) + bonus + checkBonus))
         }
 
     private fun passive(
@@ -153,7 +226,7 @@ private class SheetCalculator(
             halfProficiencies
                 .filter { it.appliesToInitiative && Ability.Dexterity in it.abilities }
                 .maxOfOrNull { ProficiencyLevel.Half.bonus(pb, it.roundUp) } ?: 0
-        return mod(Ability.Dexterity) + half + sumOf<RuleModifier.InitiativeBonus> { it.amount }
+        return mod(Ability.Dexterity) + half + checkBonus + sumOf<RuleModifier.InitiativeBonus> { it.amount }
     }
 
     /**
@@ -181,7 +254,6 @@ private class SheetCalculator(
 
     /** The best of the armour (or 10 + Dex) and every alternative formula, with shield and bonuses. */
     private fun armorClass(): Int {
-        val shieldBonus = resolution.shield?.armorClassBonus ?: 0
         val armorBased = armorBase() + shieldBonus
         val formulas =
             modifiers.filterIsInstance<RuleModifier.ArmorClassFormula>().map { formula ->
@@ -223,7 +295,8 @@ private class SheetCalculator(
             armor?.category == ArmorCategory.Heavy &&
                 armor.strengthRequirement?.let { scores.strength < it } == true &&
                 modifiers.none { it == RuleModifier.IgnoreHeavyArmorSpeedPenalty }
-        return maxOf(0, base + sumOf<RuleModifier.SpeedBonus> { it.amount } - if (tooWeak) 10 else 0)
+        val set = modifiers.filterIsInstance<RuleModifier.SpeedSet>().maxOfOrNull { it.feet } ?: 0
+        return maxOf(set, base + sumOf<RuleModifier.SpeedBonus> { it.amount } - if (tooWeak) 10 else 0)
     }
 
     private fun casters(): List<CasterClassLevel> =
@@ -235,13 +308,28 @@ private class SheetCalculator(
         resolution.classes.mapNotNull { resolved ->
             val casting = resolved.activeSpellcasting ?: return@mapNotNull null
             val classId = resolved.definition.id
-            SpellcastingLine(
-                classId = classId,
-                ability = casting.ability,
-                saveDc = stat(StatKey.SpellSaveDc(classId), 8 + pb + mod(casting.ability)),
-                attackBonus = stat(StatKey.SpellAttackBonus(classId), pb + mod(casting.ability)),
-            )
+            spellcastingLine(classId, casting.ability, className = Weapon.kindOf(classId))
         }
+
+    /** [source] is a class, or what gives spells that come from none ([className] null). */
+    private fun spellcastingLine(
+        source: String,
+        ability: Ability,
+        className: String?,
+    ): SpellcastingLine {
+        val covers = { scope: SpellScope ->
+            (scope.className == null || scope.className == className) &&
+                (scope.ability == null || scope.ability == ability)
+        }
+        val dc = sumOf<RuleModifier.SpellSaveDcBonus> { if (covers(it.scope)) it.amount else 0 }
+        val attack = sumOf<RuleModifier.SpellAttackBonus> { if (covers(it.scope)) it.amount else 0 }
+        return SpellcastingLine(
+            classId = source,
+            ability = ability,
+            saveDc = stat(StatKey.SpellSaveDc(source), 8 + pb + mod(ability) + dc),
+            attackBonus = stat(StatKey.SpellAttackBonus(source), pb + mod(ability) + attack),
+        )
+    }
 
     private fun pactMagic(): PactMagicLine? {
         val pactLevels = casters().filter { it.progression == CasterProgression.Pact }.sumOf { it.level }
@@ -255,31 +343,5 @@ private class SheetCalculator(
         return CarryingCapacity.of(scores.strength, size)
     }
 
-    /** Str for melee, Dex for ranged, the better of the two for finesse weapons. */
-    private fun weaponAttack(weapon: Weapon): WeaponAttack {
-        val ability =
-            when {
-                WeaponProperty.Finesse in weapon.properties -> {
-                    if (mod(Ability.Dexterity) > mod(Ability.Strength)) Ability.Dexterity else Ability.Strength
-                }
-
-                weapon.ranged -> {
-                    Ability.Dexterity
-                }
-
-                else -> {
-                    Ability.Strength
-                }
-            }
-        val proficient = resolution.weaponProficiencies.any { it.covers(weapon) }
-        val rangedBonus = if (weapon.ranged) sumOf<RuleModifier.RangedAttackBonus> { it.amount } else 0
-        return WeaponAttack(
-            weaponId = weapon.id,
-            ability = ability,
-            proficient = proficient,
-            attackBonus = mod(ability) + (if (proficient) pb else 0) + weapon.magicBonus + rangedBonus,
-            damage = weapon.damage,
-            damageBonus = mod(ability) + weapon.magicBonus,
-        )
-    }
+    private val attacks get() = AttackCalculator(resolution, modifiers, pb, ::mod)
 }

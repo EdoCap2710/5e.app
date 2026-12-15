@@ -42,7 +42,13 @@ data class PactMagicLine(
     val slotLevel: Int,
 )
 
-/** An attack with an equipped weapon. */
+/** Damage dice (or a flat number) and what is added to them. */
+data class DamageRoll(
+    val dice: String,
+    val bonus: Int,
+)
+
+/** An attack with a weapon in use, or an unarmed strike ([UNARMED_STRIKE]). */
 data class WeaponAttack(
     val weaponId: String,
     val ability: Ability,
@@ -50,7 +56,32 @@ data class WeaponAttack(
     val attackBonus: Int,
     val damage: String,
     val damageBonus: Int,
+    val damageType: String? = null,
+    /** The damage of a versatile weapon in two hands, if both are free. */
+    val twoHanded: DamageRoll? = null,
+    /** The damage of a melee weapon when thrown, if it is not the same. */
+    val thrown: DamageRoll? = null,
+    /** The extra attack of two-weapon fighting. */
+    val offHand: Boolean = false,
+    /** The [InventoryLine.key] of the weapon, if it comes from an inventory. */
+    val line: Int? = null,
+) {
+    companion object {
+        const val UNARMED_STRIKE = "unarmed strike"
+    }
+}
+
+/** What the character carries, in numbers. */
+data class LoadSummary(
+    /** Pounds, coins included. */
+    val weight: Double = 0.0,
+    /** Items the character is attuned to. */
+    val attuned: Int = 0,
+    val attunementLimit: Int = ATTUNEMENT_LIMIT,
 )
+
+/** Magic items a character can be attuned to at once, unless a feature says more (both editions). */
+const val ATTUNEMENT_LIMIT = 3
 
 data class ProficiencySummary(
     val armor: Set<ArmorTraining>,
@@ -95,6 +126,9 @@ data class CharacterSheet(
     /** Choices of kind [ChoiceKind.Other], as picked. */
     val otherChoices: Map<ChoiceId, List<String>>,
     val weaponAttacks: List<WeaponAttack>,
+    /** The numbers of spells that come from no class: [SpellcastingLine.classId] is what gives them. */
+    val grantedSpellcasting: List<SpellcastingLine> = emptyList(),
+    val load: LoadSummary = LoadSummary(),
 )
 
 /** The result of evaluating a log: the sheet, what breaks the rules, and what is still to decide. */
