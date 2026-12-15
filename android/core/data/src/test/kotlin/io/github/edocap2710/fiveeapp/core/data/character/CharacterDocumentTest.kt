@@ -4,19 +4,24 @@ import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.AbilityScoreMethod
 import io.github.edocap2710.fiveeapp.core.rules.AbilityScores
+import io.github.edocap2710.fiveeapp.core.rules.AttackText
 import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
 import io.github.edocap2710.fiveeapp.core.rules.ChoiceId
+import io.github.edocap2710.fiveeapp.core.rules.Coins
 import io.github.edocap2710.fiveeapp.core.rules.Decision
 import io.github.edocap2710.fiveeapp.core.rules.FeatureId
 import io.github.edocap2710.fiveeapp.core.rules.HitDie
 import io.github.edocap2710.fiveeapp.core.rules.HitPointGain
 import io.github.edocap2710.fiveeapp.core.rules.Improvement
+import io.github.edocap2710.fiveeapp.core.rules.Inventory
+import io.github.edocap2710.fiveeapp.core.rules.InventoryLine
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.Size
 import io.github.edocap2710.fiveeapp.core.rules.Skill
 import io.github.edocap2710.fiveeapp.core.rules.StatKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CharacterDocumentTest {
@@ -45,6 +50,20 @@ class CharacterDocumentTest {
                     listOf("stealth", "sleight-of-hand"),
                 ),
                 Decision.Equip("item:leather armor|phb", null, listOf("item:rapier|phb")),
+                Decision.SetInventory(
+                    Inventory(
+                        listOf(
+                            InventoryLine(1, "item:leather armor|phb", inUse = true),
+                            InventoryLine(3, "item:shortsword|phb", "Fang", 2, inUse = true, offHand = true),
+                            InventoryLine(4, name = "Idol", attuned = true, notes = "Hums at night", weight = 2.5),
+                        ),
+                        Coins(copper = 1, silver = 2, electrum = 3, gold = 4, platinum = 5),
+                    ),
+                ),
+                Decision.SetAttacks(
+                    mapOf("item:shortsword|phb" to AttackText(toHit = "+9")),
+                    listOf(AttackText("Claws", "+4", "1d6+2", "slashing", "Only in beast form")),
+                ),
                 Decision.Override(StatKey.SkillBonus(Skill.Stealth), 9),
                 Decision.Override(StatKey.SpellSaveDc("class:wizard|xphb"), null),
             ),
@@ -135,8 +154,16 @@ class CharacterDocumentTest {
     }
 
     @Test
+    fun theVersionIsWrittenAndAbsentOnlyInVersion1() {
+        val document = CharacterDocument.of(everyDecision, emptyMap())
+
+        assertTrue(document.encode().startsWith("""{"version":2,"""))
+        assertEquals(1, CharacterDocument.decode("""{"edition":"2024"}""")?.version)
+    }
+
+    @Test
     fun aDocumentOfANewerVersionOrUnreadableIsNotDecoded() {
-        assertNull(CharacterDocument.decode("""{"version":2,"edition":"2024"}"""))
+        assertNull(CharacterDocument.decode("""{"version":3,"edition":"2024"}"""))
         assertNull(CharacterDocument.decode("""{"version":1,"edition":"2024","decisions":[{"type":"teleport"}]}"""))
         assertNull(CharacterDocument.decode("not json"))
     }

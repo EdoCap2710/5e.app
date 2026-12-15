@@ -30,7 +30,8 @@ import kotlinx.serialization.json.Json
  */
 @Serializable
 data class CharacterDocument(
-    val version: Int = CURRENT_VERSION,
+    /** Absent in documents of version 1, which never wrote it: so it is always written from version 2 on. */
+    val version: Int = 1,
     /** `2014` or `2024`. */
     val edition: String,
     val decisions: List<StoredDecision> = emptyList(),
@@ -50,7 +51,11 @@ data class CharacterDocument(
     fun encode(): String = format.encodeToString(serializer(), this)
 
     companion object {
-        const val CURRENT_VERSION = 1
+        /**
+         * 2 (app 1.2.1) adds decisions that version 1 does not know (`inventory`, `attacks`). A version 1 document
+         * reads as it is: without an inventory the character carries its starting equipment, as before.
+         */
+        const val CURRENT_VERSION = 2
         private const val EDITION_2014 = "2014"
         private const val EDITION_2024 = "2024"
 
@@ -70,6 +75,7 @@ data class CharacterDocument(
             names: Map<EntryId, String>,
         ): CharacterDocument =
             CharacterDocument(
+                version = CURRENT_VERSION,
                 edition = if (log.edition == RulesEdition.Edition2014) EDITION_2014 else EDITION_2024,
                 decisions = log.decisions.map(StoredDecision::of),
                 names = names.mapKeys { it.key.value },
@@ -205,6 +211,27 @@ sealed interface StoredDecision {
         override fun toDecision(): Decision = Decision.Equip(armor, shield, weapons)
     }
 
+    /** What the character carries, once the player changed it. */
+    @Serializable
+    @SerialName("inventory")
+    data class Inventory(
+        val items: List<StoredItem> = emptyList(),
+        val coins: StoredCoins = StoredCoins(),
+    ) : StoredDecision {
+        override fun toDecision(): Decision = Decision.SetInventory(toInventory(this))
+    }
+
+    /** Attacks written by hand: corrections by the key of the attack, and added ones. */
+    @Serializable
+    @SerialName("attacks")
+    data class Attacks(
+        val corrections: Map<String, StoredAttack> = emptyMap(),
+        val added: List<StoredAttack> = emptyList(),
+    ) : StoredDecision {
+        override fun toDecision(): Decision =
+            Decision.SetAttacks(corrections.mapValues { it.value.toText() }, added.map(StoredAttack::toText))
+    }
+
     /** A manual override; [key] is a [StatKey] written as by [statKeyId]. */
     @Serializable
     @SerialName("override")
@@ -277,6 +304,17 @@ sealed interface StoredDecision {
 
                 is Decision.Equip -> {
                     Equip(decision.armorId, decision.shieldId, decision.weaponIds)
+                }
+
+                is Decision.SetInventory -> {
+                    stored(decision.inventory)
+                }
+
+                is Decision.SetAttacks -> {
+                    Attacks(
+                        decision.corrections.mapValues { StoredAttack.of(it.value) },
+                        decision.added.map(StoredAttack::of),
+                    )
                 }
 
                 is Decision.Override -> {
