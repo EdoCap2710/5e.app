@@ -25,10 +25,14 @@ data class CharacterKey(
     val characterId: Long,
 ) : NavKey
 
-/** Navigation 3 key of the builder: a new character, or the character [characterId] to edit. */
+/**
+ * Navigation 3 key of the builder: a new character, the character [characterId] to edit, or with [levelUp]
+ * that character gaining a level.
+ */
 @Serializable
 data class BuilderKey(
     val characterId: Long? = null,
+    val levelUp: Boolean = false,
 ) : NavKey
 
 /**
@@ -39,6 +43,7 @@ data class BuilderKey(
  * @param onNewCharacter the new character action was tapped.
  * @param onOpenCharacter a character was tapped, or the builder saved one.
  * @param onEditCharacter the summary's edit action was tapped.
+ * @param onLevelUp the summary's level up action was tapped.
  * @param onOpenEntry an option or feature asks to show its compendium entry.
  * @param onBack the builder or the summary asks to go back.
  * @param detailPlaceholder shown in the detail pane on wide windows while nothing is open there.
@@ -49,6 +54,7 @@ fun EntryProviderScope<NavKey>.charactersEntries(
     onNewCharacter: () -> Unit,
     onOpenCharacter: (Long) -> Unit,
     onEditCharacter: (Long) -> Unit,
+    onLevelUp: (Long) -> Unit,
     onOpenEntry: (EntryId) -> Unit,
     onBack: () -> Unit,
     detailPlaceholder: @Composable () -> Unit,
@@ -65,6 +71,7 @@ fun EntryProviderScope<NavKey>.charactersEntries(
     entry<BuilderKey>(metadata = listPane) { key ->
         BuilderRoute(
             characterId = key.characterId,
+            levelUp = key.levelUp,
             onOpenEntry = onOpenEntry,
             onSaved = onOpenCharacter,
             onClose = onBack,
@@ -74,6 +81,7 @@ fun EntryProviderScope<NavKey>.charactersEntries(
         CharacterSummaryRoute(
             characterId = key.characterId,
             onEdit = { onEditCharacter(key.characterId) },
+            onLevelUp = { onLevelUp(key.characterId) },
             onOpenEntry = onOpenEntry,
             onBack = onBack,
         )
@@ -103,8 +111,17 @@ val charactersModule =
             )
         }
         viewModel { params ->
+            LevelActionsViewModel(
+                characterId = params.get(),
+                repository = get(),
+                preferences = get(),
+                loader = get(),
+            )
+        }
+        viewModel { params ->
             BuilderViewModel(
                 characterId = params.getOrNull(),
+                levelUp = params.get(),
                 characters = get(),
                 preferences = get(),
                 loader = get(),

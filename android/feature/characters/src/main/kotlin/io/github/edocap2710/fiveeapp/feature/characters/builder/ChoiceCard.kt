@@ -33,10 +33,13 @@ import androidx.compose.ui.unit.dp
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceOption
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
+import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.chooseLabel
 import io.github.edocap2710.fiveeapp.feature.characters.coinsLabel
+import io.github.edocap2710.fiveeapp.feature.characters.fallbackName
 import io.github.edocap2710.fiveeapp.feature.characters.label
+import io.github.edocap2710.fiveeapp.feature.characters.qualifier
 import io.github.edocap2710.fiveeapp.feature.characters.title
 
 /**
@@ -53,6 +56,7 @@ internal fun ChoiceCard(
 ) {
     val selected = state.selections[spec.id].orEmpty()
     val remaining = state.remaining(spec.id)
+    val repeated = state.repeatedSpells(spec)
     val options = state.optionsOf(spec)
     Surface(
         shape = MaterialTheme.shapes.medium,
@@ -90,6 +94,15 @@ internal fun ChoiceCard(
                     OptionRows(spec, options, selected, actions, state.alreadyKnown(spec), complete = remaining == 0)
                 }
             }
+            repeated.forEach { (id, sources) ->
+                val name = options.firstOrNull { it.value == id }?.label() ?: EntryId(id).fallbackName()
+                Text(
+                    stringResource(R.string.level_spell_twice, name, sources.joinToString(", ")),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+                )
+            }
             state.problemsOf(spec.id).forEach { problem ->
                 Text(
                     problemText(problem, state),
@@ -121,7 +134,8 @@ private fun ChoiceHeader(
             Text(
                 listOfNotNull(
                     stringResource(R.string.builder_from_source, spec.sourceName),
-                    chooseLabel(spec.count),
+                    spec.qualifier,
+                    if (spec.optional) stringResource(R.string.level_optional) else chooseLabel(spec.count),
                     amount,
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium,
@@ -179,6 +193,11 @@ private fun OptionRows(
     var showAll by rememberSaveable(spec.id.value, complete) { mutableStateOf(false) }
     val collapsed = complete && !showAll && options.size > FILTER_THRESHOLD
     var filter by rememberSaveable(spec.id.value) { mutableStateOf("") }
+    var spellLevel by rememberSaveable(spec.id.value) { mutableStateOf<Int?>(null) }
+    val spellLevels = options.mapNotNull { it.spellLevel }.distinct().sorted()
+    if (spellLevels.size > 1 && !collapsed) {
+        SpellLevelChips(spellLevels, spellLevel, { spellLevel = it })
+    }
     if (options.size > FILTER_THRESHOLD && !collapsed) {
         OutlinedTextField(
             value = filter,
@@ -189,10 +208,13 @@ private fun OptionRows(
         )
     }
     val labelled = options.map { it to it.label() }
-    val shown =
+    val matching =
         labelled.filter { (option, label) ->
-            option.value in selected || (!collapsed && label.contains(filter.trim(), ignoreCase = true))
+            val matches = label.contains(filter.trim(), ignoreCase = true)
+            option.value in selected || (!collapsed && matches && spellLevel in setOf(null, option.spellLevel))
         }
+    // A caster of high level has hundreds of spells to pick from: the rest comes when asked for.
+    val shown = if (showAll) matching else matching.take(maxOf(FIRST_ROWS, selected.size))
     shown.forEach { (option, label) ->
         val picked = option.value in selected
         val alreadyKnown = option.value in known
@@ -233,7 +255,7 @@ private fun OptionRows(
                             R.string.builder_already_known,
                         )
                     } else {
-                        optionDetails(option)
+                        optionDetails(option) ?: option.detail?.takeIf { option.spellLevel != null }
                     }
                 details?.let {
                     Text(
@@ -254,9 +276,39 @@ private fun OptionRows(
             option.entryId?.let { id -> InfoButton(label, { actions.onOpenEntry(id) }) }
         }
     }
-    if (collapsed) {
+    if (collapsed || shown.size < matching.size) {
         TextButton(onClick = { showAll = true }, modifier = Modifier.padding(horizontal = 4.dp)) {
             Text(stringResource(R.string.builder_show_all))
+        }
+    }
+}
+
+/** Filters a list of spells by spell level; tapping the selected one shows them all. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SpellLevelChips(
+    levels: List<Int>,
+    selected: Int?,
+    onSelect: (Int?) -> Unit,
+) {
+    FlowRow(
+        Modifier.padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        levels.forEach { level ->
+            FilterChip(
+                selected = level == selected,
+                onClick = { onSelect(level.takeUnless { it == selected }) },
+                label = {
+                    Text(
+                        if (level == 0) {
+                            stringResource(R.string.builder_topic_cantrips)
+                        } else {
+                            stringResource(R.string.level_spell_level, level)
+                        },
+                    )
+                },
+            )
         }
     }
 }
@@ -289,3 +341,6 @@ private fun GoldPicker(
 
 /** Option lists longer than this get a filter field. */
 private const val FILTER_THRESHOLD = 12
+
+/** Rows shown of a long list until the player filters it or asks for the rest. */
+private const val FIRST_ROWS = 60

@@ -38,7 +38,7 @@ import io.github.edocap2710.fiveeapp.core.ui.sourcesLabel
 import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
 
-/** Step 1: the class, and its subclass when the class picks it at level 1. */
+/** Step 1: the first class, and its subclass when the class picks it at level 1. */
 @Composable
 internal fun ClassStep(
     state: BuilderUiState,
@@ -132,7 +132,7 @@ internal fun BackgroundStep(
  * coming back to the step scrolls to it.
  */
 @Composable
-private fun PickList(
+internal fun PickList(
     step: BuilderStep,
     items: List<PickItem>,
     selected: String?,

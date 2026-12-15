@@ -7,7 +7,12 @@ import androidx.compose.ui.res.stringResource
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceOption
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
+import io.github.edocap2710.fiveeapp.core.data.rules.FAVORED_ENEMIES
+import io.github.edocap2710.fiveeapp.core.data.rules.FAVORED_HUMANOIDS
+import io.github.edocap2710.fiveeapp.core.data.rules.FAVORED_TERRAINS
 import io.github.edocap2710.fiveeapp.core.data.rules.ItemLine
+import io.github.edocap2710.fiveeapp.core.data.rules.OPTION_LANGUAGE
+import io.github.edocap2710.fiveeapp.core.data.rules.OPTION_SKILL
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
@@ -15,6 +20,8 @@ import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.Size
 import io.github.edocap2710.fiveeapp.core.rules.Skill
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderStep
+import io.github.edocap2710.fiveeapp.feature.characters.builder.isReplacement
+import io.github.edocap2710.fiveeapp.feature.characters.builder.step
 
 /*
  * Localised labels of the rules' vocabulary. Content (entry names) stays in English like the rest of the
@@ -110,7 +117,12 @@ internal val BuilderStep.labelRes: Int
             BuilderStep.Choices -> R.string.builder_step_choices
             BuilderStep.Equipment -> R.string.builder_step_equipment
             BuilderStep.Spells -> R.string.builder_step_spells
+            BuilderStep.Levels -> R.string.level_step_levels
             BuilderStep.Details -> R.string.builder_step_details
+            BuilderStep.LevelClass -> R.string.level_step_class
+            BuilderStep.Subclass -> R.string.builder_subclass
+            BuilderStep.Improvement -> R.string.level_step_improvement
+            BuilderStep.Recap -> R.string.level_step_recap
         }
 
 @get:StringRes
@@ -136,6 +148,7 @@ internal val ChoiceTopic.labelRes: Int
             ChoiceTopic.Spells -> R.string.builder_topic_spells
             ChoiceTopic.Cantrips -> R.string.builder_topic_cantrips
             ChoiceTopic.ClassSpells -> R.string.builder_topic_class_spells
+            ChoiceTopic.Replaced -> R.string.level_topic_replaced
             ChoiceTopic.Spellbook -> R.string.builder_topic_spellbook
             ChoiceTopic.EquipmentOption -> R.string.builder_topic_equipment_option
             ChoiceTopic.EquipmentItem -> R.string.builder_topic_equipment_item
@@ -143,11 +156,35 @@ internal val ChoiceTopic.labelRes: Int
             ChoiceTopic.Gold -> R.string.builder_topic_gold
         }
 
-/** The title of a choice: its topic, and the data's name when it has one ("Fighting Style"). */
+/**
+ * The title of a choice: its topic, and the data's name when it has one ("Fighting Style"). What a level
+ * replaces is named by what it replaces ("Replace a cantrip").
+ */
 @Composable
-internal fun ChoiceSpec.title(): String =
-    label?.takeIf { topic == ChoiceTopic.OptionalFeatures || topic == ChoiceTopic.FeatureOption }
-        ?: stringResource(topic.labelRes)
+internal fun ChoiceSpec.title(): String {
+    val path = id.value.substringAfter("#swap:", "")
+    val name = label
+    return when {
+        topic == ChoiceTopic.Replaced && path.startsWith("cantrips:") -> stringResource(R.string.level_replace_cantrip)
+        topic == ChoiceTopic.Replaced && step == BuilderStep.Spells -> stringResource(R.string.level_replace_spell)
+        topic == ChoiceTopic.Replaced -> stringResource(R.string.level_replace_option, name.orEmpty())
+        isReplacement -> stringResource(R.string.level_replacement)
+        name != null && topic in namedByData -> name
+        else -> stringResource(topic.labelRes)
+    }
+}
+
+/** Topics whose label is a name of the rules; on the others it only qualifies the title. */
+private val namedByData = setOf(ChoiceTopic.OptionalFeatures, ChoiceTopic.FeatureOption)
+
+/** What the label adds to the title: an alternative's name, the schools a spell must be of, Mystic Arcanum. */
+internal val ChoiceSpec.qualifier: String? get() = label?.takeIf { topic !in namedByData && !topicNamesItself }
+
+private val ChoiceSpec.topicNamesItself: Boolean
+    get() =
+        topic == ChoiceTopic.Gold ||
+            topic == ChoiceTopic.Alternative ||
+            (topic == ChoiceTopic.Replaced && step == BuilderStep.Choices)
 
 /** How an option is shown: skills, abilities and fixed keywords localised, entries by name. */
 @Composable
@@ -157,9 +194,39 @@ internal fun ChoiceOption.label(): String {
     return when (value) {
         ChoiceTopic.EQUIPMENT_ITEMS -> stringResource(R.string.builder_equipment_items)
         ChoiceTopic.EQUIPMENT_GOLD -> stringResource(R.string.builder_equipment_gold)
+        OPTION_SKILL -> stringResource(R.string.builder_topic_skills)
+        OPTION_LANGUAGE -> stringResource(R.string.builder_topic_languages)
+        FAVORED_HUMANOIDS -> stringResource(R.string.level_enemy_humanoids)
+        in FAVORED_ENEMIES, in FAVORED_TERRAINS -> stringResource(checkNotNull(keywordLabels[value]))
         else -> name ?: value.replaceFirstChar { it.titlecase() }
     }
 }
+
+/** Creature types and terrains a 2014 ranger favors. */
+private val keywordLabels: Map<String, Int> =
+    mapOf(
+        "aberration" to R.string.level_enemy_aberration,
+        "beast" to R.string.level_enemy_beast,
+        "celestial" to R.string.level_enemy_celestial,
+        "construct" to R.string.level_enemy_construct,
+        "dragon" to R.string.level_enemy_dragon,
+        "elemental" to R.string.level_enemy_elemental,
+        "fey" to R.string.level_enemy_fey,
+        "fiend" to R.string.level_enemy_fiend,
+        "giant" to R.string.level_enemy_giant,
+        "monstrosity" to R.string.level_enemy_monstrosity,
+        "ooze" to R.string.level_enemy_ooze,
+        "plant" to R.string.level_enemy_plant,
+        "undead" to R.string.level_enemy_undead,
+        "arctic" to R.string.level_terrain_arctic,
+        "coast" to R.string.level_terrain_coast,
+        "desert" to R.string.level_terrain_desert,
+        "forest" to R.string.level_terrain_forest,
+        "grassland" to R.string.level_terrain_grassland,
+        "mountain" to R.string.level_terrain_mountain,
+        "swamp" to R.string.level_terrain_swamp,
+        "underdark" to R.string.level_terrain_underdark,
+    )
 
 /** A modifier or bonus with its sign: `+2`, `−1`. */
 internal fun signed(value: Int): String = if (value >= 0) "+$value" else "−${-value}"

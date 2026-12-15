@@ -2,6 +2,7 @@ package io.github.edocap2710.fiveeapp.feature.characters.builder
 
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
+import io.github.edocap2710.fiveeapp.core.data.rules.picks
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.AbilityScoreMethod
@@ -9,11 +10,15 @@ import io.github.edocap2710.fiveeapp.core.rules.AbilityScores
 import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
 import io.github.edocap2710.fiveeapp.core.rules.ChoiceId
 import io.github.edocap2710.fiveeapp.core.rules.Decision
+import io.github.edocap2710.fiveeapp.core.rules.Improvement
 import io.github.edocap2710.fiveeapp.core.rules.PointBuy
 import io.github.edocap2710.fiveeapp.core.rules.StandardArray
 import io.github.edocap2710.fiveeapp.core.rules.manualScoreRange
 
-/** The steps of the level-1 builder, in order (decision-character-builder §Builder flow). */
+/**
+ * The steps of the builder, in order (decision-character-builder §Builder flow), then those only a level
+ * above the first has: a level goes through [LevelClass], what it brings, and [Recap].
+ */
 enum class BuilderStep {
     Class,
     Species,
@@ -22,15 +27,31 @@ enum class BuilderStep {
     Choices,
     Equipment,
     Spells,
+
+    /** The levels after the first, for a character that has some. */
+    Levels,
     Details,
+
+    /** The class and the hit points of a level. */
+    LevelClass,
+    Subclass,
+
+    /** An Ability Score Improvement or a feat. */
+    Improvement,
+
+    /** What the level changed. */
+    Recap,
 }
 
-/** The step that shows a choice of [ChoiceSpec.topic]. */
+/** The step that shows a choice: by [ChoiceSpec.topic], and at a later level by what brings it. */
 internal val ChoiceSpec.step: BuilderStep
+    get() = if (improvement != null) BuilderStep.Improvement else topicStep
+
+private val ChoiceSpec.topicStep: BuilderStep
     get() =
         when (topic) {
             ChoiceTopic.AbilityIncrease -> {
-                BuilderStep.Abilities
+                if (level > 1) BuilderStep.Choices else BuilderStep.Abilities
             }
 
             ChoiceTopic.EquipmentOption, ChoiceTopic.EquipmentItem, ChoiceTopic.EquipmentMode, ChoiceTopic.Gold -> {
@@ -50,10 +71,21 @@ internal val ChoiceSpec.step: BuilderStep
                 if (id.value.substringAfter('#').startsWith("spells")) BuilderStep.Spells else BuilderStep.Choices
             }
 
+            ChoiceTopic.Replaced -> {
+                if (id.value.substringAfter("#swap:").substringBefore(':') in SPELL_SWAPS) {
+                    BuilderStep.Spells
+                } else {
+                    BuilderStep.Choices
+                }
+            }
+
             else -> {
                 BuilderStep.Choices
             }
         }
+
+/** What the choice ids of a level's replacements call spells; the others are named after their option slot. */
+private val SPELL_SWAPS = setOf("spells", "cantrips", "arcanum", "discoveries")
 
 /** A class, species, background or subclass the player can pick. */
 data class PickItem(
@@ -255,18 +287,46 @@ internal inline fun <reified T : Decision> CharacterLog.replacing(decision: T?):
     return copy(decisions = if (decision == null) others else others + decision)
 }
 
-/** The level-1 class [classId], dropping the previous class and its subclass. */
-internal fun CharacterLog.withClass(classId: String): CharacterLog =
-    copy(
+/**
+ * The first class [classId] in place of the one there was. Later levels in the old class become levels in
+ * the new one, at the average of its hit die; what the old class alone offered goes when the log is resolved.
+ */
+internal fun CharacterLog.withClass(classId: String): CharacterLog {
+    val old = levels.firstOrNull()?.classId ?: return this + Decision.GainClassLevel(classId)
+    return copy(
         decisions =
-            decisions.filterNot { it is Decision.GainClassLevel || it is Decision.ChooseSubclass } +
-                Decision.GainClassLevel(classId),
+            decisions
+                .filterNot { it is Decision.ChooseSubclass && it.classId == old }
+                .map {
+                    if (it is Decision.GainClassLevel &&
+                        it.classId == old
+                    ) {
+                        Decision.GainClassLevel(classId)
+                    } else {
+                        it
+                    }
+                },
     )
+}
 
 internal fun CharacterLog.withSubclass(
     classId: String,
     subclassId: String,
-): CharacterLog = replacing(Decision.ChooseSubclass(classId, subclassId))
+): CharacterLog {
+    val others = decisions.filterNot { it is Decision.ChooseSubclass && it.classId == classId }
+    return copy(decisions = others + Decision.ChooseSubclass(classId, subclassId))
+}
+
+/** The options picked for [spec], stored with its feat when that was taken at an improvement. */
+internal fun CharacterLog.withChoice(
+    spec: ChoiceSpec,
+    options: List<String>,
+): CharacterLog {
+    val slot = spec.improvement ?: return withChoice(spec.id, options)
+    val feat = improvementAt(slot) as? Improvement.Feat ?: return this
+    val others = feat.choices - spec.id
+    return withImprovement(slot, feat.copy(choices = if (options.isEmpty()) others else others + (spec.id to options)))
+}
 
 /** The options picked for [id]; an empty list removes the choice. */
 internal fun CharacterLog.withChoice(
@@ -278,8 +338,7 @@ internal fun CharacterLog.withChoice(
 }
 
 /** The picks of every choice in the log. */
-internal val CharacterLog.selections: Map<ChoiceId, List<String>>
-    get() = decisions.filterIsInstance<Decision.MakeChoice>().associate { it.choiceId to it.options }
+internal val CharacterLog.selections: Map<ChoiceId, List<String>> get() = picks
 
 /**
  * The selection after tapping [value]: a single pick is replaced, a multiple pick toggles [value] unless
@@ -308,8 +367,15 @@ internal fun CharacterLog.entryIds(): Set<EntryId> =
                 is Decision.ChooseSubclass -> listOf(decision.classId, decision.subclassId)
                 is Decision.MakeChoice -> decision.options
                 is Decision.Equip -> listOfNotNull(decision.armorId, decision.shieldId) + decision.weaponIds
+                is Decision.ImproveAbilities -> decision.improvement.entryIds()
                 else -> emptyList()
             }
         }.filter { ':' in it }
         .map(::EntryId)
         .toSet()
+
+private fun Improvement.entryIds(): List<String> =
+    when (this) {
+        is Improvement.Feat -> listOf(featId.value) + choices.values.flatten()
+        is Improvement.Increase -> emptyList()
+    }

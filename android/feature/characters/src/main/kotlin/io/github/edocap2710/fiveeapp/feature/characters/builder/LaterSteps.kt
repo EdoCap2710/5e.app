@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
 import io.github.edocap2710.fiveeapp.core.rules.CasterProgression
+import io.github.edocap2710.fiveeapp.core.rules.MAX_CHARACTER_LEVEL
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.abilityModifier
 import io.github.edocap2710.fiveeapp.feature.characters.R
@@ -96,23 +97,26 @@ internal fun EquipmentStep(
     }
 }
 
-/** Step 7: cantrips and level-1 spells of the class's list, spells of the species, background and feats. */
+/** Step 7: cantrips and spells of the class's list, spells of the species, background and feats. */
 @Composable
 internal fun SpellsStep(
     state: BuilderUiState,
     actions: BuilderActions,
 ) {
     val choices = state.choicesOf(BuilderStep.Spells)
+    val granted = state.grantedSpells
     val listState = rememberLazyListState()
-    KeepCompletedInView(listState, choices, state, firstCard = if (state.rules.grantedSpells.isEmpty()) 1 else 2)
+    KeepCompletedInView(listState, choices, state, firstCard = if (granted.isEmpty()) 1 else 2)
     LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(vertical = 8.dp)) {
         item(key = "casting") { CastingSummary(state) }
-        if (state.rules.grantedSpells.isNotEmpty()) {
+        if (granted.isNotEmpty()) {
             item(key = "granted") {
                 SectionTitle(stringResource(R.string.builder_granted_spells), Modifier.padding(top = 8.dp))
-                state.rules.grantedSpells.distinctBy { it.spellId }.forEach { granted ->
+                granted.distinctBy { it.spellId }.forEach { granted ->
                     val name = state.rules.entries[granted.spellId]?.name ?: granted.spellId.fallbackName()
-                    val source = state.rules.entries[granted.sourceId]?.name ?: granted.sourceId.fallbackName()
+                    val from = state.rules.entries[granted.sourceId]?.name ?: granted.sourceId.fallbackName()
+                    val source = stringResource(R.string.builder_from_source, from)
+                    val always = stringResource(R.string.level_always_prepared)
                     Row(
                         Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -120,7 +124,7 @@ internal fun SpellsStep(
                         Column(Modifier.weight(1f)) {
                             Text(name, style = MaterialTheme.typography.bodyLarge)
                             Text(
-                                stringResource(R.string.builder_from_source, source),
+                                if (granted.type == ALWAYS_PREPARED) "$source · $always" else source,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -149,21 +153,7 @@ private fun CastingSummary(state: BuilderUiState) {
             Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
         )
     }
-    // 2014 clerics and druids prepare from their whole list each day: there is nothing to pick here.
-    val classId = state.classId ?: return
-    val classDefinition = state.rules.catalog.classes[classId] ?: return
-    val casting = classDefinition.spellcasting ?: return
-    val picksSpells =
-        state.rules.choices.any {
-            it.sourceId.value == classId && it.step == BuilderStep.Spells &&
-                it.topic != ChoiceTopic.Cantrips
-        }
-    val castsAlready = sheet.spellcasting.any { it.classId == classId }
-    if (state.edition == RulesEdition.Edition2014 && castsAlready && !picksSpells) {
-        val score = sheet.abilities[casting.ability]?.score?.value ?: return
-        // Clerics and druids add their level, artificers half of it.
-        val divisor = if (casting.progression == CasterProgression.Full) 1 else 2
-        val prepared = maxOf(1, abilityModifier(score) + sheet.characterLevel / divisor)
+    state.dailyPreparation?.let { prepared ->
         Hint(
             pluralStringResource(R.plurals.builder_prepared_daily, prepared, prepared),
             Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -192,7 +182,7 @@ private fun KeepCompletedInView(
     }
 }
 
-private fun LazyListScope.choiceCards(
+internal fun LazyListScope.choiceCards(
     choices: List<ChoiceSpec>,
     state: BuilderUiState,
     actions: BuilderActions,
@@ -202,18 +192,47 @@ private fun LazyListScope.choiceCards(
     }
 }
 
-/** Step 8: the name, what is still to decide (each opens its step) and the rules problems left. */
+/** A decision still open, with the character level and the step that ask for it. */
+internal data class PendingRow(
+    val text: String,
+    val level: Int,
+    val step: BuilderStep,
+)
+
+/** A decision still open; tapping it opens its step. */
+@Composable
+internal fun PendingLine(
+    row: PendingRow,
+    onClick: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(row.text, style = MaterialTheme.typography.bodyLarge)
+            if (row.level > 1) Hint(stringResource(R.string.level_title, row.level))
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(row.step.labelRes))
+    }
+}
+
+/** The type of spells a subclass keeps prepared without counting them (contract §11.2). */
+private const val ALWAYS_PREPARED = "prepared"
+
+/** The last step: the name, what is still to decide (each opens its step), the next level and the problems left. */
 @Composable
 internal fun DetailsStep(
     state: BuilderUiState,
     actions: BuilderActions,
 ) {
     val pending =
-        state.evaluation?.pending.orEmpty().mapNotNull { pending ->
-            pendingText(pending, state)?.let {
-                it to
-                    pendingStep(pending, state)
-            }
+        state.pendingByLevel.mapNotNull { (level, decision) ->
+            pendingText(decision, state)?.let { PendingRow(it, level, stepIn(decision, state, level)) }
         }
     val problems =
         state.evaluation
@@ -240,18 +259,19 @@ internal fun DetailsStep(
                 )
             }
         }
-        items(pending, key = { it.first }) { (text, step) ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clickable { actions.onStep(step) }
-                    .heightIn(min = 48.dp)
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(step.labelRes))
+        items(pending) { row ->
+            PendingLine(row) {
+                if (row.level >
+                    1
+                ) {
+                    actions.onOpenLevel(row.level, row.step)
+                } else {
+                    actions.onStep(row.step)
+                }
             }
+        }
+        if (state.classId != null && state.characterLevel < MAX_CHARACTER_LEVEL) {
+            item(key = "gain-level") { GainLevel(state, actions) }
         }
         if (problems.isNotEmpty()) {
             item(key = "problems") {

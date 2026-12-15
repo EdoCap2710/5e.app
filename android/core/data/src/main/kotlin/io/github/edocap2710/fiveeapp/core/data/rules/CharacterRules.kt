@@ -152,8 +152,8 @@ data class CharacterRules(
             .flatMap { known -> known.map { it.id to known.map(KnownSpell::sourceName) } }
             .toMap()
 
-    /** The class [sourceId] is or is a subclass of. */
-    private fun classOf(sourceId: EntryId): String? =
+    /** The class that [sourceId] is, or is a subclass of; null for other sources. */
+    fun classOf(sourceId: EntryId): String? =
         sourceId.value.takeIf { it in catalog.classes } ?: catalog.subclasses[sourceId.value]?.classId
 
     /**

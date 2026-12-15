@@ -65,13 +65,21 @@ import org.koin.core.parameter.parametersOf
 internal fun CharacterSummaryRoute(
     characterId: Long,
     onEdit: () -> Unit,
+    onLevelUp: () -> Unit,
     onOpenEntry: (EntryId) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CharacterSummaryViewModel = koinViewModel(key = "character-$characterId") { parametersOf(characterId) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    CharacterSummaryScreen(state, onEdit, onOpenEntry, onBack, modifier)
+    CharacterSummaryScreen(
+        state,
+        onEdit,
+        onOpenEntry,
+        onBack,
+        modifier,
+        levelActions = { LevelActions(characterId, onLevelUp) },
+    )
 }
 
 /**
@@ -86,6 +94,7 @@ internal fun CharacterSummaryScreen(
     onOpenEntry: (EntryId) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    levelActions: @Composable () -> Unit = {},
 ) {
     val ready = state as? SummaryUiState.Ready
     Scaffold(
@@ -106,6 +115,7 @@ internal fun CharacterSummaryScreen(
                         IconButton(onClick = onEdit) {
                             Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.summary_edit))
                         }
+                        levelActions()
                     }
                 },
                 windowInsets = WindowInsets(0.dp),

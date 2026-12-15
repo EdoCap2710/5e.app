@@ -162,6 +162,7 @@ internal fun FiveeApp(
                             onNewCharacter = { backStack.openBuilder() },
                             onOpenCharacter = { backStack.openCharacter(it) },
                             onEditCharacter = { backStack.openBuilder(it) },
+                            onLevelUp = { backStack.openBuilder(it, levelUp = true) },
                             onOpenEntry = { id ->
                                 // From the builder (a list pane) the entry replaces the one shown beside it;
                                 // from a character's summary it is pushed, so Back returns to the summary.
