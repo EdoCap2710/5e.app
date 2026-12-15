@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -142,7 +143,7 @@ internal fun OptionRow(
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Medium,
                         color = if (enabled) content else quiet,
-                        modifier = Modifier.weight(1f).padding(start = textStart(control), top = 4.dp, bottom = 4.dp),
+                        modifier = Modifier.weight(1f).padding(start = textStart(control), top = 8.dp, bottom = 8.dp),
                     )
                     source?.let {
                         Text(
@@ -160,7 +161,14 @@ internal fun OptionRow(
                         TextToggle(explanation.open, textLabel.takeUnless { readOnly }, toggle)
                     }
                 }
-                Description(explanation, edition, detail, quiet, Modifier.padding(start = indent(control), end = 16.dp))
+                Description(
+                    explanation,
+                    edition,
+                    detail,
+                    quiet,
+                    Modifier.padding(start = indent(control), end = 16.dp),
+                    steady = control != OptionControl.None,
+                )
             }
         }
         if (explanation != null && explanation.open && explanation.textRead) {
@@ -244,7 +252,7 @@ private fun textStart(control: OptionControl) =
 
 /** Where the text under the name starts: below it. */
 private fun indent(control: OptionControl) =
-    if (control == OptionControl.Radio || control == OptionControl.Checkbox) 48.dp else 16.dp
+    if (control == OptionControl.Radio || control == OptionControl.Checkbox) 52.dp else 16.dp
 
 /** [label] is null for a decorative arrow. */
 @Composable
@@ -262,8 +270,8 @@ private fun TextToggle(
 }
 
 /**
- * The few words under the name. A row seen before its digest was read keeps the room it had reserved, so that
- * the list does not move under the player's finger.
+ * The few words under the name. In a list ([steady]) a row seen before its digest was read keeps the room it had
+ * reserved, so that the list does not move under the player's finger.
  */
 @Composable
 private fun Description(
@@ -272,12 +280,15 @@ private fun Description(
     detail: String?,
     color: Color,
     modifier: Modifier = Modifier,
+    steady: Boolean = true,
 ) {
-    val waited = remember(explanation?.key) { explanation?.waiting == true }
+    val waited = remember(explanation?.key) { steady && explanation?.waiting == true }
     val digest = explanation?.digest
     val replaced = explanation != null && explanation.open && explanation.text != null
     val text = if (digest == null || replaced) null else digestText(digest, explanation.part.id.kind, edition)
-    Column(modifier.padding(bottom = if (detail != null || text != null || waited) 10.dp else 0.dp)) {
+    if (detail == null && text.isNullOrEmpty() && !waited) return
+    // The line of the name is as tall as its buttons: the text closes up to the name.
+    Column(modifier.offset(y = -NameGap).padding(bottom = 12.dp - NameGap)) {
         detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = color) }
         if (!text.isNullOrEmpty() || (waited && !replaced)) {
             Text(
@@ -390,6 +401,9 @@ private fun increaseText(increases: AbilityGrant): String {
         }
     return (fixed + chosen).joinToString(", ")
 }
+
+/** The empty space under a name, which the text below it takes back. */
+private val NameGap = 8.dp
 
 private const val SEPARATOR = " · "
 

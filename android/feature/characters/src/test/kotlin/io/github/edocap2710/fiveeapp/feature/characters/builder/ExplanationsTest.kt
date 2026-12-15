@@ -102,9 +102,9 @@ class ExplanationsTest {
 
     @Test
     fun aRowWaitsForItsDigestAndTheStepPlayersGoToComesFirst() {
+        val model = viewModel()
         val gate = CompletableDeferred<Unit>()
         source.gate = gate
-        val model = viewModel()
         val row = { model.state.explanation("row", soldier) }
         model.onStep(BuilderStep.Background)
         assertTrue(row().waiting)
@@ -150,6 +150,21 @@ class ExplanationsTest {
 
         model.onToggleText("received", savageAttacker)
         assertFalse(row().open)
+    }
+
+    @Test
+    fun whatAnEditBringsUpIsExplainedFromItsFirstFrame() {
+        val model = viewModel(Edition.Classic)
+        val gate = CompletableDeferred<Unit>()
+        source.gate = gate
+        val life = EntryPart(EntryId("subclass:life|cleric|phb|phb"))
+        model.onSelectClass(EntryId("class:cleric|phb"))
+        assertTrue(life in source.digested.last())
+        assertEquals(emptyList<PickItem>(), model.state.subclasses)
+
+        gate.complete(Unit)
+        assertEquals(listOf(life.id), model.state.subclasses.map { it.id })
+        assertFalse(model.state.explanation("row", life).waiting)
     }
 
     @Test

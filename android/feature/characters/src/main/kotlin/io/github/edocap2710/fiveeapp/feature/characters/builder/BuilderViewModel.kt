@@ -507,8 +507,8 @@ class BuilderViewModel(
                 val level = state.value.level
                 val around = level?.let { levelContext(resolved, it) }
                 val subclasses = subclassesFor(subclassClass(resolved, level))
-                state.update {
-                    it
+                val publish = { current: BuilderUiState ->
+                    current
                         .copy(
                             loading = false,
                             log = resolved.log,
@@ -519,12 +519,16 @@ class BuilderViewModel(
                             recap = around?.recap,
                             scoresBefore = around?.scoresBefore.orEmpty(),
                             steps = if (level == null) characterSteps(resolved) else levelSteps(resolved, level),
-                        ).foldingCompleted(it)
+                        ).foldingCompleted(current)
                         .let { next ->
                             // A pick can take a step away (another class brings no feat): stay on the nearest one.
                             if (next.step in next.steps) next else next.copy(step = next.steps.first())
                         }
                 }
+                // What an edit brings up on the step in view (subclasses, the background's feat) comes explained.
+                val shown = publish(state.value)
+                explainer.prepare(shown.explainedIn(shown.step), shown.openedIn(shown.step))
+                state.update(publish)
                 if (resolved.log != log) saveDraft()
                 explain()
             }

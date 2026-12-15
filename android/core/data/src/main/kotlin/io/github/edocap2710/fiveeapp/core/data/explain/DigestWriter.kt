@@ -232,7 +232,8 @@ internal object DigestWriter {
         length: Int,
     ): String = if (text.length <= length) text else text.take(length).substringBeforeLast(' ').trimEnd(',', ';') + "…"
 
-    private fun sentences(text: String): List<String> = text.trim().split(SENTENCE_END).filter { it.isNotBlank() }
+    private fun sentences(text: String): List<String> =
+        text.trim().split(SENTENCE_END).filter { it.isNotBlank() && !it.startsWith("See ") }
 
     private fun cleanTitle(title: List<Inline>): String =
         title

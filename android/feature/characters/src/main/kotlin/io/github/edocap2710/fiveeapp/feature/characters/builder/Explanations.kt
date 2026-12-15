@@ -229,6 +229,19 @@ internal class Explainer(
     private val read = mutableSetOf<EntryPart>()
     private var digesting: Job? = null
 
+    /** Reads the first digests of [parts] and the [texts], for a screen that is about to show them. */
+    suspend fun prepare(
+        parts: List<EntryPart>,
+        texts: List<EntryPart>,
+    ) {
+        digestBatch(parts.filter { it !in digested }.take(BATCH_SIZE))
+        texts.filter { it !in read }.forEach { part ->
+            val text = source.text(part)
+            read += part
+            update { it.copy(texts = it.texts + (part to text)) }
+        }
+    }
+
     /** Reads the digests of [parts] in this order, instead of what was still to be read before. */
     fun digest(parts: List<EntryPart>) {
         digesting?.cancel()
@@ -236,12 +249,15 @@ internal class Explainer(
         if (missing.isEmpty()) return
         digesting =
             scope.launch {
-                missing.chunked(BATCH_SIZE).forEach { batch ->
-                    val found = source.digests(batch)
-                    digested += batch
-                    update { it.copy(digests = it.digests + batch.associateWith(found::get)) }
-                }
+                missing.chunked(BATCH_SIZE).forEach { digestBatch(it) }
             }
+    }
+
+    private suspend fun digestBatch(batch: List<EntryPart>) {
+        if (batch.isEmpty()) return
+        val found = source.digests(batch)
+        digested += batch
+        update { it.copy(digests = it.digests + batch.associateWith(found::get)) }
     }
 
     /** Reads the whole text of [part]. */
