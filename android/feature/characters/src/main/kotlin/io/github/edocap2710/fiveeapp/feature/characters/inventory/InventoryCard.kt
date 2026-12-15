@@ -282,7 +282,7 @@ private fun Weights(
     actions: SheetActions,
 ) {
     val weight = stringResource(R.string.inventory_weight)
-    val pounds = stringResource(R.string.sheet_pounds, equipment.weight)
+    val pounds = stringResource(R.string.sheet_pounds, equipment.weight.toString())
     BalancedGrid(
         cells =
             listOf(

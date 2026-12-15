@@ -78,6 +78,28 @@ class InventorySheetTest {
             }
         }
 
+    /** Written by the app 1.2 on a device, without a version as it did; what it showed is in the assertions. */
+    @Test
+    fun aFighterSavedByVersion12KeepsEverythingButTheForgottenDueling() =
+        runTest {
+            val document = checkNotNull(CharacterDocument.decode(fixture.resource("fighter-v1.2.json")))
+            val sheet = fixture.load(document.toLog(), document.entryNames()).model
+
+            assertEquals(1, document.version)
+            assertEquals(listOf("16", "11"), listOf(sheet.armorClass, sheet.hitPoints).map { it.text })
+            assertEquals(Coins(gold = 18), sheet.equipment.coins)
+            assertEquals(
+                listOf("Chain Mail", "Greatsword", "Flail", "Javelin", "Spear", "Shortbow"),
+                sheet.equipment.items
+                    .filter { it.inUse }
+                    .map { it.name },
+            )
+            assertEquals(List(5) { "+4" }, sheet.attacks.map { it.attackBonus })
+            // Version 1.2 gave every one of them +2: Dueling adds two more in one hand.
+            assertEquals(listOf("2d6+2", "1d8+4", "1d6+4", "1d6+4", "1d6+2"), sheet.attacks.map { it.damage })
+            assertEquals("1d8+2", sheet.attacks.single { it.name == "Spear" }.twoHandedDamage)
+        }
+
     @Test
     fun theFirstChangeKeepsTheStartingEquipment() =
         runTest {
@@ -217,7 +239,7 @@ class InventorySheetTest {
                     )
                 }.model.equipment
 
-            assertEquals("72", equipment.weight)
+            assertEquals(72, equipment.weight)
             assertEquals(listOf("65", "3", "0.5"), equipment.items.map { it.weight })
         }
 

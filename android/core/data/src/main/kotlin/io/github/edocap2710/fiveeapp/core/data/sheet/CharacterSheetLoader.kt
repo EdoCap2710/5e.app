@@ -26,6 +26,7 @@ import io.github.edocap2710.fiveeapp.core.rules.StatKey
 import io.github.edocap2710.fiveeapp.core.rules.StatValue
 import io.github.edocap2710.fiveeapp.core.rules.WeaponProficiency
 import io.github.edocap2710.fiveeapp.core.rules.WeaponProperty
+import kotlin.math.roundToInt
 
 /** Builds the [CharacterSheetModel] of a character from its evaluated rules and the facts of its entries. */
 class CharacterSheetLoader(
@@ -206,7 +207,7 @@ internal class SheetAssembler(
                     coins = inventory.coins,
                     carryingCapacity = number(StatKey.CarryingCapacity, sheet.carryingCapacity),
                     dragLiftPush = number(StatKey.DragLiftPush, sheet.dragLiftPush),
-                    weight = pounds(sheet.load.weight),
+                    weight = sheet.load.weight.roundToInt(),
                     attuned = sheet.load.attuned,
                     attunementLimit = sheet.load.attunementLimit,
                 ),

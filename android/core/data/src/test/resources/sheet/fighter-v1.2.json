@@ -1,0 +1,84 @@
+{
+ "edition": "2024",
+ "decisions": [
+  {
+   "type": "classLevel",
+   "classId": "class:fighter|xphb"
+  },
+  {
+   "type": "abilityScores",
+   "method": "standardArray",
+   "scores": [
+    15,
+    14,
+    13,
+    12,
+    10,
+    8
+   ]
+  },
+  {
+   "type": "background",
+   "id": "background:soldier|xphb"
+  },
+  {
+   "type": "choice",
+   "id": "class:fighter|xphb#proficiencies:skills:0",
+   "options": [
+    "history",
+    "perception"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:fighter|xphb#slot:Fighting Style:1",
+   "options": [
+    "feat:dueling|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:fighter|xphb#masteries:1",
+   "options": [
+    "item:longsword|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:fighter|xphb#equipment:0",
+   "options": [
+    "A"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "background:soldier|xphb#equipment:0",
+   "options": [
+    "A"
+   ]
+  },
+  {
+   "type": "equip",
+   "armor": "item:chain mail|xphb",
+   "weapons": [
+    "item:greatsword|xphb",
+    "item:flail|xphb",
+    "item:javelin|xphb",
+    "item:spear|xphb",
+    "item:shortbow|xphb"
+   ]
+  }
+ ],
+ "names": {
+  "class:fighter|xphb": "Fighter",
+  "background:soldier|xphb": "Soldier",
+  "feat:dueling|xphb": "Dueling",
+  "item:longsword|xphb": "Longsword",
+  "item:chain mail|xphb": "Chain Mail",
+  "item:greatsword|xphb": "Greatsword",
+  "item:flail|xphb": "Flail",
+  "item:javelin|xphb": "Javelin",
+  "item:spear|xphb": "Spear",
+  "item:shortbow|xphb": "Shortbow"
+ }
+}

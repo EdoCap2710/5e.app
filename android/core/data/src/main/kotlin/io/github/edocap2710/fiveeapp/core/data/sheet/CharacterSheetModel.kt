@@ -310,8 +310,8 @@ data class SheetEquipment(
     val carryingCapacity: SheetNumber,
     /** Weight the character can drag, lift or push, in pounds. */
     val dragLiftPush: SheetNumber,
-    /** Weight of everything carried, coins included, in pounds: `32.5`. */
-    val weight: String = "0",
+    /** Weight of everything carried, coins included, in whole pounds. */
+    val weight: Int = 0,
     /** Magic items attuned to, and how many there can be. */
     val attuned: Int = 0,
     val attunementLimit: Int = ATTUNEMENT_LIMIT,
