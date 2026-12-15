@@ -218,11 +218,10 @@ private fun SheetUiState.Ready.className(id: String): String =
         ?.entry
         ?.name ?: EntryId(id).fallbackName()
 
-/** "3 numbers corrected by hand", or how to correct one. */
+/** How to correct a number, and how many are. */
 @Composable
 internal fun correctionsHint(count: Int): String =
-    if (count == 0) {
-        stringResource(R.string.sheet_correct_hint)
-    } else {
-        pluralStringResource(R.plurals.sheet_corrected_count, count, count)
-    }
+    listOfNotNull(
+        stringResource(R.string.sheet_correct_hint),
+        pluralStringResource(R.plurals.sheet_corrected_count, count, count).takeIf { count > 0 },
+    ).joinToString(" ")

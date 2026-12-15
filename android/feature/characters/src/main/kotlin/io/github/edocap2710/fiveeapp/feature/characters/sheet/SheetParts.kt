@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
@@ -166,7 +167,7 @@ internal fun NumberTile(
         CorrectedText(
             text = text,
             computedText = computedText.takeIf { number.isOverridden },
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineSmall.asNumber(),
         )
     }
 }
@@ -226,6 +227,18 @@ internal fun TileSurface(
         )
     }
 }
+
+/**
+ * This style for a number: in the face of the labels, as the heading faces of some themes have digits that
+ * pass for letters.
+ */
+@Composable
+internal fun TextStyle.asNumber(): TextStyle =
+    copy(
+        fontFamily = MaterialTheme.typography.labelLarge.fontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontFeatureSettings = "tnum",
+    )
 
 /** A number and, when corrected by hand, the computed one struck out beside it. */
 @Composable

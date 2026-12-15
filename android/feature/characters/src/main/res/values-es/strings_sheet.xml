@@ -12,9 +12,9 @@
     <string name="sheet_number_corrected">%1$s: %2$s, corregido a mano, calculado %3$s</string>
     <string name="sheet_correct_hint">Toca un número para corregirlo a mano.</string>
     <plurals name="sheet_corrected_count">
-        <item quantity="one">%d número corregido a mano</item>
-        <item quantity="many">%d números corregidos a mano</item>
-        <item quantity="other">%d números corregidos a mano</item>
+        <item quantity="one">%d número corregido a mano.</item>
+        <item quantity="many">%d números corregidos a mano.</item>
+        <item quantity="other">%d números corregidos a mano.</item>
     </plurals>
     <string name="sheet_correct">Corregir</string>
     <string name="sheet_computed">Calculado según las reglas: %1$s</string>

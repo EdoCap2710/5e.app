@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.edocap2710.fiveeapp.core.data.sheet.CharacterSheetModel
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetAttack
@@ -64,9 +65,9 @@ private fun AttackRow(
 ) {
     val label = stringResource(R.string.builder_open_entry, attack.name)
     val numbers: @Composable () -> Unit = {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            LabelledValue(attack.attackBonus, stringResource(R.string.sheet_to_hit))
-            LabelledValue(attack.damage ?: "—", attack.damageType ?: stringResource(R.string.sheet_damage))
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            LabelledValue(attack.attackBonus, stringResource(R.string.sheet_to_hit), AttackBonusWidth)
+            LabelledValue(attack.damage ?: "—", attack.damageType ?: stringResource(R.string.sheet_damage), DamageWidth)
         }
     }
     val stacked = LocalDensity.current.fontScale > STACK_FONT_SCALE
@@ -101,13 +102,18 @@ private fun AttackRow(
     }
 }
 
+/** The numbers of all attacks line up in columns, which widen with the font. */
+private val AttackBonusWidth = 64.dp
+private val DamageWidth = 80.dp
+
 /** A value over what it is. */
 @Composable
 private fun LabelledValue(
     value: String,
     label: String,
+    width: Dp,
 ) {
-    Column(Modifier.widthIn(min = 56.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.width(width * LocalDensity.current.fontScale), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, style = MaterialTheme.typography.titleMedium)
         Text(
             label,
@@ -154,7 +160,7 @@ private fun CastingNumbers(
                         description = stringResource(R.string.sheet_number, ability, casting.modifier),
                         onClick = { actions.onCorrect(listOf(score)) },
                         modifier = it,
-                    ) { Text(casting.modifier, style = MaterialTheme.typography.headlineSmall) }
+                    ) { Text(casting.modifier, style = MaterialTheme.typography.headlineSmall.asNumber()) }
                 },
                 {
                     NumberTile(
@@ -198,11 +204,17 @@ private fun SlotRow(
                         NumberTile(level, slot.count, actions, cell, description = slotDescription(slot, sheet))
                     }
                 },
-            columns = listOf(slots.size, (slots.size + 1) / 2, (slots.size + 2) / 3).filter { it > 0 }.distinct(),
+            columns = if (slots.size <= MIN_SLOT_COLUMNS) listOf(MIN_SLOT_COLUMNS, 2) else slotColumns(slots.size),
             minCellWidth = 48.dp,
         )
     }
 }
+
+/** Few slot levels keep the width of four, so one level does not fill the card. */
+private const val MIN_SLOT_COLUMNS = 4
+
+/** One, two or three rows as even as they can be. */
+private fun slotColumns(levels: Int): List<Int> = (1..3).map { rows -> (levels + rows - 1) / rows }
 
 @Composable
 private fun slotDescription(

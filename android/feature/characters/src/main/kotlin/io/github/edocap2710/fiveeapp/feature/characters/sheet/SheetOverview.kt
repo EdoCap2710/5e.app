@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -116,13 +118,14 @@ private fun LevelBadge(level: Int) {
             )
             Text(
                 level.toString(),
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.headlineMedium.asNumber(),
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Classes(
     sheet: CharacterSheetModel,
@@ -134,7 +137,10 @@ private fun Classes(
             Text(stringResource(R.string.characters_no_class), style = MaterialTheme.typography.titleLarge)
         }
         sheet.classes.forEach { line ->
-            Column {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
                 LinkText(
                     stringResource(R.string.sheet_class_level, line.entry.name, line.level),
                     line.entry,
@@ -353,13 +359,14 @@ private fun HitDiceTile(
     val several = sheet.hitDice.size > 1
     val correct = { actions.onCorrect(sheet.hitDice.map { it.count.key }) }
     ValueTile(label, description, onClick = correct.takeIf { sheet.hitDice.isNotEmpty() }, modifier) {
-        if (sheet.hitDice.isEmpty()) Text("—", style = MaterialTheme.typography.headlineSmall)
+        if (sheet.hitDice.isEmpty()) Text("—", style = MaterialTheme.typography.headlineSmall.asNumber())
         sheet.hitDice.forEach { dice ->
             CorrectedText(
                 text = dice.text,
                 computedText = dice.computedText.takeIf { dice.count.isOverridden },
                 style =
-                    if (several) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall,
+                    (if (several) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall)
+                        .asNumber(),
             )
         }
     }
@@ -410,7 +417,7 @@ private fun AbilityTile(
             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
             color = headerLabel(),
         )
-        Text(ability.modifier, style = MaterialTheme.typography.headlineMedium)
+        Text(ability.modifier, style = MaterialTheme.typography.headlineMedium.asNumber())
         CorrectedText(
             text = ability.score.text,
             computedText = ability.score.computedText.takeIf { ability.score.isOverridden },

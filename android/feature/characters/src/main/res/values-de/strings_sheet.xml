@@ -12,8 +12,8 @@
     <string name="sheet_number_corrected">%1$s: %2$s, von Hand korrigiert, berechnet %3$s</string>
     <string name="sheet_correct_hint">Tippe auf eine Zahl, um sie von Hand zu korrigieren.</string>
     <plurals name="sheet_corrected_count">
-        <item quantity="one">%d Zahl von Hand korrigiert</item>
-        <item quantity="other">%d Zahlen von Hand korrigiert</item>
+        <item quantity="one">%d Zahl von Hand korrigiert.</item>
+        <item quantity="other">%d Zahlen von Hand korrigiert.</item>
     </plurals>
     <string name="sheet_correct">Korrigieren</string>
     <string name="sheet_computed">Nach den Regeln berechnet: %1$s</string>

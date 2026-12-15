@@ -256,13 +256,7 @@ private fun PartTabs(
     val parts = blocks.map { it.part }.distinct()
     val partOfBlock = blocks.map { it.part }
     val scope = rememberCoroutineScope()
-    val current by remember(partOfBlock) {
-        derivedStateOf {
-            // At the end of the list the last part may not reach the top: it is the current one all the same.
-            val index = if (gridState.canScrollForward) gridState.firstVisibleItemIndex else partOfBlock.lastIndex
-            if (!gridState.canScrollBackward) parts.first() else partOfBlock.getOrElse(index) { parts.first() }
-        }
-    }
+    val current by remember(partOfBlock) { derivedStateOf { gridState.currentPart(partOfBlock) } }
     SecondaryScrollableTabRow(selectedTabIndex = parts.indexOf(current), edgePadding = 8.dp) {
         parts.forEach { part ->
             Tab(
@@ -276,6 +270,26 @@ private fun PartTabs(
         }
     }
 }
+
+/**
+ * The part being read: the one of the last card that starts in the top of the viewport. At the ends of the
+ * list it is the first and the last part, whose cards may never get there.
+ */
+private fun LazyStaggeredGridState.currentPart(partOfBlock: List<SheetPart>): SheetPart {
+    val cards = layoutInfo.visibleItemsInfo
+    // Not laid out yet: back from an entry, the list already knows where it was.
+    if (cards.isEmpty()) return partOfBlock.getOrElse(firstVisibleItemIndex) { partOfBlock.first() }
+    val reached = layoutInfo.viewportStartOffset + layoutInfo.viewportSize.height * READING_LINE
+    val index = cards.filter { it.offset.y <= reached }.maxOfOrNull { it.index } ?: 0
+    return when {
+        !canScrollBackward -> partOfBlock.first()
+        !canScrollForward -> partOfBlock.last()
+        else -> partOfBlock.getOrElse(index) { partOfBlock.first() }
+    }
+}
+
+/** How far down the viewport a card has to start to be the one being read. */
+private const val READING_LINE = 0.3f
 
 @Composable
 private fun SheetPart.label(): String =

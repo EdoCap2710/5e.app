@@ -125,7 +125,10 @@ internal fun CorrectionDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
-        title = { Text(stringResource(R.string.sheet_correct)) },
+        title = {
+            // The name of a single number is title enough.
+            Text(numbers.singleOrNull()?.key?.label(sheet) ?: stringResource(R.string.sheet_correct))
+        },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
@@ -134,13 +137,11 @@ internal fun CorrectionDialog(
                 numbers.forEach { number ->
                     NumberField(
                         label = number.key.label(sheet),
+                        showLabel = numbers.size > 1,
                         number = number,
                         text = texts[number.key] ?: number.value.toString(),
                         onChange = { texts[number.key] = it },
                     )
-                }
-                if (numbers.any { it.key is StatKey.AbilityScore || it.key == StatKey.ProficiencyBonus }) {
-                    Note(stringResource(R.string.sheet_correct_dependents))
                 }
             }
         },
@@ -156,6 +157,7 @@ internal fun CorrectionDialog(
 @Composable
 private fun NumberField(
     label: String,
+    showLabel: Boolean,
     number: SheetNumber,
     text: String,
     onChange: (String) -> Unit,
@@ -166,7 +168,9 @@ private fun NumberField(
         onChange(next.coerceIn(number.key.allowed).toString())
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        if (showLabel) {
+            Text(label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        }
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -184,7 +188,10 @@ private fun NumberField(
                 onValueChange = onChange,
                 singleLine = true,
                 isError = value == null,
-                textStyle = MaterialTheme.typography.titleLarge.copy(textAlign = TextAlign.Center),
+                textStyle =
+                    MaterialTheme.typography.titleLarge
+                        .asNumber()
+                        .copy(textAlign = TextAlign.Center),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                 modifier = Modifier.width(FieldWidth).semantics { contentDescription = label },
             )
@@ -193,6 +200,9 @@ private fun NumberField(
             }
         }
         Note(stringResource(R.string.sheet_computed, number.computedText))
+        if (number.key is StatKey.AbilityScore || number.key == StatKey.ProficiencyBonus) {
+            Note(stringResource(R.string.sheet_correct_dependents))
+        }
         if (value != number.computed) {
             TextButton(onClick = { onChange(number.computed.toString()) }) {
                 Text(stringResource(R.string.sheet_restore, number.computedText))
