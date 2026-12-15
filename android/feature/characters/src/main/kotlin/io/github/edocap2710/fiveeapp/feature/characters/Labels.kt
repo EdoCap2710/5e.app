@@ -2,6 +2,8 @@ package io.github.edocap2710.fiveeapp.feature.characters
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceOption
@@ -188,18 +190,34 @@ private val ChoiceSpec.topicNamesItself: Boolean
 
 /** How an option is shown: skills, abilities and fixed keywords localised, entries by name. */
 @Composable
-internal fun ChoiceOption.label(): String {
-    Skill.fromId(value)?.let { return stringResource(it.labelRes) }
-    Ability.fromId(value)?.let { return stringResource(it.labelRes) }
-    return when (value) {
-        ChoiceTopic.EQUIPMENT_ITEMS -> stringResource(R.string.builder_equipment_items)
-        ChoiceTopic.EQUIPMENT_GOLD -> stringResource(R.string.builder_equipment_gold)
-        OPTION_SKILL -> stringResource(R.string.builder_topic_skills)
-        OPTION_LANGUAGE -> stringResource(R.string.builder_topic_languages)
-        FAVORED_HUMANOIDS -> stringResource(R.string.level_enemy_humanoids)
-        in FAVORED_ENEMIES, in FAVORED_TERRAINS -> stringResource(checkNotNull(keywordLabels[value]))
-        else -> name ?: value.replaceFirstChar { it.titlecase() }
-    }
+internal fun ChoiceOption.label(): String = labelRes?.let { stringResource(it) } ?: ownName
+
+/** [label] for code that is not composable, such as the filter of a lazy list. */
+@Composable
+internal fun rememberOptionLabels(): (ChoiceOption) -> String {
+    val resources = LocalResources.current
+    return remember(resources) { { option -> option.labelRes?.let(resources::getString) ?: option.ownName } }
+}
+
+private val ChoiceOption.ownName: String get() = name?.readable() ?: value.replaceFirstChar { it.titlecase() }
+
+@get:StringRes
+private val ChoiceOption.labelRes: Int?
+    get() =
+        Skill.fromId(value)?.labelRes ?: Ability.fromId(value)?.labelRes ?: when (value) {
+            ChoiceTopic.EQUIPMENT_ITEMS -> R.string.builder_equipment_items
+            ChoiceTopic.EQUIPMENT_GOLD -> R.string.builder_equipment_gold
+            OPTION_SKILL -> R.string.builder_topic_skills
+            OPTION_LANGUAGE -> R.string.builder_topic_languages
+            FAVORED_HUMANOIDS -> R.string.level_enemy_humanoids
+            in FAVORED_ENEMIES, in FAVORED_TERRAINS -> checkNotNull(keywordLabels[value])
+            else -> null
+        }
+
+/** The name of a version of an entry as one says it: "Magic Initiate; Cleric" is Magic Initiate (Cleric). */
+internal fun String.readable(): String {
+    val parts = split("; ")
+    return if (parts.size == 2 && '(' !in this) "${parts[0]} (${parts[1]})" else this
 }
 
 /** Creature types and terrains a 2014 ranger favors. */

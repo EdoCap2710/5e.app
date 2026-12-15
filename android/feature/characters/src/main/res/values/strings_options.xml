@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the options of the builder do -->
+    <!-- Opens and closes the text of an entry under its row, for screen readers. -->
+    <string name="option_read">Read %1$s here</string>
+    <string name="option_close">Close the text of %1$s</string>
+    <string name="option_less">Show less</string>
+    <string name="option_no_text">There is no text for this entry.</string>
+    <!-- The ability scores a background can raise, followed by their names. -->
+    <string name="option_abilities">Abilities</string>
+    <!-- What a background of an older book gives with the 2024 rules, after the label "Feat". -->
+    <string name="option_origin_feat">an Origin feat of your choice</string>
+    <!-- An ability score increase, e.g. "+1 to an ability of your choice". -->
+    <string name="option_any_ability">%1$s to an ability of your choice</string>
+    <string name="option_feat_received">Feat you get</string>
+    <!-- %1$s is the name of the step where the feat is picked. -->
+    <string name="option_feat_hint">You also get an Origin feat of your choice: pick it under “%1$s”.</string>
+    <string name="option_level_features">What you get at level %1$d</string>
+</resources>

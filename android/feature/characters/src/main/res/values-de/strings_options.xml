@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the options of the builder do -->
+    <string name="option_read">%1$s hier lesen</string>
+    <string name="option_close">Text von %1$s schließen</string>
+    <string name="option_less">Weniger anzeigen</string>
+    <string name="option_no_text">Zu diesem Eintrag gibt es keinen Text.</string>
+    <string name="option_abilities">Attribute</string>
+    <string name="option_origin_feat">ein Herkunftstalent deiner Wahl</string>
+    <string name="option_any_ability">%1$s auf ein Attribut deiner Wahl</string>
+    <string name="option_feat_received">Talent, das du erhältst</string>
+    <string name="option_feat_hint">Du erhältst außerdem ein Herkunftstalent deiner Wahl: Wähle es unter „%1$s“.</string>
+    <string name="option_level_features">Was du auf Stufe %1$d erhältst</string>
+</resources>

@@ -186,7 +186,7 @@
     <string name="builder_pending_scores">Fija las puntuaciones de característica</string>
     <string name="builder_pending_background_increases">Elige los aumentos de característica del trasfondo</string>
     <!-- A choice still open: its title, where it comes from, how many picks are missing. -->
-    <string name="builder_pending_choice">%1$s (%2$s): %3$s</string>
+    <string name="builder_pending_choice">%1$s de %2$s: %3$s</string>
     <string name="builder_problem_unknown">%1$s no está en tus libros</string>
     <string name="builder_problem_standard_array">Las puntuaciones no son la serie estándar</string>
     <string name="builder_problem_point_buy">Coste de la compra de puntos: %1$d, presupuesto %2$d</string>

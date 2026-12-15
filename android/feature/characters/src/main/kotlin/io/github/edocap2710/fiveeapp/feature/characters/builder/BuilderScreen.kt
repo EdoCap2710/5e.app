@@ -48,6 +48,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.edocap2710.fiveeapp.core.data.explain.EntryPart
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
@@ -58,6 +59,7 @@ import io.github.edocap2710.fiveeapp.core.rules.Size
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
+import io.github.edocap2710.fiveeapp.feature.characters.readable
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -95,6 +97,11 @@ internal data class BuilderActions(
     val onImprovementMode: (ImprovementMode) -> Unit = {},
     val onImproveAbility: (Ability) -> Unit = {},
     val onSelectFeat: (String) -> Unit = {},
+    /** Opens or closes the text of an entry under the row with this key. */
+    val onToggleText: (String, EntryPart) -> Unit = { _, _ -> },
+    val onFilterOptions: (String, String) -> Unit = { _, _ -> },
+    val onFilterSpellLevel: (String, Int?) -> Unit = { _, _ -> },
+    val onShowAllOptions: (String) -> Unit = {},
 )
 
 /** Stateful entry point: binds [BuilderScreen] to its [BuilderViewModel]. */
@@ -147,6 +154,10 @@ internal fun BuilderRoute(
             onImprovementMode = viewModel::onImprovementMode,
             onImproveAbility = viewModel::onImproveAbility,
             onSelectFeat = viewModel::onSelectFeat,
+            onToggleText = viewModel::onToggleText,
+            onFilterOptions = viewModel::onFilterOptions,
+            onFilterSpellLevel = viewModel::onFilterSpellLevel,
+            onShowAllOptions = { viewModel.onShowAllOptions(it) },
         )
     BuilderScreen(
         state = state,

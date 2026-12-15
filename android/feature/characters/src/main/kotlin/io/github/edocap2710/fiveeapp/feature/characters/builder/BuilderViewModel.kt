@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.edocap2710.fiveeapp.core.data.character.CharacterDocument
 import io.github.edocap2710.fiveeapp.core.data.character.CharacterRepository
+import io.github.edocap2710.fiveeapp.core.data.explain.EntryPart
+import io.github.edocap2710.fiveeapp.core.data.explain.ExplanationSource
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRules
 import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRulesLoader
@@ -41,6 +43,7 @@ import io.github.edocap2710.fiveeapp.core.rules.RulesProblem
 import io.github.edocap2710.fiveeapp.core.rules.Size
 import io.github.edocap2710.fiveeapp.core.rules.abilityModifier
 import io.github.edocap2710.fiveeapp.feature.characters.fallbackName
+import io.github.edocap2710.fiveeapp.feature.characters.readable
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -78,6 +81,10 @@ data class BuilderUiState(
     val abilities: AbilityDraft = AbilityDraft(),
     val increases: IncreaseDraft = IncreaseDraft(),
     val name: String = "",
+    /** What the options and features on screen do, as far as it was read. */
+    val explanations: Explanations = Explanations(),
+    /** The lists of options the player filtered or unfolded, by the id of their choice. */
+    val lists: Map<String, OptionListView> = emptyMap(),
     /** Set once the character is saved: the screen then leaves for it. */
     val savedId: Long? = null,
 ) {
@@ -346,6 +353,23 @@ data class BuilderUiState(
         log.decisions.filterIsInstance<Decision.ChooseSpecies>().lastOrNull()
 }
 
+/**
+ * This state with every list whose last pick was just made, or one taken back, folded again: what the player
+ * had unfolded was to make that pick.
+ */
+private fun BuilderUiState.foldingCompleted(before: BuilderUiState): BuilderUiState =
+    copy(
+        lists =
+            lists.mapValues { (id, view) ->
+                val changed = (remaining(ChoiceId(id)) == 0) != (before.remaining(ChoiceId(id)) == 0)
+                if (changed) view.copy(showAll = false) else view
+            },
+    )
+
+/** This state without the texts and lists the player opened: another level has its own. */
+private fun BuilderUiState.withListsClosed(): BuilderUiState =
+    copy(explanations = explanations.copy(toggled = emptySet()), lists = emptyMap())
+
 /** The steps of the whole character; [BuilderStep.Levels] and [BuilderStep.Spells] only when there is something. */
 private val CHARACTER_STEPS =
     listOf(
@@ -393,6 +417,7 @@ class BuilderViewModel(
     private val loader: CharacterRulesLoader,
     private val source: RulesSource,
     private val savedState: SavedStateHandle,
+    explanations: ExplanationSource = ExplanationSource.None,
     private val roller: DiceRoller = DiceRoller.from(),
 ) : ViewModel() {
     private val levelOnly = levelUp || (start != null && start.level > 1)
@@ -404,6 +429,10 @@ class BuilderViewModel(
     private val subclassesByClass = mutableMapOf<String, List<PickItem>>()
     private var saving = false
     private val resolver = LogResolver(loader)
+    private val explainer =
+        Explainer(explanations, viewModelScope) { change ->
+            state.update { it.copy(explanations = change(it.explanations)) }
+        }
 
     /** Names stored with the character, for entries the content no longer has. */
     private var storedNames: Map<EntryId, String> = emptyMap()
@@ -464,7 +493,7 @@ class BuilderViewModel(
             else -> start?.level?.takeIf { it in 2..log.characterLevel }
         }
 
-    private fun pick(summary: EntrySummary) = PickItem(summary.id, summary.name, summary.sources)
+    private fun pick(summary: EntrySummary) = PickItem(summary.id, summary.name.readable(), summary.sources)
 
     /** Recomputes the rules and the evaluation of [log], then publishes them; a newer edit cancels this one. */
     private fun resolve(log: CharacterLog) {
@@ -490,13 +519,24 @@ class BuilderViewModel(
                             recap = around?.recap,
                             scoresBefore = around?.scoresBefore.orEmpty(),
                             steps = if (level == null) characterSteps(resolved) else levelSteps(resolved, level),
-                        ).let { next ->
+                        ).foldingCompleted(it)
+                        .let { next ->
                             // A pick can take a step away (another class brings no feat): stay on the nearest one.
                             if (next.step in next.steps) next else next.copy(step = next.steps.first())
                         }
                 }
                 if (resolved.log != log) saveDraft()
+                explain()
             }
+    }
+
+    /** Reads what the entries of the current step do, then those of the next one, so that it opens complete. */
+    private fun explain() {
+        val current = state.value
+        val next = current.steps.getOrNull(current.steps.indexOf(current.step) + 1)
+        val steps = listOfNotNull(current.step, next)
+        explainer.digest(steps.flatMap(current::explainedIn))
+        steps.flatMap(current::openedIn).forEach(explainer::read)
     }
 
     private class LevelContext(
@@ -611,8 +651,9 @@ class BuilderViewModel(
     // Navigation between steps
 
     fun onStep(step: BuilderStep) {
-        state.update { it.copy(step = step) }
+        state.update { it.copy(step = step, explanations = it.explanations.copy(toggled = emptySet())) }
         savedState[KEY_STEP] = step.name
+        if (!state.value.loading) explain()
         // The scores the step shows at first (the standard array in order) count once the player sees them.
         val hasScores =
             state.value.log.decisions
@@ -634,7 +675,14 @@ class BuilderViewModel(
         }
         savedState[KEY_LEVEL] = level
         savedState[KEY_STEP] = step.name
-        state.update { it.copy(level = level, step = step, improvement = improvementDraft(log, level), loading = true) }
+        state.update {
+            it.withListsClosed().copy(
+                level = level,
+                step = step,
+                improvement = improvementDraft(log, level),
+                loading = true,
+            )
+        }
         resolve(log)
     }
 
@@ -666,7 +714,7 @@ class BuilderViewModel(
     private fun showCharacter(step: BuilderStep) {
         savedState.remove<Int>(KEY_LEVEL)
         savedState[KEY_STEP] = step.name
-        state.update { it.copy(level = null, step = step, loading = true) }
+        state.update { it.withListsClosed().copy(level = null, step = step, loading = true) }
         resolve(state.value.log)
     }
 
@@ -720,7 +768,10 @@ class BuilderViewModel(
 
     fun onImproveAbility(ability: Ability) = updateImprovement { it.withAbility(ability) }
 
-    fun onSelectFeat(id: String) = updateImprovement { it.copy(featId = id) }
+    fun onSelectFeat(id: String) {
+        onShowAllOptions(OptionList.FEATS_KEY, all = false)
+        updateImprovement { it.copy(featId = id) }
+    }
 
     private fun updateImprovement(change: (ImprovementDraft) -> ImprovementDraft) {
         val slot = state.value.taken ?: return
@@ -837,6 +888,41 @@ class BuilderViewModel(
         val increases = draft.increases(state.value.backgroundAbilities)
         edit { log -> log.replacing(increases?.let(Decision::SetBackgroundAbilityIncreases)) }
     }
+
+    // Lists of options and what they do
+
+    /** Opens or closes the text of [part] under its row, which [key] names. */
+    fun onToggleText(
+        key: String,
+        part: EntryPart,
+    ) {
+        explainer.read(part)
+        state.update {
+            val toggled = it.explanations.toggled
+            it.copy(explanations = it.explanations.copy(toggled = if (key in toggled) toggled - key else toggled + key))
+        }
+    }
+
+    fun onFilterOptions(
+        list: String,
+        filter: String,
+    ) = updateList(list) { it.copy(filter = filter) }
+
+    /** Shows only the spells of [level], or all of them when it is null. */
+    fun onFilterSpellLevel(
+        list: String,
+        level: Int?,
+    ) = updateList(list) { it.copy(spellLevel = level) }
+
+    fun onShowAllOptions(
+        list: String,
+        all: Boolean = true,
+    ) = updateList(list) { it.copy(showAll = all) }
+
+    private fun updateList(
+        list: String,
+        change: (OptionListView) -> OptionListView,
+    ) = state.update { it.copy(lists = it.lists + (list to change(it.lists[list] ?: OptionListView()))) }
 
     // Choices
 

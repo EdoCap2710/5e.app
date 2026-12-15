@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -31,11 +32,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.github.edocap2710.fiveeapp.core.data.explain.EntryPart
+import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
 import io.github.edocap2710.fiveeapp.core.model.EntryId
+import io.github.edocap2710.fiveeapp.core.model.Kind
+import io.github.edocap2710.fiveeapp.core.rules.FeatureId
 import io.github.edocap2710.fiveeapp.core.ui.component.EntryListRow
+import io.github.edocap2710.fiveeapp.core.ui.component.ListSegment
 import io.github.edocap2710.fiveeapp.core.ui.component.RowPosition
 import io.github.edocap2710.fiveeapp.core.ui.sourcesLabel
 import io.github.edocap2710.fiveeapp.feature.characters.R
+import io.github.edocap2710.fiveeapp.feature.characters.fallbackName
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
 
 /** Step 1: the first class, and its subclass when the class picks it at level 1. */
@@ -56,7 +63,8 @@ internal fun ClassStep(
         items = state.classes,
         selected = selected,
         onSelect = actions.onSelectClass,
-        onOpenEntry = actions.onOpenEntry,
+        state = state,
+        actions = actions,
         selectedSubtitle = hitDie?.let { stringResource(R.string.builder_hit_die, it) },
     ) {
         if (state.needsSubclass) {
@@ -69,14 +77,9 @@ internal fun ClassStep(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 )
             }
-            pickRows(
-                state.subclasses,
-                state.subclassId,
-                actions.onSelectSubclass,
-                actions.onOpenEntry,
-                keyPrefix = "subclass",
-            )
+            pickRows(PickRows(state.subclasses, state.subclassId, actions.onSelectSubclass, "subclass"), state, actions)
         }
+        levelFeatures(state, actions)
     }
 }
 
@@ -92,8 +95,10 @@ internal fun SpeciesStep(
         items = state.species,
         selected = state.speciesId,
         onSelect = actions.onSelectSpecies,
-        onOpenEntry = actions.onOpenEntry,
+        state = state,
+        actions = actions,
     ) {
+        receivedFeats(state.speciesFeats, state, actions)
         if (state.sizes.isNotEmpty()) {
             item(key = "size") {
                 SectionTitle(stringResource(R.string.builder_size), Modifier.padding(top = 12.dp))
@@ -122,14 +127,56 @@ internal fun BackgroundStep(
         items = state.backgrounds,
         selected = state.backgroundId,
         onSelect = actions.onSelectBackground,
-        onOpenEntry = actions.onOpenEntry,
-    )
+        state = state,
+        actions = actions,
+    ) {
+        receivedFeats(state.backgroundFeats, state, actions)
+        // The 2024 rules for backgrounds of older books, or one that gives a choice of feats.
+        if (state.rules.choices.any { it.topic == ChoiceTopic.Feats && it.sourceId.value == state.backgroundId }) {
+            item(key = "feat-hint") {
+                val step = stringResource(BuilderStep.Choices.labelRes)
+                Hint(stringResource(R.string.option_feat_hint, step), Modifier.padding(16.dp))
+            }
+        }
+    }
+}
+
+/** The [feats] a species or a background gives without asking, with their text open. */
+private fun LazyListScope.receivedFeats(
+    feats: List<EntryId>,
+    state: BuilderUiState,
+    actions: BuilderActions,
+) {
+    if (feats.isEmpty()) return
+    item(key = "feats-title") {
+        SectionTitle(stringResource(R.string.option_feat_received), Modifier.padding(top = 12.dp))
+    }
+    items(feats, key = { "received/${it.value}" }) { id ->
+        EntryRow(entryName(id.value, state), id, "received/${id.value}", state, actions, opened = true)
+    }
+}
+
+/** The features the class, and the subclass it already has, give at the level being decided. */
+internal fun LazyListScope.levelFeatures(
+    state: BuilderUiState,
+    actions: BuilderActions,
+) {
+    val features = state.classFeatures
+    if (features.isEmpty()) return
+    item(key = "features-title") {
+        val level = state.taken?.level ?: 1
+        SectionTitle(stringResource(R.string.option_level_features, level), Modifier.padding(top = 12.dp))
+    }
+    items(features, key = { "features/${it.value}" }) { id ->
+        val name = state.rules.featureLabels[FeatureId(id.value)]?.name ?: id.fallbackName()
+        EntryRow(name, id, "features/${id.value}", state, actions)
+    }
 }
 
 /**
- * A filterable list of entries to pick one from. The picked row is highlighted, shows [selectedSubtitle]
- * and is followed by [after], its follow-up picks (subclass, size), so they appear where the player tapped;
- * coming back to the step scrolls to it.
+ * A filterable list of entries to pick one from, each with what it gives. The picked row is highlighted, shows
+ * [selectedSubtitle] and is followed by [after], its follow-up picks (subclass, size) and what comes with it, so
+ * they appear where the player tapped; coming back to the step scrolls to it.
  */
 @Composable
 internal fun PickList(
@@ -137,7 +184,8 @@ internal fun PickList(
     items: List<PickItem>,
     selected: String?,
     onSelect: (EntryId) -> Unit,
-    onOpenEntry: (EntryId) -> Unit,
+    state: BuilderUiState,
+    actions: BuilderActions,
     selectedSubtitle: String? = null,
     after: LazyListScope.() -> Unit = {},
 ) {
@@ -150,6 +198,7 @@ internal fun PickList(
         // The filter field comes first.
         if (index >= 0) listState.scrollToItem(index + 1)
     }
+    val rows = PickRows(shown, selected, onSelect, "all", selectedSubtitle)
     LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
         item(key = "filter") {
             OutlinedTextField(
@@ -162,59 +211,70 @@ internal fun PickList(
             )
         }
         if (index < 0) {
-            pickRows(shown, selected, onSelect, onOpenEntry, keyPrefix = "all")
+            pickRows(rows, state, actions)
         } else {
-            pickRows(shown.take(index), selected, onSelect, onOpenEntry, keyPrefix = "all", total = shown.size)
-            item(key = "picked") {
-                val picked = shown[index]
-                PickRow(picked, true, RowPosition.of(index, shown.size), onSelect, onOpenEntry, selectedSubtitle)
-            }
+            pickRows(rows, state, actions, 0..index)
             after()
-            pickRows(
-                shown.drop(index + 1),
-                selected,
-                onSelect,
-                onOpenEntry,
-                keyPrefix = "all",
-                offset = index + 1,
-                total = shown.size,
-            )
+            pickRows(rows, state, actions, index + 1..shown.lastIndex)
         }
     }
 }
 
+/** The rows of a list of entries to pick one from; [keyPrefix] tells them from those of another list. */
+private class PickRows(
+    val items: List<PickItem>,
+    val selected: String?,
+    val onSelect: (EntryId) -> Unit,
+    val keyPrefix: String,
+    val selectedSubtitle: String? = null,
+)
+
+/** The [range] of [rows]: what follows the picked one parts them. */
 private fun LazyListScope.pickRows(
-    items: List<PickItem>,
-    selected: String?,
-    onSelect: (EntryId) -> Unit,
-    onOpenEntry: (EntryId) -> Unit,
-    keyPrefix: String,
-    offset: Int = 0,
-    total: Int = items.size,
+    rows: PickRows,
+    state: BuilderUiState,
+    actions: BuilderActions,
+    range: IntRange = rows.items.indices,
 ) {
-    itemsIndexed(items, key = { _, item -> "$keyPrefix-${item.id.value}" }) { index, item ->
-        PickRow(item, item.id.value == selected, RowPosition.of(offset + index, total), onSelect, onOpenEntry)
+    items(range.toList(), key = { "${rows.keyPrefix}-${rows.items[it].id.value}" }, contentType = { "pick" }) { index ->
+        PickRow(rows, index, state, actions)
     }
 }
 
 @Composable
 private fun PickRow(
-    item: PickItem,
-    selected: Boolean,
-    position: RowPosition,
-    onSelect: (EntryId) -> Unit,
-    onOpenEntry: (EntryId) -> Unit,
-    subtitle: String? = null,
+    rows: PickRows,
+    index: Int,
+    state: BuilderUiState,
+    actions: BuilderActions,
 ) {
-    EntryListRow(
-        title = item.name,
-        onClick = { onSelect(item.id) },
-        position = position,
-        subtitle = subtitle,
-        source = sourcesLabel(item.sources),
-        selected = selected,
-        trailing = { InfoButton(item.name, { onOpenEntry(item.id) }, Modifier.align(Alignment.CenterVertically)) },
-    )
+    val item = rows.items[index]
+    val picked = item.id.value == rows.selected
+    // A class is its features, level by level: they are shown once it is picked, and all of them on its page.
+    val explanation =
+        if (item.id.kind == Kind.Class) {
+            null
+        } else {
+            state.explanation("${rows.keyPrefix}-${item.id.value}", EntryPart(item.id))
+        }
+    ListSegment(RowPosition.of(index, rows.items.size)) {
+        OptionRow(
+            name = item.name,
+            actions =
+                OptionRowActions(
+                    onPick = { rows.onSelect(item.id) },
+                    onOpenEntry = actions.onOpenEntry,
+                    onToggleText = actions.onToggleText,
+                ),
+            entryId = item.id,
+            explanation = explanation,
+            edition = state.edition,
+            detail = rows.selectedSubtitle?.takeIf { picked },
+            source = sourcesLabel(item.sources),
+            control = OptionControl.Highlight,
+            picked = picked,
+        )
+    }
 }
 
 /** Opens the compendium entry of an option. */

@@ -86,10 +86,7 @@ internal fun AbilitiesStep(
         if (state.speciesIncreases.isNotEmpty()) {
             item(key = "species") { SpeciesIncreases(state) }
         }
-        val increases = state.choicesOf(BuilderStep.Abilities)
-        items(increases, key = { it.id.value }) { spec ->
-            ChoiceCard(spec, state, actions, Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
-        }
+        choiceCards(state.choicesOf(BuilderStep.Abilities), state, actions)
     }
 }
 

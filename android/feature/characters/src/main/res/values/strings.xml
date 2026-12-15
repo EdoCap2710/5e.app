@@ -183,7 +183,7 @@
     <string name="builder_pending_scores">Set the ability scores</string>
     <string name="builder_pending_background_increases">Pick the background\'s ability increases</string>
     <!-- A choice still open: its title, where it comes from, how many picks are missing. -->
-    <string name="builder_pending_choice">%1$s (%2$s): %3$s</string>
+    <string name="builder_pending_choice">%1$s from %2$s: %3$s</string>
     <string name="builder_problem_unknown">%1$s is not in your books</string>
     <string name="builder_problem_standard_array">The scores are not the standard array</string>
     <string name="builder_problem_point_buy">Point buy cost: %1$d, budget %2$d</string>

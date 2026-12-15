@@ -30,9 +30,12 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceOption
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
+import io.github.edocap2710.fiveeapp.core.data.rules.GrantedSpell
 import io.github.edocap2710.fiveeapp.core.rules.CasterProgression
+import io.github.edocap2710.fiveeapp.core.rules.ChoiceId
 import io.github.edocap2710.fiveeapp.core.rules.MAX_CHARACTER_LEVEL
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.abilityModifier
@@ -41,6 +44,8 @@ import io.github.edocap2710.fiveeapp.feature.characters.coinsLabel
 import io.github.edocap2710.fiveeapp.feature.characters.fallbackName
 import io.github.edocap2710.fiveeapp.feature.characters.label
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
+import io.github.edocap2710.fiveeapp.feature.characters.readable
+import io.github.edocap2710.fiveeapp.feature.characters.rememberOptionLabels
 import io.github.edocap2710.fiveeapp.feature.characters.signed
 
 /** Step 5: skills, expertise, tools, languages, fighting style and other level-1 options, origin feat choices. */
@@ -51,10 +56,11 @@ internal fun ChoicesStep(
 ) {
     val choices = state.choicesOf(BuilderStep.Choices)
     val listState = rememberLazyListState()
-    KeepCompletedInView(listState, choices, state, firstCard = 0)
+    val labelOf = rememberOptionLabels()
+    KeepCompletedInView(listState, choices, state, firstCard = 0, labelOf)
     LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(vertical = 8.dp)) {
         if (choices.isEmpty()) item { Hint(stringResource(R.string.builder_no_choices), Modifier.padding(16.dp)) }
-        choiceCards(choices, state, actions)
+        choiceCards(choices, state, actions, labelOf)
     }
 }
 
@@ -104,38 +110,41 @@ internal fun SpellsStep(
     actions: BuilderActions,
 ) {
     val choices = state.choicesOf(BuilderStep.Spells)
-    val granted = state.grantedSpells
+    val granted = state.grantedSpells.distinctBy { it.spellId }
     val listState = rememberLazyListState()
-    KeepCompletedInView(listState, choices, state, firstCard = if (granted.isEmpty()) 1 else 2)
+    val labelOf = rememberOptionLabels()
+    // Before the cards: the casting line and the spells given, with their title.
+    KeepCompletedInView(listState, choices, state, if (granted.isEmpty()) 1 else granted.size + 2, labelOf)
     LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(vertical = 8.dp)) {
         item(key = "casting") { CastingSummary(state) }
         if (granted.isNotEmpty()) {
             item(key = "granted") {
                 SectionTitle(stringResource(R.string.builder_granted_spells), Modifier.padding(top = 8.dp))
-                granted.distinctBy { it.spellId }.forEach { granted ->
-                    val name = state.rules.entries[granted.spellId]?.name ?: granted.spellId.fallbackName()
-                    val from = state.rules.entries[granted.sourceId]?.name ?: granted.sourceId.fallbackName()
-                    val source = stringResource(R.string.builder_from_source, from)
-                    val always = stringResource(R.string.level_always_prepared)
-                    Row(
-                        Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(name, style = MaterialTheme.typography.bodyLarge)
-                            Text(
-                                if (granted.type == ALWAYS_PREPARED) "$source · $always" else source,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        InfoButton(name, { actions.onOpenEntry(granted.spellId) })
-                    }
-                }
             }
+            items(granted, key = { "granted/${it.spellId.value}" }) { GrantedSpellRow(it, state, actions) }
         }
-        choiceCards(choices, state, actions)
+        choiceCards(choices, state, actions, labelOf)
     }
+}
+
+@Composable
+private fun GrantedSpellRow(
+    granted: GrantedSpell,
+    state: BuilderUiState,
+    actions: BuilderActions,
+) {
+    val name = state.rules.entries[granted.spellId]?.name ?: granted.spellId.fallbackName()
+    val from = state.rules.entries[granted.sourceId]?.name ?: granted.sourceId.fallbackName()
+    val source = stringResource(R.string.builder_from_source, from.readable())
+    val always = stringResource(R.string.level_always_prepared)
+    EntryRow(
+        name = name,
+        id = granted.spellId,
+        key = "granted/${granted.spellId.value}",
+        state = state,
+        actions = actions,
+        detail = if (granted.type == ALWAYS_PREPARED) "$source · $always" else source,
+    )
 }
 
 /** Spellcasting ability, save DC and attack bonus of the class, and the 2014 daily preparation. */
@@ -162,8 +171,9 @@ private fun CastingSummary(state: BuilderUiState) {
 }
 
 /**
- * A long choice folds up when its last pick is made ([ChoiceCard]). Its card is then shorter than what was
+ * A long choice folds up when its last pick is made ([OptionList]). Its card is then shorter than what was
  * scrolled past, and the list would land beyond the next choice: go to the top of the folded card instead.
+ * [firstCard] is the number of lazy items before the cards.
  */
 @Composable
 private fun KeepCompletedInView(
@@ -171,24 +181,33 @@ private fun KeepCompletedInView(
     choices: List<ChoiceSpec>,
     state: BuilderUiState,
     firstCard: Int,
+    labelOf: (ChoiceOption) -> String = { it.name ?: it.value },
 ) {
-    val complete = choices.filter { state.remaining(it.id) == 0 }.map { it.id }.toSet()
-    val before = remember { mutableStateOf(complete) }
-    SideEffect {
-        val folded = choices.indexOfFirst { it.id in complete && it.id !in before.value }
-        before.value = complete
-        val card = folded + firstCard
-        if (folded >= 0 && listState.firstVisibleItemIndex == card) listState.requestScrollToItem(card)
+    val complete = choices.map { it.id.value }.filter { state.remaining(ChoiceId(it)) == 0 }.toSet()
+    KeepHeadInView(listState, complete) { group ->
+        firstCard + state.choiceItems(choices, labelOf).indexOfFirst { it is ChoiceItem.Head && it.group == group }
     }
 }
 
-internal fun LazyListScope.choiceCards(
-    choices: List<ChoiceSpec>,
-    state: BuilderUiState,
-    actions: BuilderActions,
+/**
+ * Scrolls to the top of a list of options, at the lazy item [headOf] gives, when it joins the [complete] ones
+ * while the player was in the middle of it. The keys of its items start with its own.
+ */
+@Composable
+internal fun KeepHeadInView(
+    listState: LazyListState,
+    complete: Set<String>,
+    headOf: (String) -> Int,
 ) {
-    items(choices, key = { it.id.value }) { spec ->
-        ChoiceCard(spec, state, actions, Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+    val before = remember { mutableStateOf(complete) }
+    SideEffect {
+        val folded = complete - before.value
+        before.value = complete
+        val first =
+            listState.layoutInfo.visibleItemsInfo
+                .firstOrNull()
+                ?.key as? String
+        folded.firstOrNull { first?.startsWith("$it/") == true }?.let { listState.requestScrollToItem(headOf(it)) }
     }
 }
 

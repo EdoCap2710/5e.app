@@ -15,6 +15,7 @@ import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.fallbackName
 import io.github.edocap2710.fiveeapp.feature.characters.label
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
+import io.github.edocap2710.fiveeapp.feature.characters.readable
 import io.github.edocap2710.fiveeapp.feature.characters.title
 
 /** What the player still has to decide, in words. */
@@ -66,7 +67,7 @@ internal fun pendingText(
                 stringResource(
                     R.string.builder_pending_choice,
                     it.title(),
-                    it.sourceName,
+                    it.sourceName.readable(),
                     pluralStringResource(R.plurals.builder_remaining, pending.remaining, pending.remaining),
                 )
             }

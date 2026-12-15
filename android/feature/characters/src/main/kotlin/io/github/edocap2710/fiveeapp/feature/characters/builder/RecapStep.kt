@@ -25,6 +25,7 @@ import io.github.edocap2710.fiveeapp.core.rules.WeaponProficiency
 import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.fallbackName
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
+import io.github.edocap2710.fiveeapp.feature.characters.readable
 
 /** The last step of a level: what is still open, then what it changed. */
 @Composable
@@ -58,18 +59,19 @@ internal fun RecapStep(
         val features =
             recap.features.map { feature ->
                 val label = state.rules.featureLabels[feature]
-                EntryRow(label?.name ?: EntryId(feature.value).fallbackName(), label?.entryId)
+                RecapRow((label?.name ?: EntryId(feature.value).fallbackName()).readable(), label?.entryId)
             }
-        entryRows("features", R.string.level_new_features, features, actions)
+        entryRows("features", R.string.level_new_features, features, state, actions)
         val spells =
             recap.spells.map { spell ->
-                EntryRow(state.rules.entries[spell.id]?.name ?: spell.id.fallbackName(), spell.id, spell.sourceName)
+                val name = state.rules.entries[spell.id]?.name ?: spell.id.fallbackName()
+                RecapRow(name, spell.id, spell.sourceName.readable())
             }
-        entryRows("spells", R.string.level_new_spells, spells, actions)
+        entryRows("spells", R.string.level_new_spells, spells, state, actions)
         val lost = recap.spellsLost.map { it.value } + recap.featuresLost.map { it.value }
         val lostRows =
-            lost.map { id -> EntryRow(entryName(id, state), EntryId(id).takeIf { it in state.rules.entries }) }
-        entryRows("lost", R.string.level_replaced, lostRows, actions)
+            lost.map { id -> RecapRow(entryName(id, state), EntryId(id).takeIf { it in state.rules.entries }) }
+        entryRows("lost", R.string.level_replaced, lostRows, state, actions)
         if (numbers.isEmpty() && features.isEmpty() && spells.isEmpty()) {
             item(key = "nothing") {
                 Hint(stringResource(R.string.level_no_changes), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
@@ -78,7 +80,7 @@ internal fun RecapStep(
     }
 }
 
-private data class EntryRow(
+private data class RecapRow(
     val name: String,
     val id: EntryId?,
     val detail: String? = null,
@@ -87,22 +89,15 @@ private data class EntryRow(
 private fun LazyListScope.entryRows(
     key: String,
     title: Int,
-    rows: List<EntryRow>,
+    rows: List<RecapRow>,
+    state: BuilderUiState,
     actions: BuilderActions,
 ) {
     if (rows.isEmpty()) return
     item(key = "$key-title") { RecapTitle(stringResource(title)) }
     items(rows) { row ->
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 16.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(row.name, style = MaterialTheme.typography.bodyLarge)
-                row.detail?.let { Hint(stringResource(R.string.builder_from_source, it)) }
-            }
-            row.id?.let { id -> InfoButton(row.name, { actions.onOpenEntry(id) }) }
-        }
+        val detail = row.detail?.let { stringResource(R.string.builder_from_source, it) }
+        EntryRow(row.name, row.id, "$key/${row.id?.value}", state, actions, detail = detail)
     }
 }
 

@@ -176,6 +176,27 @@ private fun SourceChip(
     )
 }
 
+/**
+ * A list row with more in it than an [EntryListRow] holds, drawn as a segment of the same block: [content] lays
+ * out the whole width of the row.
+ */
+@Composable
+fun ListSegment(
+    position: RowPosition,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = RowMargin, vertical = RowGap / 2)
+            .clip(rowShape(position))
+            .background(MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        content()
+    }
+}
+
 /** The theme's medium shape with its inner corners tightened where the row meets its neighbours. */
 @Composable
 private fun rowShape(position: RowPosition): CornerBasedShape {

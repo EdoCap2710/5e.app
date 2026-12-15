@@ -183,7 +183,7 @@
     <string name="builder_pending_scores">Lege die Attributswerte fest</string>
     <string name="builder_pending_background_increases">Wähle die Attributserhöhungen des Hintergrunds</string>
     <!-- A choice still open: its title, where it comes from, how many picks are missing. -->
-    <string name="builder_pending_choice">%1$s (%2$s): %3$s</string>
+    <string name="builder_pending_choice">%1$s von %2$s: %3$s</string>
     <string name="builder_problem_unknown">%1$s ist nicht in deinen Büchern</string>
     <string name="builder_problem_standard_array">Die Werte sind nicht die Standardreihe</string>
     <string name="builder_problem_point_buy">Kosten des Punktekaufs: %1$d, Budget %2$d</string>

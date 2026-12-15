@@ -154,6 +154,7 @@ val charactersModule =
                 loader = get(),
                 source = get(),
                 savedState = get(),
+                explanations = get(),
             )
         }
     }
