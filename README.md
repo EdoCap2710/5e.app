@@ -1,12 +1,12 @@
 # 5e.app
 
-Android app for phones and tablets that brings [5e.tools](https://5e.tools/) content offline, with a mobile-first interface: fast search, readable cards and nothing a phone doesn't need.
+An Android app for reading [5e.tools](https://5e.tools/) content offline, on phones and tablets. It also builds D&D characters and fills in their official sheet.
 
-**[Download the latest version](https://github.com/EdoCap2710/5e.app/releases/latest)** (signed APK, Android 8.0 or newer). [CHANGELOG.md](CHANGELOG.md) lists what changed in each release.
+**[Download the latest version](https://github.com/EdoCap2710/5e.app/releases/latest)** (APK, Android 8.0 or newer)
 
 ## Screenshots
 
-The same screens in a plain theme and in three of the decorated ones; every theme has a light and a dark version.
+The home screen and a character sheet in the plain theme and in three decorated ones. Every theme has a light and a dark version.
 
 | Classic | Wyrm | Underdark | Tavern Board |
 |:---:|:---:|:---:|:---:|
@@ -15,18 +15,24 @@ The same screens in a plain theme and in three of the decorated ones; every them
 
 ## Features
 
-- **Fully offline:** about 20,000 entries ship with the app, and the data updates itself when a new 5e.tools version is released.
-- **Global search** across spells, monsters, items, classes, species, backgrounds, feats and rules, with filters for each category.
-- **Phones and tablets:** list → detail on phones, side-by-side panes on tablets.
-- **2024 or 2014 rules:** pick an edition and your books; entries with the same name are a single page where you can switch version.
-- **Subclasses in the class page:** choose one and its features appear at their levels.
-- **Quick links:** tap a condition or spell mentioned in the text to open a preview without leaving the page.
-- **Tappable dice:** tap `2d6+3` and get the roll.
-- **Character builder:** create a 2014 or 2024 character step by step and level it up to 20, with multiclassing, spells and class options. The sheet is worked out for you, every number can be corrected, and it can be exported to the official character sheet PDF.
-- **Favorites and collections** for your sessions.
-- **Images and monster tokens,** loaded when you are online.
-- **Six themes** in light and dark, some with drawn decorations, such as a dragon coiled around the cards.
-- **Five languages:** the app's interface in English, Italian, French, German or Spanish, picked in Settings; the rules content stays in English, as on 5e.tools.
+- About 20,000 entries ship with the app and work offline. When 5e.tools releases new data, the app downloads it by itself.
+- One search covers spells, monsters, items, classes, species, backgrounds, feats and rules. Each category also has its own filters.
+- You choose between the 2014 and 2024 rules and which books to show. Entries with the same name share one page, where you can switch version.
+- Pick a subclass on a class page and its features appear at their levels.
+- Tap a condition or a spell in the text for a preview, or dice like `2d6+3` to roll them.
+- Favorites can be grouped into collections, for example one per session.
+- On tablets, the list and the entry sit side by side.
+- Images and monster tokens load when you are online.
+- There are six themes. Some are drawn, like the one with a dragon coiled around the cards.
+- The interface is in English, Italian, French, German and Spanish. The rules stay in English, as on 5e.tools.
+
+### Character builder
+
+Create a 2014 or 2024 character step by step and level it up to 20, multiclassing included. At each level the app asks only for what that level brings, such as spells, a subclass or a feat.
+
+The app calculates the sheet, and you can correct its numbers by hand. You can also export it to the official character sheet: download the blank PDF from Wizards of the Coast once, and the app fills it in.
+
+### What is left out
 
 Compared to the website there are no Roll20/Foundry integrations, homebrew and conversion tools, or full adventure and book text.
 
@@ -38,7 +44,7 @@ Compared to the website there are no Roll20/Foundry integrations, homebrew and c
                           Action)               Releases)           + updates)
 ```
 
-Data comes from the public mirror [5etools-mirror-3/5etools-src](https://github.com/5etools-mirror-3/5etools-src). A GitHub Action checks daily for a new version, converts it into a compact database and publishes it in the Releases; the app downloads it and uses it without network.
+The data comes from the public mirror [5etools-mirror-3/5etools-src](https://github.com/5etools-mirror-3/5etools-src). Once a day a GitHub Action looks for a new version, converts it into a database and publishes it in this repo's Releases, where the app finds it.
 
 | Part | Technology |
 |---|---|
@@ -57,7 +63,7 @@ scripts/    check.sh: every lint, type check and test in one command
 
 Run `scripts/check.sh` before committing; CI runs the same checks.
 
-**App** — requires Android Studio (or the Android SDK with JDK 21):
+**App** (requires Android Studio, or the Android SDK with JDK 21):
 
 ```bash
 cd pipeline && uv run fivee build        # generate the bundled database first
@@ -73,11 +79,10 @@ uv run fivee build                        # build the database and release files
 uv run fivee verify                       # publish gates on the last build
 ```
 
-Every push to `main` builds the APK and runs the pipeline tests with GitHub Actions; the debug APK can be downloaded from the artifacts of the **App** workflow.
-The **Data** workflow builds the database daily and publishes it as a GitHub Release (`data-s<schema>-<upstream tag>-<build id>`), the source of the in-app data updates.
+GitHub Actions builds the APK and runs the tests on pushes to `main`. The debug APK is in the artifacts of the **App** workflow. The **Data** workflow publishes the database as a release named `data-s<schema>-<upstream tag>-<build id>`.
 
 ## Legal and credits
 
-Hobby project for personal use, not affiliated with 5e.tools or Wizards of the Coast. D&D content belongs to its respective owners; this repo contains only code, data is downloaded from the public source.
+This is a hobby project for personal use, not affiliated with 5e.tools or Wizards of the Coast. D&D content belongs to its respective owners. The repo does not contain the data, which is downloaded from the public source.
 
 Built with Claude.
