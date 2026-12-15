@@ -7,6 +7,7 @@ import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSpellLevel
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
+import io.github.edocap2710.fiveeapp.core.rules.ChoiceId
 import io.github.edocap2710.fiveeapp.core.rules.Decision
 import io.github.edocap2710.fiveeapp.core.rules.HitDie
 import io.github.edocap2710.fiveeapp.core.rules.Skill
@@ -215,7 +216,12 @@ class OfficialSheetMapperTest {
             val features = sheet.lines(SheetText.FeaturesAndTraits)
             assertTrue("WIZARD, EVOKER" in features && "CLERIC, LIFE DOMAIN" in features)
             assertTrue("Divine Order: Thaumaturge" in features)
-            assertTrue(sheet[SpellByLevelName(0, 0)].orEmpty().endsWith("(Wizard)"))
+            // Ten cantrips, with those of the feat, for eight rows; more level 1 spells than its twelve.
+            val cantrips = (0 until 8).mapNotNull { sheet[SpellByLevelName(0, it)] }
+            assertTrue("Fire Bolt (Wizard)" in cantrips && "Chill Touch (Magic Initiate; Wizard)" in cantrips)
+            assertEquals(5, sheet.spellsInText)
+            val rest = features.drop(features.indexOf("MORE SPELLS") + 1)
+            assertEquals(listOf("Cantrips", "Level 1"), rest.map { it.substringBefore(':') })
         }
 
     // Paladin 2 / Warlock 5 (Fiend), 2024, Armor Class corrected to 20
@@ -251,6 +257,26 @@ class OfficialSheetMapperTest {
 
             val pact = checkNotNull(model.pactSlots).copy(level = 1)
             assertEquals("2+2", map(model.copy(pactSlots = pact), SheetLayout.Sheet2024)[SpellSlotsTotal(1)])
+        }
+
+    @Test
+    fun aSpellReplacedAtALaterLevelIsNotWritten() =
+        runTest {
+            val swap = "class:warlock|xphb#swap:spells:4"
+            val log =
+                fixture.log("paladin-warlock") +
+                    Decision.MakeChoice(ChoiceId("$swap:out"), listOf("spell:hex|xphb")) +
+                    Decision.MakeChoice(ChoiceId("$swap:in"), listOf("spell:sleep|xphb"))
+            val model = fixture.load(log).model
+
+            SheetLayout.entries.forEach { layout ->
+                val written =
+                    map(model, layout)
+                        .values.texts.values
+                        .joinToString("\n")
+                assertFalse("$layout", Regex("\\bHex\\b") in written)
+                assertTrue("$layout", Regex("\\bSleep\\b") in written)
+            }
         }
 
     @Test
