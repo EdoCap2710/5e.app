@@ -19,6 +19,12 @@ DICTIONARY_SIZE: Final = 32 * 1024
 """The deflate window: a longer dictionary would only be cut."""
 _SHARES: Final = (("facets", 2 * 1024), ("header", 6 * 1024))
 """Bytes of the dictionary trained on each short column; the rest is trained on bodies."""
+_LONGEST_HEADER_SAMPLE: Final = 4000
+"""Headers longer than this many bytes are left out of the training.
+
+The few of them (class progressions, suggestion tables of backgrounds) are mostly prose of their
+own, which would take the place of what the other twenty thousand headers have in common.
+"""
 _ZSTD_HEADER_ROOM: Final = 2 * 1024
 """Extra size asked of the trainer so the requested tail is pure content (no zstd header)."""
 _LEVEL: Final = 9
@@ -46,7 +52,8 @@ def train_dictionary(
 
     Bodies are long, so their part sits at the end of the window where it stays reachable longest.
     """
-    parts = {"header": headers, "facets": facets}
+    short_headers = [h for h in headers if len(h) <= _LONGEST_HEADER_SAMPLE]
+    parts = {"header": short_headers, "facets": facets}
     out = b"".join(_content(parts[column], size) for column, size in _SHARES)
     return out + _content(bodies, DICTIONARY_SIZE - len(out))
 

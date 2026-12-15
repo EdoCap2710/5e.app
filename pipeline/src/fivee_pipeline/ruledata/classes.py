@@ -79,11 +79,15 @@ def feature_items(items: Json, tag: str) -> list[FeatureItem]:
     return out
 
 
-def _features(items: Sequence[FeatureItem], is_variant: Callable[[Ref], bool]) -> list[RuleValue]:
+type FeatureLookup = Callable[[Ref], JsonObj | None]
+"""The upstream record of a class or subclass feature, None when it is unknown."""
+
+
+def _features(items: Sequence[FeatureItem], lookup: FeatureLookup) -> list[RuleValue]:
     out: list[RuleValue] = []
     for item in items:
         feature: RuleObj = {"level": item.level, "id": RuleRef((item.ref,))}
-        if is_variant(item.ref):
+        if (lookup(item.ref) or {}).get("isClassFeatureVariant") is True:
             feature["optional"] = True
         out.append(feature)
     return out
@@ -364,7 +368,7 @@ def _levels(items: Sequence[FeatureItem], keep: Callable[[FeatureItem], bool]) -
     return [*sorted({i.level for i in items if keep(i)})]
 
 
-def class_rules(record: JsonObj, scope: Scope, is_variant: Callable[[Ref], bool]) -> RuleObj:
+def class_rules(record: JsonObj, scope: Scope, lookup: FeatureLookup) -> RuleObj:
     """Rules of a class entry (§11.4)."""
     items = feature_items(record.get("classFeatures"), "classFeature")
     hd = obj_or_none(record.get("hd")) or {}
@@ -385,7 +389,7 @@ def class_rules(record: JsonObj, scope: Scope, is_variant: Callable[[Ref], bool]
             ),
             "equipment": class_equipment(record.get("startingEquipment"), scope),
             "multiclass": _multiclass(record, scope),
-            "features": _features(items, is_variant),
+            "features": _features(items, lookup),
             "subclassLevels": _levels(items, lambda i: i.gains_subclass),
             "asiLevels": _levels(items, lambda i: i.name.lower() == ASI_FEATURE),
             "spellcasting": spellcasting(record, tables, scope),
@@ -404,7 +408,7 @@ def class_rules(record: JsonObj, scope: Scope, is_variant: Callable[[Ref], bool]
     )
 
 
-def subclass_rules(record: JsonObj, scope: Scope, is_variant: Callable[[Ref], bool]) -> RuleObj:
+def subclass_rules(record: JsonObj, scope: Scope, lookup: FeatureLookup) -> RuleObj:
     """Rules of a subclass entry (§11.4)."""
     items = feature_items(record.get("subclassFeatures"), "subclassFeature")
     has_spell_progressions = any(prop in record for prop, _ in _SPELL_PROGRESSIONS)
@@ -413,7 +417,7 @@ def subclass_rules(record: JsonObj, scope: Scope, is_variant: Callable[[Ref], bo
     )
     return compact(
         {
-            "features": _features(items, is_variant),
+            "features": _features(items, lookup),
             "spellcasting": spellcasting(record, tables, scope),
             "columns": tables.columns,
             "optionalFeatures": option_slots(

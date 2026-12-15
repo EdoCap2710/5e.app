@@ -467,7 +467,8 @@ together: 58 MB of JSON → 14 MB at v2.42.0, against 23 MB without a dictionary
 - Encode (pipeline, `jsoncolumns.py`): `zlib.compressobj(9, DEFLATED, -15, zdict=dictionary)`.
   The dictionary is trained with zstd's trainer on the database's own values (2 KiB from facets,
   then 6 KiB from headers, then 24 KiB from bodies: the end of a deflate dictionary stays in reach
-  longest, and bodies are the long values); only the trained content is kept.
+  longest, and bodies are the long values); only the trained content is kept. Headers over 4 000
+  bytes are not training samples: their prose would crowd out what all headers share.
 - Raw deflate has no checksum: a value read with the wrong dictionary decodes to garbage or fails.
   The dictionary always comes from the same file as the value.
 
@@ -1286,7 +1287,7 @@ Real upstream records (v2.42.0, unmodified, trimmed to the listed objects) live 
 | `deities.json` | *Myrkul* in two pantheons, *Amaunator\|FRHoF* (extra attributes), *Bahgtru\|VGM* (`_copy`, skipped) | pantheon in the id |
 | `tables.json`, `gendata-tables.json` | *Damage Types\|PHB*; a generated table with `reprintedAs`, a `tableGroup` | table, group and reprints |
 | `class-rules.json` | classes *Fighter* PHB/XPHB, *Wizard\|PHB*, *Warlock* PHB/XPHB, *Monk\|XPHB*; subclass *Eldritch Knight\|PHB* (Fighter PHB); class feature *Martial Versatility\|TCE* | rules data of classes and subclasses (§11.4): proficiency lists, equipment groups, progressions, spell slots, pact slots, optional class features |
-| `rules-races.json`, `rules-backgrounds.json`, `rules-feats.json` | races *Dwarf\|PHB*, *Half-Elf\|PHB*, *Elf*, *Human*, *Tiefling* (XPHB); backgrounds *Sage\|XPHB*, *Acolyte\|PHB*, *Custom Background\|PHB*; feats *Tough*, *Ability Score Improvement*, *Resilient*, *Magic Initiate* (XPHB), *Eldritch Adept\|TCE*, *Spell Sniper\|PHB* | rules data (§11.5 to §11.8): grants, weighted ability choices, lineages as spell alternatives, prerequisites, an unsupported spell filter |
+| `rules-races.json`, `rules-backgrounds.json`, `rules-feats.json` | races *Dwarf\|PHB*, *Half-Elf\|PHB*, *Elf*, *Human*, *Tiefling* (XPHB); backgrounds *Sage\|XPHB*, *Acolyte\|PHB*, *Custom Background\|PHB*, *Azorius Functionary\|GGR*, *City Watch\|SCAG*, *Haunted One\|VRGR*, *Lorehold Student\|SCC*, *Vizier\|PSA*, *Volstrucker Agent\|EGW*; feats *Tough*, *Ability Score Improvement*, *Resilient*, *Magic Initiate* (XPHB), *Eldritch Adept\|TCE*, *Spell Sniper\|PHB* | rules data (§11.5 to §11.8): grants, weighted ability choices, lineages as spell alternatives, prerequisites, an unsupported spell filter |
 | `rules-items-base.json`, `rules-items.json` | base items *Chain Mail* PHB/XPHB, *Breastplate\|PHB*, *Shield\|XPHB*, *Longsword\|XPHB*, *Longbow\|XPHB* with their types, properties and masteries; item *Belt of Hill Giant Strength\|DMG* | item rules data (§11.9) |
 | `trapshazards.json`, `fluff-trapshazards.json` | traps *Bear Trap*, *Sphere of Annihilation*, *Faceless Malice* (haunt bonus, fluff), *Collapsing Roof*, *Sphere of Crushing Doom* (initiative); hazards *Arcane Effluence* (no type), *Brown Mold* (two ratings), *Improvised Damage* (`GEN`), *Slippery Ice\|DMG* | classic and other trap layouts, threat |
 
@@ -1622,7 +1623,8 @@ rules hold that lineage only. Example (*Elf\|XPHB*, shortened):
 ### 11.6 `background`
 
 Grant keys, `abilities` (2024: two alternatives, `[2, 1]` and `[1, 1, 1]` over three abilities),
-`spells`, and `equipment` (a list of equipment groups, §11.2). Example (*Sage\|XPHB*):
+`spells`, `equipment` (a list of equipment groups, §11.2) and `characteristics` (below). Example
+(*Sage\|XPHB*):
 
 ```json
 {"skills": [{"fixed": ["arcana", "history"]}],
@@ -1635,6 +1637,36 @@ Grant keys, `abilities` (2024: two alternatives, `[2, 1]` and `[1, 1, 1]` over t
      {"item": "item:book|xphb"}, {"item": "item:parchment|xphb", "quantity": 8},
      {"item": "item:robe|xphb"}, {"valueCp": 800}]},
    {"label": "B", "items": [{"valueCp": 5000}]}]}]}
+```
+
+`characteristics` (object): suggestions for the roleplay details, from the background's own
+"Suggested Characteristics" tables. Nothing in it is a rule or is ever required; the player may
+pick, roll or write something else. It has one of two forms.
+
+- Own tables: any of `personalityTraits`, `bonds`, `flaws` (string[]) and `ideals` (object[]:
+  `text`, and `alignment` when the book gives one). Each list is a table in die order: element `i`
+  is the result of rolling `i + 1` on a die with as many faces as the list has elements (d4, d6,
+  d8, d10 or d12). Texts are plain. `alignment` is one of `lawful`, `chaotic`, `good`, `evil`,
+  `neutral`, `any`: which characters the ideal suits (`any` = all; `lawful` = any lawful
+  alignment); it is upstream's final "(Lawful)", which `text` no longer contains. Other words in
+  final parentheses (the gods of *Vizier\|PSA*) stay in `text`.
+- `tablesOf` (background id), alone: the book says to use the tables of that background as a
+  basis. The background it names always has its own tables (never another `tablesOf`).
+
+At v2.42.0, 83 of the 175 backgrounds have their own tables (72 have all four, 11 only
+`personalityTraits`: *Strixhaven* students, *Gate Warden*, *Planar Philosopher*, *Rewarded*,
+*Ruined*, *Giant Foundling*, *Rune Carver*) and 12 (*SCAG*) have `tablesOf`. The other 80,
+among them every 2024 background, have none. Examples (*Acolyte\|PHB*, shortened; *City
+Watch\|SCAG*):
+
+```json
+{"characteristics": {
+  "personalityTraits": ["I idolize a particular hero of my faith, and constantly refer to that person's deeds and example.", …],
+  "ideals": [{"text": "Tradition. The ancient traditions of worship and sacrifice must be preserved and upheld.",
+              "alignment": "lawful"}, …],
+  "bonds": ["I would die to recover an ancient relic of my faith that was lost long ago.", …],
+  "flaws": ["I judge others harshly, and myself even more severely.", …]}}
+{"characteristics": {"tablesOf": "background:soldier|phb"}}
 ```
 
 ### 11.7 `feat`
