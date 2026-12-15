@@ -36,6 +36,12 @@ The app calculates the sheet, and you can correct its numbers by hand. You can a
 
 Compared to the website there are no Roll20/Foundry integrations, homebrew and conversion tools, or full adventure and book text.
 
+## Coming soon…
+
+- Play mode for characters: track hit points, spell slots, conditions and rests, and roll straight from the sheet.
+- Encounters and initiative for the DM: pick the monsters, check the difficulty and run the fight.
+- Rollable tables: tap the die and the app highlights the result.
+
 ## How it works
 
 ```
