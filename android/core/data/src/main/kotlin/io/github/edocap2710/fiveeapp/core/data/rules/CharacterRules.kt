@@ -230,6 +230,7 @@ class CharacterRulesLoader(
             backgroundId?.let { mapBackground(EntryId(it), characterLevel) }
             mapFeats(log.decisions, characterLevel)
             val items = mapItems()
+            fetchGrantedNames()
             val choices = withNames(filterByPrerequisites(mapper.specs.distinctBy { it.id }, characterLevel))
             val inventory = withItemNames(mapper.inventory)
             val namedChoices =
@@ -411,6 +412,21 @@ class CharacterRulesLoader(
                     FeatDefinition(FeatureId(entry.id.value), grants, rules.repeatable)
                 }
             return definition
+        }
+
+        /** Loads the tools, languages and weapons the definitions grant, so the sheet can name them. */
+        private suspend fun fetchGrantedNames() {
+            val grants =
+                classes.flatMap { listOf(it.startingGrants, it.multiclassGrants) + it.progression.values } +
+                    species.map { it.grants } +
+                    backgrounds.map { it.grants } +
+                    feats.values.map { it.grants }
+            val ids =
+                grants.flatMap { grant ->
+                    grant.tools + grant.languages +
+                        grant.weapons.filterIsInstance<WeaponProficiency.Specific>().map { it.weaponId }
+                } + chosen.values.flatten()
+            fetch(ids.filter { ':' in it }.map(::EntryId))
         }
 
         private inner class Items(
