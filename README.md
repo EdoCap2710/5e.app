@@ -2,17 +2,20 @@
 
 Android app for phones and tablets that brings [5e.tools](https://5e.tools/) content offline, with a mobile-first interface: fast search, readable cards and nothing a phone doesn't need.
 
-> **Status:** version 1.1 — every planned category is in the app (about 20,000 entries), with global search, per-category filters, 2024/2014 edition and book selection, link previews, tappable dice, favorites and collections, images and monster tokens, and six themes in light and dark, on phones and tablets. A daily GitHub Action publishes a new data release when 5etools-src changes, and the app downloads, verifies and installs it by itself. The signed APK is attached to each version release; [CHANGELOG.md](CHANGELOG.md) lists what changed in each one.
+**[Download the latest version](https://github.com/EdoCap2710/5e.app/releases/latest)** (signed APK, Android 8.0 or newer). [CHANGELOG.md](CHANGELOG.md) lists what changed in each release.
 
-## Planned features
+## Features
 
-- **Fully offline:** data ships with the app and updates itself when a new 5e.tools version is released.
-- **Global search** across spells, monsters, items, classes, species, backgrounds, feats and rules.
+- **Fully offline:** about 20,000 entries ship with the app, and the data updates itself when a new 5e.tools version is released.
+- **Global search** across spells, monsters, items, classes, species, backgrounds, feats and rules, with filters for each category.
 - **Phones and tablets:** list → detail on phones, side-by-side panes on tablets.
-- **2024 or 2014 rules:** pick an edition and reprinted entries show up only once.
+- **2024 or 2014 rules:** pick an edition and your books; entries with the same name are a single page where you can switch version.
+- **Subclasses in the class page:** choose one and its features appear at their levels.
 - **Quick links:** tap a condition or spell mentioned in the text to open a preview without leaving the page.
 - **Tappable dice:** tap `2d6+3` and get the roll.
 - **Favorites and collections** for characters and sessions.
+- **Images and monster tokens,** loaded when you are online.
+- **Six themes** in light and dark, some with drawn decorations, such as a dragon coiled around the cards.
 - **Five languages:** the app's interface in English, Italian, French, German or Spanish, picked in Settings; the rules content stays in English, as on 5e.tools.
 
 Compared to the website there are no Roll20/Foundry integrations, homebrew and conversion tools, or full adventure and book text.
@@ -33,15 +36,9 @@ Data comes from the public mirror [5etools-mirror-3/5etools-src](https://github.
 | App | Kotlin, Jetpack Compose, Material 3, Room |
 | Automation | GitHub Actions |
 
-## Roadmap
+## Coming soon…
 
-- [x] **Phase 0 — Setup:** repo layout, Android project, CI builds
-- [x] **Phase 1 — Pipeline basics:** database with spells and conditions
-- [x] **Phase 2 — App basics:** search, list and detail, phone/tablet layout
-- [x] **Phase 3 — Content:** monsters, items, classes, species, backgrounds, feats, rules
-- [x] **Phase 4 — Experience:** filters, edition choice, link previews, dice, favorites
-- [x] **Phase 5 — Automatic data updates:** daily data releases, in-app download and install
-- [x] **Phase 6 — Polish:** images, six themes, icon, performance, signed release APK
+- **Character builder:** create a 2014 or 2024 character step by step, level it up to 20 with multiclassing, see it on an in-app sheet and export it to the official character sheet.
 
 ## Development
 
