@@ -365,8 +365,7 @@ private fun HitDiceTile(
                 text = dice.text,
                 computedText = dice.computedText.takeIf { dice.count.isOverridden },
                 style =
-                    (if (several) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall)
-                        .asNumber(),
+                    if (several) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall,
             )
         }
     }

@@ -167,7 +167,7 @@ internal fun NumberTile(
         CorrectedText(
             text = text,
             computedText = computedText.takeIf { number.isOverridden },
-            style = MaterialTheme.typography.headlineSmall.asNumber(),
+            style = MaterialTheme.typography.headlineSmall,
         )
     }
 }
@@ -255,7 +255,7 @@ internal fun CorrectedText(
     ) {
         Text(
             text,
-            style = style,
+            style = style.asNumber(),
             color = if (computedText == null) Color.Unspecified else MaterialTheme.colorScheme.primary,
             maxLines = 1,
         )

@@ -114,7 +114,7 @@ private fun LabelledValue(
     width: Dp,
 ) {
     Column(Modifier.width(width * LocalDensity.current.fontScale), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, style = MaterialTheme.typography.titleMedium)
+        Text(value, style = MaterialTheme.typography.titleMedium.asNumber())
         Text(
             label,
             style = MaterialTheme.typography.labelSmall,

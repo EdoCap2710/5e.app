@@ -6,16 +6,21 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -29,23 +34,37 @@ import io.github.edocap2710.fiveeapp.core.rules.ProficiencyLevel
 import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
 import io.github.edocap2710.fiveeapp.feature.characters.shortRes
+import java.text.Collator
 
 private val SkillColumnWidth = 160.dp
 
-/** The eighteen skills, down one or two columns, with what their marks mean. */
+/** The eighteen skills in the order of their names in the app's language, down one or two columns, with what their marks mean. */
 @Composable
 internal fun SkillsCard(
     sheet: CharacterSheetModel,
     actions: SheetActions,
     modifier: Modifier = Modifier,
 ) {
+    val locale = LocalConfiguration.current.locales[0]
+    val collator = remember(locale) { Collator.getInstance(locale) }
+    val skills =
+        sheet.skills
+            .map { it to stringResource(it.skill.labelRes) }
+            .sortedWith { a, b -> collator.compare(a.second, b.second) }
     SheetCard(stringResource(R.string.sheet_section_skills), modifier) {
         BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
             val needed = SkillColumnWidth * LocalDensity.current.fontScale
             val columns = if (maxWidth >= needed * 2) 2 else 1
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                sheet.skills.chunked(sheet.skills.size / columns).forEach { column ->
-                    Column(Modifier.weight(1f)) { column.forEach { SkillRow(it, actions) } }
+            val rows = skills.size / columns
+            Column {
+                repeat(rows) { row ->
+                    // Cells of a row share its height, so both columns stay in line when a name wraps.
+                    Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        repeat(columns) { column ->
+                            val (skill, name) = skills[column * rows + row]
+                            SkillRow(skill, name, actions, Modifier.weight(1f).fillMaxHeight())
+                        }
+                    }
                 }
             }
         }
@@ -59,20 +78,20 @@ internal fun SkillsCard(
 @Composable
 private fun SkillRow(
     skill: SheetSkill,
+    name: String,
     actions: SheetActions,
+    modifier: Modifier = Modifier,
 ) {
-    val name = stringResource(skill.skill.labelRes)
     val number = skill.check.bonus
     val level = skill.check.proficiency
     val description =
         listOf(numberDescription(name, number), stringResource(level.labelRes)).joinToString(", ")
     val action = stringResource(R.string.sheet_correct)
     Row(
-        Modifier
+        modifier
             .clip(MaterialTheme.shapes.small)
             .clickable(onClickLabel = action, role = Role.Button) { actions.onCorrect(listOf(number.key)) }
             .clearAndSetSemantics { contentDescription = description }
-            .fillMaxWidth()
             .heightIn(min = 48.dp)
             .padding(horizontal = 8.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
