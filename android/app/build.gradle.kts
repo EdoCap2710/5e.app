@@ -22,6 +22,7 @@ dependencies {
     implementation(project(":feature:browse"))
     implementation(project(":feature:detail"))
     implementation(project(":feature:favorites"))
+    implementation(project(":feature:characters"))
     implementation(project(":feature:settings"))
 
     implementation(libs.androidx.core.ktx)

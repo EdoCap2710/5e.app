@@ -31,6 +31,9 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.window.core.layout.WindowSizeClass
 import io.github.edocap2710.fiveeapp.feature.browse.browseEntries
+import io.github.edocap2710.fiveeapp.feature.characters.CharacterKey
+import io.github.edocap2710.fiveeapp.feature.characters.CharactersPanePlaceholder
+import io.github.edocap2710.fiveeapp.feature.characters.charactersEntries
 import io.github.edocap2710.fiveeapp.feature.detail.DetailKey
 import io.github.edocap2710.fiveeapp.feature.detail.DetailPanePlaceholder
 import io.github.edocap2710.fiveeapp.feature.detail.detailEntry
@@ -41,6 +44,8 @@ import io.github.edocap2710.fiveeapp.feature.settings.settingsEntries
 import io.github.edocap2710.fiveeapp.navigation.TopLevelDestination
 import io.github.edocap2710.fiveeapp.navigation.back
 import io.github.edocap2710.fiveeapp.navigation.backToRoot
+import io.github.edocap2710.fiveeapp.navigation.openBuilder
+import io.github.edocap2710.fiveeapp.navigation.openCharacter
 import io.github.edocap2710.fiveeapp.navigation.openCollection
 import io.github.edocap2710.fiveeapp.navigation.openFromList
 import io.github.edocap2710.fiveeapp.navigation.openKind
@@ -152,6 +157,25 @@ internal fun FiveeApp(
                             onBack = { backStack.backToRoot() },
                             detailPlaceholder = { DetailPanePlaceholder() },
                             selectedEntry = selectedEntry,
+                        )
+                        charactersEntries(
+                            onNewCharacter = { backStack.openBuilder() },
+                            onOpenCharacter = { backStack.openCharacter(it) },
+                            onEditCharacter = { backStack.openBuilder(it) },
+                            onOpenEntry = { id ->
+                                // From the builder (a list pane) the entry replaces the one shown beside it;
+                                // from a character's summary it is pushed, so Back returns to the summary.
+                                if (backStack.lastOrNull() is CharacterKey) {
+                                    backStack.openLinked(
+                                        id,
+                                    )
+                                } else {
+                                    backStack.openFromList(id)
+                                }
+                            },
+                            onBack = { backStack.back() },
+                            detailPlaceholder = { CharactersPanePlaceholder() },
+                            selectedCharacter = (backStack.lastOrNull() as? CharacterKey)?.characterId,
                         )
                         settingsEntries(
                             onOpenBooks = { if (backStack.lastOrNull() != BooksKey) backStack.add(BooksKey) },

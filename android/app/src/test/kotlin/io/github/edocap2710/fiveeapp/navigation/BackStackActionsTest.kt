@@ -5,6 +5,9 @@ import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.feature.browse.BrowseKey
 import io.github.edocap2710.fiveeapp.feature.browse.KindListKey
+import io.github.edocap2710.fiveeapp.feature.characters.BuilderKey
+import io.github.edocap2710.fiveeapp.feature.characters.CharacterKey
+import io.github.edocap2710.fiveeapp.feature.characters.CharactersKey
 import io.github.edocap2710.fiveeapp.feature.detail.DetailKey
 import io.github.edocap2710.fiveeapp.feature.favorites.CollectionKey
 import io.github.edocap2710.fiveeapp.feature.favorites.FavoritesKey
@@ -106,5 +109,24 @@ class BackStackActionsTest {
         stack.openSearch(Kind.Spell)
 
         assertEquals(listOf(BrowseKey, SearchKey(Kind.Spell)), stack)
+    }
+
+    @Test
+    fun aSavedCharacterReplacesTheBuilder() {
+        val stack = mutableListOf<NavKey>(CharactersKey, CharacterKey(1), BuilderKey(1), DetailKey(fireball))
+
+        stack.openCharacter(1)
+
+        assertEquals(listOf(CharactersKey, CharacterKey(1)), stack)
+    }
+
+    @Test
+    fun editingPushesTheBuilderAboveTheSummaryOnce() {
+        val stack = mutableListOf<NavKey>(CharactersKey, CharacterKey(1))
+
+        stack.openBuilder(1)
+        stack.openBuilder(1)
+
+        assertEquals(listOf(CharactersKey, CharacterKey(1), BuilderKey(1)), stack)
     }
 }

@@ -4,6 +4,8 @@ import androidx.navigation3.runtime.NavKey
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.feature.browse.KindListKey
+import io.github.edocap2710.fiveeapp.feature.characters.BuilderKey
+import io.github.edocap2710.fiveeapp.feature.characters.CharacterKey
 import io.github.edocap2710.fiveeapp.feature.detail.DetailKey
 import io.github.edocap2710.fiveeapp.feature.favorites.CollectionKey
 import io.github.edocap2710.fiveeapp.feature.search.SearchKey
@@ -51,6 +53,21 @@ internal fun MutableList<NavKey>.openSearch(kind: Kind? = null) {
 internal fun MutableList<NavKey>.openCollection(collectionId: Long) {
     backToRoot()
     add(CollectionKey(collectionId))
+}
+
+/** A character was picked or saved: show its summary above the root, dropping the builder and older screens. */
+internal fun MutableList<NavKey>.openCharacter(characterId: Long) {
+    backToRoot()
+    add(CharacterKey(characterId))
+}
+
+/**
+ * The builder was asked for, for a new character or to edit [characterId]: push it above what is open (the
+ * character's summary when editing, so closing the builder returns there), unless a builder is on top.
+ */
+internal fun MutableList<NavKey>.openBuilder(characterId: Long? = null) {
+    if (lastOrNull() is BuilderKey) return
+    add(BuilderKey(characterId))
 }
 
 /** Back from a screen: pop, but never the root of the destination. */
