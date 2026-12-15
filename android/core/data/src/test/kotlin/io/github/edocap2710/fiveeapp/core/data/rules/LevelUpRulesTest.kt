@@ -357,6 +357,7 @@ class LevelUpRulesTest {
                 listOf(ChoiceId("$sorcerer#swap:spells:3:in")),
                 pending.filterIsInstance<PendingDecision.Choice>().map { it.choiceId },
             )
+            assertFalse(player.rules().spec("$sorcerer#swap:spells:3:in").offers("spell:sleep|phb"))
             player.choose("$sorcerer#swap:spells:3:in", "spell:web|phb")
 
             val rules = player.rules()

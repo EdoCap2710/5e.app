@@ -622,7 +622,8 @@ internal class RulesMapper(
         val given = held.firstOrNull { it.option == chosen[out.id]?.firstOrNull() } ?: return
         ledger.replace(group, given)
         featureIds -= given.option
-        val into = choice(scope, scope.id("$path:in"), topic, 1, options(given)).copy(label = label)
+        val others = options(given).filter { it.value != given.option }
+        val into = choice(scope, scope.id("$path:in"), topic, 1, others).copy(label = label)
         replacements += into
         register(into.id)
         val taken = chosen[into.id].orEmpty().take(1)
