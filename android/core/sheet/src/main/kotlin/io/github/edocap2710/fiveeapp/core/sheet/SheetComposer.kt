@@ -18,11 +18,12 @@ data class FieldPaint(
     val parts: List<BoxLayout>,
 )
 
-/** New state of the check box [field]: [onState] when [checked], otherwise off. */
+/** New state of the check box [field]: [onState] when [checked], otherwise off; drawn as a dot over a [circle]. */
 data class CheckPaint(
     val field: String,
     val onState: String,
     val checked: Boolean,
+    val circle: PrintedCircle? = null,
 )
 
 /** Text drawn on [page] at [rect], where the sheet has no form field. */
@@ -232,7 +233,7 @@ class SheetComposer(
                         missing += target.field
                         return
                     }
-                    checks += CheckPaint(box.name, onState, checked)
+                    checks += CheckPaint(box.name, onState, checked, target.circle)
                 }
 
                 is MarkTarget.TextMark -> {

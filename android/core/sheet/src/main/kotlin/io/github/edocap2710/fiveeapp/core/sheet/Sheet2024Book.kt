@@ -20,6 +20,9 @@ internal object Sheet2024Book {
     private const val SPELL_CELL = 8f
     private const val SPELL_PAGE = 1
 
+    /** Outer edge of the printed proficiency circles, so that the dot covers them. */
+    private const val PROFICIENCY_CIRCLE_RADIUS = 3.6f
+
     /** Every field of the sheet; [id] extracts the leading number. */
     private val names: Map<Int, String> =
         listOf(
@@ -456,6 +459,41 @@ internal object Sheet2024Book {
         return MarkTarget.CheckBox(name(id), onState)
     }
 
+    /** Proficiency check box [id], drawn as a dot: the boxes of the form sit beside the printed circles. */
+    private fun dot(id: Int): MarkTarget.CheckBox {
+        val (x, y) = checkNotNull(proficiencyCircles[id]) { "no printed circle for field $id" }
+        return check(id).copy(circle = PrintedCircle(x, y, PROFICIENCY_CIRCLE_RADIUS))
+    }
+
+    /** Proficiency check box -> centre of the circle printed under it. */
+    private val proficiencyCircles =
+        mapOf(
+            119 to (127.76f to 585.89f),
+            120 to (127.76f to 566.32f),
+            121 to (127.76f to 552.28f),
+            122 to (127.76f to 538.24f),
+            123 to (127.76f to 524.2f),
+            124 to (127.76f to 510.16f),
+            125 to (21.59f to 508.54f),
+            126 to (21.59f to 488.98f),
+            127 to (21.5f to 390.75f),
+            128 to (21.5f to 371.18f),
+            129 to (21.5f to 357.14f),
+            130 to (21.5f to 343.1f),
+            131 to (21.59f to 244.88f),
+            245 to (127.76f to 411.99f),
+            246 to (127.76f to 392.42f),
+            247 to (127.76f to 378.38f),
+            248 to (127.76f to 364.34f),
+            249 to (127.76f to 350.3f),
+            250 to (127.76f to 336.26f),
+            251 to (127.76f to 238.05f),
+            252 to (127.76f to 218.48f),
+            253 to (127.76f to 204.44f),
+            254 to (127.76f to 190.4f),
+            255 to (127.76f to 176.36f),
+        )
+
     /** Ability -> (modifier, score, save proficiency box, save bonus). */
     private val abilityFields =
         mapOf(
@@ -605,8 +643,8 @@ internal object Sheet2024Book {
                 put(DeathSaveSuccess(index), check(83 + index))
                 put(DeathSaveFailure(index), check(86 + index))
             }
-            abilityFields.forEach { (ability, ids) -> put(SavingThrowProficiency(ability), check(ids[2])) }
-            skillFields.forEach { (skill, ids) -> put(SkillProficiency(skill), check(ids.first)) }
+            abilityFields.forEach { (ability, ids) -> put(SavingThrowProficiency(ability), dot(ids[2])) }
+            skillFields.forEach { (skill, ids) -> put(SkillProficiency(skill), dot(ids.first)) }
             ArmorTraining.entries.forEach { training -> put(ArmorTrainingMark(training), check(78 + training.ordinal)) }
             slotMarks.forEach { (level, ids) ->
                 ids.forEachIndexed { index, id -> put(SpellSlotExpendedMark(level, index), check(id)) }

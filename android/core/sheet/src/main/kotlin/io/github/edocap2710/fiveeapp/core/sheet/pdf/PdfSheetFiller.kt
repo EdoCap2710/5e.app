@@ -32,6 +32,7 @@ import io.github.edocap2710.fiveeapp.core.sheet.FormFieldInfo
 import io.github.edocap2710.fiveeapp.core.sheet.FormFieldKind
 import io.github.edocap2710.fiveeapp.core.sheet.PagePaint
 import io.github.edocap2710.fiveeapp.core.sheet.PdfRect
+import io.github.edocap2710.fiveeapp.core.sheet.PrintedCircle
 import io.github.edocap2710.fiveeapp.core.sheet.SheetComposer
 import io.github.edocap2710.fiveeapp.core.sheet.SheetDetection
 import io.github.edocap2710.fiveeapp.core.sheet.SheetDetector
@@ -275,6 +276,9 @@ class PdfSheetFiller(
         val field = form.fields[paint.field] as? PDCheckBox ?: return
         val state = if (paint.checked) paint.onState else OFF
         field.cosObject.setName(COSName.V, state)
+        paint.circle?.let { circle ->
+            field.widgets.forEach { it.appearance = dotAppearance(document, it, paint.onState, circle) }
+        }
         field.widgets.forEach { widget ->
             val appearance = widget.appearance?.normalAppearance?.takeIf { it.isSubDictionary }
             val states =
@@ -292,6 +296,39 @@ class PdfSheetFiller(
             }
         }
     }
+
+    /** Nothing when off, a dot over the printed [circle] when on: the frame and check mark of the form are left out. */
+    private fun dotAppearance(
+        document: PDDocument,
+        widget: PDAnnotationWidget,
+        onState: String,
+        circle: PrintedCircle,
+    ): PDAppearanceDictionary {
+        val rect = widget.rectangle
+        val x = circle.x - rect.lowerLeftX
+        val y = circle.y - rect.lowerLeftY
+        val r = circle.radius
+        val k = r * CIRCLE_CURVE
+        val dot =
+            listOf(
+                "q 0 g",
+                "${number(x + r)} ${number(y)} m",
+                curve(x + r, y + k, x + k, y + r, x, y + r),
+                curve(x - k, y + r, x - r, y + k, x - r, y),
+                curve(x - r, y - k, x - k, y - r, x, y - r),
+                curve(x + k, y - r, x + r, y - k, x + r, y),
+                "f Q",
+            ).joinToString("\n")
+        val states = COSDictionary()
+        mapOf(OFF to "", onState to dot).forEach { (state, operators) ->
+            val stream = PDAppearanceStream(document).apply { bBox = PDRectangle(rect.width, rect.height) }
+            stream.contentStream.createOutputStream().use { it.write(operators.toByteArray(Charsets.US_ASCII)) }
+            states.setItem(COSName.getPDFName(state), stream)
+        }
+        return PDAppearanceDictionary(COSDictionary().apply { setItem(COSName.N, states) })
+    }
+
+    private fun curve(vararg points: Float): String = points.joinToString(" ", postfix = " c") { number(it) }
 
     private fun writePageTexts(
         document: PDDocument,
@@ -360,6 +397,9 @@ class PdfSheetFiller(
 
     private companion object {
         const val OFF = "Off"
+
+        /** Control point distance of the Bezier curves that draw a circle, for a radius of 1. */
+        const val CIRCLE_CURVE = 0.5523f
 
         /** Document information entry that marks a sheet filled by this app. */
         const val FILLED_KEY = "FiveeAppFilled"

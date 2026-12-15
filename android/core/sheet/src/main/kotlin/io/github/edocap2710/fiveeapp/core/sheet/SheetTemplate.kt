@@ -87,10 +87,14 @@ sealed interface TextTarget {
 
 /** Where a [SheetField.Mark] goes in the PDF. */
 sealed interface MarkTarget {
-    /** The AcroForm check box [field], switched to its appearance state [onState] when marked. */
+    /**
+     * The AcroForm check box [field], switched to its appearance state [onState] when marked. With a [circle], the
+     * check box only shows a filled dot over that circle printed on the page, instead of the form's own mark.
+     */
     data class CheckBox(
         val field: String,
         val onState: String,
+        val circle: PrintedCircle? = null,
     ) : MarkTarget
 
     /** A text field that the sheet uses as a mark: it gets [TEXT_MARK] when marked. */
@@ -103,6 +107,13 @@ sealed interface MarkTarget {
         const val TEXT_MARK = "X"
     }
 }
+
+/** A circle printed on the page, in PDF points from the bottom left: where a proficiency is marked. */
+data class PrintedCircle(
+    val x: Float,
+    val y: Float,
+    val radius: Float,
+)
 
 /**
  * How one official blank sheet is filled: the PDF target(s) of every semantic field it has, and the PDF fields it

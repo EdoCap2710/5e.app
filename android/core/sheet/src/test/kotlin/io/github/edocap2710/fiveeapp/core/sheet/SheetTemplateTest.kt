@@ -143,6 +143,29 @@ class SheetTemplateTest(
     }
 
     @Test
+    fun printedCirclesLieInTheirCheckBox() {
+        val circles = template.marks.filterValues { it is MarkTarget.CheckBox && it.circle != null }
+        val proficiencies =
+            Ability.entries.map { SavingThrowProficiency(it) } + Skill.entries.map { SkillProficiency(it) }
+        assertEquals(
+            if (layout ==
+                SheetLayout.Sheet2024Book
+            ) {
+                proficiencies.toSet()
+            } else {
+                emptySet<SheetField>()
+            },
+            circles.keys,
+        )
+        circles.forEach { (field, target) ->
+            val circle = checkNotNull((target as MarkTarget.CheckBox).circle)
+            val rect = inventory.getValue(target.field).toFormBox().rect
+            assertTrue("$field", circle.x - circle.radius >= rect.x0 && circle.x + circle.radius <= rect.x1)
+            assertTrue("$field", circle.y - circle.radius >= rect.y0 && circle.y + circle.radius <= rect.y1)
+        }
+    }
+
+    @Test
     fun attackRowsRunTopToBottomWithColumnsLeftToRight() {
         val rows =
             (0 until template.attackRows).map { row ->
