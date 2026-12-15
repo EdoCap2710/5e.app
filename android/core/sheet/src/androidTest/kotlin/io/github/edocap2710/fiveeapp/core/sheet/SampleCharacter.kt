@@ -1,5 +1,8 @@
 package io.github.edocap2710.fiveeapp.core.sheet
 
+import io.github.edocap2710.fiveeapp.core.rules.Ability
+import io.github.edocap2710.fiveeapp.core.rules.Skill
+
 /**
  * A level 5 wizard with values for the fields of both sheets (each sheet ignores what it lacks), with accented text
  * in the languages of the app and long text areas to exercise wrapping and flowing.

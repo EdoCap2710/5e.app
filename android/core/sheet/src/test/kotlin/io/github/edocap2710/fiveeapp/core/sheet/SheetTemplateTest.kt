@@ -1,5 +1,7 @@
 package io.github.edocap2710.fiveeapp.core.sheet
 
+import io.github.edocap2710.fiveeapp.core.rules.Ability
+import io.github.edocap2710.fiveeapp.core.rules.Skill
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

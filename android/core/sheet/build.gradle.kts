@@ -9,6 +9,7 @@ android {
 }
 
 dependencies {
+    api(project(":core:rules"))
     // BouncyCastle only serves PdfBox's PublicKeySecurityHandler (PDFs encrypted for certificate holders), which
     // blank sheets never are. Leaving it out saves about 8 MB of jars and its trust-all TLS helpers (lint error).
     implementation(libs.pdfbox.android) {

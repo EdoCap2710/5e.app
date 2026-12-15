@@ -1,5 +1,8 @@
 package io.github.edocap2710.fiveeapp.core.sheet
 
+import io.github.edocap2710.fiveeapp.core.rules.Ability
+import io.github.edocap2710.fiveeapp.core.rules.Skill
+
 /**
  * The 2014 fillable sheet (`5E_CharacterSheet_Fillable.pdf`, 3 pages, 334 fields with readable names).
  *

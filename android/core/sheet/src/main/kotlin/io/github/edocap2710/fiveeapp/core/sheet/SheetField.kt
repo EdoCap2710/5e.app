@@ -1,34 +1,8 @@
 package io.github.edocap2710.fiveeapp.core.sheet
 
-/** The six abilities, in the order the sheets list them. */
-enum class Ability { Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma }
-
-/** The 18 skills, in alphabetical (2014 sheet) order, with the ability each one uses. */
-enum class Skill(
-    val ability: Ability,
-) {
-    Acrobatics(Ability.Dexterity),
-    AnimalHandling(Ability.Wisdom),
-    Arcana(Ability.Intelligence),
-    Athletics(Ability.Strength),
-    Deception(Ability.Charisma),
-    History(Ability.Intelligence),
-    Insight(Ability.Wisdom),
-    Intimidation(Ability.Charisma),
-    Investigation(Ability.Intelligence),
-    Medicine(Ability.Wisdom),
-    Nature(Ability.Intelligence),
-    Perception(Ability.Wisdom),
-    Performance(Ability.Charisma),
-    Persuasion(Ability.Charisma),
-    Religion(Ability.Intelligence),
-    SleightOfHand(Ability.Dexterity),
-    Stealth(Ability.Dexterity),
-    Survival(Ability.Wisdom),
-}
-
-/** The armour training marks of the 2024 sheet. */
-enum class ArmorTraining { Light, Medium, Heavy, Shields }
+import io.github.edocap2710.fiveeapp.core.rules.Ability
+import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
+import io.github.edocap2710.fiveeapp.core.rules.Skill
 
 /** Columns of an attack row; the 2014 sheet has no [Notes] column. */
 enum class AttackColumn { Name, AttackBonus, Damage, Notes }

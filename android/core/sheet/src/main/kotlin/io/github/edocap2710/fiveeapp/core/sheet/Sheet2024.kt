@@ -1,5 +1,9 @@
 package io.github.edocap2710.fiveeapp.core.sheet
 
+import io.github.edocap2710.fiveeapp.core.rules.Ability
+import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
+import io.github.edocap2710.fiveeapp.core.rules.Skill
+
 /**
  * The 2024 fillable sheet (`2024-fillable.pdf`, 2 pages of 603 x 774 pt, 400 fields).
  *
