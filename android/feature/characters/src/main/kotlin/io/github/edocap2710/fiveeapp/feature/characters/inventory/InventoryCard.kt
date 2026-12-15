@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -29,8 +30,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -100,18 +104,31 @@ internal fun InventoryCard(
     }
 }
 
-/** The button at the top of a card that adds a row to it. */
+/**
+ * The button at the top of a card that adds a row to it, read aloud as [label]. With a large font the title of
+ * the card needs the room, so only its icon is left.
+ */
 @Composable
 internal fun AddButton(
     label: String,
     onClick: () -> Unit,
 ) {
-    FilledTonalButton(onClick = onClick, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
+    if (LocalDensity.current.fontScale > ICON_ONLY_FONT_SCALE) {
+        FilledTonalIconButton(onClick = onClick) { Icon(Icons.Filled.Add, contentDescription = label) }
+        return
+    }
+    FilledTonalButton(
+        onClick = onClick,
+        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+        modifier = Modifier.semantics { contentDescription = label },
+    ) {
         Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-        Text(label)
+        Text(stringResource(R.string.inventory_add_short), Modifier.clearAndSetSemantics {})
     }
 }
+
+private const val ICON_ONLY_FONT_SCALE = 1.2f
 
 @Composable
 private fun ProblemLine(text: String) {
@@ -165,7 +182,8 @@ private fun ItemRow(
                     ).fillMaxWidth()
                     .heightIn(min = 48.dp)
                     .padding(start = 16.dp, top = 4.dp, bottom = 4.dp),
-                verticalArrangement = Arrangement.Center,
+                // Next to the switches that belong to it.
+                verticalArrangement = if (item.usable) Arrangement.Bottom else Arrangement.Center,
             ) {
                 Text(
                     if (item.quantity == 1) {

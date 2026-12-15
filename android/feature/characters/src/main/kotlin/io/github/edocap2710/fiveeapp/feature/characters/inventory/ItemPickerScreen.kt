@@ -3,6 +3,7 @@ package io.github.edocap2710.fiveeapp.feature.characters.inventory
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +19,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
@@ -31,6 +31,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
@@ -161,11 +162,6 @@ internal fun ItemPickerScreen(
                         )
                     }
                 },
-                actions = {
-                    IconButton(onClick = { writing = true }) {
-                        Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.inventory_by_hand))
-                    }
-                },
                 windowInsets = WindowInsets(0.dp),
             )
         },
@@ -183,13 +179,24 @@ internal fun ItemPickerScreen(
                 onOpenFacet = { sheet = it },
                 modifier = Modifier.padding(vertical = 4.dp),
             )
-            state.matchCount?.let { count ->
+            Row(
+                Modifier.padding(start = 16.dp, end = 4.dp).fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
-                    pluralStringResource(CoreUiR.plurals.filter_match_count, count, count),
+                    state.matchCount
+                        ?.let {
+                            pluralStringResource(
+                                CoreUiR.plurals.filter_match_count,
+                                it,
+                                it,
+                            )
+                        }.orEmpty(),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    modifier = Modifier.weight(1f),
                 )
+                TextButton(onClick = { writing = true }) { Text(stringResource(R.string.inventory_by_hand)) }
             }
             Items(state, actions, onWrite = { writing = true })
         }
@@ -278,6 +285,12 @@ private fun Items(
         return
     }
     val listState = rememberLazyListState()
+    val keyboard = LocalSoftwareKeyboardController.current
+    val onAdd = { item: EntrySummary ->
+        // It would cover the message that the item was added.
+        keyboard?.hide()
+        actions.onAdd(item)
+    }
     // Another search or filter starts from the top.
     LaunchedEffect(state.query, state.filter) { listState.scrollToItem(0) }
     LoadMoreEffect(listState, actions.onLoadMore)
@@ -287,12 +300,12 @@ private fun Items(
             val carried = state.carried[item.id] ?: 0
             EntryListRow(
                 title = item.name,
-                onClick = { actions.onAdd(item) },
+                onClick = { onAdd(item) },
                 position = RowPosition.of(index, state.items.size, more = !state.endReached),
                 modifier =
                     Modifier.semantics {
                         onClick(label) {
-                            actions.onAdd(item)
+                            onAdd(item)
                             true
                         }
                     },

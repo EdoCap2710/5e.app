@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Inventory on the sheet -->
+    <!-- The button of the equipment and attack cards; it is read aloud as "Add item", "Add attack". -->
+    <string name="inventory_add_short">Ajouter</string>
     <string name="inventory_add">Ajouter un objet</string>
     <!-- Headings of the inventory: what is in use, then the rest. -->
     <string name="inventory_in_use">Porté et manié</string>
