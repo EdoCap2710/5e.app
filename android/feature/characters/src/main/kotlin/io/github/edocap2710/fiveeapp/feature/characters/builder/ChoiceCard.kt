@@ -18,6 +18,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -86,7 +87,7 @@ internal fun ChoiceCard(
                 }
 
                 else -> {
-                    OptionRows(spec, options, selected, actions)
+                    OptionRows(spec, options, selected, actions, complete = remaining == 0)
                 }
             }
             state.problemsOf(spec.id).forEach { problem ->
@@ -161,16 +162,23 @@ private fun OptionChips(
     }
 }
 
-/** Rows with a check box (several picks) or a radio button (one), the source book and a link to the entry. */
+/**
+ * Rows with a check box (several picks) or a radio button (one), the source book and a link to the entry. A
+ * long list whose picks are all made shows only them, until the player asks for the rest or takes one
+ * back: a step can hold several lists of dozens of options.
+ */
 @Composable
 private fun OptionRows(
     spec: ChoiceSpec,
     options: List<ChoiceOption>,
     selected: List<String>,
     actions: BuilderActions,
+    complete: Boolean,
 ) {
+    var showAll by rememberSaveable(spec.id.value, complete) { mutableStateOf(false) }
+    val collapsed = complete && !showAll && options.size > FILTER_THRESHOLD
     var filter by rememberSaveable(spec.id.value) { mutableStateOf("") }
-    if (options.size > FILTER_THRESHOLD) {
+    if (options.size > FILTER_THRESHOLD && !collapsed) {
         OutlinedTextField(
             value = filter,
             onValueChange = { filter = it },
@@ -182,7 +190,7 @@ private fun OptionRows(
     val labelled = options.map { it to it.label() }
     val shown =
         labelled.filter { (option, label) ->
-            option.value in selected || label.contains(filter.trim(), ignoreCase = true)
+            option.value in selected || (!collapsed && label.contains(filter.trim(), ignoreCase = true))
         }
     shown.forEach { (option, label) ->
         val picked = option.value in selected
@@ -234,6 +242,11 @@ private fun OptionRows(
                 )
             }
             option.entryId?.let { id -> InfoButton(label, { actions.onOpenEntry(id) }) }
+        }
+    }
+    if (collapsed) {
+        TextButton(onClick = { showAll = true }, modifier = Modifier.padding(horizontal = 4.dp)) {
+            Text(stringResource(R.string.builder_show_all))
         }
     }
 }

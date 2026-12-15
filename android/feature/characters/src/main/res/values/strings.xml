@@ -150,6 +150,7 @@
         <item quantity="one">%d more</item>
         <item quantity="other">%d more</item>
     </plurals>
+    <string name="builder_show_all">Show all options</string>
     <string name="builder_no_options">No options in your books.</string>
     <string name="builder_spellbook_first">Put spells in the spellbook first: you prepare from there.</string>
     <string name="builder_no_choices">Nothing to choose here.</string>

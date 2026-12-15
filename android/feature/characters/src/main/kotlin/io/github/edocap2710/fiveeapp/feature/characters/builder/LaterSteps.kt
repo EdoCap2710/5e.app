@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -19,6 +21,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -44,7 +49,9 @@ internal fun ChoicesStep(
     actions: BuilderActions,
 ) {
     val choices = state.choicesOf(BuilderStep.Choices)
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
+    val listState = rememberLazyListState()
+    KeepCompletedInView(listState, choices, state, firstCard = 0)
+    LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(vertical = 8.dp)) {
         if (choices.isEmpty()) item { Hint(stringResource(R.string.builder_no_choices), Modifier.padding(16.dp)) }
         choiceCards(choices, state, actions)
     }
@@ -57,7 +64,9 @@ internal fun EquipmentStep(
     actions: BuilderActions,
 ) {
     val choices = state.choicesOf(BuilderStep.Equipment)
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
+    val listState = rememberLazyListState()
+    KeepCompletedInView(listState, choices, state, firstCard = 0)
+    LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(vertical = 8.dp)) {
         if (choices.isEmpty()) item { Hint(stringResource(R.string.builder_no_choices), Modifier.padding(16.dp)) }
         choiceCards(choices, state, actions)
         item(key = "inventory") {
@@ -94,7 +103,9 @@ internal fun SpellsStep(
     actions: BuilderActions,
 ) {
     val choices = state.choicesOf(BuilderStep.Spells)
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
+    val listState = rememberLazyListState()
+    KeepCompletedInView(listState, choices, state, firstCard = if (state.rules.grantedSpells.isEmpty()) 1 else 2)
+    LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(vertical = 8.dp)) {
         item(key = "casting") { CastingSummary(state) }
         if (state.rules.grantedSpells.isNotEmpty()) {
             item(key = "granted") {
@@ -157,6 +168,27 @@ private fun CastingSummary(state: BuilderUiState) {
             pluralStringResource(R.plurals.builder_prepared_daily, prepared, prepared),
             Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
         )
+    }
+}
+
+/**
+ * A long choice folds up when its last pick is made ([ChoiceCard]). Its card is then shorter than what was
+ * scrolled past, and the list would land beyond the next choice: go to the top of the folded card instead.
+ */
+@Composable
+private fun KeepCompletedInView(
+    listState: LazyListState,
+    choices: List<ChoiceSpec>,
+    state: BuilderUiState,
+    firstCard: Int,
+) {
+    val complete = choices.filter { state.remaining(it.id) == 0 }.map { it.id }.toSet()
+    val before = remember { mutableStateOf(complete) }
+    SideEffect {
+        val folded = choices.indexOfFirst { it.id in complete && it.id !in before.value }
+        before.value = complete
+        val card = folded + firstCard
+        if (folded >= 0 && listState.firstVisibleItemIndex == card) listState.requestScrollToItem(card)
     }
 }
 

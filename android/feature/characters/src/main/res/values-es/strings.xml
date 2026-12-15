@@ -152,6 +152,7 @@
         <item quantity="many">faltan %d</item>
         <item quantity="other">faltan %d</item>
     </plurals>
+    <string name="builder_show_all">Mostrar todas las opciones</string>
     <string name="builder_no_options">No hay opciones en tus libros.</string>
     <string name="builder_spellbook_first">Anota primero conjuros en el libro: los preparas desde ahí.</string>
     <string name="builder_no_choices">No hay nada que elegir aquí.</string>

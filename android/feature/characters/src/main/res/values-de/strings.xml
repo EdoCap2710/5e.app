@@ -150,6 +150,7 @@
         <item quantity="one">noch %d</item>
         <item quantity="other">noch %d</item>
     </plurals>
+    <string name="builder_show_all">Alle Optionen anzeigen</string>
     <string name="builder_no_options">Keine Optionen in deinen Büchern.</string>
     <string name="builder_spellbook_first">Trage zuerst Zauber ins Zauberbuch ein: Du bereitest sie daraus vor.</string>
     <string name="builder_no_choices">Hier gibt es nichts zu wählen.</string>
