@@ -54,6 +54,7 @@ import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import io.github.edocap2710.fiveeapp.feature.characters.LevelActions
 import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderStart
+import io.github.edocap2710.fiveeapp.feature.characters.details.DetailsStart
 import io.github.edocap2710.fiveeapp.feature.characters.export.ExportAction
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
@@ -66,6 +67,7 @@ internal fun CharacterSheetRoute(
     onEdit: (BuilderStart?) -> Unit,
     onLevelUp: () -> Unit,
     onOpenEntry: (EntryId) -> Unit,
+    onEditDetails: (DetailsStart?) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CharacterSheetViewModel = koinViewModel(key = "character-$characterId") { parametersOf(characterId) },
@@ -78,7 +80,10 @@ internal fun CharacterSheetRoute(
         onOpenEntry = onOpenEntry,
         onBack = onBack,
         modifier = modifier,
-        levelActions = { LevelActions(characterId, onLevelUp, onEdit = { onEdit(null) }) },
+        onEditDetails = onEditDetails,
+        levelActions = {
+            LevelActions(characterId, onLevelUp, onEdit = { onEdit(null) }, onEditDetails = { onEditDetails(null) })
+        },
         exportAction = { sheet -> ExportAction(characterId, sheet) },
     )
 }
@@ -100,6 +105,7 @@ internal fun CharacterSheetScreen(
     onOpenEntry: (EntryId) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onEditDetails: (DetailsStart?) -> Unit = {},
     levelActions: @Composable () -> Unit = {},
     exportAction: @Composable (CharacterSheetModel) -> Unit = {},
 ) {
@@ -143,7 +149,7 @@ internal fun CharacterSheetScreen(
 
                 is SheetUiState.Ready -> {
                     var correcting by rememberSaveable(stateSaver = keysSaver) { mutableStateOf(emptyList()) }
-                    SheetContent(state, SheetActions({ correcting = it }, onOpenEntry, onEdit))
+                    SheetContent(state, SheetActions({ correcting = it }, onOpenEntry, onEdit, onEditDetails))
                     val numbers = state.sheet.numbers.filter { it.key in correcting }
                     if (numbers.isNotEmpty()) {
                         CorrectionDialog(
@@ -163,7 +169,7 @@ internal fun CharacterSheetScreen(
 }
 
 /** The parts of the sheet the tabs jump to. */
-private enum class SheetPart { Overview, Skills, Attacks, Spells, Features, Equipment }
+private enum class SheetPart { Overview, Skills, Attacks, Spells, Features, Equipment, Roleplay }
 
 /** One card of the sheet, or a group that spans every column ([wide]). */
 private class SheetBlock(
@@ -212,6 +218,14 @@ private fun sheetBlocks(
             )
         }
         add(SheetBlock("equipment", SheetPart.Equipment) { EquipmentCard(sheet, actions) })
+        sheet.profile.writtenGroups().forEach { group ->
+            add(
+                SheetBlock("roleplay-$group", SheetPart.Roleplay) { RoleplayCard(group, sheet.profile, actions) },
+            )
+        }
+        if (sheet.profile.isEmpty) {
+            add(SheetBlock("roleplay-add", SheetPart.Equipment, wide = true) { AddRoleplay(actions) })
+        }
     }
 }
 
@@ -315,6 +329,7 @@ private fun SheetPart.label(): String =
             SheetPart.Spells -> R.string.summary_spells
             SheetPart.Features -> R.string.summary_features
             SheetPart.Equipment -> R.string.summary_equipment
+            SheetPart.Roleplay -> R.string.details_title
         },
     )
 

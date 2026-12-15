@@ -105,6 +105,7 @@ internal fun LevelActions(
     characterId: Long,
     onLevelUp: () -> Unit,
     onEdit: () -> Unit,
+    onEditDetails: () -> Unit,
     viewModel: LevelActionsViewModel = koinViewModel(key = "levels-$characterId") { parametersOf(characterId) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -125,6 +126,13 @@ internal fun LevelActions(
                 onClick = {
                     menuOpen = false
                     onEdit()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.details_edit)) },
+                onClick = {
+                    menuOpen = false
+                    onEditDetails()
                 },
             )
             if (state.canLevelUp) {

@@ -68,7 +68,16 @@ class CharacterSheetViewModel(
             val rules = rulesLoader.load(log, settings.visibility.copy(edition = edition))
             val evaluation = rules.evaluate(log)
             SheetUiState.Ready(
-                sheet = sheetLoader.load(character.name, log, rules, evaluation.sheet, character.names),
+                sheet =
+                    sheetLoader.load(
+                        name = character.name,
+                        log = log,
+                        rules = rules,
+                        sheet = evaluation.sheet,
+                        names = character.names,
+                        profile = character.profile,
+                        portrait = character.portrait,
+                    ),
                 log = log,
                 rules = rules,
                 pending = evaluation.pending,

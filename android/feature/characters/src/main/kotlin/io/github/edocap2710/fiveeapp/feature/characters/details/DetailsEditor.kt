@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import io.github.edocap2710.fiveeapp.core.data.character.CharacteristicSource
 import io.github.edocap2710.fiveeapp.core.data.character.CharacteristicSuggestions
 import io.github.edocap2710.fiveeapp.core.data.character.DetailsDraft
+import io.github.edocap2710.fiveeapp.core.data.character.DetailsDrafts
 import io.github.edocap2710.fiveeapp.core.data.character.PortraitCrop
 import io.github.edocap2710.fiveeapp.core.data.character.ProfileField
 import io.github.edocap2710.fiveeapp.core.model.EntryId
@@ -123,3 +124,10 @@ class DetailsEditor(
         const val KEY_PICTURE = "details-picture"
     }
 }
+
+/** What the builder needs for the roleplay details of the character it makes. */
+class DetailsSources(
+    val suggestions: CharacteristicSource,
+    val cropper: PictureCropper,
+    val drafts: DetailsDrafts,
+)

@@ -49,6 +49,8 @@ import io.github.edocap2710.fiveeapp.core.ui.component.TextInputDialog
 import io.github.edocap2710.fiveeapp.core.ui.component.UndoSnackbarEffect
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import io.github.edocap2710.fiveeapp.feature.characters.export.ImportAction
+import io.github.edocap2710.fiveeapp.feature.characters.portrait.CharacterPortrait
+import io.github.edocap2710.fiveeapp.feature.characters.portrait.PortraitPicture
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Stateful entry point: binds [CharactersScreen] to its [CharactersViewModel]. */
@@ -181,6 +183,9 @@ private fun CharacterList(
                 onClick = if (row.edition == null) null else ({ onOpen(row.id) }),
                 position = RowPosition.of(index, characters.size),
                 subtitle = row.subtitle(),
+                leading = {
+                    CharacterPortrait(row.portrait?.let(PortraitPicture::Saved), row.name, size = 48.dp)
+                },
                 source = row.edition?.let { stringResource(it.labelRes) },
                 trailing = {
                     CharacterMenu(
