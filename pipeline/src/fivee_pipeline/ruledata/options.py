@@ -1,6 +1,7 @@
 """Rules of species, backgrounds, feats and optional features (data-format §11.5 to §11.8)."""
 
 from fivee_pipeline.jsonutil import Json, JsonObj, get_int, get_str, obj_or_none
+from fivee_pipeline.ruledata.characteristics import characteristics
 from fivee_pipeline.ruledata.classes import option_slots
 from fivee_pipeline.ruledata.common import SIZES, Scope, strings_of
 from fivee_pipeline.ruledata.equipment import equipment_groups
@@ -79,6 +80,7 @@ def background_rules(record: JsonObj, scope: Scope) -> RuleObj:
         {
             **_common_grants(record, scope),
             "equipment": equipment_groups(record.get("startingEquipment"), scope),
+            "characteristics": characteristics(record, scope),
         }
     )
 

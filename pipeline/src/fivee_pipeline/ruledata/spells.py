@@ -140,3 +140,23 @@ def spell_set(group: JsonObj, scope: Scope) -> RuleObj | None:
 def spell_grants(value: Json, scope: Scope) -> list[RuleValue]:
     """Alternative spell grant sets of a record's `additionalSpells`."""
     return [s for group in objects(value) if (s := spell_set(group, scope)) is not None]
+
+
+def without_spellbook_cantrips(grants: list[RuleValue]) -> list[RuleValue]:
+    """The grants of a subclass whose class keeps a spellbook, where no cantrip can be written.
+
+    Upstream filters the spells a wizard adds for free as "level 0 to n" ("no higher than level
+    2"): level 0 leaves the pools of `known` choices that also have higher levels.
+    """
+    return [_spellbook_levels(alternative) for alternative in grants]
+
+
+def _spellbook_levels(value: RuleValue) -> RuleValue:
+    if isinstance(value, list):
+        return [_spellbook_levels(item) for item in value]
+    if not isinstance(value, dict) or value.get("type", "known") != "known":
+        return value
+    levels = value.get("level")
+    if value.get("pool") == "spell" and isinstance(levels, list) and levels[:1] == [0]:
+        return {**value, "level": levels[1:] or levels}
+    return {key: _spellbook_levels(item) for key, item in value.items()}

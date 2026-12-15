@@ -467,7 +467,8 @@ together: 58 MB of JSON → 14 MB at v2.42.0, against 23 MB without a dictionary
 - Encode (pipeline, `jsoncolumns.py`): `zlib.compressobj(9, DEFLATED, -15, zdict=dictionary)`.
   The dictionary is trained with zstd's trainer on the database's own values (2 KiB from facets,
   then 6 KiB from headers, then 24 KiB from bodies: the end of a deflate dictionary stays in reach
-  longest, and bodies are the long values); only the trained content is kept.
+  longest, and bodies are the long values); only the trained content is kept. Headers over 4 000
+  bytes are not training samples: their prose would crowd out what all headers share.
 - Raw deflate has no checksum: a value read with the wrong dictionary decodes to garbage or fails.
   The dictionary always comes from the same file as the value.
 
@@ -1286,7 +1287,8 @@ Real upstream records (v2.42.0, unmodified, trimmed to the listed objects) live 
 | `deities.json` | *Myrkul* in two pantheons, *Amaunator\|FRHoF* (extra attributes), *Bahgtru\|VGM* (`_copy`, skipped) | pantheon in the id |
 | `tables.json`, `gendata-tables.json` | *Damage Types\|PHB*; a generated table with `reprintedAs`, a `tableGroup` | table, group and reprints |
 | `class-rules.json` | classes *Fighter* PHB/XPHB, *Wizard\|PHB*, *Warlock* PHB/XPHB, *Monk\|XPHB*; subclass *Eldritch Knight\|PHB* (Fighter PHB); class feature *Martial Versatility\|TCE* | rules data of classes and subclasses (§11.4): proficiency lists, equipment groups, progressions, spell slots, pact slots, optional class features |
-| `rules-races.json`, `rules-backgrounds.json`, `rules-feats.json` | races *Dwarf\|PHB*, *Half-Elf\|PHB*, *Elf*, *Human*, *Tiefling* (XPHB); backgrounds *Sage\|XPHB*, *Acolyte\|PHB*, *Custom Background\|PHB*; feats *Tough*, *Ability Score Improvement*, *Resilient*, *Magic Initiate* (XPHB), *Eldritch Adept\|TCE*, *Spell Sniper\|PHB* | rules data (§11.5 to §11.8): grants, weighted ability choices, lineages as spell alternatives, prerequisites, an unsupported spell filter |
+| `class-choices.json` | classes *Artificer\|EFA*, *Druid* PHB/XPHB, *Wizard\|XPHB*; subclasses *Circle of the Moon\|PHB*, *Illusionist\|XPHB*; class features *Replicate Magic Item\|EFA*, *Wild Shape* PHB/XPHB; the level 2 features of *Circle of the Moon\|PHB* | magic item plan tables, "Beast Shapes" tables (one in a nested feature), free spellbook spells (§11.4) |
+| `rules-races.json`, `rules-backgrounds.json`, `rules-feats.json` | races *Dwarf\|PHB*, *Half-Elf\|PHB*, *Elf*, *Human*, *Tiefling* (XPHB); backgrounds *Sage\|XPHB*, *Acolyte\|PHB*, *Custom Background\|PHB*, *Azorius Functionary\|GGR*, *City Watch\|SCAG*, *Haunted One\|VRGR*, *Lorehold Student\|SCC*, *Vizier\|PSA*, *Volstrucker Agent\|EGW*; feats *Tough*, *Ability Score Improvement*, *Resilient*, *Magic Initiate* (XPHB), *Eldritch Adept\|TCE*, *Spell Sniper\|PHB* | rules data (§11.5 to §11.8): grants, weighted ability choices, lineages as spell alternatives, prerequisites, an unsupported spell filter |
 | `rules-items-base.json`, `rules-items.json` | base items *Chain Mail* PHB/XPHB, *Breastplate\|PHB*, *Shield\|XPHB*, *Longsword\|XPHB*, *Longbow\|XPHB* with their types, properties and masteries; item *Belt of Hill Giant Strength\|DMG* | item rules data (§11.9) |
 | `trapshazards.json`, `fluff-trapshazards.json` | traps *Bear Trap*, *Sphere of Annihilation*, *Faceless Malice* (haunt bonus, fluff), *Collapsing Roof*, *Sphere of Crushing Doom* (initiative); hazards *Arcane Effluence* (no type), *Brown Mold* (two ratings), *Improvised Damage* (`GEN`), *Slippery Ice\|DMG* | classic and other trap layouts, threat |
 
@@ -1355,12 +1357,16 @@ object: the spell facets (§6.2: `level`, `school`, `classes`, `subclasses`, `ri
 {"pool": "item", "type": ["AT"], "origin": ["base", "item"], "magic": [false]}
 ```
 
-- `pool` = `skill` (the 18 skill keywords), `language`, `item`, `feat`, `spell` or `optfeature`
-  (entries of that kind, after the app's display rule of §2.6 for the current settings).
+- `pool` = `skill` (the 18 skill keywords), `language`, `item`, `feat`, `spell`, `optfeature` or
+  `monster` (entries of that kind, after the app's display rule of §2.6 for the current settings).
 - Every other key is a facet key of that kind (§6.2) with the accepted values: an entry matches
   when, for every key, its facet has one of the values (values OR'd, keys AND'd). A boolean
   facet uses `[true]` or `[false]` (`false` = no `entry_facet` row, §6.1). The key `source`
   filters on `entry.source` instead of a facet.
+- `not` (object, rare): facet keys with the values an entry must have **none** of:
+  `{"pool": "monster", "type": ["beast"], "not": {"speeds": ["fly"], "typeTags": ["swarm"]}}` =
+  beasts that neither fly nor are swarms. An entry without that facet matches. Only the pools of
+  `magicItemPlans` and `wildShape` (§11.4) use `not` and the `monster` kind.
 - Only the `skill` pool has its own key: `proficient: [true]` keeps the skills the character is
   already proficient in (expertise).
 - Pools in use: `{"pool": "skill"}`; tools `{"pool": "item", "type": [<codes>], "origin":
@@ -1457,7 +1463,11 @@ Classes and subclasses have `known` (total per class level); feats and optional 
 flat `count` instead. `required` (rare) lists options that must be among the picks.
 
 **Prerequisites** (`prerequisites`): a list of alternatives, any one of which suffices; inside
-one, every key must hold:
+one, every key must hold. The lists of `features`, `feats`, `optionalFeatures`, `races`,
+`backgrounds` and `featCategories` are alternatives in turn: having **one** of the listed values
+satisfies the key (upstream joins them with "or"). *Spellfire Adept\|FRHoF* is
+`[{"level": 4, "feats": ["feat:spellfire spark|frhof"]}, {"level": 4, "features": ["spellcasting",
+"pact magic"]}]`: level 4 and either the feat or one of the two features.
 
 | key | meaning |
 |---|---|
@@ -1467,8 +1477,8 @@ one, every key must hold:
 | `pact`, `patron` | lowercase name of the warlock pact boon (`tome`) / patron |
 | `races` | `[{"name": "elf", "subrace": "drow"}]`, lowercase names |
 | `backgrounds` | lowercase names |
-| `feats`, `optionalFeatures` | ids |
-| `features` | lowercase class feature names (`fighting style`) |
+| `feats`, `optionalFeatures` | ids; any one of them |
+| `features` | lowercase class feature names (`fighting style`); any one of them |
 | `spells` | spell ids the character must know |
 | `spellPools` | spell pools: must know a spell from each |
 | `proficiencies` | list, any one must hold: `{"armor": "medium"}`, `{"weapon": "martial"}`, `{"tool": [ids]}`, `{"skill": [keywords]}` |
@@ -1522,6 +1532,8 @@ Class:
 | `columns` | object[] | other class table columns: `{"label": "Rages", "kind": "number", "values": [20]}`; `kind` = `number`, `dice` (values like `1d6`, §4.7), `bonus` (`+n` damage), `speed` (`+n` ft.); a value may be a string where the table has text (`Unlimited`); `0` where the table shows `—` |
 | `optionalFeatures`, `featSlots` | object[] | option slots with `known` (§11.2); 2024 Fighting Style and Epic Boon are feat slots |
 | `weaponMasteries` | int[20] | number of weapon masteries known |
+| `magicItemPlans` | object | the magic item plans a 2024 artificer picks from, see below |
+| `wildShape` | object[] | the creatures a druid can turn into, see below |
 | `spells` | object[] | spell grants (§11.2), e.g. *Divine Smite* always prepared |
 
 `spellcasting` (class or subclass; absent for non-casters):
@@ -1541,8 +1553,8 @@ Class:
 | `pactSlots` | object[20] | `{"count": n, "level": n}` pact magic slots and their level |
 
 Subclass: `features` (subclass features, `{"level", "id"}`), `spellcasting` (third casters such
-as *Eldritch Knight*), `columns`, `optionalFeatures`, `featSlots`, `spells` (domain, oath and
-circle spells, expanded lists). The parent class is the subclass's `class` facet.
+as *Eldritch Knight*), `columns`, `optionalFeatures`, `featSlots`, `wildShape`, `spells` (domain,
+oath and circle spells, expanded lists). The parent class is the subclass's `class` facet.
 
 Example (*Warlock\|XPHB*, lists shortened):
 
@@ -1576,6 +1588,84 @@ Subclass example (*Eldritch Knight\|PHB*, shortened):
   "known": [0, 0, 3, 4, …], "slots": [[0, 0, 0, 0, 0, 0, 0, 0, 0], [0, …], [2, 0, …], …]},
  "spells": [{"grants": [{"type": "expanded", "level": 3,
    "all": {"pool": "spell", "level": [0], "classes": ["wizard"]}}, …]}]}
+```
+
+**Free spells of the wizard schools** (2024 *Abjurer*, *Conjurer*, *Diviner*, *Enchanter*,
+*Evoker*, *Illusionist*, *Necromancer*, *Transmuter*, and *Evoker* of the WoW *Mage*) are ordinary
+`known` grants with a `choose` in `spells`: two spells at level 3, then one each time a new spell
+level opens. They are written in the spellbook, so their pools have no level 0, although upstream's
+filter ("no higher than level 2") lists it. The first grants of *Illusionist\|XPHB*, whose fixed
+cantrip is a separate grant:
+
+```json
+[{"type": "known", "level": 3, "spell": "spell:minor illusion|xphb"},
+ {"type": "known", "level": 3, "choose": {"count": 1, "pools": [
+   {"pool": "spell", "level": [1, 2], "classes": ["wizard"], "school": ["illusion"]}]}},
+ {"type": "known", "level": 3, "choose": {…}},
+ {"type": "known", "level": 5, "choose": {"count": 1, "pools": [
+   {"pool": "spell", "level": [1, 2, 3], "classes": ["wizard"], "school": ["illusion"]}]}}, …]
+```
+
+**`magicItemPlans`** (only *Artificer\|EFA*), from the "Magic Item Plans" tables of *Replicate Magic
+Item*:
+
+| key | type | meaning |
+|---|---|---|
+| `id` | id | the class feature that grants the plans |
+| `known` | int[20] | plans known at each class level (total) |
+| `tables` | object[] | the plan tables: `level` (artificer level from which the table is open), `from` (item ids) and `pools` (item pools, absent in a table without category rows) |
+
+A plan is one item. At class level `n` the character knows `known[n - 1]` **distinct** items among
+the `from` and the pools of every table with `level` ≤ `n`: like one Choice (§11.2) over the open
+tables. A pool stands for a row that names a category ("Common magic item that isn't a Potion, a
+Scroll, or cursed"); any number of plans may come from it, each a different item. The pools keep
+`origin` `item` and `generic`: an item as its book prints it, neither the variants generated from a
+generic item nor item groups.
+
+A plan can be an item of any `origin`. With `generic` (*+1 Weapon*, *Repeating Shot*, *Flame
+Tongue*) the plan is the generic item, and the item made from it is one of the entries whose
+`parent_id` is the plan's id (*+1 Longsword*). With `group` (only *Armor of Resistance\|XDMG*) the
+members are listed in the group's body. The other plans are the item itself. How many items can
+exist at once is the class table column `Magic Items` (`columns`).
+
+```json
+{"id": "classfeature:replicate magic item|artificer|efa|2|efa",
+ "known": [0, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 8, 8, 8],
+ "tables": [
+  {"level": 2, "from": ["item:alchemy jug|xdmg", "item:bag of holding|xdmg", …, "item:+1 weapon|xdmg", …],
+   "pools": [{"pool": "item", "origin": ["item", "generic"], "rarity": ["common"], "curse": [false],
+     "not": {"type": ["P", "SC"]}}]},
+  {"level": 6, "from": ["item:+1 armor|xdmg", "item:boots of elvenkind|xdmg", …]},
+  {"level": 10, "from": ["item:armor of resistance|xdmg", …],
+   "pools": [{"pool": "item", "origin": ["item", "generic"], "wondrous": [true], "rarity": ["uncommon"],
+     "curse": [false]}]},
+  {"level": 14, "from": ["item:+2 armor|xdmg", …], "pools": [{…, "rarity": ["rare"], …}]}]}
+```
+
+**`wildShape`** (classes *Druid* PHB, XPHB and WoW; both versions of the subclass *Moon\|PHB*), from
+the "Beast Shapes" tables: steps in level order, each
+
+| key | type | meaning |
+|---|---|---|
+| `level` | int | class level from which the step applies; the step in force is the last one reached |
+| `known` | int | number of forms the druid knows (total); absent in 2014, where every beast the druid has seen will do |
+| `pool` | object | pool of kind `monster`: the forms allowed, with the maximum challenge rating (`cr` lists every rating up to it) and the speeds not allowed yet (`not.speeds`) |
+
+The steps of a subclass replace the pools of the class (the *Moon* druid's higher challenge
+ratings); `known` still comes from the class. The uses of Wild Shape are the 2024 class table column
+`Wild Shape`. Examples (*Druid\|XPHB*; the first two steps of *Moon\|PHB*):
+
+```json
+[{"level": 2, "known": 4, "pool": {"pool": "monster", "cr": ["0", "1/8", "1/4"], "type": ["beast"],
+   "not": {"speeds": ["fly"], "typeTags": ["swarm"]}}},
+ {"level": 4, "known": 6, "pool": {"pool": "monster", "cr": ["0", "1/8", "1/4", "1/2"],
+   "type": ["beast"], "not": {"speeds": ["fly"], "typeTags": ["swarm"]}}},
+ {"level": 8, "known": 8, "pool": {"pool": "monster", "cr": ["0", "1/8", "1/4", "1/2", "1"],
+   "type": ["beast"], "not": {"typeTags": ["swarm"]}}}]
+[{"level": 2, "pool": {"pool": "monster", "cr": ["0", "1/8", "1/4", "1/2", "1"], "type": ["beast"],
+   "not": {"speeds": ["fly", "swim"], "typeTags": ["swarm"]}}},
+ {"level": 4, "pool": {"pool": "monster", "cr": ["0", "1/8", "1/4", "1/2", "1"], "type": ["beast"],
+   "not": {"speeds": ["fly"], "typeTags": ["swarm"]}}}, …]
 ```
 
 ### 11.5 `race`
@@ -1622,7 +1712,8 @@ rules hold that lineage only. Example (*Elf\|XPHB*, shortened):
 ### 11.6 `background`
 
 Grant keys, `abilities` (2024: two alternatives, `[2, 1]` and `[1, 1, 1]` over three abilities),
-`spells`, and `equipment` (a list of equipment groups, §11.2). Example (*Sage\|XPHB*):
+`spells`, `equipment` (a list of equipment groups, §11.2) and `characteristics` (below). Example
+(*Sage\|XPHB*):
 
 ```json
 {"skills": [{"fixed": ["arcana", "history"]}],
@@ -1635,6 +1726,36 @@ Grant keys, `abilities` (2024: two alternatives, `[2, 1]` and `[1, 1, 1]` over t
      {"item": "item:book|xphb"}, {"item": "item:parchment|xphb", "quantity": 8},
      {"item": "item:robe|xphb"}, {"valueCp": 800}]},
    {"label": "B", "items": [{"valueCp": 5000}]}]}]}
+```
+
+`characteristics` (object): suggestions for the roleplay details, from the background's own
+"Suggested Characteristics" tables. Nothing in it is a rule or is ever required; the player may
+pick, roll or write something else. It has one of two forms.
+
+- Own tables: any of `personalityTraits`, `bonds`, `flaws` (string[]) and `ideals` (object[]:
+  `text`, and `alignment` when the book gives one). Each list is a table in die order: element `i`
+  is the result of rolling `i + 1` on a die with as many faces as the list has elements (d4, d6,
+  d8, d10 or d12). Texts are plain. `alignment` is one of `lawful`, `chaotic`, `good`, `evil`,
+  `neutral`, `any`: which characters the ideal suits (`any` = all; `lawful` = any lawful
+  alignment); it is upstream's final "(Lawful)", which `text` no longer contains. Other words in
+  final parentheses (the gods of *Vizier\|PSA*) stay in `text`.
+- `tablesOf` (background id), alone: the book says to use the tables of that background as a
+  basis. The background it names always has its own tables (never another `tablesOf`).
+
+At v2.42.0, 83 of the 175 backgrounds have their own tables (72 have all four, 11 only
+`personalityTraits`: *Strixhaven* students, *Gate Warden*, *Planar Philosopher*, *Rewarded*,
+*Ruined*, *Giant Foundling*, *Rune Carver*) and 12 (*SCAG*) have `tablesOf`. The other 80,
+among them every 2024 background, have none. Examples (*Acolyte\|PHB*, shortened; *City
+Watch\|SCAG*):
+
+```json
+{"characteristics": {
+  "personalityTraits": ["I idolize a particular hero of my faith, and constantly refer to that person's deeds and example.", …],
+  "ideals": [{"text": "Tradition. The ancient traditions of worship and sacrifice must be preserved and upheld.",
+              "alignment": "lawful"}, …],
+  "bonds": ["I would die to recover an ancient relic of my faith that was lost long ago.", …],
+  "flaws": ["I judge others harshly, and myself even more severely.", …]}}
+{"characteristics": {"tablesOf": "background:soldier|phb"}}
 ```
 
 ### 11.7 `feat`
@@ -1700,6 +1821,18 @@ leaves them out; the builder relies on its curated effects registry and manual o
   Defense*), extra attacks, resources and their uses (rages, ki, sorcery points appear only as
   table `columns`), expertise granted by class features (*Rogue*, *Bard*), class feature choices
   (*Divine Order*, *Primal Order*) and features that grant other features;
+- the school limits of the 2014 *Eldritch Knight* (abjuration and evocation) and *Arcane
+  Trickster* (enchantment and illusion), their free picks at levels 3, 8, 14 and 20 and what may
+  replace a spell: only sentences of their *Spellcasting* features, without a table or a filter tag;
+  `spells` lists the whole wizard list;
+- when plans and forms may be replaced (a plan on gaining an artificer level, a known form after a
+  long rest), the recommended plans and forms, and the extra Armor plan of the 2024 *Armorer* at
+  level 9 (*Improved Armorer*);
+- the maximum challenge rating of the 2024 *Circle of the Moon* (druid level divided by 3, rounded
+  down): its `wildShape` is absent and the class's pools apply until the app raises it; the
+  elementals of the 2014 *Elemental Wild Shape*;
+- the advice on choosing characteristics around the suggestion tables, and the other background
+  tables (specialties, contacts, trinkets, …), which are only in the body;
 - 2024 lineage effects other than spells (*Wood Elf* speed 35, *Drow* darkvision 120): only the
   lineage version entries (`race:elf; wood elf lineage|xphb`) carry them;
 - equipment written only as text (2014 class `default` lines are replaced by `defaultData`;

@@ -4,21 +4,23 @@ from conftest import record
 from fivee_pipeline.jsonutil import as_obj
 from fivee_pipeline.ruledata.classes import class_rules, subclass_rules
 from rules_helpers import at, items_at, plain_rules
-lazy from fivee_pipeline.jsonutil import Json
+lazy from fivee_pipeline.jsonutil import Json, JsonObj
 lazy from fivee_pipeline.model import Ref
 
 FILE = "class-rules.json"
 VARIANT = "classfeature:martial versatility|fighter|phb|4|tce"
 
 
-def is_variant(ref: Ref) -> bool:
-    return ref.id == VARIANT
+def lookup(ref: Ref) -> JsonObj | None:
+    if ref.id != VARIANT:
+        return None
+    return record(FILE, "classFeature", "Martial Versatility", "TCE")
 
 
 def class_of(name: str, source: str) -> dict[str, Json]:
     edition = "2024" if source == "XPHB" else "2014"
     rules, findings = plain_rules(
-        lambda r, s: class_rules(r, s, is_variant), record(FILE, "class", name, source), edition
+        lambda r, s: class_rules(r, s, lookup), record(FILE, "class", name, source), edition
     )
     assert findings == ()
     return rules
@@ -208,7 +210,7 @@ def test_monk_2024_alternative_tools_and_filtered_weapons():
 
 def test_third_caster_subclass():
     rules, findings = plain_rules(
-        lambda r, s: subclass_rules(r, s, is_variant),
+        lambda r, s: subclass_rules(r, s, lookup, None),
         record(FILE, "subclass", "Eldritch Knight", "PHB"),
         "2014",
     )

@@ -1,0 +1,2847 @@
+{
+	"class": [
+		{
+			"name": "Artificer",
+			"source": "EFA",
+			"page": 7,
+			"edition": "one",
+			"primaryAbility": [
+				{
+					"int": true
+				}
+			],
+			"hd": {
+				"number": 1,
+				"faces": 8
+			},
+			"proficiency": [
+				"con",
+				"int"
+			],
+			"spellcastingAbility": "int",
+			"casterProgression": "artificer",
+			"preparedSpellsProgression": [
+				2,
+				3,
+				4,
+				5,
+				6,
+				6,
+				7,
+				7,
+				9,
+				9,
+				10,
+				10,
+				11,
+				11,
+				12,
+				12,
+				14,
+				14,
+				15,
+				15
+			],
+			"preparedSpellsChange": "restLong",
+			"cantripProgression": [
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				3,
+				3,
+				3,
+				3,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4
+			],
+			"additionalSpells": [
+				{
+					"innate": {
+						"1": [
+							"mending|xphb#c"
+						]
+					}
+				}
+			],
+			"featProgression": [
+				{
+					"name": "Epic Boon",
+					"category": [
+						"EB"
+					],
+					"progression": {
+						"19": 1
+					}
+				}
+			],
+			"startingProficiencies": {
+				"skills": [
+					{
+						"choose": {
+							"from": [
+								"arcana",
+								"history",
+								"investigation",
+								"medicine",
+								"nature",
+								"perception",
+								"sleight of hand"
+							],
+							"count": 2
+						}
+					}
+				],
+				"weapons": [
+					"simple"
+				],
+				"tools": [
+					"{@item Thieves' Tools|XPHB}",
+					"{@item Tinker's Tools|XPHB}",
+					"one type of {@item Artisan's Tools|XPHB} of your choice"
+				],
+				"toolProficiencies": [
+					{
+						"thieves' tools": true,
+						"tinker's tools": true,
+						"anyArtisansTool": 1
+					}
+				],
+				"armor": [
+					"light",
+					"medium",
+					"shield"
+				],
+				"armorProficiencies": [
+					{
+						"light": true,
+						"medium": true,
+						"shield": true
+					}
+				]
+			},
+			"startingEquipment": {
+				"additionalFromBackground": true,
+				"defaultData": [
+					{
+						"A": [
+							{
+								"item": "studded leather armor|xphb"
+							},
+							{
+								"item": "dagger|xphb"
+							},
+							{
+								"item": "thieves' tools|xphb"
+							},
+							{
+								"item": "tinker's tools|xphb"
+							},
+							{
+								"item": "dungeoneer's pack|xphb"
+							},
+							{
+								"value": 1600
+							}
+						],
+						"B": [
+							{
+								"value": 15000
+							}
+						]
+					}
+				],
+				"entries": [
+					"{@i Choose A or B:} (A) {@item Studded Leather Armor|XPHB}, {@item Dagger|XPHB}, {@item Thieves' Tools|XPHB}, {@item Tinker's Tools|XPHB}, {@item Dungeoneer's Pack|XPHB}, and 16 GP; or (B) 150 GP"
+				]
+			},
+			"multiclassing": {
+				"proficienciesGained": {
+					"skills": [
+						{
+							"choose": {
+								"from": [
+									"arcana",
+									"history",
+									"investigation",
+									"medicine",
+									"nature",
+									"perception",
+									"sleight of hand"
+								],
+								"count": 1
+							}
+						}
+					],
+					"tools": [
+						"{@item Tinker's Tools|XPHB}"
+					],
+					"toolProficiencies": [
+						{
+							"tinker's tools": true
+						}
+					],
+					"armor": [
+						"light",
+						"medium",
+						"shield"
+					],
+					"armorProficiencies": [
+						{
+							"light": true,
+							"medium": true,
+							"shield": true
+						}
+					]
+				}
+			},
+			"classTableGroups": [
+				{
+					"colLabels": [
+						"Plans Known",
+						"Magic Items",
+						"{@filter Cantrips|spells|level=0|class=artificer}",
+						"{@filter Prepared Spells|spells|level=!0|class=artificer}"
+					],
+					"rows": [
+						[
+							"—",
+							"—",
+							2,
+							2
+						],
+						[
+							4,
+							2,
+							2,
+							3
+						],
+						[
+							4,
+							2,
+							2,
+							4
+						],
+						[
+							4,
+							2,
+							2,
+							5
+						],
+						[
+							4,
+							2,
+							2,
+							6
+						],
+						[
+							5,
+							3,
+							2,
+							6
+						],
+						[
+							5,
+							3,
+							2,
+							7
+						],
+						[
+							5,
+							3,
+							2,
+							7
+						],
+						[
+							5,
+							3,
+							2,
+							9
+						],
+						[
+							6,
+							4,
+							3,
+							9
+						],
+						[
+							6,
+							4,
+							3,
+							10
+						],
+						[
+							6,
+							4,
+							3,
+							10
+						],
+						[
+							6,
+							4,
+							3,
+							11
+						],
+						[
+							7,
+							5,
+							4,
+							11
+						],
+						[
+							7,
+							5,
+							4,
+							12
+						],
+						[
+							7,
+							5,
+							4,
+							12
+						],
+						[
+							7,
+							5,
+							4,
+							14
+						],
+						[
+							8,
+							6,
+							4,
+							14
+						],
+						[
+							8,
+							6,
+							4,
+							15
+						],
+						[
+							8,
+							6,
+							4,
+							15
+						]
+					]
+				},
+				{
+					"title": "Spell Slots per Spell Level",
+					"colLabels": [
+						"{@filter 1|spells|level=1|class=artificer}",
+						"{@filter 2|spells|level=2|class=artificer}",
+						"{@filter 3|spells|level=3|class=artificer}",
+						"{@filter 4|spells|level=4|class=artificer}",
+						"{@filter 5|spells|level=5|class=artificer}"
+					],
+					"rowsSpellProgression": [
+						[
+							2,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							2,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							3,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							3,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							2,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							2,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							2,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							2,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							1,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							1,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							2,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							2,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							1
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							1
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2
+						]
+					]
+				}
+			],
+			"classFeatures": [
+				"Spellcasting|Artificer|EFA|1|EFA",
+				"Tinker's Magic|Artificer|EFA|1|EFA",
+				"Replicate Magic Item|Artificer|EFA|2|EFA",
+				{
+					"classFeature": "Artificer Subclass|Artificer|EFA|3|EFA",
+					"gainSubclassFeature": true
+				},
+				"Ability Score Improvement|Artificer|EFA|4|EFA",
+				{
+					"classFeature": "Subclass feature|Artificer|EFA|5|EFA",
+					"gainSubclassFeature": true
+				},
+				"Magic Item Tinker|Artificer|EFA|6|EFA",
+				"Flash of Genius|Artificer|EFA|7|EFA",
+				"Ability Score Improvement|Artificer|EFA|8|EFA",
+				{
+					"classFeature": "Subclass feature|Artificer|EFA|9|EFA",
+					"gainSubclassFeature": true
+				},
+				"Magic Item Adept|Artificer|EFA|10|EFA",
+				"Spell-Storing Item|Artificer|EFA|11|EFA",
+				"Ability Score Improvement|Artificer|EFA|12|EFA",
+				"Advanced Artifice|Artificer|EFA|14|EFA",
+				{
+					"classFeature": "Subclass Feature|Artificer|EFA|15|EFA",
+					"gainSubclassFeature": true
+				},
+				"Ability Score Improvement|Artificer|EFA|16|EFA",
+				"Magic Item Master|Artificer|EFA|18|EFA",
+				"Epic Boon|Artificer|EFA|19|EFA",
+				"Soul of Artifice|Artificer|EFA|20|EFA"
+			],
+			"subclassTitle": "Artificer Subclass",
+			"hasFluff": true,
+			"hasFluffImages": true
+		},
+		{
+			"name": "Druid",
+			"source": "PHB",
+			"page": 64,
+			"srd": true,
+			"reprintedAs": [
+				"Druid|XPHB"
+			],
+			"edition": "classic",
+			"hd": {
+				"number": 1,
+				"faces": 8
+			},
+			"proficiency": [
+				"int",
+				"wis"
+			],
+			"spellcastingAbility": "wis",
+			"casterProgression": "full",
+			"preparedSpells": "<$level$> + <$wis_mod$>",
+			"preparedSpellsChange": "restLong",
+			"cantripProgression": [
+				2,
+				2,
+				2,
+				3,
+				3,
+				3,
+				3,
+				3,
+				3,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4
+			],
+			"startingProficiencies": {
+				"skills": [
+					{
+						"choose": {
+							"from": [
+								"arcana",
+								"animal handling",
+								"insight",
+								"medicine",
+								"nature",
+								"perception",
+								"religion",
+								"survival"
+							],
+							"count": 2
+						}
+					}
+				],
+				"weapons": [
+					"{@item club|phb|clubs}",
+					"{@item dagger|phb|daggers}",
+					"{@item dart|phb|darts}",
+					"{@item javelin|phb|javelins}",
+					"{@item mace|phb|maces}",
+					"{@item quarterstaff|phb|quarterstaffs}",
+					"{@item scimitar|phb|scimitars}",
+					"{@item sickle|phb|sickles}",
+					"{@item sling|phb|slings}",
+					"{@item spear|phb|spears}"
+				],
+				"tools": [
+					"{@item Herbalism kit|PHB}"
+				],
+				"toolProficiencies": [
+					{
+						"herbalism kit": true
+					}
+				],
+				"armor": [
+					"light",
+					"medium",
+					{
+						"proficiency": "shield",
+						"full": "shields (druids will not wear armor or use shields made of metal)"
+					}
+				],
+				"armorProficiencies": [
+					{
+						"light": true,
+						"medium": true,
+						"shield": true
+					}
+				]
+			},
+			"startingEquipment": {
+				"additionalFromBackground": true,
+				"default": [
+					"(a) a wooden {@item shield|phb} or (b) any {@filter simple weapon|items|source=phb|category=basic|type=simple weapon}",
+					"(a) a {@item scimitar|phb} or (b) any {@filter simple melee weapon|items|source=phb|category=basic|type=simple weapon;melee weapon=sand}",
+					"{@item Leather armor|phb}, an {@item explorer's pack|phb}, and a {@item druidic focus|phb}"
+				],
+				"goldAlternative": "{@dice 2d4 × 10|2d4 × 10|Starting Gold}",
+				"defaultData": [
+					{
+						"a": [
+							"shield|phb"
+						],
+						"b": [
+							{
+								"equipmentType": "weaponSimple"
+							}
+						]
+					},
+					{
+						"a": [
+							"scimitar|phb"
+						],
+						"b": [
+							{
+								"equipmentType": "weaponSimpleMelee"
+							}
+						]
+					},
+					{
+						"_": [
+							"Leather armor|phb",
+							"explorer's pack|phb",
+							{
+								"equipmentType": "focusSpellcastingDruidic"
+							}
+						]
+					}
+				]
+			},
+			"multiclassing": {
+				"requirements": {
+					"wis": 13
+				},
+				"proficienciesGained": {
+					"armor": [
+						"light",
+						"medium",
+						{
+							"proficiency": "shield",
+							"full": "shields (druids will not wear armor or use shields made of metal)"
+						}
+					],
+					"armorProficiencies": [
+						{
+							"light": true,
+							"medium": true,
+							"shield": true
+						}
+					]
+				}
+			},
+			"classTableGroups": [
+				{
+					"colLabels": [
+						"{@filter Cantrips Known|spells|level=0|class=Druid}"
+					],
+					"rows": [
+						[
+							2
+						],
+						[
+							2
+						],
+						[
+							2
+						],
+						[
+							3
+						],
+						[
+							3
+						],
+						[
+							3
+						],
+						[
+							3
+						],
+						[
+							3
+						],
+						[
+							3
+						],
+						[
+							4
+						],
+						[
+							4
+						],
+						[
+							4
+						],
+						[
+							4
+						],
+						[
+							4
+						],
+						[
+							4
+						],
+						[
+							4
+						],
+						[
+							4
+						],
+						[
+							4
+						],
+						[
+							4
+						],
+						[
+							4
+						]
+					]
+				},
+				{
+					"title": "Spell Slots per Spell Level",
+					"colLabels": [
+						"{@filter 1st|spells|level=1|class=Druid}",
+						"{@filter 2nd|spells|level=2|class=Druid}",
+						"{@filter 3rd|spells|level=3|class=Druid}",
+						"{@filter 4th|spells|level=4|class=Druid}",
+						"{@filter 5th|spells|level=5|class=Druid}",
+						"{@filter 6th|spells|level=6|class=Druid}",
+						"{@filter 7th|spells|level=7|class=Druid}",
+						"{@filter 8th|spells|level=8|class=Druid}",
+						"{@filter 9th|spells|level=9|class=Druid}"
+					],
+					"rowsSpellProgression": [
+						[
+							2,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							3,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							2,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							2,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							1,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							2,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							1,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							1,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							1,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							1,
+							1,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							1,
+							1,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							1,
+							1,
+							1
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							3,
+							1,
+							1,
+							1,
+							1
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							3,
+							2,
+							1,
+							1,
+							1
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							3,
+							2,
+							2,
+							1,
+							1
+						]
+					]
+				}
+			],
+			"classFeatures": [
+				"Druidic|Druid||1",
+				"Spellcasting|Druid||1",
+				"Wild Shape|Druid||2",
+				"Wild Companion|Druid||2|TCE",
+				{
+					"classFeature": "Druid Circle|Druid||2",
+					"gainSubclassFeature": true
+				},
+				"Wild Shape Improvement|Druid||4",
+				"Ability Score Improvement|Druid||4",
+				"Cantrip Versatility|Druid||4|TCE",
+				{
+					"classFeature": "Druid Circle feature|Druid||6",
+					"gainSubclassFeature": true
+				},
+				"Wild Shape Improvement|Druid||8",
+				"Ability Score Improvement|Druid||8",
+				{
+					"classFeature": "Druid Circle feature|Druid||10",
+					"gainSubclassFeature": true
+				},
+				"Ability Score Improvement|Druid||12",
+				{
+					"classFeature": "Druid Circle feature|Druid||14",
+					"gainSubclassFeature": true
+				},
+				"Ability Score Improvement|Druid||16",
+				"Timeless Body|Druid||18",
+				"Beast Spells|Druid||18",
+				"Ability Score Improvement|Druid||19",
+				"Archdruid|Druid||20"
+			],
+			"subclassTitle": "Druid Circle",
+			"hasFluff": true,
+			"hasFluffImages": true
+		},
+		{
+			"name": "Druid",
+			"source": "XPHB",
+			"page": 78,
+			"srd52": true,
+			"basicRules2024": true,
+			"edition": "one",
+			"primaryAbility": [
+				{
+					"wis": true
+				}
+			],
+			"hd": {
+				"number": 1,
+				"faces": 8
+			},
+			"proficiency": [
+				"int",
+				"wis"
+			],
+			"spellcastingAbility": "wis",
+			"casterProgression": "full",
+			"preparedSpellsProgression": [
+				4,
+				5,
+				6,
+				7,
+				9,
+				10,
+				11,
+				12,
+				14,
+				15,
+				16,
+				16,
+				17,
+				17,
+				18,
+				18,
+				19,
+				20,
+				21,
+				22
+			],
+			"preparedSpellsChange": "restLong",
+			"cantripProgression": [
+				2,
+				2,
+				2,
+				3,
+				3,
+				3,
+				3,
+				3,
+				3,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4
+			],
+			"additionalSpells": [
+				{
+					"prepared": {
+						"1": [
+							"speak with animals|xphb"
+						],
+						"2": [
+							"find familiar|xphb"
+						]
+					}
+				}
+			],
+			"featProgression": [
+				{
+					"name": "Epic Boon",
+					"category": [
+						"EB"
+					],
+					"progression": {
+						"19": 1
+					}
+				}
+			],
+			"startingProficiencies": {
+				"skills": [
+					{
+						"choose": {
+							"from": [
+								"arcana",
+								"animal handling",
+								"insight",
+								"medicine",
+								"nature",
+								"perception",
+								"religion",
+								"survival"
+							],
+							"count": 2
+						}
+					}
+				],
+				"weapons": [
+					"simple"
+				],
+				"tools": [
+					"{@item Herbalism Kit|XPHB}"
+				],
+				"toolProficiencies": [
+					{
+						"herbalism kit": true
+					}
+				],
+				"armor": [
+					"light",
+					"shield"
+				],
+				"armorProficiencies": [
+					{
+						"light": true,
+						"shield": true
+					}
+				]
+			},
+			"startingEquipment": {
+				"additionalFromBackground": true,
+				"defaultData": [
+					{
+						"A": [
+							{
+								"item": "leather armor|xphb"
+							},
+							{
+								"item": "shield|xphb"
+							},
+							{
+								"item": "sickle|xphb"
+							},
+							{
+								"item": "druidic focus|xphb"
+							},
+							{
+								"item": "explorer's pack|xphb"
+							},
+							{
+								"item": "herbalism kit|xphb"
+							},
+							{
+								"value": 900
+							}
+						],
+						"B": [
+							{
+								"value": 5000
+							}
+						]
+					}
+				],
+				"entries": [
+					"{@i Choose A or B:} (A) {@item Leather Armor|XPHB}, {@item Shield|XPHB}, {@item Sickle|XPHB}, {@item Druidic Focus|XPHB|Druidic Focus (Quarterstaff)}, {@item Explorer's Pack|XPHB}, {@item Herbalism kit|XPHB}, 9 GP; or (B) 50 GP"
+				]
+			},
+			"multiclassing": {
+				"proficienciesGained": {
+					"armor": [
+						"light",
+						"shield"
+					],
+					"armorProficiencies": [
+						{
+							"light": true,
+							"shield": true
+						}
+					]
+				}
+			},
+			"classTableGroups": [
+				{
+					"colLabels": [
+						"Wild Shape",
+						"{@filter Cantrips|spells|level=0|class=Druid}",
+						"{@filter Prepared Spells|spells|level=!0|class=Druid}"
+					],
+					"rows": [
+						[
+							0,
+							2,
+							4
+						],
+						[
+							2,
+							2,
+							5
+						],
+						[
+							2,
+							2,
+							6
+						],
+						[
+							2,
+							3,
+							7
+						],
+						[
+							2,
+							3,
+							9
+						],
+						[
+							3,
+							3,
+							10
+						],
+						[
+							3,
+							3,
+							11
+						],
+						[
+							3,
+							3,
+							12
+						],
+						[
+							3,
+							3,
+							14
+						],
+						[
+							3,
+							4,
+							15
+						],
+						[
+							3,
+							4,
+							16
+						],
+						[
+							3,
+							4,
+							16
+						],
+						[
+							3,
+							4,
+							17
+						],
+						[
+							3,
+							4,
+							17
+						],
+						[
+							3,
+							4,
+							18
+						],
+						[
+							3,
+							4,
+							18
+						],
+						[
+							4,
+							4,
+							19
+						],
+						[
+							4,
+							4,
+							20
+						],
+						[
+							4,
+							4,
+							21
+						],
+						[
+							4,
+							4,
+							22
+						]
+					]
+				},
+				{
+					"title": "Spell Slots per Spell Level",
+					"colLabels": [
+						"{@filter 1|spells|level=1|class=Druid}",
+						"{@filter 2|spells|level=2|class=Druid}",
+						"{@filter 3|spells|level=3|class=Druid}",
+						"{@filter 4|spells|level=4|class=Druid}",
+						"{@filter 5|spells|level=5|class=Druid}",
+						"{@filter 6|spells|level=6|class=Druid}",
+						"{@filter 7|spells|level=7|class=Druid}",
+						"{@filter 8|spells|level=8|class=Druid}",
+						"{@filter 9|spells|level=9|class=Druid}"
+					],
+					"rowsSpellProgression": [
+						[
+							2,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							3,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							2,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							2,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							1,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							2,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							1,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							1,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							1,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							1,
+							1,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							1,
+							1,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							1,
+							1,
+							1
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							3,
+							1,
+							1,
+							1,
+							1
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							3,
+							2,
+							1,
+							1,
+							1
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							3,
+							2,
+							2,
+							1,
+							1
+						]
+					]
+				}
+			],
+			"classFeatures": [
+				"Druidic|Druid|XPHB|1",
+				"Primal Order|Druid|XPHB|1",
+				"Spellcasting|Druid|XPHB|1",
+				"Wild Companion|Druid|XPHB|2",
+				"Wild Shape|Druid|XPHB|2",
+				{
+					"classFeature": "Druid Subclass|Druid|XPHB|3",
+					"gainSubclassFeature": true
+				},
+				"Ability Score Improvement|Druid|XPHB|4",
+				"Wild Resurgence|Druid|XPHB|5",
+				{
+					"classFeature": "Subclass Feature|Druid|XPHB|6",
+					"gainSubclassFeature": true
+				},
+				"Elemental Fury|Druid|XPHB|7",
+				"Ability Score Improvement|Druid|XPHB|8",
+				{
+					"classFeature": "Subclass Feature|Druid|XPHB|10",
+					"gainSubclassFeature": true
+				},
+				"Ability Score Improvement|Druid|XPHB|12",
+				{
+					"classFeature": "Subclass Feature|Druid|XPHB|14",
+					"gainSubclassFeature": true
+				},
+				"Improved Elemental Fury|Druid|XPHB|15",
+				"Ability Score Improvement|Druid|XPHB|16",
+				"Beast Spells|Druid|XPHB|18",
+				"Epic Boon|Druid|XPHB|19",
+				"Archdruid|Druid|XPHB|20"
+			],
+			"subclassTitle": "Druid Subclass",
+			"hasFluff": true,
+			"hasFluffImages": true
+		},
+		{
+			"name": "Wizard",
+			"source": "XPHB",
+			"page": 164,
+			"srd52": true,
+			"basicRules2024": true,
+			"edition": "one",
+			"primaryAbility": [
+				{
+					"int": true
+				}
+			],
+			"hd": {
+				"number": 1,
+				"faces": 6
+			},
+			"proficiency": [
+				"int",
+				"wis"
+			],
+			"spellcastingAbility": "int",
+			"casterProgression": "full",
+			"preparedSpellsProgression": [
+				4,
+				5,
+				6,
+				7,
+				9,
+				10,
+				11,
+				12,
+				14,
+				15,
+				16,
+				16,
+				17,
+				18,
+				19,
+				21,
+				22,
+				23,
+				24,
+				25
+			],
+			"preparedSpellsChange": "restLong",
+			"cantripProgression": [
+				3,
+				3,
+				3,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4,
+				5,
+				5,
+				5,
+				5,
+				5,
+				5,
+				5,
+				5,
+				5,
+				5,
+				5
+			],
+			"spellsKnownProgressionFixed": [
+				6,
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				2
+			],
+			"spellsKnownProgressionFixedAllowLowerLevel": true,
+			"featProgression": [
+				{
+					"name": "Epic Boon",
+					"category": [
+						"EB"
+					],
+					"progression": {
+						"19": 1
+					}
+				}
+			],
+			"startingProficiencies": {
+				"skills": [
+					{
+						"choose": {
+							"from": [
+								"arcana",
+								"history",
+								"insight",
+								"investigation",
+								"medicine",
+								"nature",
+								"religion"
+							],
+							"count": 2
+						}
+					}
+				],
+				"weapons": [
+					"simple"
+				]
+			},
+			"startingEquipment": {
+				"additionalFromBackground": true,
+				"defaultData": [
+					{
+						"A": [
+							{
+								"item": "dagger|xphb",
+								"quantity": 2
+							},
+							{
+								"item": "quarterstaff|xphb"
+							},
+							{
+								"item": "robe|xphb"
+							},
+							{
+								"special": "Spellbook"
+							},
+							{
+								"item": "scholar's pack|xphb"
+							},
+							{
+								"value": 500
+							}
+						],
+						"B": [
+							{
+								"value": 5500
+							}
+						]
+					}
+				],
+				"entries": [
+					"{@i Choose A or B:} (A) 2 {@item Dagger|XPHB|Daggers}, {@item Arcane Focus|XPHB} ({@item Quarterstaff|XPHB}), {@item Robe|XPHB}, Spellbook, {@item Scholar's Pack|XPHB}, and 5 GP; or (B) 55 GP"
+				]
+			},
+			"multiclassing": {},
+			"classTableGroups": [
+				{
+					"colLabels": [
+						"{@filter Cantrips|spells|level=0|class=Wizard}",
+						"{@filter Prepared Spells|spells|level=!0|class=Wizard}"
+					],
+					"rows": [
+						[
+							3,
+							4
+						],
+						[
+							3,
+							5
+						],
+						[
+							3,
+							6
+						],
+						[
+							4,
+							7
+						],
+						[
+							4,
+							9
+						],
+						[
+							4,
+							10
+						],
+						[
+							4,
+							11
+						],
+						[
+							4,
+							12
+						],
+						[
+							4,
+							14
+						],
+						[
+							5,
+							15
+						],
+						[
+							5,
+							16
+						],
+						[
+							5,
+							16
+						],
+						[
+							5,
+							17
+						],
+						[
+							5,
+							18
+						],
+						[
+							5,
+							19
+						],
+						[
+							5,
+							21
+						],
+						[
+							5,
+							22
+						],
+						[
+							5,
+							23
+						],
+						[
+							5,
+							24
+						],
+						[
+							5,
+							25
+						]
+					]
+				},
+				{
+					"title": "Spell Slots per Spell Level",
+					"colLabels": [
+						"{@filter 1|spells|level=1|class=Wizard}",
+						"{@filter 2|spells|level=2|class=Wizard}",
+						"{@filter 3|spells|level=3|class=Wizard}",
+						"{@filter 4|spells|level=4|class=Wizard}",
+						"{@filter 5|spells|level=5|class=Wizard}",
+						"{@filter 6|spells|level=6|class=Wizard}",
+						"{@filter 7|spells|level=7|class=Wizard}",
+						"{@filter 8|spells|level=8|class=Wizard}",
+						"{@filter 9|spells|level=9|class=Wizard}"
+					],
+					"rowsSpellProgression": [
+						[
+							2,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							3,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							2,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							2,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							1,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							2,
+							0,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							1,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							1,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							1,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							1,
+							1,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							1,
+							1,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2,
+							1,
+							1,
+							1,
+							1
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							3,
+							1,
+							1,
+							1,
+							1
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							3,
+							2,
+							1,
+							1,
+							1
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							3,
+							2,
+							2,
+							1,
+							1
+						]
+					]
+				}
+			],
+			"classFeatures": [
+				"Spellcasting|Wizard|XPHB|1",
+				"Ritual Adept|Wizard|XPHB|1",
+				"Arcane Recovery|Wizard|XPHB|1",
+				"Scholar|Wizard|XPHB|2",
+				{
+					"classFeature": "Wizard Subclass|Wizard|XPHB|3",
+					"gainSubclassFeature": true
+				},
+				"Ability Score Improvement|Wizard|XPHB|4",
+				"Memorize Spell|Wizard|XPHB|5",
+				{
+					"classFeature": "Subclass Feature|Wizard|XPHB|6",
+					"gainSubclassFeature": true
+				},
+				"Ability Score Improvement|Wizard|XPHB|8",
+				{
+					"classFeature": "Subclass Feature|Wizard|XPHB|10",
+					"gainSubclassFeature": true
+				},
+				"Ability Score Improvement|Wizard|XPHB|12",
+				{
+					"classFeature": "Subclass Feature|Wizard|XPHB|14",
+					"gainSubclassFeature": true
+				},
+				"Ability Score Improvement|Wizard|XPHB|16",
+				"Spell Mastery|Wizard|XPHB|18",
+				"Epic Boon|Wizard|XPHB|19",
+				"Signature Spells|Wizard|XPHB|20"
+			],
+			"subclassTitle": "Wizard Subclass",
+			"hasFluff": true,
+			"hasFluffImages": true
+		}
+	],
+	"subclass": [
+		{
+			"name": "Circle of the Moon",
+			"shortName": "Moon",
+			"source": "PHB",
+			"className": "Druid",
+			"classSource": "PHB",
+			"page": 69,
+			"reprintedAs": [
+				"Moon|Druid|XPHB|XPHB"
+			],
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"known": {
+						"14": [
+							"alter self"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Circle of the Moon|Druid||Moon||2",
+				"Primal Strike|Druid||Moon||6",
+				"Elemental Wild Shape|Druid||Moon||10",
+				"Thousand Forms|Druid||Moon||14"
+			]
+		},
+		{
+			"name": "Illusionist",
+			"shortName": "Illusionist",
+			"source": "XPHB",
+			"className": "Wizard",
+			"classSource": "XPHB",
+			"page": 175,
+			"edition": "one",
+			"additionalSpells": [
+				{
+					"known": {
+						"3": [
+							"minor illusion|xphb#c",
+							{
+								"choose": "level=0;1;2|class=Wizard|school=I"
+							},
+							{
+								"choose": "level=0;1;2|class=Wizard|school=I"
+							}
+						],
+						"5": [
+							{
+								"choose": "level=0;1;2;3|class=Wizard|school=I"
+							}
+						],
+						"7": [
+							{
+								"choose": "level=0;1;2;3;4|class=Wizard|school=I"
+							}
+						],
+						"9": [
+							{
+								"choose": "level=0;1;2;3;4;5|class=Wizard|school=I"
+							}
+						],
+						"11": [
+							{
+								"choose": "level=0;1;2;3;4;5;6|class=Wizard|school=I"
+							}
+						],
+						"13": [
+							{
+								"choose": "level=0;1;2;3;4;5;6;7|class=Wizard|school=I"
+							}
+						],
+						"15": [
+							{
+								"choose": "level=0;1;2;3;4;5;6;7;8|class=Wizard|school=I"
+							}
+						],
+						"17": [
+							{
+								"choose": "level=0;1;2;3;4;5;6;7;8;9|class=Wizard|school=I"
+							}
+						]
+					},
+					"prepared": {
+						"6": [
+							"summon beast|xphb",
+							"summon fey|xphb"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Illusionist|Wizard|XPHB|Illusionist|XPHB|3",
+				"Phantasmal Creatures|Wizard|XPHB|Illusionist|XPHB|6",
+				"Illusory Self|Wizard|XPHB|Illusionist|XPHB|10",
+				"Illusory Reality|Wizard|XPHB|Illusionist|XPHB|14"
+			],
+			"hasFluffImages": true
+		}
+	],
+	"classFeature": [
+		{
+			"name": "Replicate Magic Item",
+			"source": "EFA",
+			"page": 8,
+			"className": "Artificer",
+			"classSource": "EFA",
+			"level": 2,
+			"entries": [
+				"You have learned arcane plans that you use to make magic items.",
+				{
+					"type": "entries",
+					"entries": [
+						{
+							"type": "entries",
+							"name": "Plans Known",
+							"entries": [
+								"When you gain this feature, choose four plans to learn from the Magic Item Plans (Artificer Level 2+) table (see the {@book Dungeon Master's Guide|XDMG} for the items' descriptions). {@item Bag of Holding|XDMG}, {@item Cap of Water Breathing|XDMG}, {@item Sending Stones|XDMG}, and {@item +1 Wand of the War Mage|XDMG|Wand of the War Mage} are recommended. Whenever you gain an Artificer level, you can replace one of the plans you know with a new plan for which you qualify.",
+								"You learn another plan of your choice when you reach certain Artificer levels, as shown in the Plans Known column of the Artificer Features table. When you choose a plan to learn, you choose it from any Magic Item Plans table for which you qualify; your qualification is based on your Artificer level."
+							]
+						},
+						{
+							"type": "entries",
+							"name": "Creating an Item",
+							"entries": [
+								"When you finish a {@variantrule Long Rest|XPHB}, you can create one or two different magic items if you have {@item Tinker's Tools|XPHB} in hand. Each item is based on one of the plans you know for this feature.",
+								"If a created item requires {@variantrule Attunement|XPHB}, you can attune yourself to it the instant you create it. If you decide to attune to the item later, you must do so using the normal process for {@variantrule Attunement|XPHB}.",
+								"When you reach certain Artificer levels specified in the Magic Items column of the Artificer Features table, the number of magic items you can create at the end of a {@variantrule Long Rest|XPHB} increases. Each item you create must be based on a different plan you know.",
+								"You can't have more magic items from this feature than the number shown in the Magic Items column of the Artificer Features table for your level. If you try to exceed your maximum number of magic items for this feature, the oldest item vanishes, and then the new item appears."
+							]
+						},
+						{
+							"type": "entries",
+							"name": "Duration",
+							"entries": [
+								"A magic item created by this feature functions as the normal magic item, except its magic isn't permanent; when you die, the magic item vanishes after {@dice 1d4} days. If you replace a plan you know with a new plan, any magic item created with the replaced plan immediately vanishes.",
+								"If an item that you created with this feature is a container, such as a {@item Bag of Holding|XDMG}, and it vanishes, its contents harmlessly appear in and around its space."
+							]
+						},
+						{
+							"type": "entries",
+							"name": "Spellcasting Focus",
+							"entries": [
+								"You can use any Wand or Weapon created by this feature as a {@variantrule Spellcasting Focus|XPHB} in lieu of using a set of {@item Artisan's Tools|XPHB}."
+							]
+						},
+						{
+							"type": "inset",
+							"name": "Crafting More Magic Items",
+							"entries": [
+								"The Replicate Magic Item feature isn't the only way for an Artificer to make magic items. The {@book Dungeon Master's Guide|XDMG|6|Crafting Magic Items} provides rules for characters—not just Artificers—who want to make magic items of all sorts. Though many different characters can make magic items, Artificers can do it faster than others; each Artificer subclass improves a character's speed at making items of a certain category.",
+								"When an Artificer crafts a magic item using the normal rules in the {@book Dungeon Master's Guide|XDMG|6|Crafting Magic Items}, the character gains no special connection to that item. Class features that refer to items created by your Replicate Magic Item feature don't apply to items you craft by other means."
+							]
+						},
+						{
+							"type": "table",
+							"caption": "Magic Item Plans (Artificer Level 2+)",
+							"colLabels": [
+								"Magic Item Plan",
+								"Attunement"
+							],
+							"colStyles": [
+								"col-9",
+								"col-3 text-center"
+							],
+							"rows": [
+								[
+									"{@item Alchemy Jug|XDMG}",
+									"No"
+								],
+								[
+									"{@item Bag of Holding|XDMG}",
+									"No"
+								],
+								[
+									"{@item Cap of Water Breathing|XDMG}",
+									"No"
+								],
+								[
+									"{@filter Common magic item that isn't a Potion, a Scroll, or cursed|items|source=|type=!potion;!scroll|rarity=common|category=|miscellaneous=!cursed}*",
+									"Varies"
+								],
+								[
+									"{@item Goggles of Night|XDMG}",
+									"No"
+								],
+								[
+									"{@item Manifold Tool|EFA}",
+									"Yes"
+								],
+								[
+									"{@item Repeating Shot|EFA}",
+									"Yes"
+								],
+								[
+									"{@item Returning Weapon|EFA}",
+									"No"
+								],
+								[
+									"{@item Rope of Climbing|XDMG}",
+									"No"
+								],
+								[
+									"{@item Sending Stones|XDMG}",
+									"No"
+								],
+								[
+									"{@item +1 Shield|XDMG|Shield +1}",
+									"No"
+								],
+								[
+									"{@item Wand of Magic Detection|XDMG}",
+									"No"
+								],
+								[
+									"{@item Wand of Secrets|XDMG}",
+									"No"
+								],
+								[
+									"{@item +1 Wand of the War Mage|XDMG|Wand of the War Mage +1}",
+									"Yes"
+								],
+								[
+									"{@item +1 Weapon|XDMG|Weapon +1}",
+									"No"
+								],
+								[
+									"{@item +1 Wraps of Unarmed Power|XDMG|Wraps of Unarmed Power, +1}",
+									"No"
+								]
+							],
+							"footnotes": [
+								"*You can learn this option multiple times and must select a different item each time; each item selected counts as a different plan."
+							]
+						},
+						{
+							"type": "table",
+							"caption": "Magic Item Plans (Artificer Level 6+)",
+							"colLabels": [
+								"Magic Item Plan",
+								"Attunement"
+							],
+							"colStyles": [
+								"col-9",
+								"col-3 text-center"
+							],
+							"rows": [
+								[
+									"{@item +1 Armor|XDMG|Armor +1}",
+									"No"
+								],
+								[
+									"{@item Boots of Elvenkind|XDMG}",
+									"No"
+								],
+								[
+									"{@item Boots of the Winding Path|EFA}",
+									"Yes"
+								],
+								[
+									"{@item Cloak of Elvenkind|XDMG}",
+									"Yes"
+								],
+								[
+									"{@item Cloak of the Manta Ray|XDMG}",
+									"Yes"
+								],
+								[
+									"{@item Dazzling Weapon|EFA}",
+									"Yes"
+								],
+								[
+									"{@item Eyes of Charming|XDMG}",
+									"Yes"
+								],
+								[
+									"{@item Eyes of Minute Seeing|XDMG}",
+									"No"
+								],
+								[
+									"{@item Gloves of Thievery|XDMG}",
+									"No"
+								],
+								[
+									"{@item Helm of Awareness|EFA}",
+									"No"
+								],
+								[
+									"{@item Lantern of Revealing|XDMG}",
+									"No"
+								],
+								[
+									"{@item Mind Sharpener|EFA}",
+									"Yes"
+								],
+								[
+									"{@item Necklace of Adaptation|XDMG}",
+									"Yes"
+								],
+								[
+									"{@item Pipes of Haunting|XDMG}",
+									"No"
+								],
+								[
+									"{@item Repulsion Shield|EFA}",
+									"No"
+								],
+								[
+									"{@item Ring of Swimming|XDMG}",
+									"No"
+								],
+								[
+									"{@item Ring of Water Walking|XDMG}",
+									"No"
+								],
+								[
+									"{@item Sentinel Shield|XDMG}",
+									"No"
+								],
+								[
+									"{@item Spell-Refueling Ring|EFA}",
+									"Yes"
+								],
+								[
+									"{@item Wand of Magic Missiles|XDMG}",
+									"No"
+								],
+								[
+									"{@item Wand of Web|XDMG}",
+									"Yes"
+								],
+								[
+									"{@item Weapon of Warning|XDMG}",
+									"Yes"
+								]
+							]
+						},
+						{
+							"type": "table",
+							"caption": "Magic Item Plans (Artificer Level 10+)",
+							"colLabels": [
+								"Magic Item Plan",
+								"Attunement"
+							],
+							"colStyles": [
+								"col-9",
+								"col-3 text-center"
+							],
+							"rows": [
+								[
+									"{@item Armor of Resistance|XDMG}",
+									"Yes"
+								],
+								[
+									"{@item Dagger of Venom|XDMG}",
+									"No"
+								],
+								[
+									"{@item Elven Chain|XDMG}",
+									"No"
+								],
+								[
+									"{@item Ring of Feather Falling|XDMG}",
+									"Yes"
+								],
+								[
+									"{@item Ring of Jumping|XDMG}",
+									"Yes"
+								],
+								[
+									"{@item Ring of Mind Shielding|XDMG}",
+									"Yes"
+								],
+								[
+									"{@item +2 Shield|XDMG|Shield, +2}",
+									"No"
+								],
+								[
+									"{@filter Uncommon Wondrous Item that isn't cursed|items|source=|type=wondrous item|rarity=uncommon|category=|miscellaneous=!cursed}*",
+									"Varies"
+								],
+								[
+									"{@item +2 Wand of the War Mage|XDMG|Wand of the War Mage, +2}",
+									"Yes"
+								],
+								[
+									"{@item +2 Weapon|XDMG|Weapon, +2}",
+									"No"
+								],
+								[
+									"{@item +2 Wraps of Unarmed Power|XDMG|Wraps of Unarmed Power, +2}",
+									"No"
+								]
+							],
+							"footnotes": [
+								"*You can learn this option multiple times and must select a different item each time; each item selected counts as a different plan."
+							]
+						},
+						{
+							"type": "table",
+							"caption": "Magic Item Plans (Artificer Level 14+)",
+							"colLabels": [
+								"Magic Item Plan",
+								"Attunement"
+							],
+							"colStyles": [
+								"col-9",
+								"col-3 text-center"
+							],
+							"rows": [
+								[
+									"{@item +2 Armor|XDMG|Armor, +2}",
+									"No"
+								],
+								[
+									"{@item Arrow-Catching Shield|XDMG}",
+									"Yes"
+								],
+								[
+									"{@item Flame Tongue|XDMG}",
+									"Yes"
+								],
+								[
+									"{@filter Rare Wondrous Item that isn't cursed|items|source=|type=wondrous item|rarity=rare|category=|miscellaneous=!cursed}*",
+									"Varies"
+								],
+								[
+									"{@item Ring of Free Action|XDMG}",
+									"Yes"
+								],
+								[
+									"{@item Ring of Protection|XDMG}",
+									"Yes"
+								],
+								[
+									"{@item Ring of the Ram|XDMG}",
+									"Yes"
+								]
+							],
+							"footnotes": [
+								"*You can learn this option multiple times and must select a different item each time; each item selected counts as a different plan."
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Wild Shape",
+			"source": "PHB",
+			"page": 64,
+			"srd": true,
+			"className": "Druid",
+			"classSource": "PHB",
+			"level": 2,
+			"entries": [
+				"Starting at 2nd level, you can use your action to magically assume the shape of a beast that you have seen before. You can use this feature twice. You regain expended uses when you finish a short or long rest.",
+				"Your druid level determines the beasts you can transform into, as shown in the Beast Shapes table. At 2nd level, for example, you can transform into any beast that has a challenge rating of 1/4 or lower that doesn't have a flying or swimming speed.",
+				{
+					"type": "table",
+					"caption": "Beast Shapes",
+					"colLabels": [
+						"Level",
+						"Max. CR",
+						"Limitations",
+						"Example"
+					],
+					"colStyles": [
+						"col-2 text-center",
+						"col-2 text-center",
+						"col-5",
+						"col-3"
+					],
+					"rows": [
+						[
+							"2nd",
+							"{@filter 1/4|bestiary|challenge rating=[&0;&1/4]|type=beast|speed type=!fly;!swim|miscellaneous=!swarm}",
+							"No flying or swimming speed",
+							"Wolf"
+						],
+						[
+							"4th",
+							"{@filter 1/2|bestiary|challenge rating=[&0;&1/2]|type=beast|speed type=!fly|miscellaneous=!swarm}",
+							"No flying speed",
+							"Crocodile"
+						],
+						[
+							"8th",
+							"{@filter 1|bestiary|challenge rating=[&0;&1]|type=beast|miscellaneous=!swarm}",
+							"—",
+							"Giant eagle"
+						]
+					]
+				},
+				"You can stay in a beast shape for a number of hours equal to half your druid level (rounded down). You then revert to your normal form unless you expend another use of this feature. You can revert to your normal form earlier by using a bonus action on your turn. You automatically revert if you fall {@condition unconscious}, drop to 0 hit points, or die.",
+				"While you are transformed, the following rules apply:",
+				{
+					"type": "list",
+					"items": [
+						"Your game statistics are replaced by the statistics of the beast, but you retain your alignment, personality, and Intelligence, Wisdom, and Charisma scores. You also retain all of your skill and saving throw proficiencies, in addition to gaining those of the creature. If the creature has the same proficiency as you and the bonus in its stat block is higher than yours, use the creature's bonus instead of yours. If the creature has any legendary or lair actions, you can't use them.",
+						"When you transform, you assume the beast's hit points and Hit Dice. When you revert to your normal form, you return to the number of hit points you had before you transformed. However, if you revert as a result of dropping to 0 hit points, any excess damage carries over to your normal form. For example, if you take 10 damage in animal form and have only 1 hit point left, you revert and take 9 damage. As long as the excess damage doesn't reduce your normal form to 0 hit points, you aren't knocked {@condition unconscious}.",
+						"You can't cast spells, and your ability to speak or take any action that requires hands is limited to the capabilities of your beast form. Transforming doesn't break your {@status concentration} on a spell you've already cast, however, or prevent you from taking actions that are part of a spell, such as {@spell call lightning}, that you've already cast.",
+						"You retain the benefit of any features from your class, race, or other source and can use them if the new form is physically capable of doing so. However, you can't use any of your special senses, such as {@sense darkvision}, unless your new form also has that sense.",
+						"You choose whether your equipment falls to the ground in your space, merges into your new form, or is worn by it. Worn equipment functions as normal, but the DM decides whether it is practical for the new form to wear a piece of equipment, based on the creature's shape and size. Your equipment doesn't change size or shape to match the new form, and any equipment that the new form can't wear must either fall to the ground or merge with it. Equipment that merges with the form has no effect until you leave the form."
+					]
+				}
+			]
+		},
+		{
+			"name": "Wild Shape",
+			"source": "XPHB",
+			"page": 80,
+			"srd52": true,
+			"basicRules2024": true,
+			"className": "Druid",
+			"classSource": "XPHB",
+			"level": 2,
+			"entries": [
+				"The power of nature allows you to assume the form of an animal. As a {@variantrule Bonus Action|XPHB}, you shape-shift into a Beast form that you have learned for this feature (see \"Known Forms\" below). You stay in that form for a number of hours equal to half your Druid level or until you use Wild Shape again, have the {@condition Incapacitated|XPHB} condition, or die. You can also leave the form early as a {@variantrule Bonus Action|XPHB}.",
+				{
+					"type": "entries",
+					"entries": [
+						{
+							"type": "entries",
+							"name": "Number of Uses",
+							"entries": [
+								"You can use Wild Shape twice. You regain one expended use when you finish a {@variantrule Short Rest|XPHB}, and you regain all expended uses when you finish a {@variantrule Long Rest|XPHB}.",
+								"You gain additional uses when you reach certain Druid levels, as shown in the Wild Shape column of the Druid Features table."
+							]
+						},
+						{
+							"type": "entries",
+							"name": "Known Forms",
+							"entries": [
+								"You know four Beast forms for this feature, chosen from among Beast stat blocks that have a maximum {@variantrule Challenge Rating|XPHB} of 1/4 and that lack a {@variantrule Fly Speed|XPHB} (see appendix B for stat block options). The {@creature Rat|XMM}, {@creature Riding Horse|XMM}, {@creature Spider|XMM}, and {@creature Wolf|XMM} are recommended. Whenever you finish a {@variantrule Long Rest|XPHB}, you can replace one of your known forms with another eligible form.",
+								"When you reach certain Druid levels, your number of known forms and the maximum {@variantrule Challenge Rating|XPHB} for those forms increases, as shown in the Beast Shapes table. In addition, starting at level 8, you can adopt a form that has a {@variantrule Fly Speed|XPHB}.",
+								"When choosing known forms, you may look in the {@book Monster Manual|XMM} or elsewhere for eligible Beasts if the Dungeon Master permits you to do so."
+							]
+						},
+						{
+							"type": "table",
+							"caption": "Beast Shapes",
+							"colLabels": [
+								"Druid Level",
+								"Known Forms",
+								"Max CR",
+								"Fly Speed"
+							],
+							"colStyles": [
+								"col-3 text-center",
+								"col-3 text-center",
+								"col-3 text-center"
+							],
+							"rows": [
+								[
+									"2",
+									"4",
+									"{@filter 1/4|bestiary|challenge rating=[&0;&1/4]|type=beast|speed type=!fly|miscellaneous=!swarm}",
+									"No"
+								],
+								[
+									"4",
+									"6",
+									"{@filter 1/2|bestiary|challenge rating=[&0;&1/2]|type=beast|speed type=!fly|miscellaneous=!swarm}",
+									"No"
+								],
+								[
+									"8",
+									"8",
+									"{@filter 1|bestiary|challenge rating=[&0;&1]|type=beast|miscellaneous=!swarm}",
+									"Yes"
+								]
+							]
+						},
+						{
+							"type": "entries",
+							"name": "Rules While Shape-Shifted",
+							"entries": [
+								"While in a form, you retain your personality, memories, and ability to speak, and the following rules apply:",
+								{
+									"type": "list",
+									"style": "list-hang-notitle",
+									"items": [
+										{
+											"type": "item",
+											"name": "Temporary Hit Points",
+											"entries": [
+												"When you assume a Wild Shape form, you gain a number of {@variantrule Temporary Hit Points|XPHB} equal to your Druid level."
+											]
+										},
+										{
+											"type": "item",
+											"name": "Game Statistics",
+											"entries": [
+												"Your game statistics are replaced by the Beast's stat block, but you retain your creature type; {@variantrule Hit Points|XPHB}; {@variantrule Hit Point Dice|XPHB}; Intelligence, Wisdom, and Charisma scores; class features; languages; and feats. You also retain your skill and saving throw proficiencies and use your {@variantrule Proficiency|XPHB|Proficiency Bonus} for them, in addition to gaining the proficiencies of the creature. If a skill or saving throw modifier in the Beast's stat block is higher than yours, use the one in the stat block."
+											]
+										},
+										{
+											"type": "item",
+											"name": "No Spellcasting",
+											"entries": [
+												"You can't cast spells, but shape-shifting doesn't break your {@status Concentration|XPHB} or otherwise interfere with a spell you've already cast."
+											]
+										},
+										{
+											"type": "item",
+											"name": "Objects",
+											"entries": [
+												"Your ability to handle objects is determined by the form's limbs rather than your own. In addition, you choose whether your equipment falls in your space, merges into your new form, or is worn by it. Worn equipment functions as normal, but the DM decides whether it's practical for the new form to wear a piece of equipment based on the creature's size and shape. Your equipment doesn't change size or shape to match the new form, and any equipment that the new form can't wear must either fall to the ground or merge with the form. Equipment that merges with the form has no effect while you're in that form."
+											]
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	],
+	"subclassFeature": [
+		{
+			"name": "Circle of the Moon",
+			"source": "PHB",
+			"page": 69,
+			"className": "Druid",
+			"classSource": "PHB",
+			"subclassShortName": "Moon",
+			"subclassSource": "PHB",
+			"level": 2,
+			"entries": [
+				"Druids of the Circle of the Moon are fierce guardians of the wilds. Their order gathers under the full moon to share news and trade warnings. They haunt the deepest parts of the wilderness, where they might go for weeks on end before crossing paths with another humanoid creature, let alone another druid.",
+				"Changeable as the moon, a druid of this circle might prowl as a great cat one night, soar over the treetops as an eagle the next day, and crash through the undergrowth in bear form to drive off a trespassing monster. The wild is in the druid's blood.",
+				{
+					"type": "refSubclassFeature",
+					"subclassFeature": "Combat Wild Shape|Druid||Moon||2"
+				},
+				{
+					"type": "refSubclassFeature",
+					"subclassFeature": "Circle Forms|Druid||Moon||2"
+				}
+			]
+		},
+		{
+			"name": "Circle Forms",
+			"source": "PHB",
+			"page": 69,
+			"className": "Druid",
+			"classSource": "PHB",
+			"subclassShortName": "Moon",
+			"subclassSource": "PHB",
+			"level": 2,
+			"header": 1,
+			"entries": [
+				"The rites of your circle grant you the ability to transform into more dangerous animal forms. Starting at 2nd level, you can use your Wild Shape to transform into a {@filter beast with a challenge rating as high as 1|bestiary|challenge rating=[&0;&1]|type=beast|speed type=!fly;!swim|miscellaneous=!swarm} (you ignore the Max. CR column of the Beast Shapes table, but must abide by the other limitations there).",
+				"Starting at 6th level, you can transform into a beast with a challenge rating as high as your druid level divided by 3, rounded down.",
+				{
+					"type": "table",
+					"caption": "Circle of the Moon Beast Shapes",
+					"colLabels": [
+						"Level",
+						"Max. CR",
+						"Limitations"
+					],
+					"colStyles": [
+						"col-2 text-center",
+						"col-2 text-center",
+						"col-8"
+					],
+					"rows": [
+						[
+							"2nd",
+							"{@filter 1|bestiary|challenge rating=[&0;&1]|type=beast|speed type=!fly;!swim|miscellaneous=!swarm}",
+							"No flying or swimming speed"
+						],
+						[
+							"4th",
+							"{@filter 1|bestiary|challenge rating=[&0;&1]|type=beast|speed type=!fly|miscellaneous=!swarm}",
+							"No flying speed"
+						],
+						[
+							"6th",
+							"{@filter 2|bestiary|challenge rating=[&0;&2]|type=beast|speed type=!fly|miscellaneous=!swarm}",
+							"No flying speed"
+						],
+						[
+							"8th",
+							"{@filter 2|bestiary|challenge rating=[&0;&2]|type=beast|miscellaneous=!swarm}",
+							"—"
+						],
+						[
+							"9th",
+							"{@filter 3|bestiary|challenge rating=[&0;&3]|type=beast|miscellaneous=!swarm}",
+							"—"
+						],
+						[
+							"12th",
+							"{@filter 4|bestiary|challenge rating=[&0;&4]|type=beast|miscellaneous=!swarm}",
+							"—"
+						],
+						[
+							"15th",
+							"{@filter 5|bestiary|challenge rating=[&0;&5]|type=beast|miscellaneous=!swarm}",
+							"—"
+						],
+						[
+							"18th",
+							"{@filter 6|bestiary|challenge rating=[&0;&6]|type=beast|miscellaneous=!swarm}",
+							"—"
+						]
+					]
+				}
+			]
+		},
+		{
+			"name": "Combat Wild Shape",
+			"source": "PHB",
+			"page": 69,
+			"className": "Druid",
+			"classSource": "PHB",
+			"subclassShortName": "Moon",
+			"subclassSource": "PHB",
+			"level": 2,
+			"header": 1,
+			"entries": [
+				"You gain the ability to use Wild Shape on your turn as a bonus action, rather than as an action.",
+				"Additionally, while you are transformed by Wild Shape, you can use a bonus action to expend one spell slot to regain {@dice 1d8} hit points per level of the spell slot expended."
+			]
+		}
+	]
+}
