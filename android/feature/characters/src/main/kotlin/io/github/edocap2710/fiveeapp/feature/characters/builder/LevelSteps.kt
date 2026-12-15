@@ -54,6 +54,7 @@ import io.github.edocap2710.fiveeapp.core.rules.Improvement
 import io.github.edocap2710.fiveeapp.core.rules.MAX_CHARACTER_LEVEL
 import io.github.edocap2710.fiveeapp.core.rules.RulesProblem
 import io.github.edocap2710.fiveeapp.core.rules.abilityModifier
+import io.github.edocap2710.fiveeapp.core.ui.sourcesLabel
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.fallbackName
@@ -235,6 +236,12 @@ private fun ClassRow(
             }
             problems.forEach { ProblemLine(it, state) }
         }
+        Text(
+            sourcesLabel(item.item.sources),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 8.dp),
+        )
         InfoButton(item.item.name, { actions.onOpenEntry(item.item.id) })
     }
 }
