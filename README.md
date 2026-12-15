@@ -4,6 +4,15 @@ Android app for phones and tablets that brings [5e.tools](https://5e.tools/) con
 
 **[Download the latest version](https://github.com/EdoCap2710/5e.app/releases/latest)** (signed APK, Android 8.0 or newer). [CHANGELOG.md](CHANGELOG.md) lists what changed in each release.
 
+## Screenshots
+
+The same screens in a plain theme and in three of the decorated ones; every theme has a light and a dark version.
+
+| Classic | Wyrm | Underdark | Tavern Board |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/images/classic-home.webp" width="200" alt="Home screen in the Classic theme"> | <img src="docs/images/wyrm-home.webp" width="200" alt="Home screen in the Wyrm theme"> | <img src="docs/images/underdark-home.webp" width="200" alt="Home screen in the Underdark theme"> | <img src="docs/images/tavern-home.webp" width="200" alt="Home screen in the Tavern Board theme"> |
+| <img src="docs/images/classic-sheet.webp" width="200" alt="Character sheet in the Classic theme"> | <img src="docs/images/wyrm-sheet.webp" width="200" alt="Character sheet in the Wyrm theme"> | <img src="docs/images/underdark-sheet.webp" width="200" alt="Character sheet in the Underdark theme"> | <img src="docs/images/tavern-sheet.webp" width="200" alt="Character sheet in the Tavern Board theme"> |
+
 ## Features
 
 - **Fully offline:** about 20,000 entries ship with the app, and the data updates itself when a new 5e.tools version is released.
