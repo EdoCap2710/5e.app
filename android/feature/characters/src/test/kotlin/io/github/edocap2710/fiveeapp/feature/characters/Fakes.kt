@@ -110,6 +110,9 @@ internal class FakeRulesSource : RulesSource {
                 "abilities":[{"choices":[{"from":["str","dex","con"],"amounts":[2,1]}]},
                  {"choices":[{"from":["str","dex","con"],"amounts":[1,1,1]}]}]}""",
             "item:chain mail|xphb" to """{"armor":{"category":"heavy","ac":16,"dexCap":0,"strength":13}}""",
+            "item:shield|xphb" to """{"shield":{"ac":2}}""",
+            "item:longsword|xphb" to
+                """{"weapon":{"category":"martial","damage":"1d8","damageType":"slashing","properties":["V"]}}""",
         ).mapKeys { EntryId(it.key) }
 
     private fun name(id: EntryId) = id.fallbackName()

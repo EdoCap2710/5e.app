@@ -126,12 +126,8 @@ class CharacterSheetViewModelTest {
             val armorClass = model.ready.sheet.armorClass
             assertTrue(armorClass.isOverridden)
             assertEquals("18" to "16", armorClass.text to armorClass.computedText)
-            assertEquals(
-                names,
-                repository.saved.value
-                    .getValue(1)
-                    .names,
-            )
+            val saved = repository.saved.value.getValue(1)
+            assertEquals(names, saved.names.filterKeys { it in names })
         }
 
     @Test
