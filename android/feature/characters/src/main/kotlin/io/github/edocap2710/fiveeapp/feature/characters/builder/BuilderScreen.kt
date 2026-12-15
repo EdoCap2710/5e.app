@@ -182,7 +182,7 @@ internal fun BuilderScreen(
                 title = { Text(builderTitle(state)) },
                 actions = {
                     // A saved character can be left at any step, not only at the last one.
-                    if (state.editing) {
+                    if (state.editing && state.step != state.steps.lastOrNull()) {
                         TextButton(onClick = onSave, enabled = state.name.isNotBlank() && !state.loading) {
                             Text(stringResource(R.string.level_save))
                         }

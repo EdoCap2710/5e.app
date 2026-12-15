@@ -114,19 +114,30 @@ internal fun LevelActions(
             Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.level_up))
         }
     }
-    if (state.canUndo) {
+    if (state.canLevelUp || state.canUndo) {
         Box {
             IconButton(onClick = { menuOpen = true }) {
                 Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.characters_more_options))
             }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.level_remove, state.level)) },
-                    onClick = {
-                        menuOpen = false
-                        confirming = true
-                    },
-                )
+                if (state.canLevelUp) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.level_up)) },
+                        onClick = {
+                            menuOpen = false
+                            onLevelUp()
+                        },
+                    )
+                }
+                if (state.canUndo) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.level_remove, state.level)) },
+                        onClick = {
+                            menuOpen = false
+                            confirming = true
+                        },
+                    )
+                }
             }
         }
     }

@@ -19,6 +19,7 @@ import io.github.edocap2710.fiveeapp.core.rules.Improvement
 import io.github.edocap2710.fiveeapp.core.rules.PendingDecision
 import io.github.edocap2710.fiveeapp.core.rules.ProficiencyLevel
 import io.github.edocap2710.fiveeapp.core.rules.Skill
+import io.github.edocap2710.fiveeapp.core.rules.WeaponProficiency
 
 /** A class offered for a level, with what keeps the character from taking it. */
 data class LevelClassItem(
@@ -187,6 +188,7 @@ data class LevelRecap(
     val spellsLost: List<EntryId> = emptyList(),
     val featuresLost: List<FeatureId> = emptyList(),
     val armor: Set<ArmorTraining> = emptySet(),
+    val weapons: Set<WeaponProficiency> = emptySet(),
     val savingThrows: Set<Ability> = emptySet(),
     val skills: Set<Skill> = emptySet(),
     val expertise: Set<Skill> = emptySet(),
@@ -254,6 +256,7 @@ internal fun recapOf(
         spellsLost = (idsBefore - idsAfter).toList(),
         featuresLost = old.features - new.features.toSet(),
         armor = new.proficiencies.armor - old.proficiencies.armor,
+        weapons = new.proficiencies.weapons - old.proficiencies.weapons,
         savingThrows = saves(new) - saves(old),
         skills = skills(new, ProficiencyLevel.Proficient) - skills(old, ProficiencyLevel.Proficient),
         expertise = skills(new, ProficiencyLevel.Expertise) - skills(old, ProficiencyLevel.Expertise),

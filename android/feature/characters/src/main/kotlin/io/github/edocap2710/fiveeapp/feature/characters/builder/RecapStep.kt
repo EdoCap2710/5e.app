@@ -17,8 +17,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.edocap2710.fiveeapp.core.model.EntryId
+import io.github.edocap2710.fiveeapp.core.rules.WeaponCategory
+import io.github.edocap2710.fiveeapp.core.rules.WeaponProficiency
 import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.fallbackName
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
@@ -115,8 +118,14 @@ private fun NumberLine(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Text(value, style = MaterialTheme.typography.titleMedium)
+        Text(label, style = MaterialTheme.typography.bodyLarge)
+        // A list of proficiencies can be long: it wraps beside its label.
+        Text(
+            value,
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
@@ -147,9 +156,33 @@ private fun recapNumbers(
             R.string.builder_topic_skills to recap.skills.map { stringResource(it.labelRes) }.joinToString(", "),
             R.string.builder_topic_expertise to recap.expertise.map { stringResource(it.labelRes) }.joinToString(", "),
             R.string.summary_armor to recap.armor.map { stringResource(it.labelRes) }.joinToString(", "),
+            R.string.summary_weapons to weaponNames(recap.weapons, state),
             R.string.builder_topic_tools to names(recap.tools),
             R.string.builder_topic_languages to names(recap.languages),
         )
     gained.filter { it.second.isNotEmpty() }.forEach { (label, value) -> lines += stringResource(label) to value }
     return lines
 }
+
+@Composable
+private fun weaponNames(
+    weapons: Set<WeaponProficiency>,
+    state: BuilderUiState,
+): String =
+    weapons
+        .map { weapon ->
+            when (weapon) {
+                is WeaponProficiency.Category -> weaponCategoryName(weapon.category)
+                is WeaponProficiency.CategoryWithProperty -> weaponCategoryName(weapon.category) + " *"
+                is WeaponProficiency.Specific -> entryName(weapon.weaponId, state)
+            }
+        }.joinToString(", ")
+
+@Composable
+private fun weaponCategoryName(category: WeaponCategory): String =
+    stringResource(
+        when (category) {
+            WeaponCategory.Simple -> R.string.summary_weapons_simple
+            WeaponCategory.Martial -> R.string.summary_weapons_martial
+        },
+    )
