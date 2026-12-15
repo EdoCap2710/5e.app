@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
@@ -73,11 +74,12 @@ private fun LongTextScreen(
     var value by remember { mutableStateOf(TextFieldValue(text, TextRange(cursor.coerceAtMost(text.length)))) }
     val limit = rememberLengthLimit(maxLength)
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    // There may be just something to read: the keyboard waits for a tap, unless there is nothing yet.
+    LaunchedEffect(Unit) { if (text.isEmpty()) focus.requestFocus() }
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(title) },
+                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onClose) {
                         Icon(
