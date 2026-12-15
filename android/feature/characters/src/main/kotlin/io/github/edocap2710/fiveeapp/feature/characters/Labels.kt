@@ -1,0 +1,202 @@
+package io.github.edocap2710.fiveeapp.feature.characters
+
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceOption
+import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
+import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
+import io.github.edocap2710.fiveeapp.core.data.rules.ItemLine
+import io.github.edocap2710.fiveeapp.core.model.EntryId
+import io.github.edocap2710.fiveeapp.core.rules.Ability
+import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
+import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
+import io.github.edocap2710.fiveeapp.core.rules.Size
+import io.github.edocap2710.fiveeapp.core.rules.Skill
+import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderStep
+
+/*
+ * Localised labels of the rules' vocabulary. Content (entry names) stays in English like the rest of the
+ * compendium; the words of the character sheet itself (abilities, skills, sizes) are translated.
+ */
+
+@get:StringRes
+internal val Ability.labelRes: Int
+    get() =
+        when (this) {
+            Ability.Strength -> R.string.characters_ability_str
+            Ability.Dexterity -> R.string.characters_ability_dex
+            Ability.Constitution -> R.string.characters_ability_con
+            Ability.Intelligence -> R.string.characters_ability_int
+            Ability.Wisdom -> R.string.characters_ability_wis
+            Ability.Charisma -> R.string.characters_ability_cha
+        }
+
+@get:StringRes
+internal val Ability.shortRes: Int
+    get() =
+        when (this) {
+            Ability.Strength -> R.string.characters_ability_str_short
+            Ability.Dexterity -> R.string.characters_ability_dex_short
+            Ability.Constitution -> R.string.characters_ability_con_short
+            Ability.Intelligence -> R.string.characters_ability_int_short
+            Ability.Wisdom -> R.string.characters_ability_wis_short
+            Ability.Charisma -> R.string.characters_ability_cha_short
+        }
+
+@get:StringRes
+internal val Skill.labelRes: Int
+    get() =
+        when (this) {
+            Skill.Acrobatics -> R.string.characters_skill_acrobatics
+            Skill.AnimalHandling -> R.string.characters_skill_animal_handling
+            Skill.Arcana -> R.string.characters_skill_arcana
+            Skill.Athletics -> R.string.characters_skill_athletics
+            Skill.Deception -> R.string.characters_skill_deception
+            Skill.History -> R.string.characters_skill_history
+            Skill.Insight -> R.string.characters_skill_insight
+            Skill.Intimidation -> R.string.characters_skill_intimidation
+            Skill.Investigation -> R.string.characters_skill_investigation
+            Skill.Medicine -> R.string.characters_skill_medicine
+            Skill.Nature -> R.string.characters_skill_nature
+            Skill.Perception -> R.string.characters_skill_perception
+            Skill.Performance -> R.string.characters_skill_performance
+            Skill.Persuasion -> R.string.characters_skill_persuasion
+            Skill.Religion -> R.string.characters_skill_religion
+            Skill.SleightOfHand -> R.string.characters_skill_sleight_of_hand
+            Skill.Stealth -> R.string.characters_skill_stealth
+            Skill.Survival -> R.string.characters_skill_survival
+        }
+
+@get:StringRes
+internal val Size.labelRes: Int
+    get() =
+        when (this) {
+            Size.Tiny -> R.string.characters_size_tiny
+            Size.Small -> R.string.characters_size_small
+            Size.Medium -> R.string.characters_size_medium
+            Size.Large -> R.string.characters_size_large
+            Size.Huge -> R.string.characters_size_huge
+            Size.Gargantuan -> R.string.characters_size_gargantuan
+        }
+
+@get:StringRes
+internal val ArmorTraining.labelRes: Int
+    get() =
+        when (this) {
+            ArmorTraining.Light -> R.string.characters_armor_light
+            ArmorTraining.Medium -> R.string.characters_armor_medium
+            ArmorTraining.Heavy -> R.string.characters_armor_heavy
+            ArmorTraining.Shield -> R.string.characters_armor_shields
+        }
+
+@get:StringRes
+internal val RulesEdition.labelRes: Int
+    get() =
+        when (this) {
+            RulesEdition.Edition2014 -> R.string.characters_edition_2014
+            RulesEdition.Edition2024 -> R.string.characters_edition_2024
+        }
+
+@get:StringRes
+internal val BuilderStep.labelRes: Int
+    get() =
+        when (this) {
+            BuilderStep.Class -> R.string.builder_step_class
+            BuilderStep.Species -> R.string.builder_step_species
+            BuilderStep.Background -> R.string.builder_step_background
+            BuilderStep.Abilities -> R.string.builder_step_abilities
+            BuilderStep.Choices -> R.string.builder_step_choices
+            BuilderStep.Equipment -> R.string.builder_step_equipment
+            BuilderStep.Spells -> R.string.builder_step_spells
+            BuilderStep.Details -> R.string.builder_step_details
+        }
+
+@get:StringRes
+internal val ChoiceTopic.labelRes: Int
+    get() =
+        when (this) {
+            ChoiceTopic.Skills -> R.string.builder_topic_skills
+            ChoiceTopic.Expertise -> R.string.builder_topic_expertise
+            ChoiceTopic.Tools -> R.string.builder_topic_tools
+            ChoiceTopic.Languages -> R.string.builder_topic_languages
+            ChoiceTopic.SkillsOrTools -> R.string.builder_topic_skills_or_tools
+            ChoiceTopic.Proficiencies -> R.string.builder_topic_proficiencies
+            ChoiceTopic.Weapons -> R.string.builder_topic_weapons
+            ChoiceTopic.SavingThrows -> R.string.builder_topic_saves
+            ChoiceTopic.Resistances -> R.string.builder_topic_resistances
+            ChoiceTopic.Feats -> R.string.builder_topic_feats
+            ChoiceTopic.OptionalFeatures -> R.string.builder_topic_optional_features
+            ChoiceTopic.AbilityIncrease -> R.string.builder_topic_ability_increase
+            ChoiceTopic.Alternative -> R.string.builder_topic_alternative
+            ChoiceTopic.FeatureOption -> R.string.builder_topic_feature_option
+            ChoiceTopic.WeaponMastery -> R.string.builder_topic_weapon_mastery
+            ChoiceTopic.SpellAbility -> R.string.builder_topic_spell_ability
+            ChoiceTopic.Spells -> R.string.builder_topic_spells
+            ChoiceTopic.Cantrips -> R.string.builder_topic_cantrips
+            ChoiceTopic.ClassSpells -> R.string.builder_topic_class_spells
+            ChoiceTopic.Spellbook -> R.string.builder_topic_spellbook
+            ChoiceTopic.EquipmentOption -> R.string.builder_topic_equipment_option
+            ChoiceTopic.EquipmentItem -> R.string.builder_topic_equipment_item
+            ChoiceTopic.EquipmentMode -> R.string.builder_topic_equipment_mode
+            ChoiceTopic.Gold -> R.string.builder_topic_gold
+        }
+
+/** The title of a choice: its topic, and the data's name when it has one ("Fighting Style"). */
+@Composable
+internal fun ChoiceSpec.title(): String =
+    label?.takeIf { topic == ChoiceTopic.OptionalFeatures || topic == ChoiceTopic.FeatureOption }
+        ?: stringResource(topic.labelRes)
+
+/** How an option is shown: skills, abilities and fixed keywords localised, entries by name. */
+@Composable
+internal fun ChoiceOption.label(): String {
+    Skill.fromId(value)?.let { return stringResource(it.labelRes) }
+    Ability.fromId(value)?.let { return stringResource(it.labelRes) }
+    return when (value) {
+        ChoiceTopic.EQUIPMENT_ITEMS -> stringResource(R.string.builder_equipment_items)
+        ChoiceTopic.EQUIPMENT_GOLD -> stringResource(R.string.builder_equipment_gold)
+        else -> name ?: value.replaceFirstChar { it.titlecase() }
+    }
+}
+
+/** A modifier or bonus with its sign: `+2`, `−1`. */
+internal fun signed(value: Int): String = if (value >= 0) "+$value" else "−${-value}"
+
+/** Coins in copper pieces as gold, silver and copper pieces ("15 gp 5 sp"). */
+@Composable
+internal fun coinsLabel(copper: Int): String {
+    val gold = copper / CP_PER_GP
+    val silver = copper % CP_PER_GP / CP_PER_SP
+    val rest = copper % CP_PER_SP
+    val parts =
+        listOfNotNull(
+            gold.takeIf { it > 0 || copper == 0 }?.let { stringResource(R.string.characters_coins_gp, it) },
+            silver.takeIf { it > 0 }?.let { stringResource(R.string.characters_coins_sp, it) },
+            rest.takeIf { it > 0 }?.let { stringResource(R.string.characters_coins_cp, it) },
+        )
+    return parts.joinToString(" ")
+}
+
+private const val CP_PER_GP = 100
+private const val CP_PER_SP = 10
+
+/** One line of equipment: "8 × Javelin", or a placeholder for an item still to pick. */
+@Composable
+internal fun ItemLine.label(): String {
+    val name = if (unpicked) stringResource(R.string.builder_item_of_choice) else name
+    return if (quantity > 1) stringResource(R.string.characters_item_quantity, quantity, name) else name
+}
+
+/** "Choose 2", "Choose 1". */
+@Composable
+internal fun chooseLabel(count: Int): String = pluralStringResource(R.plurals.builder_choose, count, count)
+
+/** A readable name for an entry id that is not loaded: `item:thieves' tools|phb` → `Thieves' Tools`. */
+internal fun EntryId.fallbackName(): String =
+    value
+        .substringAfter(':')
+        .substringBefore('|')
+        .split(' ')
+        .joinToString(" ") { word -> word.replaceFirstChar { it.titlecase() } }

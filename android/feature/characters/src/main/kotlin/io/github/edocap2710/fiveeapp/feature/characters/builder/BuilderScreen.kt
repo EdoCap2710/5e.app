@@ -1,0 +1,301 @@
+package io.github.edocap2710.fiveeapp.feature.characters.builder
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
+import io.github.edocap2710.fiveeapp.core.model.EntryId
+import io.github.edocap2710.fiveeapp.core.rules.Ability
+import io.github.edocap2710.fiveeapp.core.rules.AbilityScoreMethod
+import io.github.edocap2710.fiveeapp.core.rules.Size
+import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
+import io.github.edocap2710.fiveeapp.feature.characters.R
+import io.github.edocap2710.fiveeapp.feature.characters.labelRes
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
+
+/** Everything the steps of the builder can ask for; forwarded to [BuilderViewModel]. */
+internal data class BuilderActions(
+    val onSelectClass: (EntryId) -> Unit = {},
+    val onSelectSubclass: (EntryId) -> Unit = {},
+    val onSelectSpecies: (EntryId) -> Unit = {},
+    val onSelectSize: (Size) -> Unit = {},
+    val onSelectBackground: (EntryId) -> Unit = {},
+    val onScoreMethod: (AbilityScoreMethod) -> Unit = {},
+    val onStandardScore: (Ability, Int) -> Unit = { _, _ -> },
+    val onPointBuy: (Ability, Int) -> Unit = { _, _ -> },
+    val onRoll: () -> Unit = {},
+    val onAssignRoll: (Ability, Int) -> Unit = { _, _ -> },
+    val onManualScore: (Ability, Int) -> Unit = { _, _ -> },
+    val onIncreaseMode: (IncreaseMode) -> Unit = {},
+    val onPlusTwo: (Ability) -> Unit = {},
+    val onPlusOne: (Ability) -> Unit = {},
+    val onToggleOption: (ChoiceSpec, String) -> Unit = { _, _ -> },
+    val onRollGold: (ChoiceSpec) -> Unit = {},
+    val onNameChange: (String) -> Unit = {},
+    val onOpenEntry: (EntryId) -> Unit = {},
+    val onStep: (BuilderStep) -> Unit = {},
+)
+
+/** Stateful entry point: binds [BuilderScreen] to its [BuilderViewModel]. */
+@Composable
+internal fun BuilderRoute(
+    characterId: Long?,
+    onOpenEntry: (EntryId) -> Unit,
+    onSaved: (Long) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: BuilderViewModel = koinViewModel(key = "builder-$characterId") { parametersOf(characterId) },
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val currentOnSaved by rememberUpdatedState(onSaved)
+    LaunchedEffect(state.savedId) { state.savedId?.let(currentOnSaved) }
+    val actions =
+        BuilderActions(
+            onSelectClass = viewModel::onSelectClass,
+            onSelectSubclass = viewModel::onSelectSubclass,
+            onSelectSpecies = viewModel::onSelectSpecies,
+            onSelectSize = viewModel::onSelectSize,
+            onSelectBackground = viewModel::onSelectBackground,
+            onScoreMethod = viewModel::onScoreMethod,
+            onStandardScore = viewModel::onStandardScore,
+            onPointBuy = viewModel::onPointBuy,
+            onRoll = viewModel::onRoll,
+            onAssignRoll = viewModel::onAssignRoll,
+            onManualScore = viewModel::onManualScore,
+            onIncreaseMode = viewModel::onIncreaseMode,
+            onPlusTwo = viewModel::onPlusTwo,
+            onPlusOne = viewModel::onPlusOne,
+            onToggleOption = viewModel::onToggleOption,
+            onRollGold = viewModel::onRollGold,
+            onNameChange = viewModel::onNameChange,
+            onOpenEntry = onOpenEntry,
+            onStep = viewModel::onStep,
+        )
+    BuilderScreen(
+        state = state,
+        actions = actions,
+        onPrevious = viewModel::onPrevious,
+        onNext = viewModel::onNext,
+        onSave = viewModel::onSave,
+        onClose = onClose,
+        modifier = modifier,
+    )
+}
+
+/**
+ * The level-1 builder: a progress header with the steps (a dot marks a step with something left to
+ * decide), the current step, and Back / Next (Save on the last step). The content keeps a readable width
+ * on wide windows.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun BuilderScreen(
+    state: BuilderUiState,
+    actions: BuilderActions,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onSave: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(stringResource(if (state.editing) R.string.builder_title_edit else R.string.builder_title_new))
+                },
+                navigationIcon = {
+                    IconButton(onClick = onClose) {
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.builder_close))
+                    }
+                },
+                windowInsets = WindowInsets(0.dp),
+            )
+        },
+        bottomBar = {
+            BuilderBottomBar(state, onPrevious, onNext, onSave)
+        },
+        contentWindowInsets = WindowInsets(0.dp),
+    ) { padding ->
+        Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Column(Modifier.widthIn(max = MaxContentWidth).fillMaxSize()) {
+                StepHeader(state, actions.onStep)
+                if (state.loading) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                } else {
+                    StepContent(state, actions)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StepContent(
+    state: BuilderUiState,
+    actions: BuilderActions,
+) {
+    when (state.step) {
+        BuilderStep.Class -> ClassStep(state, actions)
+        BuilderStep.Species -> SpeciesStep(state, actions)
+        BuilderStep.Background -> BackgroundStep(state, actions)
+        BuilderStep.Abilities -> AbilitiesStep(state, actions)
+        BuilderStep.Choices -> ChoicesStep(state, actions)
+        BuilderStep.Equipment -> EquipmentStep(state, actions)
+        BuilderStep.Spells -> SpellsStep(state, actions)
+        BuilderStep.Details -> DetailsStep(state, actions)
+    }
+}
+
+/** "Step 3 of 8", a progress bar and the steps as chips that jump to them. */
+@Composable
+private fun StepHeader(
+    state: BuilderUiState,
+    onStep: (BuilderStep) -> Unit,
+) {
+    val index = state.steps.indexOf(state.step).coerceAtLeast(0)
+    val incomplete = state.incompleteSteps
+    val listState = rememberLazyListState()
+    LaunchedEffect(index) { listState.animateScrollToItem(index) }
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        Text(
+            text = stringResource(R.string.builder_step_progress, index + 1, state.steps.size),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
+        Text(
+            text = stringResource(state.step.labelRes),
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
+        LinearProgressIndicator(
+            progress = { (index + 1f) / state.steps.size },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        LazyRow(
+            state = listState,
+            contentPadding = PaddingValues(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            itemsIndexed(state.steps) { _, step ->
+                val label = stringResource(step.labelRes)
+                val pending = step in incomplete && step != state.step
+                val pendingDescription = stringResource(R.string.builder_step_incomplete, label)
+                FilterChip(
+                    selected = step == state.step,
+                    onClick = { onStep(step) },
+                    label = {
+                        if (pending) {
+                            BadgedBox(badge = { Badge(Modifier.size(6.dp)) }) { Text(label) }
+                        } else {
+                            Text(label)
+                        }
+                    },
+                    modifier =
+                        if (pending) {
+                            Modifier.semantics {
+                                contentDescription = pendingDescription
+                            }
+                        } else {
+                            Modifier
+                        },
+                )
+            }
+        }
+        HorizontalDivider(Modifier.padding(top = 8.dp))
+    }
+}
+
+@Composable
+private fun BuilderBottomBar(
+    state: BuilderUiState,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onSave: () -> Unit,
+) {
+    val first = state.steps.firstOrNull() == state.step
+    val last = state.steps.lastOrNull() == state.step
+    Surface(tonalElevation = 3.dp) {
+        Row(
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OutlinedButton(onClick = onPrevious, enabled = !first) { Text(stringResource(R.string.builder_previous)) }
+            Spacer(Modifier.weight(1f))
+            if (last) {
+                Button(onClick = onSave, enabled = state.name.isNotBlank() && !state.loading) {
+                    Text(stringResource(R.string.builder_save))
+                }
+            } else {
+                Button(onClick = onNext) { Text(stringResource(R.string.builder_next)) }
+            }
+        }
+    }
+}
+
+/** Content wider than this is centred: lists of options read badly stretched over a tablet. */
+internal val MaxContentWidth = 720.dp
+
+@PreviewLightDark
+@Composable
+private fun BuilderScreenPreview() {
+    FiveeTheme(dynamicColor = false) {
+        BuilderScreen(BuilderSamples.fighter, BuilderActions(), {}, {}, {}, {})
+    }
+}
+
+@Preview(widthDp = 1000, heightDp = 700)
+@Composable
+private fun BuilderScreenWidePreview() {
+    FiveeTheme(dynamicColor = false) {
+        BuilderScreen(BuilderSamples.fighter.copy(step = BuilderStep.Abilities), BuilderActions(), {}, {}, {}, {})
+    }
+}

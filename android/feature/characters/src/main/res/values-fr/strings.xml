@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Characters list -->
+    <string name="characters_title">Personnages</string>
+    <string name="characters_new">Nouveau personnage</string>
+    <string name="characters_empty_title">Aucun personnage</string>
+    <string name="characters_empty">Créez un personnage de niveau 1 avec les classes, espèces et historiques de vos livres.</string>
+    <string name="characters_more_options">Plus d\'options</string>
+    <string name="characters_rename">Renommer</string>
+    <string name="characters_delete">Supprimer</string>
+    <string name="characters_rename_title">Renommer le personnage</string>
+    <string name="characters_name">Nom</string>
+    <string name="characters_save">Enregistrer</string>
+    <string name="characters_cancel">Annuler</string>
+    <string name="characters_back">Retour</string>
+    <string name="characters_deleted">%1$s supprimé</string>
+    <string name="characters_no_class">Pas encore de classe</string>
+    <string name="characters_unreadable">Enregistré par une version plus récente de l\'app</string>
+    <string name="characters_pane_title">Rien d\'ouvert</string>
+    <string name="characters_pane_message">Choisissez un personnage pour l\'afficher ici. Dans l\'assistant, le bouton d\'information d\'une option affiche ici sa fiche.</string>
+    <string name="characters_edition_2014">Règles 2014</string>
+    <string name="characters_edition_2024">Règles 2024</string>
+
+    <!-- The words of the character sheet -->
+    <string name="characters_ability_str">Force</string>
+    <string name="characters_ability_dex">Dextérité</string>
+    <string name="characters_ability_con">Constitution</string>
+    <string name="characters_ability_int">Intelligence</string>
+    <string name="characters_ability_wis">Sagesse</string>
+    <string name="characters_ability_cha">Charisme</string>
+    <string name="characters_ability_str_short">FOR</string>
+    <string name="characters_ability_dex_short">DEX</string>
+    <string name="characters_ability_con_short">CON</string>
+    <string name="characters_ability_int_short">INT</string>
+    <string name="characters_ability_wis_short">SAG</string>
+    <string name="characters_ability_cha_short">CHA</string>
+    <string name="characters_skill_acrobatics">Acrobaties</string>
+    <string name="characters_skill_animal_handling">Dressage</string>
+    <string name="characters_skill_arcana">Arcanes</string>
+    <string name="characters_skill_athletics">Athlétisme</string>
+    <string name="characters_skill_deception">Tromperie</string>
+    <string name="characters_skill_history">Histoire</string>
+    <string name="characters_skill_insight">Perspicacité</string>
+    <string name="characters_skill_intimidation">Intimidation</string>
+    <string name="characters_skill_investigation">Investigation</string>
+    <string name="characters_skill_medicine">Médecine</string>
+    <string name="characters_skill_nature">Nature</string>
+    <string name="characters_skill_perception">Perception</string>
+    <string name="characters_skill_performance">Représentation</string>
+    <string name="characters_skill_persuasion">Persuasion</string>
+    <string name="characters_skill_religion">Religion</string>
+    <string name="characters_skill_sleight_of_hand">Escamotage</string>
+    <string name="characters_skill_stealth">Discrétion</string>
+    <string name="characters_skill_survival">Survie</string>
+    <string name="characters_size_tiny">Très petite</string>
+    <string name="characters_size_small">Petite</string>
+    <string name="characters_size_medium">Moyenne</string>
+    <string name="characters_size_large">Grande</string>
+    <string name="characters_size_huge">Très grande</string>
+    <string name="characters_size_gargantuan">Gigantesque</string>
+    <string name="characters_armor_light">Armures légères</string>
+    <string name="characters_armor_medium">Armures intermédiaires</string>
+    <string name="characters_armor_heavy">Armures lourdes</string>
+    <string name="characters_armor_shields">Boucliers</string>
+    <!-- Coins: gold, silver and copper pieces. -->
+    <string name="characters_coins_gp">%1$d po</string>
+    <string name="characters_coins_sp">%1$d pa</string>
+    <string name="characters_coins_cp">%1$d pc</string>
+    <!-- A quantity of an item, e.g. "8 × Javelin". -->
+    <string name="characters_item_quantity">%1$d × %2$s</string>
+
+    <!-- Builder -->
+    <string name="builder_title_new">Nouveau personnage</string>
+    <string name="builder_title_edit">Modifier le personnage</string>
+    <string name="builder_close">Fermer</string>
+    <string name="builder_step_progress">Étape %1$d sur %2$d</string>
+    <string name="builder_step_incomplete">%1$s, il reste des choix à faire</string>
+    <string name="builder_step_class">Classe</string>
+    <string name="builder_step_species">Espèce</string>
+    <string name="builder_step_background">Historique</string>
+    <string name="builder_step_abilities">Valeurs de caractéristique</string>
+    <string name="builder_step_choices">Choix</string>
+    <string name="builder_step_equipment">Équipement</string>
+    <string name="builder_step_spells">Sorts</string>
+    <string name="builder_step_details">Nom et détails</string>
+    <string name="builder_previous">Retour</string>
+    <string name="builder_next">Suivant</string>
+    <string name="builder_save">Enregistrer le personnage</string>
+    <string name="builder_open_entry">Afficher %1$s</string>
+    <string name="builder_filter">Filtrer</string>
+    <string name="builder_hit_die">Dé de vie d%1$d</string>
+    <string name="builder_subclass">Sous-classe</string>
+    <string name="builder_subclass_hint">Votre classe choisit sa sous-classe au niveau 1.</string>
+    <string name="builder_size">Taille</string>
+
+    <string name="builder_method_standard">Série standard</string>
+    <string name="builder_method_point_buy">Achat de points</string>
+    <string name="builder_method_roll">Lancer 4d6</string>
+    <string name="builder_method_manual">Manuel</string>
+    <string name="builder_standard_hint">Donnez à chaque caractéristique l\'une des valeurs %1$s.</string>
+    <string name="builder_points_left">Points restants : %1$d sur %2$d</string>
+    <string name="builder_roll_hint">Lancez quatre d6 six fois, retirez le plus petit dé de chaque jet, puis attribuez chaque total à une caractéristique.</string>
+    <string name="builder_roll">Lancer</string>
+    <string name="builder_reroll">Relancer</string>
+    <!-- A rolled score and its dice, e.g. "14 (6 5 3 1)". -->
+    <string name="builder_roll_dice">%1$d (%2$s)</string>
+    <string name="builder_manual_hint">Saisissez les valeurs convenues à votre table.</string>
+    <string name="builder_pick_score">Choisir la valeur de %1$s</string>
+    <string name="builder_increase">Augmenter %1$s</string>
+    <string name="builder_decrease">Diminuer %1$s</string>
+    <string name="builder_background_increases">Augmentations de l\'historique</string>
+    <string name="builder_increase_two_one">+2 et +1</string>
+    <string name="builder_increase_three">+1 aux trois</string>
+    <string name="builder_increase_three_hint">+1 en %1$s.</string>
+    <string name="builder_plus_two">+2</string>
+    <string name="builder_plus_one">+1</string>
+    <string name="builder_species_increases">Augmentations de l\'espèce</string>
+
+    <string name="builder_topic_skills">Compétences</string>
+    <string name="builder_topic_expertise">Expertise</string>
+    <string name="builder_topic_tools">Outils</string>
+    <string name="builder_topic_languages">Langues</string>
+    <string name="builder_topic_skills_or_tools">Compétences ou outils</string>
+    <string name="builder_topic_proficiencies">Maîtrises</string>
+    <string name="builder_topic_weapons">Armes</string>
+    <string name="builder_topic_saves">Jets de sauvegarde</string>
+    <string name="builder_topic_resistances">Résistance</string>
+    <string name="builder_topic_feats">Don</string>
+    <string name="builder_topic_optional_features">Option</string>
+    <string name="builder_topic_ability_increase">Augmentation de caractéristique</string>
+    <string name="builder_topic_alternative">Option</string>
+    <string name="builder_topic_feature_option">Option d\'aptitude</string>
+    <string name="builder_topic_weapon_mastery">Maîtrise d\'arme</string>
+    <string name="builder_topic_spell_ability">Caractéristique d\'incantation</string>
+    <string name="builder_topic_spells">Sorts</string>
+    <string name="builder_topic_cantrips">Sorts mineurs</string>
+    <string name="builder_topic_class_spells">Sorts de niveau 1</string>
+    <string name="builder_topic_spellbook">Grimoire</string>
+    <string name="builder_topic_equipment_option">Équipement de départ</string>
+    <string name="builder_topic_equipment_item">Un objet au choix</string>
+    <string name="builder_topic_equipment_mode">Équipement ou or</string>
+    <string name="builder_topic_gold">Or de départ</string>
+    <string name="builder_from_source">De %1$s</string>
+    <string name="builder_increase_each">+%1$d chacune</string>
+    <plurals name="builder_choose">
+        <item quantity="one">En choisir %d</item>
+        <item quantity="many">En choisir %d</item>
+        <item quantity="other">En choisir %d</item>
+    </plurals>
+    <plurals name="builder_remaining">
+        <item quantity="one">encore %d</item>
+        <item quantity="many">encore %d</item>
+        <item quantity="other">encore %d</item>
+    </plurals>
+    <string name="builder_no_options">Aucune option dans vos livres.</string>
+    <string name="builder_no_choices">Rien à choisir ici.</string>
+
+    <string name="builder_equipment_items">L\'équipement</string>
+    <string name="builder_equipment_gold">L\'or à la place</string>
+    <string name="builder_roll_gold">Lancer %1$s</string>
+    <string name="builder_item_of_choice">un objet au choix</string>
+    <string name="builder_your_equipment">Votre équipement de départ</string>
+    <string name="builder_no_equipment">Choisissez les options ci-dessus.</string>
+    <string name="builder_coins">Pièces : %1$s</string>
+
+    <string name="builder_granted_spells">Sorts obtenus</string>
+    <!-- Spellcasting ability, spell save DC and spell attack bonus. -->
+    <string name="builder_spellcasting">%1$s · DD des sorts %2$d · attaque de sort %3$s</string>
+    <plurals name="builder_prepared_daily">
+        <item quantity="one">Après chaque repos long, vous préparez %d sort de toute la liste de votre classe.</item>
+        <item quantity="many">Après chaque repos long, vous préparez %d sorts de toute la liste de votre classe.</item>
+        <item quantity="other">Après chaque repos long, vous préparez %d sorts de toute la liste de votre classe.</item>
+    </plurals>
+
+    <string name="builder_still_to_decide">Encore à décider</string>
+    <string name="builder_all_decided">Tout est décidé.</string>
+    <string name="builder_problems">Problèmes de règles</string>
+    <string name="builder_pending_class">Choisissez une classe</string>
+    <string name="builder_pending_subclass">Choisissez une sous-classe</string>
+    <string name="builder_pending_species">Choisissez une espèce</string>
+    <string name="builder_pending_size">Choisissez une taille</string>
+    <string name="builder_pending_background">Choisissez un historique</string>
+    <string name="builder_pending_scores">Définissez les valeurs de caractéristique</string>
+    <string name="builder_pending_background_increases">Choisissez les augmentations de caractéristique de l\'historique</string>
+    <!-- A choice still open: its title, where it comes from, how many picks are missing. -->
+    <string name="builder_pending_choice">%1$s (%2$s) : %3$s</string>
+    <string name="builder_problem_unknown">%1$s n\'est pas dans vos livres</string>
+    <string name="builder_problem_standard_array">Les valeurs ne sont pas la série standard</string>
+    <string name="builder_problem_point_buy">Coût de l\'achat de points : %1$d, budget %2$d</string>
+    <string name="builder_problem_score_range">%1$s %2$d est hors limites pour cette méthode</string>
+    <string name="builder_problem_above_cap">%1$s ne peut pas dépasser %2$d</string>
+    <string name="builder_problem_size">Cette espèce ne peut pas avoir cette taille</string>
+    <string name="builder_problem_background_increases">Les augmentations de l\'historique doivent être +2 et +1, ou +1 aux trois</string>
+    <string name="builder_problem_too_many">Choix permis : %1$d</string>
+    <string name="builder_problem_not_allowed">%1$s ne fait pas partie des options</string>
+    <string name="builder_problem_duplicate">%1$s est choisi deux fois</string>
+    <string name="builder_problem_expertise">L\'expertise demande la maîtrise de %1$s</string>
+    <string name="builder_problem_other">Un choix enfreint les règles</string>
+
+    <!-- Summary of a saved character -->
+    <string name="summary_edit">Modifier</string>
+    <string name="summary_unavailable_title">Personnage indisponible</string>
+    <string name="summary_unavailable">Il a été supprimé, ou enregistré par une version plus récente de l\'app.</string>
+    <plurals name="summary_pending">
+        <item quantity="one">%d décision encore ouverte : modifiez le personnage pour le terminer.</item>
+        <item quantity="many">%d décisions encore ouvertes : modifiez le personnage pour le terminer.</item>
+        <item quantity="other">%d décisions encore ouvertes : modifiez le personnage pour le terminer.</item>
+    </plurals>
+    <string name="summary_armor_class">Classe d\'armure</string>
+    <string name="summary_hit_points">Points de vie</string>
+    <string name="summary_initiative">Initiative</string>
+    <string name="summary_speed">Vitesse</string>
+    <string name="summary_proficiency_bonus">Bonus de maîtrise</string>
+    <string name="summary_passive_perception">Perception passive</string>
+    <string name="summary_darkvision">Vision dans le noir</string>
+    <string name="summary_feet">%1$d pieds</string>
+    <string name="summary_abilities">Caractéristiques</string>
+    <string name="summary_save">JS %1$s</string>
+    <string name="summary_skills">Compétences et maîtrises</string>
+    <string name="summary_armor">Armures</string>
+    <string name="summary_weapons">Armes</string>
+    <string name="summary_weapons_simple">Armes courantes</string>
+    <string name="summary_weapons_martial">Armes de guerre</string>
+    <string name="summary_tools">Outils</string>
+    <string name="summary_languages">Langues</string>
+    <string name="summary_spellcasting">Incantation</string>
+    <string name="summary_casting_line">%1$s · DD des sorts %2$d · attaque de sort %3$s</string>
+    <string name="summary_spell_slots">Emplacements de sorts par niveau : %1$s</string>
+    <string name="summary_pact_slots">Emplacements de magie de pacte : %1$d, niveau %2$d</string>
+    <string name="summary_features">Aptitudes et traits</string>
+    <string name="summary_spells">Sorts</string>
+    <string name="summary_equipment">Équipement</string>
+    <!-- A weapon attack: weapon, attack bonus, damage dice, damage bonus. -->
+    <string name="summary_attack">%1$s : %2$s au toucher, %3$s%4$s</string>
+</resources>

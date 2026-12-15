@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Characters list -->
+    <string name="characters_title">Characters</string>
+    <string name="characters_new">New character</string>
+    <string name="characters_empty_title">No characters yet</string>
+    <string name="characters_empty">Build a level 1 character from the classes, species and backgrounds of your books.</string>
+    <string name="characters_more_options">More options</string>
+    <string name="characters_rename">Rename</string>
+    <string name="characters_delete">Delete</string>
+    <string name="characters_rename_title">Rename character</string>
+    <string name="characters_name">Name</string>
+    <string name="characters_save">Save</string>
+    <string name="characters_cancel">Cancel</string>
+    <string name="characters_back">Back</string>
+    <string name="characters_deleted">%1$s deleted</string>
+    <string name="characters_no_class">No class yet</string>
+    <string name="characters_unreadable">Saved by a newer version of the app</string>
+    <string name="characters_pane_title">Nothing open</string>
+    <string name="characters_pane_message">Pick a character to see it here. In the builder, the info button of an option shows its entry here.</string>
+    <string name="characters_edition_2014">2014 rules</string>
+    <string name="characters_edition_2024">2024 rules</string>
+
+    <!-- The words of the character sheet -->
+    <string name="characters_ability_str">Strength</string>
+    <string name="characters_ability_dex">Dexterity</string>
+    <string name="characters_ability_con">Constitution</string>
+    <string name="characters_ability_int">Intelligence</string>
+    <string name="characters_ability_wis">Wisdom</string>
+    <string name="characters_ability_cha">Charisma</string>
+    <string name="characters_ability_str_short">STR</string>
+    <string name="characters_ability_dex_short">DEX</string>
+    <string name="characters_ability_con_short">CON</string>
+    <string name="characters_ability_int_short">INT</string>
+    <string name="characters_ability_wis_short">WIS</string>
+    <string name="characters_ability_cha_short">CHA</string>
+    <string name="characters_skill_acrobatics">Acrobatics</string>
+    <string name="characters_skill_animal_handling">Animal Handling</string>
+    <string name="characters_skill_arcana">Arcana</string>
+    <string name="characters_skill_athletics">Athletics</string>
+    <string name="characters_skill_deception">Deception</string>
+    <string name="characters_skill_history">History</string>
+    <string name="characters_skill_insight">Insight</string>
+    <string name="characters_skill_intimidation">Intimidation</string>
+    <string name="characters_skill_investigation">Investigation</string>
+    <string name="characters_skill_medicine">Medicine</string>
+    <string name="characters_skill_nature">Nature</string>
+    <string name="characters_skill_perception">Perception</string>
+    <string name="characters_skill_performance">Performance</string>
+    <string name="characters_skill_persuasion">Persuasion</string>
+    <string name="characters_skill_religion">Religion</string>
+    <string name="characters_skill_sleight_of_hand">Sleight of Hand</string>
+    <string name="characters_skill_stealth">Stealth</string>
+    <string name="characters_skill_survival">Survival</string>
+    <string name="characters_size_tiny">Tiny</string>
+    <string name="characters_size_small">Small</string>
+    <string name="characters_size_medium">Medium</string>
+    <string name="characters_size_large">Large</string>
+    <string name="characters_size_huge">Huge</string>
+    <string name="characters_size_gargantuan">Gargantuan</string>
+    <string name="characters_armor_light">Light armor</string>
+    <string name="characters_armor_medium">Medium armor</string>
+    <string name="characters_armor_heavy">Heavy armor</string>
+    <string name="characters_armor_shields">Shields</string>
+    <!-- Coins: gold, silver and copper pieces. -->
+    <string name="characters_coins_gp">%1$d gp</string>
+    <string name="characters_coins_sp">%1$d sp</string>
+    <string name="characters_coins_cp">%1$d cp</string>
+    <!-- A quantity of an item, e.g. "8 × Javelin". -->
+    <string name="characters_item_quantity">%1$d × %2$s</string>
+
+    <!-- Builder -->
+    <string name="builder_title_new">New character</string>
+    <string name="builder_title_edit">Edit character</string>
+    <string name="builder_close">Close</string>
+    <string name="builder_step_progress">Step %1$d of %2$d</string>
+    <string name="builder_step_incomplete">%1$s, something left to decide</string>
+    <string name="builder_step_class">Class</string>
+    <string name="builder_step_species">Species</string>
+    <string name="builder_step_background">Background</string>
+    <string name="builder_step_abilities">Ability scores</string>
+    <string name="builder_step_choices">Choices</string>
+    <string name="builder_step_equipment">Equipment</string>
+    <string name="builder_step_spells">Spells</string>
+    <string name="builder_step_details">Name and details</string>
+    <string name="builder_previous">Back</string>
+    <string name="builder_next">Next</string>
+    <string name="builder_save">Save character</string>
+    <string name="builder_open_entry">Show %1$s</string>
+    <string name="builder_filter">Filter</string>
+    <string name="builder_hit_die">Hit die d%1$d</string>
+    <string name="builder_subclass">Subclass</string>
+    <string name="builder_subclass_hint">Your class picks its subclass at level 1.</string>
+    <string name="builder_size">Size</string>
+
+    <string name="builder_method_standard">Standard array</string>
+    <string name="builder_method_point_buy">Point buy</string>
+    <string name="builder_method_roll">Roll 4d6</string>
+    <string name="builder_method_manual">Manual</string>
+    <string name="builder_standard_hint">Give each ability one of %1$s.</string>
+    <string name="builder_points_left">Points left: %1$d of %2$d</string>
+    <string name="builder_roll_hint">Roll four d6 six times, drop the lowest die of each, then give each total to an ability.</string>
+    <string name="builder_roll">Roll</string>
+    <string name="builder_reroll">Roll again</string>
+    <!-- A rolled score and its dice, e.g. "14 (6 5 3 1)". -->
+    <string name="builder_roll_dice">%1$d (%2$s)</string>
+    <string name="builder_manual_hint">Enter the scores your table agreed on.</string>
+    <string name="builder_pick_score">Pick the score of %1$s</string>
+    <string name="builder_increase">Raise %1$s</string>
+    <string name="builder_decrease">Lower %1$s</string>
+    <string name="builder_background_increases">Background increases</string>
+    <string name="builder_increase_two_one">+2 and +1</string>
+    <string name="builder_increase_three">+1 to all three</string>
+    <string name="builder_increase_three_hint">+1 to %1$s.</string>
+    <string name="builder_plus_two">+2</string>
+    <string name="builder_plus_one">+1</string>
+    <string name="builder_species_increases">Species increases</string>
+
+    <string name="builder_topic_skills">Skills</string>
+    <string name="builder_topic_expertise">Expertise</string>
+    <string name="builder_topic_tools">Tools</string>
+    <string name="builder_topic_languages">Languages</string>
+    <string name="builder_topic_skills_or_tools">Skills or tools</string>
+    <string name="builder_topic_proficiencies">Proficiencies</string>
+    <string name="builder_topic_weapons">Weapons</string>
+    <string name="builder_topic_saves">Saving throws</string>
+    <string name="builder_topic_resistances">Resistance</string>
+    <string name="builder_topic_feats">Feat</string>
+    <string name="builder_topic_optional_features">Option</string>
+    <string name="builder_topic_ability_increase">Ability increase</string>
+    <string name="builder_topic_alternative">Option</string>
+    <string name="builder_topic_feature_option">Feature option</string>
+    <string name="builder_topic_weapon_mastery">Weapon mastery</string>
+    <string name="builder_topic_spell_ability">Spellcasting ability</string>
+    <string name="builder_topic_spells">Spells</string>
+    <string name="builder_topic_cantrips">Cantrips</string>
+    <string name="builder_topic_class_spells">Level 1 spells</string>
+    <string name="builder_topic_spellbook">Spellbook</string>
+    <string name="builder_topic_equipment_option">Starting equipment</string>
+    <string name="builder_topic_equipment_item">An item of your choice</string>
+    <string name="builder_topic_equipment_mode">Equipment or gold</string>
+    <string name="builder_topic_gold">Starting gold</string>
+    <string name="builder_from_source">From %1$s</string>
+    <string name="builder_increase_each">Each +%1$d</string>
+    <plurals name="builder_choose">
+        <item quantity="one">Choose %d</item>
+        <item quantity="other">Choose %d</item>
+    </plurals>
+    <plurals name="builder_remaining">
+        <item quantity="one">%d more</item>
+        <item quantity="other">%d more</item>
+    </plurals>
+    <string name="builder_no_options">No options in your books.</string>
+    <string name="builder_no_choices">Nothing to choose here.</string>
+
+    <string name="builder_equipment_items">The equipment</string>
+    <string name="builder_equipment_gold">Gold instead</string>
+    <string name="builder_roll_gold">Roll %1$s</string>
+    <string name="builder_item_of_choice">an item of your choice</string>
+    <string name="builder_your_equipment">Your starting equipment</string>
+    <string name="builder_no_equipment">Pick the options above.</string>
+    <string name="builder_coins">Coins: %1$s</string>
+
+    <string name="builder_granted_spells">Spells you get</string>
+    <!-- Spellcasting ability, spell save DC and spell attack bonus. -->
+    <string name="builder_spellcasting">%1$s · spell save DC %2$d · spell attack %3$s</string>
+    <plurals name="builder_prepared_daily">
+        <item quantity="one">After each long rest you prepare %d spell from your class\'s whole list.</item>
+        <item quantity="other">After each long rest you prepare %d spells from your class\'s whole list.</item>
+    </plurals>
+
+    <string name="builder_still_to_decide">Still to decide</string>
+    <string name="builder_all_decided">Everything is decided.</string>
+    <string name="builder_problems">Rules problems</string>
+    <string name="builder_pending_class">Pick a class</string>
+    <string name="builder_pending_subclass">Pick a subclass</string>
+    <string name="builder_pending_species">Pick a species</string>
+    <string name="builder_pending_size">Pick a size</string>
+    <string name="builder_pending_background">Pick a background</string>
+    <string name="builder_pending_scores">Set the ability scores</string>
+    <string name="builder_pending_background_increases">Pick the background\'s ability increases</string>
+    <!-- A choice still open: its title, where it comes from, how many picks are missing. -->
+    <string name="builder_pending_choice">%1$s (%2$s): %3$s</string>
+    <string name="builder_problem_unknown">%1$s is not in your books</string>
+    <string name="builder_problem_standard_array">The scores are not the standard array</string>
+    <string name="builder_problem_point_buy">Point buy cost: %1$d, budget %2$d</string>
+    <string name="builder_problem_score_range">%1$s %2$d is out of range for this method</string>
+    <string name="builder_problem_above_cap">%1$s cannot go above %2$d</string>
+    <string name="builder_problem_size">This species cannot be that size</string>
+    <string name="builder_problem_background_increases">Background increases must be +2 and +1, or +1 to all three</string>
+    <string name="builder_problem_too_many">Picks allowed: %1$d</string>
+    <string name="builder_problem_not_allowed">%1$s is not one of the options</string>
+    <string name="builder_problem_duplicate">%1$s is picked twice</string>
+    <string name="builder_problem_expertise">Expertise needs proficiency in %1$s</string>
+    <string name="builder_problem_other">A pick breaks the rules</string>
+
+    <!-- Summary of a saved character -->
+    <string name="summary_edit">Edit</string>
+    <string name="summary_unavailable_title">Character unavailable</string>
+    <string name="summary_unavailable">It was deleted, or saved by a newer version of the app.</string>
+    <plurals name="summary_pending">
+        <item quantity="one">%d decision still open: edit the character to finish it.</item>
+        <item quantity="other">%d decisions still open: edit the character to finish it.</item>
+    </plurals>
+    <string name="summary_armor_class">Armor Class</string>
+    <string name="summary_hit_points">Hit Points</string>
+    <string name="summary_initiative">Initiative</string>
+    <string name="summary_speed">Speed</string>
+    <string name="summary_proficiency_bonus">Proficiency Bonus</string>
+    <string name="summary_passive_perception">Passive Perception</string>
+    <string name="summary_darkvision">Darkvision</string>
+    <string name="summary_feet">%1$d ft.</string>
+    <string name="summary_abilities">Abilities</string>
+    <string name="summary_save">Save %1$s</string>
+    <string name="summary_skills">Skills and proficiencies</string>
+    <string name="summary_armor">Armor</string>
+    <string name="summary_weapons">Weapons</string>
+    <string name="summary_weapons_simple">Simple weapons</string>
+    <string name="summary_weapons_martial">Martial weapons</string>
+    <string name="summary_tools">Tools</string>
+    <string name="summary_languages">Languages</string>
+    <string name="summary_spellcasting">Spellcasting</string>
+    <string name="summary_casting_line">%1$s · spell save DC %2$d · spell attack %3$s</string>
+    <string name="summary_spell_slots">Spell slots by level: %1$s</string>
+    <string name="summary_pact_slots">Pact Magic slots: %1$d, level %2$d</string>
+    <string name="summary_features">Features and traits</string>
+    <string name="summary_spells">Spells</string>
+    <string name="summary_equipment">Equipment</string>
+    <!-- A weapon attack: weapon, attack bonus, damage dice, damage bonus. -->
+    <string name="summary_attack">%1$s: %2$s to hit, %3$s%4$s</string>
+</resources>

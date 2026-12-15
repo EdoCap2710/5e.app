@@ -1,0 +1,115 @@
+package io.github.edocap2710.fiveeapp.feature.characters
+
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
+import io.github.edocap2710.fiveeapp.core.model.EntryId
+import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
+import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderRoute
+import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderViewModel
+import kotlinx.serialization.Serializable
+import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.module
+
+/** Navigation 3 key of the characters destination: the list of characters. */
+@Serializable
+data object CharactersKey : NavKey
+
+/** Navigation 3 key of a saved character's summary. */
+@Serializable
+data class CharacterKey(
+    val characterId: Long,
+) : NavKey
+
+/** Navigation 3 key of the builder: a new character, or the character [characterId] to edit. */
+@Serializable
+data class BuilderKey(
+    val characterId: Long? = null,
+) : NavKey
+
+/**
+ * Registers the characters destinations; call it inside the app's `entryProvider { }`. The list and the
+ * builder are list panes and a character's summary is a detail pane, so on wide windows the builder
+ * shows the compendium entry of an option beside it, and the list shows the open character.
+ *
+ * @param onNewCharacter the new character action was tapped.
+ * @param onOpenCharacter a character was tapped, or the builder saved one.
+ * @param onEditCharacter the summary's edit action was tapped.
+ * @param onOpenEntry an option or feature asks to show its compendium entry.
+ * @param onBack the builder or the summary asks to go back.
+ * @param detailPlaceholder shown in the detail pane on wide windows while nothing is open there.
+ * @param selectedCharacter the character open in the detail pane, highlighted in the list.
+ */
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+fun EntryProviderScope<NavKey>.charactersEntries(
+    onNewCharacter: () -> Unit,
+    onOpenCharacter: (Long) -> Unit,
+    onEditCharacter: (Long) -> Unit,
+    onOpenEntry: (EntryId) -> Unit,
+    onBack: () -> Unit,
+    detailPlaceholder: @Composable () -> Unit,
+    selectedCharacter: Long? = null,
+) {
+    val listPane = ListDetailSceneStrategy.listPane(detailPlaceholder = { detailPlaceholder() })
+    entry<CharactersKey>(metadata = listPane) {
+        CharactersRoute(
+            onNewCharacter = onNewCharacter,
+            onOpenCharacter = onOpenCharacter,
+            selectedCharacter = selectedCharacter,
+        )
+    }
+    entry<BuilderKey>(metadata = listPane) { key ->
+        BuilderRoute(
+            characterId = key.characterId,
+            onOpenEntry = onOpenEntry,
+            onSaved = onOpenCharacter,
+            onClose = onBack,
+        )
+    }
+    entry<CharacterKey>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
+        CharacterSummaryRoute(
+            characterId = key.characterId,
+            onEdit = { onEditCharacter(key.characterId) },
+            onOpenEntry = onOpenEntry,
+            onBack = onBack,
+        )
+    }
+}
+
+/** Shown in the detail pane of a wide window while no character or entry is open there. */
+@Composable
+fun CharactersPanePlaceholder(modifier: Modifier = Modifier) {
+    ScreenPlaceholder(
+        title = stringResource(R.string.characters_pane_title),
+        message = stringResource(R.string.characters_pane_message),
+        modifier = modifier,
+    )
+}
+
+/** Koin bindings of the characters feature; add it to the app's module list. */
+val charactersModule =
+    module {
+        viewModel { CharactersViewModel(repository = get()) }
+        viewModel { params ->
+            CharacterSummaryViewModel(
+                characterId = params.get(),
+                repository = get(),
+                preferences = get(),
+                loader = get(),
+            )
+        }
+        viewModel { params ->
+            BuilderViewModel(
+                characterId = params.getOrNull(),
+                characters = get(),
+                preferences = get(),
+                loader = get(),
+                source = get(),
+                savedState = get(),
+            )
+        }
+    }

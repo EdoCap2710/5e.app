@@ -1,0 +1,307 @@
+package io.github.edocap2710.fiveeapp.feature.characters.builder
+
+import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
+import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
+import io.github.edocap2710.fiveeapp.core.model.EntryId
+import io.github.edocap2710.fiveeapp.core.rules.Ability
+import io.github.edocap2710.fiveeapp.core.rules.AbilityRoll
+import io.github.edocap2710.fiveeapp.core.rules.AbilityScoreMethod
+import io.github.edocap2710.fiveeapp.core.rules.AbilityScores
+import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
+import io.github.edocap2710.fiveeapp.core.rules.ChoiceId
+import io.github.edocap2710.fiveeapp.core.rules.Decision
+import io.github.edocap2710.fiveeapp.core.rules.PointBuy
+import io.github.edocap2710.fiveeapp.core.rules.StandardArray
+import io.github.edocap2710.fiveeapp.core.rules.manualScoreRange
+
+/** The steps of the level-1 builder, in order (decision-character-builder §Builder flow). */
+enum class BuilderStep {
+    Class,
+    Species,
+    Background,
+    Abilities,
+    Choices,
+    Equipment,
+    Spells,
+    Details,
+}
+
+/** The step that shows a choice of [ChoiceSpec.topic]. */
+internal val ChoiceSpec.step: BuilderStep
+    get() =
+        when (topic) {
+            ChoiceTopic.AbilityIncrease -> {
+                BuilderStep.Abilities
+            }
+
+            ChoiceTopic.EquipmentOption, ChoiceTopic.EquipmentItem, ChoiceTopic.EquipmentMode, ChoiceTopic.Gold -> {
+                BuilderStep.Equipment
+            }
+
+            ChoiceTopic.SpellAbility,
+            ChoiceTopic.Spells,
+            ChoiceTopic.Cantrips,
+            ChoiceTopic.ClassSpells,
+            ChoiceTopic.Spellbook,
+            -> {
+                BuilderStep.Spells
+            }
+
+            ChoiceTopic.Alternative -> {
+                if (id.value.substringAfter('#').startsWith("spells")) BuilderStep.Spells else BuilderStep.Choices
+            }
+
+            else -> {
+                BuilderStep.Choices
+            }
+        }
+
+/** A class, species, background or subclass the player can pick. */
+data class PickItem(
+    val id: EntryId,
+    val name: String,
+    /** Source books of the merged row, preferred first. */
+    val sources: List<String>,
+)
+
+/** How the 2024 background's three abilities are increased. */
+enum class IncreaseMode { PlusTwoPlusOne, ThreeTimesPlusOne }
+
+/** The base scores as the player enters them, per method, so switching methods keeps each one's values. */
+data class AbilityDraft(
+    val method: AbilityScoreMethod = AbilityScoreMethod.StandardArray,
+    val standard: Map<Ability, Int> = Ability.entries.zip(StandardArray.scores).toMap(),
+    val pointBuy: Map<Ability, Int> = Ability.entries.associateWith { PointBuy.scoreRange.first },
+    /** The six 4d6 rolls, empty until rolled. */
+    val rolls: List<AbilityRoll> = emptyList(),
+    /** Ability → index in [rolls]. */
+    val rolled: Map<Ability, Int> = emptyMap(),
+    val manual: Map<Ability, Int> = Ability.entries.associateWith { DEFAULT_MANUAL },
+) {
+    /** The base scores of the selected method, or null while the rolls are not all assigned. */
+    fun scores(): AbilityScores? =
+        when (method) {
+            AbilityScoreMethod.StandardArray -> {
+                scoresOf(standard)
+            }
+
+            AbilityScoreMethod.PointBuy -> {
+                scoresOf(pointBuy)
+            }
+
+            AbilityScoreMethod.Manual -> {
+                scoresOf(manual)
+            }
+
+            AbilityScoreMethod.Rolled -> {
+                if (rolled.size ==
+                    Ability.entries.size
+                ) {
+                    scoresOf(rolled.mapValues { rolls[it.value].total })
+                } else {
+                    null
+                }
+            }
+        }
+
+    /** Points left of the point-buy budget. */
+    val pointsLeft: Int get() = PointBuy.BUDGET - (PointBuy.totalCost(scoresOf(pointBuy)) ?: PointBuy.BUDGET)
+
+    /** Gives [ability] the standard array [value], swapping with the ability that had it. */
+    fun withStandard(
+        ability: Ability,
+        value: Int,
+    ): AbilityDraft {
+        val holder = standard.entries.firstOrNull { it.value == value }?.key ?: return this
+        return copy(standard = standard + (holder to standard.getValue(ability)) + (ability to value))
+    }
+
+    /** Raises or lowers a point-buy score, within 8–15 and the budget. */
+    fun withPointBuy(
+        ability: Ability,
+        delta: Int,
+    ): AbilityDraft {
+        val next = pointBuy.getValue(ability) + delta
+        if (next !in PointBuy.scoreRange) return this
+        val changed = pointBuy + (ability to next)
+        val cost = PointBuy.totalCost(scoresOf(changed)) ?: return this
+        return if (cost > PointBuy.BUDGET) this else copy(pointBuy = changed)
+    }
+
+    /** New rolls, assigned in order (Str gets the first); the player can swap them. */
+    fun withRolls(rolls: List<AbilityRoll>): AbilityDraft =
+        copy(rolls = rolls, rolled = Ability.entries.mapIndexed { index, ability -> ability to index }.toMap())
+
+    /** Gives [ability] the roll at [index], swapping with the ability that had it. */
+    fun withRoll(
+        ability: Ability,
+        index: Int,
+    ): AbilityDraft {
+        val holder = rolled.entries.firstOrNull { it.value == index }?.key
+        val previous = rolled[ability]
+        var next = rolled + (ability to index)
+        if (holder != null &&
+            holder != ability
+        ) {
+            next = if (previous == null) next - holder else next + (holder to previous)
+        }
+        return copy(rolled = next)
+    }
+
+    fun withManual(
+        ability: Ability,
+        delta: Int,
+    ): AbilityDraft {
+        val next = manual.getValue(ability) + delta
+        return if (next in manualScoreRange) copy(manual = manual + (ability to next)) else this
+    }
+
+    companion object {
+        private const val DEFAULT_MANUAL = 10
+
+        /** The draft that shows stored scores under their method (rolls keep only their totals). */
+        fun of(decision: Decision.SetAbilityScores): AbilityDraft {
+            val scores = Ability.entries.associateWith { decision.scores[it] }
+            return when (decision.method) {
+                AbilityScoreMethod.StandardArray -> {
+                    AbilityDraft(method = decision.method, standard = scores)
+                }
+
+                AbilityScoreMethod.PointBuy -> {
+                    AbilityDraft(method = decision.method, pointBuy = scores)
+                }
+
+                AbilityScoreMethod.Manual -> {
+                    AbilityDraft(method = decision.method, manual = scores)
+                }
+
+                AbilityScoreMethod.Rolled -> {
+                    // The dice are not stored: each total stands for a roll of 3 dice that make it.
+                    val rolls = Ability.entries.map { AbilityRoll(diceFor(decision.scores[it])) }
+                    AbilityDraft(method = decision.method).withRolls(rolls)
+                }
+            }
+        }
+
+        private fun diceFor(total: Int): List<Int> {
+            val first = minOf(DIE_SIDES, total - 2)
+            val second = minOf(DIE_SIDES, total - first - 1)
+            return listOf(first, second, total - first - second, 1)
+        }
+
+        private const val DIE_SIDES = 6
+
+        private fun scoresOf(values: Map<Ability, Int>): AbilityScores =
+            AbilityScores.of(
+                *Ability.entries
+                    .map {
+                        values.getValue(it)
+                    }.toIntArray(),
+            )
+    }
+}
+
+/** The 2024 background increase as picked: [plusTwo] and [plusOne] for +2/+1; all three abilities for +1/+1/+1. */
+data class IncreaseDraft(
+    val mode: IncreaseMode = IncreaseMode.PlusTwoPlusOne,
+    val plusTwo: Ability? = null,
+    val plusOne: Ability? = null,
+) {
+    /** The increases among [options], or null while incomplete. */
+    fun increases(options: Set<Ability>): Map<Ability, Int>? =
+        when (mode) {
+            IncreaseMode.ThreeTimesPlusOne -> {
+                options.takeIf { it.size == THREE }?.associateWith { 1 }
+            }
+
+            IncreaseMode.PlusTwoPlusOne -> {
+                val two = plusTwo?.takeIf { it in options }
+                val one = plusOne?.takeIf { it in options && it != two }
+                if (two == null || one == null) null else mapOf(two to 2, one to 1)
+            }
+        }
+
+    companion object {
+        private const val THREE = 3
+
+        fun of(increases: Map<Ability, Int>): IncreaseDraft =
+            if (increases.values.all { it == 1 }) {
+                IncreaseDraft(IncreaseMode.ThreeTimesPlusOne)
+            } else {
+                IncreaseDraft(
+                    IncreaseMode.PlusTwoPlusOne,
+                    plusTwo = increases.entries.firstOrNull { it.value == 2 }?.key,
+                    plusOne = increases.entries.firstOrNull { it.value == 1 }?.key,
+                )
+            }
+    }
+}
+
+/*
+ * Edits of the draft log. Every decision but class levels replaces the earlier one on the same subject, so
+ * the edits keep at most one of each: the log stays the plain list of the player's current picks.
+ */
+
+internal inline fun <reified T : Decision> CharacterLog.replacing(decision: T?): CharacterLog {
+    val others = decisions.filterNot { it is T }
+    return copy(decisions = if (decision == null) others else others + decision)
+}
+
+/** The level-1 class [classId], dropping the previous class and its subclass. */
+internal fun CharacterLog.withClass(classId: String): CharacterLog =
+    copy(
+        decisions =
+            decisions.filterNot { it is Decision.GainClassLevel || it is Decision.ChooseSubclass } +
+                Decision.GainClassLevel(classId),
+    )
+
+internal fun CharacterLog.withSubclass(
+    classId: String,
+    subclassId: String,
+): CharacterLog = replacing(Decision.ChooseSubclass(classId, subclassId))
+
+/** The options picked for [id]; an empty list removes the choice. */
+internal fun CharacterLog.withChoice(
+    id: ChoiceId,
+    options: List<String>,
+): CharacterLog {
+    val others = decisions.filterNot { it is Decision.MakeChoice && it.choiceId == id }
+    return copy(decisions = if (options.isEmpty()) others else others + Decision.MakeChoice(id, options))
+}
+
+/** The picks of every choice in the log. */
+internal val CharacterLog.selections: Map<ChoiceId, List<String>>
+    get() = decisions.filterIsInstance<Decision.MakeChoice>().associate { it.choiceId to it.options }
+
+/**
+ * The selection after tapping [value]: a single pick is replaced, a multiple pick toggles [value] unless
+ * [count] options are already picked.
+ */
+internal fun toggled(
+    current: List<String>,
+    value: String,
+    count: Int,
+): List<String> =
+    when {
+        value in current -> current - value
+        count == 1 -> listOf(value)
+        current.size >= count -> current
+        else -> current + value
+    }
+
+/** Every entry id a log refers to, to store their names with it. */
+internal fun CharacterLog.entryIds(): Set<EntryId> =
+    decisions
+        .flatMap { decision ->
+            when (decision) {
+                is Decision.ChooseSpecies -> listOf(decision.speciesId)
+                is Decision.ChooseBackground -> listOf(decision.backgroundId)
+                is Decision.GainClassLevel -> listOf(decision.classId)
+                is Decision.ChooseSubclass -> listOf(decision.classId, decision.subclassId)
+                is Decision.MakeChoice -> decision.options
+                is Decision.Equip -> listOfNotNull(decision.armorId, decision.shieldId) + decision.weaponIds
+                else -> emptyList()
+            }
+        }.filter { ':' in it }
+        .map(::EntryId)
+        .toSet()

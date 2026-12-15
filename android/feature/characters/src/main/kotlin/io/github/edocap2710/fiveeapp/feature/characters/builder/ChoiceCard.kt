@@ -1,0 +1,261 @@
+package io.github.edocap2710.fiveeapp.feature.characters.builder
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceOption
+import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
+import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
+import io.github.edocap2710.fiveeapp.feature.characters.R
+import io.github.edocap2710.fiveeapp.feature.characters.chooseLabel
+import io.github.edocap2710.fiveeapp.feature.characters.coinsLabel
+import io.github.edocap2710.fiveeapp.feature.characters.label
+import io.github.edocap2710.fiveeapp.feature.characters.title
+
+/**
+ * One choice: its title, where it comes from and how many to pick, its options (chips for short lists of
+ * words, rows with a link to the compendium entry for entries), what is still missing and the rules
+ * problems of its picks.
+ */
+@Composable
+internal fun ChoiceCard(
+    spec: ChoiceSpec,
+    state: BuilderUiState,
+    actions: BuilderActions,
+    modifier: Modifier = Modifier,
+) {
+    val selected = state.selections[spec.id].orEmpty()
+    val remaining = state.remaining(spec.id)
+    val options = state.optionsOf(spec)
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(vertical = 12.dp)) {
+            ChoiceHeader(spec, remaining)
+            when {
+                spec.topic == ChoiceTopic.Gold -> {
+                    GoldPicker(spec, selected.firstOrNull(), actions.onRollGold)
+                }
+
+                options.isEmpty() -> {
+                    Hint(
+                        stringResource(R.string.builder_no_options),
+                        Modifier.padding(horizontal = 16.dp),
+                    )
+                }
+
+                options.all { it.entryId == null && it.items.isEmpty() } -> {
+                    OptionChips(
+                        spec,
+                        options,
+                        selected,
+                        actions,
+                    )
+                }
+
+                else -> {
+                    OptionRows(spec, options, selected, actions)
+                }
+            }
+            state.problemsOf(spec.id).forEach { problem ->
+                Text(
+                    problemText(problem, state),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChoiceHeader(
+    spec: ChoiceSpec,
+    remaining: Int,
+) {
+    Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(spec.title(), style = MaterialTheme.typography.titleMedium)
+            val amount =
+                if (spec.topic ==
+                    ChoiceTopic.AbilityIncrease
+                ) {
+                    stringResource(R.string.builder_increase_each, spec.amount)
+                } else {
+                    null
+                }
+            Text(
+                listOfNotNull(
+                    stringResource(R.string.builder_from_source, spec.sourceName),
+                    chooseLabel(spec.count),
+                    amount,
+                ).joinToString(" · "),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (remaining > 0) {
+            Text(
+                pluralStringResource(R.plurals.builder_remaining, remaining, remaining),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OptionChips(
+    spec: ChoiceSpec,
+    options: List<ChoiceOption>,
+    selected: List<String>,
+    actions: BuilderActions,
+) {
+    FlowRow(
+        Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEach { option ->
+            val picked = option.value in selected
+            FilterChip(
+                selected = picked,
+                onClick = { actions.onToggleOption(spec, option.value) },
+                enabled = picked || spec.count == 1 || selected.size < spec.count,
+                label = { Text(option.label()) },
+            )
+        }
+    }
+}
+
+/** Rows with a check box (several picks) or a radio button (one), the source book and a link to the entry. */
+@Composable
+private fun OptionRows(
+    spec: ChoiceSpec,
+    options: List<ChoiceOption>,
+    selected: List<String>,
+    actions: BuilderActions,
+) {
+    var filter by rememberSaveable(spec.id.value) { mutableStateOf("") }
+    if (options.size > FILTER_THRESHOLD) {
+        OutlinedTextField(
+            value = filter,
+            onValueChange = { filter = it },
+            label = { Text(stringResource(R.string.builder_filter)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        )
+    }
+    val shown =
+        options.filter { option ->
+            filter.isBlank() || option.value in selected ||
+                (option.name ?: option.value).contains(filter.trim(), ignoreCase = true)
+        }
+    shown.forEach { option ->
+        val picked = option.value in selected
+        val enabled = picked || spec.count == 1 || selected.size < spec.count
+        val label = option.label()
+        val rowModifier =
+            if (spec.count == 1) {
+                Modifier.selectable(
+                    picked,
+                    enabled = enabled,
+                    role = Role.RadioButton,
+                ) { actions.onToggleOption(spec, option.value) }
+            } else {
+                Modifier.toggleable(
+                    picked,
+                    enabled = enabled,
+                    role = Role.Checkbox,
+                ) { actions.onToggleOption(spec, option.value) }
+            }
+        Row(
+            rowModifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 4.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (spec.count == 1) {
+                RadioButton(selected = picked, onClick = null, enabled = enabled, modifier = Modifier.padding(12.dp))
+            } else {
+                Checkbox(
+                    checked = picked,
+                    onCheckedChange = null,
+                    enabled = enabled,
+                    modifier = Modifier.padding(12.dp),
+                )
+            }
+            Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
+                Text(label, style = MaterialTheme.typography.bodyLarge)
+                optionDetails(option)?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            option.entryId?.let { id -> InfoButton(label, { actions.onOpenEntry(id) }) }
+        }
+    }
+}
+
+/** The source book of an entry, or the contents of an equipment option. */
+@Composable
+private fun optionDetails(option: ChoiceOption): String? {
+    if (option.items.isNotEmpty() || option.coinsCp > 0) {
+        val lines =
+            option.items.map { it.label() } + listOfNotNull(option.coinsCp.takeIf { it > 0 }?.let { coinsLabel(it) })
+        return lines.joinToString(", ")
+    }
+    return option.source
+}
+
+/** 2014 starting gold: roll the class's dice, the result in gold pieces. */
+@Composable
+private fun GoldPicker(
+    spec: ChoiceSpec,
+    gold: String?,
+    onRoll: (ChoiceSpec) -> Unit,
+) {
+    Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            gold?.toIntOrNull()?.let { stringResource(R.string.characters_coins_gp, it) } ?: "—",
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.weight(1f),
+        )
+        Button(onClick = { onRoll(spec) }) {
+            Text(stringResource(R.string.builder_roll_gold, spec.label.orEmpty()))
+        }
+    }
+}
+
+/** Option lists longer than this get a filter field. */
+private const val FILTER_THRESHOLD = 12
