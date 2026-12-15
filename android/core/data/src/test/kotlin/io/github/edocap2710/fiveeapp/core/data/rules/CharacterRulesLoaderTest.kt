@@ -221,8 +221,9 @@ class CharacterRulesLoaderTest {
             assertEquals(60, rules.senses["darkvision"])
             assertTrue(rules.featureLabels.values.any { it.name == "Dwarven Toughness" })
             assertEquals(emptyList<Any>(), evaluation.problems)
-            // 100 GP of starting gold and the criminal's 15 GP pouch.
-            assertEquals(11_500, rules.coinsCp)
+            // The gold replaces the equipment of the background too, and its 15 GP pouch.
+            assertEquals(10_000, rules.coinsCp)
+            assertEquals(emptyList<ItemLine>(), rules.inventory)
         }
 
     @Test

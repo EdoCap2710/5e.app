@@ -446,6 +446,7 @@ internal class RulesMapper(
     /** For classes with a spellbook, the spells picked for it: prepared spells come from there. */
     private val spellbookPicks = mutableMapOf<EntryId, Set<String>>()
     private var extraCantrips = 0
+    private var startsWithGold = false
 
     /** New picks of option slots at class [level]: the increase of `known` over the previous level. */
     private suspend fun optionSlots(
@@ -954,6 +955,7 @@ internal class RulesMapper(
                 )
             specs += mode
             if (chosen[mode.id]?.firstOrNull() == ChoiceTopic.EQUIPMENT_GOLD) {
+                startsWithGold = true
                 val amount =
                     ChoiceSpec(
                         id = scope.id("gold"),
@@ -973,11 +975,15 @@ internal class RulesMapper(
         equipmentGroups(scope, equipment.groups)
     }
 
-    /** A background's starting equipment (contract §11.6). */
+    /**
+     * A background's starting equipment (contract §11.6); nothing when the character starts with gold, which
+     * in 2014 takes the place of the equipment of both class and background. Map the class first.
+     */
     suspend fun backgroundEquipment(
         entry: RulesEntry,
         groups: List<EquipmentGroup>,
     ) {
+        if (startsWithGold) return
         owner = SpecOwner.Entry(entry.id)
         equipmentGroups(Scope(entry.id, entry.name), groups)
     }
