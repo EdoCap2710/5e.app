@@ -275,7 +275,8 @@ internal class RulesMapper(
                 optionSlots(scope, entry, rules.optionalFeatures + rules.featSlots, at.classLevel, at.builder)
                 weaponMasteries(scope, rules.weaponMasteries, at.classLevel, weaponsHeld + starting.weapons)
                 caster?.let { classSpells(it, at.classLevel, secretsLearned(rules.spells, at.classLevel)) }
-                spells(scope, "spells", rules.spells, at.grants(entry.id.value))
+                // Not "spells:<n>", which are the spells the class learns at level n.
+                spells(scope, "grantedSpells", rules.spells, at.grants(entry.id.value))
             }
         return ClassDefinition(
             id = entry.id.value,
@@ -643,14 +644,14 @@ internal class RulesMapper(
             val timing = CuratedSwaps.ofSlot(slot.name, entry)
             if (timing == SwapTiming.EveryLevel || (timing == SwapTiming.WithNewOptions && gained > 0)) {
                 val path = "swap:${slot.name}:$level"
-                replaceOne(scope, group, path, ChoiceTopic.OptionalFeatures, slot.name) { resolve(slot.pool) }
+                replaceOne(scope, group, path, ChoiceTopic.OptionalFeatures, slot.name) { slotOptions(slot) }
             }
             if (gained <= 0) return@forEach
             val required = slot.required.filter { it.level == level }.map { it.id }
             takeFeatures(required)
             builder.features += required.map(::FeatureId)
             if (gained > required.size) {
-                val spec = slotSpec(scope, "slot:${slot.name}:$level", slot, gained - required.size, required)
+                val spec = slotSpec(scope, "slot:${slot.name}:$level", slot, gained - required.size)
                 specs += spec
                 val picks = chosen[spec.id].orEmpty().take(spec.count)
                 ledger.add(group, picks.map { PickLedger.Pick(spec.id, it) })
@@ -663,22 +664,26 @@ internal class RulesMapper(
         path: String,
         slot: OptionSlot,
         count: Int,
-        without: List<String> = emptyList(),
     ): ChoiceSpec {
-        // 2024: a level 19 Epic Boon feature gives "an Epic Boon feat or another feat of your choice".
-        val alsoAnyFeat =
-            if (EPIC_BOON in
-                slot.pool.filters["category"].orEmpty()
-            ) {
-                resolve(Pool("feat"))
-            } else {
-                emptyList()
-            }
-        val options = (resolve(slot.pool) + alsoAnyFeat).distinctBy { it.value }.filter { it.value !in without }
         val spec =
-            choice(scope, scope.id(path), ChoiceTopic.OptionalFeatures, count, options).copy(label = slot.name)
+            choice(
+                scope,
+                scope.id(path),
+                ChoiceTopic.OptionalFeatures,
+                count,
+                slotOptions(slot),
+            ).copy(label = slot.name)
         takeFeatures(chosen[spec.id].orEmpty())
         return spec
+    }
+
+    /** The members of the slot's pool, but those everyone gets. */
+    private suspend fun slotOptions(slot: OptionSlot): List<ChoiceOption> {
+        // 2024: the level 19 feature gives "an Epic Boon feat or another feat of your choice".
+        val alsoAnyFeat =
+            if (EPIC_BOON in slot.pool.filters["category"].orEmpty()) resolve(Pool("feat")) else emptyList()
+        val required = slot.required.map { it.id }
+        return (resolve(slot.pool) + alsoAnyFeat).distinctBy { it.value }.filter { it.value !in required }
     }
 
     /** 2024 weapon masteries: kinds of weapons the character is proficient with. */
