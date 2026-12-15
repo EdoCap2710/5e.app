@@ -14,9 +14,11 @@ import io.github.edocap2710.fiveeapp.core.rules.StatKey
 import io.github.edocap2710.fiveeapp.core.rules.WeaponCategory
 import io.github.edocap2710.fiveeapp.core.rules.WeaponProperty
 import io.github.edocap2710.fiveeapp.feature.characters.R
+import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderStart
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderUiState
 import io.github.edocap2710.fiveeapp.feature.characters.builder.pendingText
 import io.github.edocap2710.fiveeapp.feature.characters.builder.problemText
+import io.github.edocap2710.fiveeapp.feature.characters.builder.startOf
 import io.github.edocap2710.fiveeapp.feature.characters.fallbackName
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
 
@@ -184,39 +186,28 @@ internal fun numberDescription(
         stringResource(R.string.sheet_number, label, text)
     }
 
-/** What is still to decide, in words. */
+/** A line of the card of open points, and where the builder settles it. */
+internal data class OpenPoint(
+    val text: String,
+    val start: BuilderStart,
+)
+
+/** What is still to decide, in words, in the order of the levels. */
 @Composable
-internal fun SheetUiState.Ready.pendingLines(): List<String> =
-    pending.mapNotNull { decision ->
-        when (decision) {
-            is PendingDecision.Subclass -> {
-                stringResource(R.string.sheet_pending_subclass, className(decision.classId))
-            }
-
-            is PendingDecision.AbilityScoreImprovement -> {
-                stringResource(
-                    R.string.sheet_pending_improvement,
-                    className(decision.classId),
-                    decision.classLevel,
-                )
-            }
-
-            else -> {
-                pendingText(decision, BuilderUiState(rules = rules))
-            }
-        }
-    }
+internal fun SheetUiState.Ready.pendingLines(): List<OpenPoint> {
+    val state = BuilderUiState(log = log, rules = rules)
+    return pending
+        .map { it to startOf(it, log, rules) }
+        .sortedBy { (_, start) -> start.level }
+        .mapNotNull { (decision, start) -> pendingText(decision, state)?.let { OpenPoint(it, start) } }
+}
 
 /** The rules problems, in words. */
 @Composable
-internal fun SheetUiState.Ready.problemLines(): List<String> =
-    problems.map { problemText(it, BuilderUiState(rules = rules)) }.distinct()
-
-private fun SheetUiState.Ready.className(id: String): String =
-    sheet.classes
-        .firstOrNull { it.entry.id.value == id }
-        ?.entry
-        ?.name ?: EntryId(id).fallbackName()
+internal fun SheetUiState.Ready.problemLines(): List<OpenPoint> {
+    val state = BuilderUiState(log = log, rules = rules)
+    return problems.map { OpenPoint(problemText(it, state), startOf(it, log, rules)) }.distinctBy { it.text }
+}
 
 /** How to correct a number, and how many are. */
 @Composable

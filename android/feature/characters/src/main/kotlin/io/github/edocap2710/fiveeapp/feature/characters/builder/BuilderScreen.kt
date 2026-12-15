@@ -33,6 +33,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,6 +52,8 @@ import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.AbilityScoreMethod
+import io.github.edocap2710.fiveeapp.core.rules.HitPointGain
+import io.github.edocap2710.fiveeapp.core.rules.MAX_CHARACTER_LEVEL
 import io.github.edocap2710.fiveeapp.core.rules.Size
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import io.github.edocap2710.fiveeapp.feature.characters.R
@@ -80,17 +83,32 @@ internal data class BuilderActions(
     val onNameChange: (String) -> Unit = {},
     val onOpenEntry: (EntryId) -> Unit = {},
     val onStep: (BuilderStep) -> Unit = {},
+    val onGainLevel: () -> Unit = {},
+    val onNextLevel: () -> Unit = {},
+    val onOpenLevel: (Int, BuilderStep) -> Unit = { _, _ -> },
+    val onLevelDone: () -> Unit = {},
+    val onRemoveLastLevel: () -> Unit = {},
+    val onSelectLevelClass: (EntryId) -> Unit = {},
+    val onHitPoints: (HitPointGain) -> Unit = {},
+    val onRollHitPoints: () -> Unit = {},
+    val onAdjustHitPoints: (Int) -> Unit = {},
+    val onImprovementMode: (ImprovementMode) -> Unit = {},
+    val onImproveAbility: (Ability) -> Unit = {},
+    val onSelectFeat: (String) -> Unit = {},
 )
 
 /** Stateful entry point: binds [BuilderScreen] to its [BuilderViewModel]. */
 @Composable
 internal fun BuilderRoute(
     characterId: Long?,
+    levelUp: Boolean,
+    start: BuilderStart?,
     onOpenEntry: (EntryId) -> Unit,
     onSaved: (Long) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: BuilderViewModel = koinViewModel(key = "builder-$characterId") { parametersOf(characterId) },
+    viewModel: BuilderViewModel =
+        koinViewModel(key = "builder-$characterId-$levelUp-$start") { parametersOf(characterId, levelUp, start) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnSaved by rememberUpdatedState(onSaved)
@@ -117,6 +135,18 @@ internal fun BuilderRoute(
             onNameChange = viewModel::onNameChange,
             onOpenEntry = onOpenEntry,
             onStep = viewModel::onStep,
+            onGainLevel = viewModel::onGainLevel,
+            onNextLevel = viewModel::onNextLevel,
+            onOpenLevel = viewModel::onOpenLevel,
+            onLevelDone = viewModel::onLevelDone,
+            onRemoveLastLevel = viewModel::onRemoveLastLevel,
+            onSelectLevelClass = viewModel::onSelectLevelClass,
+            onHitPoints = viewModel::onHitPoints,
+            onRollHitPoints = viewModel::onRollHitPoints,
+            onAdjustHitPoints = viewModel::onAdjustHitPoints,
+            onImprovementMode = viewModel::onImprovementMode,
+            onImproveAbility = viewModel::onImproveAbility,
+            onSelectFeat = viewModel::onSelectFeat,
         )
     BuilderScreen(
         state = state,
@@ -130,9 +160,9 @@ internal fun BuilderRoute(
 }
 
 /**
- * The level-1 builder: a progress header with the steps (a dot marks a step with something left to
- * decide), the current step, and Back / Next (Save on the last step). The content keeps a readable width
- * on wide windows.
+ * The builder of a character, or of one of its levels: a progress header with the steps (a dot marks a step
+ * with something left to decide), the current step, and Back / Next (on the last step, Save or what follows
+ * a level). The content keeps a readable width on wide windows.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -149,8 +179,14 @@ internal fun BuilderScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = {
-                    Text(stringResource(if (state.editing) R.string.builder_title_edit else R.string.builder_title_new))
+                title = { Text(builderTitle(state)) },
+                actions = {
+                    // A saved character can be left at any step, not only at the last one.
+                    if (state.editing && state.step != state.steps.lastOrNull()) {
+                        TextButton(onClick = onSave, enabled = state.name.isNotBlank() && !state.loading) {
+                            Text(stringResource(R.string.level_save))
+                        }
+                    }
                 },
                 navigationIcon = {
                     IconButton(onClick = onClose) {
@@ -161,7 +197,7 @@ internal fun BuilderScreen(
             )
         },
         bottomBar = {
-            BuilderBottomBar(state, onPrevious, onNext, onSave)
+            BuilderBottomBar(state, actions, onPrevious, onNext, onSave)
         },
         contentWindowInsets = WindowInsets(0.dp),
     ) { padding ->
@@ -191,7 +227,24 @@ private fun StepContent(
         BuilderStep.Choices -> ChoicesStep(state, actions)
         BuilderStep.Equipment -> EquipmentStep(state, actions)
         BuilderStep.Spells -> SpellsStep(state, actions)
+        BuilderStep.Levels -> LevelsStep(state, actions)
         BuilderStep.Details -> DetailsStep(state, actions)
+        BuilderStep.LevelClass -> LevelClassStep(state, actions)
+        BuilderStep.Subclass -> SubclassStep(state, actions)
+        BuilderStep.Improvement -> ImprovementStep(state, actions)
+        BuilderStep.Recap -> RecapStep(state, actions)
+    }
+}
+
+/** What is being built: the character, or the level the player decides ("Level 5"). */
+@Composable
+private fun builderTitle(state: BuilderUiState): String {
+    val level = state.level
+    return when {
+        level != null && state.name.isNotBlank() -> stringResource(R.string.level_title_named, state.name, level)
+        level != null -> stringResource(R.string.level_title, level)
+        state.editing -> stringResource(R.string.builder_title_edit)
+        else -> stringResource(R.string.builder_title_new)
     }
 }
 
@@ -258,6 +311,7 @@ private fun StepHeader(
 @Composable
 private fun BuilderBottomBar(
     state: BuilderUiState,
+    actions: BuilderActions,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onSave: () -> Unit,
@@ -272,7 +326,9 @@ private fun BuilderBottomBar(
         ) {
             OutlinedButton(onClick = onPrevious, enabled = !first) { Text(stringResource(R.string.builder_previous)) }
             Spacer(Modifier.weight(1f))
-            if (last) {
+            if (last && state.level != null) {
+                LevelEndButtons(state, actions, onSave)
+            } else if (last) {
                 Button(onClick = onSave, enabled = state.name.isNotBlank() && !state.loading) {
                     Text(stringResource(R.string.builder_save))
                 }
@@ -280,6 +336,25 @@ private fun BuilderBottomBar(
                 Button(onClick = onNext) { Text(stringResource(R.string.builder_next)) }
             }
         }
+    }
+}
+
+/** After a level: the next one, or back to the character (saved, when the builder was opened for the level up). */
+@Composable
+private fun LevelEndButtons(
+    state: BuilderUiState,
+    actions: BuilderActions,
+    onSave: () -> Unit,
+) {
+    if ((state.level ?: 0) < MAX_CHARACTER_LEVEL) {
+        OutlinedButton(onClick = actions.onNextLevel, enabled = !state.loading) {
+            Text(stringResource(R.string.level_next))
+        }
+    }
+    if (state.levelOnly) {
+        Button(onClick = onSave, enabled = !state.loading) { Text(stringResource(R.string.level_save)) }
+    } else {
+        Button(onClick = actions.onLevelDone, enabled = !state.loading) { Text(stringResource(R.string.level_done)) }
     }
 }
 

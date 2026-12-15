@@ -55,14 +55,15 @@ import io.github.edocap2710.fiveeapp.core.ui.theme.LocalFiveeDecor
 import io.github.edocap2710.fiveeapp.core.ui.theme.OrnamentedCard
 import io.github.edocap2710.fiveeapp.core.ui.theme.cardTexture
 import io.github.edocap2710.fiveeapp.feature.characters.R
+import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderStart
 
 /** What the sections of the sheet can ask for. */
 internal data class SheetActions(
     /** Correct these numbers by hand. */
     val onCorrect: (List<StatKey>) -> Unit = {},
     val onOpenEntry: (EntryId) -> Unit = {},
-    /** Go where the open decisions are taken. */
-    val onEdit: () -> Unit = {},
+    /** Go where an open decision is taken. */
+    val onDecide: (BuilderStart) -> Unit = {},
 )
 
 internal val SheetSpacing = 12.dp

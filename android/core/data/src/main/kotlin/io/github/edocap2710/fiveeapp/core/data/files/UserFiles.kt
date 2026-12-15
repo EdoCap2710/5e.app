@@ -1,8 +1,8 @@
 package io.github.edocap2710.fiveeapp.core.data.files
 
 import android.content.Context
-import android.net.Uri
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -59,7 +59,7 @@ internal class AndroidUserFiles(
 ) : UserFiles {
     private val directory = File(context.cacheDir, "exports")
 
-    override fun open(uri: String): InputStream? = context.contentResolver.openInputStream(Uri.parse(uri))
+    override fun open(uri: String): InputStream? = context.contentResolver.openInputStream(uri.toUri())
 
     override suspend fun readText(
         uri: String,
@@ -102,7 +102,7 @@ internal class AndroidUserFiles(
     ): Boolean =
         withContext(Dispatchers.IO) {
             try {
-                val output = context.contentResolver.openOutputStream(Uri.parse(uri), "wt") ?: return@withContext false
+                val output = context.contentResolver.openOutputStream(uri.toUri(), "wt") ?: return@withContext false
                 output.use { target -> file.inputStream().use { it.copyTo(target) } }
                 true
             } catch (_: IOException) {

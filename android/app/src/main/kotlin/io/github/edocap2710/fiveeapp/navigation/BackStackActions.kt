@@ -6,6 +6,7 @@ import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.feature.browse.KindListKey
 import io.github.edocap2710.fiveeapp.feature.characters.BuilderKey
 import io.github.edocap2710.fiveeapp.feature.characters.CharacterKey
+import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderStart
 import io.github.edocap2710.fiveeapp.feature.detail.DetailKey
 import io.github.edocap2710.fiveeapp.feature.favorites.CollectionKey
 import io.github.edocap2710.fiveeapp.feature.search.SearchKey
@@ -63,13 +64,18 @@ internal fun MutableList<NavKey>.openCharacter(characterId: Long) {
 
 /**
  * The builder was asked for. A new character starts from the list, so no other character stays open beside
- * it on a wide window; editing [characterId] goes above its sheet, where closing the builder returns.
+ * it on a wide window; editing [characterId], or giving it a level with [levelUp], goes above its sheet,
+ * where closing the builder returns.
  * Nothing happens when a builder is already on top.
  */
-internal fun MutableList<NavKey>.openBuilder(characterId: Long? = null) {
+internal fun MutableList<NavKey>.openBuilder(
+    characterId: Long? = null,
+    levelUp: Boolean = false,
+    start: BuilderStart? = null,
+) {
     if (lastOrNull() is BuilderKey) return
     if (characterId == null) backToRoot()
-    add(BuilderKey(characterId))
+    add(BuilderKey(characterId, levelUp, start))
 }
 
 /** Back from a screen: pop, but never the root of the destination. */

@@ -12,7 +12,33 @@ data class CharacterLog(
     val decisions: List<Decision> = emptyList(),
 ) {
     operator fun plus(decision: Decision): CharacterLog = copy(decisions = decisions + decision)
+
+    /** The class of each character level, in the order the levels were taken. */
+    val levels: List<ClassLevel>
+        get() {
+            val reached = mutableMapOf<String, Int>()
+            return decisions.filterIsInstance<Decision.GainClassLevel>().map { level ->
+                val classLevel = (reached[level.classId] ?: 0) + 1
+                reached[level.classId] = classLevel
+                ClassLevel(level.classId, classLevel)
+            }
+        }
+
+    /**
+     * The log as it was at character level [level]: the later class levels are left out. Decisions that only
+     * those levels allow stay in the log, where the engine ignores them and reports them as problems.
+     */
+    fun upToLevel(level: Int): CharacterLog {
+        var taken = 0
+        return copy(decisions = decisions.filter { it !is Decision.GainClassLevel || ++taken <= level })
+    }
 }
+
+/** The level [level] of the class [classId]: what a level of the character is, and the slot of an improvement. */
+data class ClassLevel(
+    val classId: String,
+    val level: Int,
+)
 
 /** One decision of the player. Ids refer to the [RulesCatalog]. */
 sealed interface Decision {

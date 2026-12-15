@@ -3,8 +3,12 @@ package io.github.edocap2710.fiveeapp.feature.characters.builder
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRules
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceOption
 import io.github.edocap2710.fiveeapp.core.model.EntryId
+import io.github.edocap2710.fiveeapp.core.rules.AbilityRequirement
+import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
+import io.github.edocap2710.fiveeapp.core.rules.ClassLevel
 import io.github.edocap2710.fiveeapp.core.rules.PendingDecision
 import io.github.edocap2710.fiveeapp.core.rules.RulesProblem
 import io.github.edocap2710.fiveeapp.feature.characters.R
@@ -13,7 +17,7 @@ import io.github.edocap2710.fiveeapp.feature.characters.label
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
 import io.github.edocap2710.fiveeapp.feature.characters.title
 
-/** What the player still has to decide, in words; null for what the builder does not ask at level 1. */
+/** What the player still has to decide, in words. */
 @Composable
 internal fun pendingText(
     pending: PendingDecision,
@@ -25,7 +29,11 @@ internal fun pendingText(
         }
 
         is PendingDecision.Subclass -> {
-            stringResource(R.string.builder_pending_subclass)
+            if (state.log.levels.size > 1) {
+                stringResource(R.string.sheet_pending_subclass, className(pending.classId, state))
+            } else {
+                stringResource(R.string.builder_pending_subclass)
+            }
         }
 
         PendingDecision.Species -> {
@@ -49,7 +57,7 @@ internal fun pendingText(
         }
 
         is PendingDecision.AbilityScoreImprovement -> {
-            null
+            stringResource(R.string.sheet_pending_improvement, className(pending.classId, state), pending.classLevel)
         }
 
         is PendingDecision.Choice -> {
@@ -65,14 +73,95 @@ internal fun pendingText(
         }
     }
 
-/** The step where [pending] is decided. */
+/** The name of a class, as [level] of it are written: "Wizard". */
+internal fun className(
+    classId: String,
+    state: BuilderUiState,
+): String = state.rules.entries[EntryId(classId)]?.name ?: EntryId(classId).fallbackName()
+
+/** The step where [pending] is decided: for a later level that level's own, or the list of levels above it. */
 internal fun pendingStep(
     pending: PendingDecision,
     state: BuilderUiState,
+): BuilderStep {
+    val level = levelOf(pending, state.log, state.rules)
+    return if (state.level == null && level > 1) BuilderStep.Levels else stepIn(pending, state.rules, level)
+}
+
+/** Where [pending] is decided. */
+internal fun startOf(
+    pending: PendingDecision,
+    log: CharacterLog,
+    rules: CharacterRules,
+): BuilderStart {
+    val level = levelOf(pending, log, rules)
+    return BuilderStart(level, stepIn(pending, rules, level))
+}
+
+/** Where the decision that breaks a rule can be changed. */
+internal fun startOf(
+    problem: RulesProblem,
+    log: CharacterLog,
+    rules: CharacterRules,
+): BuilderStart {
+    val choice = problem.choiceId?.let { id -> rules.choices.firstOrNull { it.id == id } }
+    val atLevel = { classLevel: ClassLevel, step: BuilderStep ->
+        log.characterLevelOf(classLevel)?.takeIf { it > 1 }?.let { BuilderStart(it, step) }
+    }
+    val start =
+        when (problem) {
+            is RulesProblem.MulticlassPrerequisiteNotMet -> {
+                atLevel(ClassLevel(problem.classId, 1), BuilderStep.LevelClass)
+            }
+
+            is RulesProblem.HitPointRollOutOfRange -> {
+                atLevel(ClassLevel(problem.classId, problem.classLevel), BuilderStep.LevelClass)
+            }
+
+            is RulesProblem.InvalidAbilityScoreImprovement -> {
+                atLevel(ClassLevel(problem.classId, problem.classLevel), BuilderStep.Improvement)
+            }
+
+            is RulesProblem.DuplicateFeat -> {
+                rules.choices
+                    .lastOrNull { problem.featId.value in log.selections[it.id].orEmpty() }
+                    ?.let { BuilderStart(it.level, it.step) }
+            }
+
+            is RulesProblem.SizeNotAvailable -> {
+                BuilderStart(1, BuilderStep.Species)
+            }
+
+            is RulesProblem.AbilityScoreOutOfRange,
+            is RulesProblem.AbilityAboveCap,
+            is RulesProblem.InvalidBackgroundIncreases,
+            is RulesProblem.InvalidStandardArray,
+            is RulesProblem.PointBuyOverBudget,
+            -> {
+                BuilderStart(1, BuilderStep.Abilities)
+            }
+
+            else -> {
+                null
+            }
+        }
+    // What has no step of its own is explained on the last one.
+    return choice?.let { BuilderStart(it.level, it.step) } ?: start ?: BuilderStart(1, BuilderStep.Details)
+}
+
+/** The step of the character level [level] where [pending] is decided. */
+internal fun stepIn(
+    pending: PendingDecision,
+    rules: CharacterRules,
+    level: Int,
 ): BuilderStep =
     when (pending) {
-        PendingDecision.FirstClassLevel, is PendingDecision.Subclass -> {
+        PendingDecision.FirstClassLevel -> {
             BuilderStep.Class
+        }
+
+        is PendingDecision.Subclass -> {
+            if (level > 1) BuilderStep.Subclass else BuilderStep.Class
         }
 
         PendingDecision.Species, PendingDecision.SpeciesSize -> {
@@ -88,14 +177,14 @@ internal fun pendingStep(
         }
 
         is PendingDecision.Choice -> {
-            state.rules.choices
+            rules.choices
                 .firstOrNull { it.id == pending.choiceId }
                 ?.step
                 ?: BuilderStep.Choices
         }
 
         is PendingDecision.AbilityScoreImprovement -> {
-            BuilderStep.Details
+            BuilderStep.Improvement
         }
     }
 
@@ -150,6 +239,18 @@ internal fun problemText(
             stringResource(R.string.builder_problem_duplicate, optionName(problem.option, state))
         }
 
+        is RulesProblem.MulticlassPrerequisiteNotMet -> {
+            stringResource(
+                R.string.level_problem_multiclass,
+                className(problem.classId, state),
+                requirementText(className(problem.unmetClassId, state), problem.requirement),
+            )
+        }
+
+        is RulesProblem.DuplicateFeat -> {
+            stringResource(R.string.builder_problem_duplicate, optionName(problem.featId.value, state))
+        }
+
         is RulesProblem.ExpertiseWithoutProficiency -> {
             stringResource(R.string.builder_problem_expertise, optionName(problem.option, state))
         }
@@ -166,4 +267,21 @@ private fun optionName(
 ): String {
     val entry = if (':' in value) state.rules.entries[EntryId(value)] else null
     return ChoiceOption(value, entry?.name ?: if (':' in value) EntryId(value).fallbackName() else null).label()
+}
+
+/** "Paladin: Strength 13 and Charisma 13", any one group of minimums being enough. */
+@Composable
+internal fun requirementText(
+    className: String,
+    requirement: AbilityRequirement,
+): String {
+    val and = stringResource(R.string.level_requirement_and)
+    val or = stringResource(R.string.level_requirement_or)
+    val groups =
+        requirement.anyOf.map { minimums ->
+            minimums
+                .map { (ability, minimum) -> "${stringResource(ability.labelRes)} $minimum" }
+                .joinToString(" $and ")
+        }
+    return stringResource(R.string.level_requirement, className, groups.joinToString(" $or "))
 }

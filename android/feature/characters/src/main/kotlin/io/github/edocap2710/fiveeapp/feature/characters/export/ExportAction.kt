@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.edocap2710.fiveeapp.core.data.officialsheet.SheetNotes
 import io.github.edocap2710.fiveeapp.core.data.officialsheet.SheetRejection
@@ -110,7 +111,7 @@ private fun Context.share(
     uri: String,
     file: ExportState.Ready,
 ) {
-    val address = Uri.parse(uri)
+    val address = uri.toUri()
     val send =
         Intent(Intent.ACTION_SEND)
             .setType(file.kind.mimeType)

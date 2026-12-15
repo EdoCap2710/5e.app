@@ -37,7 +37,7 @@ class CharacterDocumentTest {
                     8,
                     Improvement.Feat(
                         FeatureId("feat:skilled|phb"),
-                        mapOf(ChoiceId("feat:skilled|phb#x") to listOf("arcana")),
+                        mapOf(ChoiceId("class:rogue|phb#feat:8:x") to listOf("arcana")),
                     ),
                 ),
                 Decision.MakeChoice(
@@ -58,6 +58,23 @@ class CharacterDocumentTest {
 
         assertEquals(everyDecision, decoded?.toLog())
         assertEquals(mapOf("class:rogue|phb" to "Rogue"), decoded?.names)
+    }
+
+    @Test
+    fun choicesOfAnImprovementNamedAfterTheirFeatAreStillRead() {
+        val stored =
+            """{"edition":"2024","decisions":[{"type":"improvement","classId":"class:wizard|xphb","classLevel":4,
+            "featId":"feat:war caster|xphb","choices":{"feat:war caster|xphb#abilities:0:+1":["int"]}}]}"""
+
+        val improvement =
+            CharacterDocument
+                .decode(stored)
+                ?.toLog()
+                ?.decisions
+                ?.single() as Decision.ImproveAbilities
+
+        val choices = (improvement.improvement as Improvement.Feat).choices
+        assertEquals(mapOf(ChoiceId("class:wizard|xphb#feat:4:abilities:0:+1") to listOf("int")), choices)
     }
 
     @Test

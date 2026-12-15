@@ -5,6 +5,7 @@ import io.github.edocap2710.fiveeapp.core.rules.ABILITY_SCORE_CAP
 import io.github.edocap2710.fiveeapp.core.rules.ChoiceDefinition
 import io.github.edocap2710.fiveeapp.core.rules.ChoiceId
 import io.github.edocap2710.fiveeapp.core.rules.ChoiceKind
+import io.github.edocap2710.fiveeapp.core.rules.ClassLevel
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.Skill
 
@@ -49,6 +50,9 @@ enum class ChoiceTopic(
     ClassSpells(ChoiceKind.Other),
     Spellbook(ChoiceKind.Other),
 
+    /** A spell or option given up at a level up for the one picked in the choice that follows ([ChoiceSpec.id]). */
+    Replaced(ChoiceKind.Other),
+
     /** One option of a starting equipment group; options are the group's labels. */
     EquipmentOption(ChoiceKind.Other),
 
@@ -79,6 +83,10 @@ data class ChoiceOption(
     val items: List<ItemLine> = emptyList(),
     /** Coins an equipment option contains, in copper pieces. */
     val coinsCp: Int = 0,
+    /** The entry's one-line description in the compendium ("Level 3 Evocation"), in the content's language. */
+    val detail: String? = null,
+    /** 0 for a cantrip; null when the option is no spell. */
+    val spellLevel: Int? = null,
 ) {
     companion object {
         /** A skill, linked to its entry in the core book of [edition]. */
@@ -110,6 +118,14 @@ data class ChoiceSpec(
     val anyOption: Boolean = false,
     val amount: Int = 1,
     val maximum: Int = ABILITY_SCORE_CAP,
+    /** The character level that brings the choice; 1 for the species, the background and their feats. */
+    val level: Int = 1,
+    /** The player may leave it empty. */
+    val optional: Boolean = false,
+    /** Picks replaced at a later level: they stay picked here but the character no longer has them. */
+    val replaced: Set<String> = emptySet(),
+    /** Set for the choices of a feat taken at an Ability Score Improvement: their picks are stored with it. */
+    val improvement: ClassLevel? = null,
 ) {
     fun toDefinition(): ChoiceDefinition =
         ChoiceDefinition(
@@ -119,5 +135,7 @@ data class ChoiceSpec(
             options = if (anyOption) emptyList() else options.map { it.value },
             amount = amount,
             maximum = maximum,
+            optional = optional,
+            replaced = replaced,
         )
 }

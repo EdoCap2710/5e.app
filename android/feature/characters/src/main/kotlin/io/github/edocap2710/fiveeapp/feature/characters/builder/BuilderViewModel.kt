@@ -11,6 +11,7 @@ import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRulesLoader
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceOption
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
+import io.github.edocap2710.fiveeapp.core.data.rules.GrantedSpell
 import io.github.edocap2710.fiveeapp.core.data.rules.RulesSource
 import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.Edition
@@ -20,17 +21,25 @@ import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.AbilityScoreMethod
+import io.github.edocap2710.fiveeapp.core.rules.CasterProgression
 import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
+import io.github.edocap2710.fiveeapp.core.rules.CharacterSheet
 import io.github.edocap2710.fiveeapp.core.rules.ChoiceId
+import io.github.edocap2710.fiveeapp.core.rules.ClassLevel
 import io.github.edocap2710.fiveeapp.core.rules.Decision
 import io.github.edocap2710.fiveeapp.core.rules.DiceRoller
 import io.github.edocap2710.fiveeapp.core.rules.Evaluation
 import io.github.edocap2710.fiveeapp.core.rules.FourD6DropLowest
+import io.github.edocap2710.fiveeapp.core.rules.HitDie
+import io.github.edocap2710.fiveeapp.core.rules.HitPointGain
+import io.github.edocap2710.fiveeapp.core.rules.Improvement
+import io.github.edocap2710.fiveeapp.core.rules.MAX_CHARACTER_LEVEL
 import io.github.edocap2710.fiveeapp.core.rules.PendingDecision
 import io.github.edocap2710.fiveeapp.core.rules.ProficiencyLevel
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.RulesProblem
 import io.github.edocap2710.fiveeapp.core.rules.Size
+import io.github.edocap2710.fiveeapp.core.rules.abilityModifier
 import io.github.edocap2710.fiveeapp.feature.characters.fallbackName
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,7 +56,18 @@ data class BuilderUiState(
     val editing: Boolean = false,
     val edition: RulesEdition = RulesEdition.Edition2024,
     val step: BuilderStep = BuilderStep.Class,
-    val steps: List<BuilderStep> = BuilderStep.entries,
+    val steps: List<BuilderStep> = CHARACTER_STEPS,
+    /** The character level being decided, 2 or more; null while the whole character is edited. */
+    val level: Int? = null,
+    /** True when the builder was opened for a level of a saved character: it leaves from the level's last step. */
+    val levelOnly: Boolean = false,
+    /** The classes [level] can be taken in. */
+    val levelClasses: List<LevelClassItem> = emptyList(),
+    val improvement: ImprovementDraft = ImprovementDraft(),
+    /** What [level] changes. */
+    val recap: LevelRecap? = null,
+    /** The character just before [level], for its scores then. */
+    val scoresBefore: Map<Ability, Int> = emptyMap(),
     val classes: List<PickItem> = emptyList(),
     val subclasses: List<PickItem> = emptyList(),
     val species: List<PickItem> = emptyList(),
@@ -66,11 +86,13 @@ data class BuilderUiState(
             .filterIsInstance<Decision.GainClassLevel>()
             .firstOrNull()
             ?.classId
-    val subclassId: String? get() =
-        log.decisions
-            .filterIsInstance<Decision.ChooseSubclass>()
-            .lastOrNull()
-            ?.subclassId
+
+    /** The class and class level of [level]. */
+    val taken: ClassLevel? get() = level?.let { log.levels.getOrNull(it - 1) }
+
+    /** The class whose subclass is picked here: that of the level, or the first one at level 1. */
+    val subclassId: String? get() = (taken?.classId ?: classId)?.let(log::subclassOf)
+    val characterLevel: Int get() = log.characterLevel
     val speciesId: String? get() = species()?.speciesId
     val size: Size? get() = species()?.size
     val backgroundId: String?
@@ -106,7 +128,11 @@ data class BuilderUiState(
                         ?.abilityIncreases
                 }.orEmpty()
 
-    fun choicesOf(step: BuilderStep): List<ChoiceSpec> = rules.choices.filter { it.step == step }
+    /** The choices of [step] that the level being decided brings, or those of level 1; replacements come last. */
+    fun choicesOf(step: BuilderStep): List<ChoiceSpec> =
+        rules.choices
+            .filter { it.step == step && it.level == (level ?: 1) }
+            .sortedBy { it.topic == ChoiceTopic.Replaced || it.isReplacement }
 
     /** Picks still missing for [id]. */
     fun remaining(id: ChoiceId): Int =
@@ -116,40 +142,62 @@ data class BuilderUiState(
             ?.firstOrNull { it.choiceId == id }
             ?.remaining ?: 0
 
+    /** Pending decisions with the level that asks for them, in the order of the levels. */
+    val pendingByLevel: List<Pair<Int, PendingDecision>>
+        get() =
+            evaluation
+                ?.pending
+                .orEmpty()
+                .map { levelOf(it, log, rules) to it }
+                .sortedBy { it.first }
+
+    /** What the level being decided still needs; everything when the whole character is edited. */
+    val pending: List<PendingDecision>
+        get() = pendingByLevel.filter { level == null || it.first == level }.map { it.second }
+
+    /**
+     * 2014 clerics, druids, paladins and wizards prepare spells anew after every long rest: there is nothing
+     * to pick, only how many. The class is that of the level being decided, or the first one.
+     */
+    val dailyPreparation: Int?
+        get() {
+            val current = taken?.classId ?: classId ?: return null
+            val casting = rules.catalog.classes[current]?.spellcasting ?: return null
+            val sheet = evaluation?.sheet ?: return null
+            val picked = rules.choices.any { it.sourceId.value == current && it.topic == ChoiceTopic.ClassSpells }
+            if (edition != RulesEdition.Edition2014 || picked) return null
+            if (sheet.spellcasting.none { it.classId == current }) return null
+            val score = sheet.abilities[casting.ability]?.score?.value ?: return null
+            val classLevel = sheet.classes.firstOrNull { it.classId == current }?.level ?: return null
+            // Full casters add their level, the others half of it.
+            val divisor = if (casting.progression == CasterProgression.Full) 1 else 2
+            return maxOf(1, abilityModifier(score) + classLevel / divisor)
+        }
+
     /** Steps with something still to decide. */
     val incompleteSteps: Set<BuilderStep>
         get() {
-            val pending = evaluation?.pending.orEmpty()
-            val choiceSteps =
-                pending
-                    .filterIsInstance<PendingDecision.Choice>()
-                    .mapNotNull { choice -> rules.choices.firstOrNull { it.id == choice.choiceId }?.step }
-            val basics =
-                pending.mapNotNull {
-                    when (it) {
-                        PendingDecision.FirstClassLevel, is PendingDecision.Subclass -> BuilderStep.Class
-
-                        PendingDecision.Species, PendingDecision.SpeciesSize -> BuilderStep.Species
-
-                        PendingDecision.Background -> BuilderStep.Background
-
-                        PendingDecision.AbilityScores,
-                        PendingDecision.BackgroundAbilityIncreases,
-                        -> BuilderStep.Abilities
-
-                        else -> null
-                    }
-                }
-            val unnamed = if (name.isBlank()) listOf(BuilderStep.Details) else emptyList()
-            return (choiceSteps + basics + unnamed).toSet()
+            val unnamed = if (level == null && name.isBlank()) listOf(BuilderStep.Details) else emptyList()
+            return (pending.map { pendingStep(it, this) } + unnamed).toSet()
         }
+
+    /** The spells given at the level being decided, or at level 1. */
+    val grantedSpells: List<GrantedSpell> get() = rules.grantedSpells.filter { it.level == (level ?: 1) }
 
     /**
      * The options of [spec]; expertise in "any proficiency" offers the character's skill and tool
      * proficiencies as they are now.
      */
     fun optionsOf(spec: ChoiceSpec): List<ChoiceOption> {
-        val offered = if (spec.topic == ChoiceTopic.Expertise && spec.anyOption) proficiencies() else spec.options
+        val offered =
+            when {
+                spec.topic != ChoiceTopic.Expertise -> spec.options
+
+                spec.anyOption -> proficiencies()
+
+                // Expertise among some skills (a wizard's Scholar) still needs proficiency in them.
+                else -> proficiencies().map { it.value }.let { own -> spec.options.filter { it.value in own } }
+            }
         if (spec.topic == ChoiceTopic.Gold) return emptyList()
         // A pick that is no longer offered (a spell taken out of the spellbook, a book turned off) stays
         // visible, so the player can see the problem and take it back.
@@ -177,7 +225,8 @@ data class BuilderUiState(
 
     /**
      * The options of [spec] the character already has from elsewhere: a second proficiency in the same skill,
-     * tool or language would be wasted, and the rules let the player take another one.
+     * tool or language would be wasted (the rules let the player take another one), and so would a spell the
+     * same class already has or an option that cannot be taken twice.
      */
     fun alreadyKnown(spec: ChoiceSpec): Set<String> {
         val sheet = evaluation?.sheet ?: return emptySet()
@@ -188,13 +237,95 @@ data class BuilderUiState(
                 .map { it.id }
         val known =
             when (spec.topic) {
-                ChoiceTopic.Skills -> skills
-                ChoiceTopic.Tools -> sheet.proficiencies.tools
-                ChoiceTopic.SkillsOrTools -> skills + sheet.proficiencies.tools
-                ChoiceTopic.Languages -> sheet.proficiencies.languages
-                else -> emptyList()
+                ChoiceTopic.Skills -> {
+                    skills
+                }
+
+                ChoiceTopic.Expertise -> {
+                    sheet.skills
+                        .filterValues { it.proficiency == ProficiencyLevel.Expertise }
+                        .keys
+                        .map { it.id }
+                }
+
+                ChoiceTopic.Tools -> {
+                    sheet.proficiencies.tools
+                }
+
+                ChoiceTopic.SkillsOrTools -> {
+                    skills + sheet.proficiencies.tools
+                }
+
+                ChoiceTopic.Languages -> {
+                    sheet.proficiencies.languages
+                }
+
+                ChoiceTopic.Feats, ChoiceTopic.OptionalFeatures -> {
+                    featuresTaken(sheet)
+                }
+
+                ChoiceTopic.Spells, ChoiceTopic.Cantrips, ChoiceTopic.ClassSpells, ChoiceTopic.Spellbook -> {
+                    spellsHeld(
+                        spec,
+                    )
+                }
+
+                ChoiceTopic.FeatureOption, ChoiceTopic.WeaponMastery -> {
+                    pickedElsewhere(spec)
+                }
+
+                else -> {
+                    emptyList()
+                }
             }
         return known.toSet() - selections[spec.id].orEmpty().toSet()
+    }
+
+    /** Feats and optional features the character has and cannot take again. */
+    private fun featuresTaken(sheet: CharacterSheet): List<String> =
+        sheet.features.filter { rules.catalog.feats[it]?.repeatable != true }.map { it.value }
+
+    /** Feats the character cannot take again at the improvement [slot]. */
+    fun featsTakenElsewhere(slot: ClassLevel): Set<String> {
+        val here = (log.improvementAt(slot) as? Improvement.Feat)?.featId?.value
+        val sheet = evaluation?.sheet ?: return emptySet()
+        return sheet.features
+            .filter { id ->
+                val feat =
+                    rules.catalog.feats[id] ?: rules.catalog.improvementFeats.values
+                        .firstOrNull { it.id == id }
+                feat != null && !feat.repeatable
+            }.map { it.value }
+            .toSet() - setOfNotNull(here)
+    }
+
+    /** Spells that the class of [spec] already has, from another choice or always prepared. */
+    private fun spellsHeld(spec: ChoiceSpec): List<String> {
+        val known = rules.knownSpells(log)
+        val own = known.filter { it.choice == spec.id }
+        val classId = own.firstOrNull()?.classId ?: rules.classOf(spec.sourceId) ?: return emptyList()
+        // Preparing from the spellbook is the point of it: the book and the prepared spells are told apart.
+        val book = spec.topic == ChoiceTopic.Spellbook
+        return known
+            .filter { it.classId == classId && it.choice != spec.id && (it.inSpellbook == book) }
+            .map { it.id.value }
+    }
+
+    /** Options picked in the other choices with the name of [spec], such as earlier favored enemies. */
+    private fun pickedElsewhere(spec: ChoiceSpec): List<String> =
+        rules.choices
+            .filter { it.id != spec.id && it.topic == spec.topic && it.label == spec.label }
+            .flatMap { selections[it.id].orEmpty() }
+
+    /** Other sources of the spells picked in [spec]: having one twice wastes a pick, which the rules allow. */
+    fun repeatedSpells(spec: ChoiceSpec): Map<String, List<String>> {
+        if (spec.topic !in CharacterRules.SPELL_TOPICS) return emptyMap()
+        val picked = rules.heldPicks(spec, log)
+        return rules
+            .repeatedSpells(log)
+            .filterKeys { it.value in picked }
+            .map { (id, sources) -> id.value to (sources - spec.sourceName).distinct().ifEmpty { sources.distinct() } }
+            .toMap()
     }
 
     /** True for the prepared spells of a class whose spellbook is still empty: they are picked from it. */
@@ -205,9 +336,29 @@ data class BuilderUiState(
     /** Rules problems of the picks of the choice [id]. */
     fun problemsOf(id: ChoiceId): List<RulesProblem> = evaluation?.problems.orEmpty().filter { it.choiceId == id }
 
+    /** Rules problems of the improvement at [slot]. */
+    fun problemsOf(slot: ClassLevel): List<RulesProblem> =
+        evaluation?.problems.orEmpty().filter {
+            it is RulesProblem.InvalidAbilityScoreImprovement && ClassLevel(it.classId, it.classLevel) == slot
+        }
+
     private fun species(): Decision.ChooseSpecies? =
         log.decisions.filterIsInstance<Decision.ChooseSpecies>().lastOrNull()
 }
+
+/** The steps of the whole character; [BuilderStep.Levels] and [BuilderStep.Spells] only when there is something. */
+private val CHARACTER_STEPS =
+    listOf(
+        BuilderStep.Class,
+        BuilderStep.Species,
+        BuilderStep.Background,
+        BuilderStep.Abilities,
+        BuilderStep.Choices,
+        BuilderStep.Equipment,
+        BuilderStep.Spells,
+        BuilderStep.Levels,
+        BuilderStep.Details,
+    )
 
 private val proficient = setOf(ProficiencyLevel.Proficient, ProficiencyLevel.Expertise)
 
@@ -224,13 +375,19 @@ internal val RulesProblem.choiceId: ChoiceId?
         }
 
 /**
- * State holder of the level-1 builder. The draft is a [CharacterLog]: every pick edits it, and the rules
- * (catalog, choices, options) and the engine's evaluation are recomputed from it. Picks that the current
- * class, species or background no longer offer are dropped, and what the character wears is derived from
- * its starting equipment. The draft survives process death in [savedState].
+ * State holder of the builder. The draft is a [CharacterLog]: every pick edits it, and the rules (catalog,
+ * choices, options) and the engine's evaluation are recomputed from it. Picks that the draft no longer
+ * offers are dropped, and what a character wears is derived from its starting equipment. The draft survives
+ * process death in [savedState].
+ *
+ * The steps are those of the whole character, or of one level after the first ([BuilderUiState.level]):
+ * gaining a level and changing an earlier one are the same steps. [levelUp] opens the builder of a saved
+ * character on a new level, [start] on one of its decisions.
  */
 class BuilderViewModel(
     private val characterId: Long?,
+    private val levelUp: Boolean,
+    private val start: BuilderStart?,
     private val characters: CharacterRepository,
     private val preferences: UserPreferencesRepository,
     private val loader: CharacterRulesLoader,
@@ -238,13 +395,18 @@ class BuilderViewModel(
     private val savedState: SavedStateHandle,
     private val roller: DiceRoller = DiceRoller.from(),
 ) : ViewModel() {
-    private val state = MutableStateFlow(BuilderUiState(editing = characterId != null))
+    private val levelOnly = levelUp || (start != null && start.level > 1)
+    private val state = MutableStateFlow(BuilderUiState(editing = characterId != null, levelOnly = levelOnly))
     val uiState: StateFlow<BuilderUiState> = state.asStateFlow()
 
     private var visibility = ContentVisibility()
     private var resolveJob: Job? = null
     private val subclassesByClass = mutableMapOf<String, List<PickItem>>()
     private var saving = false
+    private val resolver = LogResolver(loader)
+
+    /** Names stored with the character, for entries the content no longer has. */
+    private var storedNames: Map<EntryId, String> = emptyMap()
 
     init {
         viewModelScope.launch { start() }
@@ -254,9 +416,10 @@ class BuilderViewModel(
         val settings = preferences.preferences.first()
         val draft = savedState.get<String>(KEY_DRAFT)?.let(CharacterDocument::decode)
         val saved = characterId?.let { characters.character(it).first() }
+        storedNames = saved?.names.orEmpty()
         val log =
             draft?.toLog()
-                ?: saved?.log
+                ?: saved?.log?.let { if (levelUp) nextLevelOf(it) else it }
                 ?: CharacterLog(
                     if (settings.edition == Edition.Classic) RulesEdition.Edition2014 else RulesEdition.Edition2024,
                 )
@@ -268,11 +431,23 @@ class BuilderViewModel(
             it.copy(
                 edition = log.edition,
                 log = log,
-                step = savedState.get<String>(KEY_STEP)?.let { step -> BuilderStep.valueOf(step) } ?: it.step,
+                level = savedState[KEY_LEVEL] ?: openedLevel(log),
+                step =
+                    savedState.get<String>(KEY_STEP)?.let { step -> BuilderStep.valueOf(step) }
+                        ?: start?.step
+                        ?: it.step,
                 name = savedState.get<String>(KEY_NAME) ?: saved?.name.orEmpty(),
                 abilities = scores?.let(AbilityDraft::of) ?: it.abilities,
                 increases = increases?.let { decision -> IncreaseDraft.of(decision.increases) } ?: it.increases,
             )
+        }
+        state.value.level?.let { level ->
+            state.update {
+                it.copy(
+                    step = if (levelUp && !savedState.contains(KEY_STEP)) BuilderStep.LevelClass else it.step,
+                    improvement = improvementDraft(log, level),
+                )
+            }
         }
         val parents = source.parents(Kind.Race, visibility)
         val classes = source.members(Kind.Class, EntryFilter.None, visibility).map(::pick)
@@ -281,6 +456,13 @@ class BuilderViewModel(
         state.update { it.copy(classes = classes, species = species, backgrounds = backgrounds) }
         resolve(log)
     }
+
+    /** The level the builder was opened for, if any. */
+    private fun openedLevel(log: CharacterLog): Int? =
+        when {
+            levelUp -> log.characterLevel.takeIf { it > 1 }
+            else -> start?.level?.takeIf { it in 2..log.characterLevel }
+        }
 
     private fun pick(summary: EntrySummary) = PickItem(summary.id, summary.name, summary.sources)
 
@@ -291,48 +473,94 @@ class BuilderViewModel(
         resolveJob?.cancel()
         resolveJob =
             viewModelScope.launch {
-                var current = log
-                var rules: CharacterRules
-                var evaluation: Evaluation
-                var rounds = 0
-                while (true) {
-                    rules = loader.load(current, visibility)
-                    val offered = rules.choices.map { it.id }.toSet()
-                    val stale = { decision: Decision ->
-                        decision is Decision.MakeChoice && decision.choiceId !in offered
-                    }
-                    val kept = current.copy(decisions = current.decisions.filterNot(stale))
-                    evaluation = rules.evaluate(kept)
-                    val equip = rules.suggestedEquipment(evaluation).takeUnless { it == Decision.Equip() }
-                    val next = kept.replacing(equip)
-                    if (next == current || ++rounds >= MAX_ROUNDS) break
-                    current = next
-                }
-                val classId =
-                    current.decisions
-                        .filterIsInstance<Decision.GainClassLevel>()
-                        .firstOrNull()
-                        ?.classId
-                val subclasses = subclassesFor(classId, rules)
+                // A level up leaves what the character wears alone; building derives it.
+                val resolved = resolver.resolve(log, visibility, wearStartingEquipment = !levelOnly)
+                val level = state.value.level
+                val around = level?.let { levelContext(resolved, it) }
+                val subclasses = subclassesFor(subclassClass(resolved, level))
                 state.update {
-                    it.copy(
-                        loading = false,
-                        log = current,
-                        rules = rules,
-                        evaluation = evaluation,
-                        subclasses = subclasses,
-                        steps = stepsFor(rules, evaluation),
-                    )
+                    it
+                        .copy(
+                            loading = false,
+                            log = resolved.log,
+                            rules = resolved.rules,
+                            evaluation = resolved.evaluation,
+                            subclasses = subclasses,
+                            levelClasses = around?.classes.orEmpty(),
+                            recap = around?.recap,
+                            scoresBefore = around?.scoresBefore.orEmpty(),
+                            steps = if (level == null) characterSteps(resolved) else levelSteps(resolved, level),
+                        ).let { next ->
+                            // A pick can take a step away (another class brings no feat): stay on the nearest one.
+                            if (next.step in next.steps) next else next.copy(step = next.steps.first())
+                        }
                 }
-                if (current != log) saveDraft()
+                if (resolved.log != log) saveDraft()
             }
     }
 
-    private suspend fun subclassesFor(
-        classId: String?,
-        rules: CharacterRules,
-    ): List<PickItem> {
-        if (classId == null || rules.catalog.classes[classId]?.subclassLevel != 1) return emptyList()
+    private class LevelContext(
+        val classes: List<LevelClassItem>,
+        val recap: LevelRecap?,
+        val scoresBefore: Map<Ability, Int>,
+    )
+
+    /** The character level [level] of [resolved] compared with the level before it, and the classes it can be in. */
+    private suspend fun levelContext(
+        resolved: ResolvedLog,
+        level: Int,
+    ): LevelContext {
+        val log = resolved.log
+        val before = snapshot(log.upToLevel(level - 1))
+        val after =
+            if (level == log.characterLevel) {
+                LevelSnapshot(log, resolved.rules, resolved.evaluation)
+            } else {
+                snapshot(log.upToLevel(level))
+            }
+        val picks = state.value.classes.associateBy { it.id }
+        val held =
+            before.log.levels
+                .groupingBy { it.classId }
+                .eachCount()
+        val classes =
+            loader.nextClasses(before.log, picks.keys.toList(), visibility).map { candidate ->
+                val entry = resolved.rules.entries[candidate.id]
+                val item =
+                    picks[candidate.id]
+                        ?: PickItem(
+                            candidate.id,
+                            entry?.name ?: candidate.id.fallbackName(),
+                            listOfNotNull(entry?.source),
+                        )
+                LevelClassItem(item, held[candidate.id.value] ?: 0, candidate.unmet)
+            }
+        return LevelContext(
+            classes = classes,
+            recap = recapOf(before, after),
+            scoresBefore = before.sheet.abilities.mapValues { it.value.score.value },
+        )
+    }
+
+    private suspend fun snapshot(log: CharacterLog): LevelSnapshot {
+        val rules = loader.load(log, visibility)
+        return LevelSnapshot(log, rules, rules.evaluate(log))
+    }
+
+    /** The class that picks its subclass here: at the level being decided, or at level 1. */
+    private fun subclassClass(
+        resolved: ResolvedLog,
+        level: Int?,
+    ): String? {
+        val taken = resolved.log.levels.getOrNull((level ?: 1) - 1) ?: return null
+        return taken.classId.takeIf {
+            resolved.rules.catalog.classes[it]
+                ?.subclassLevel == taken.level
+        }
+    }
+
+    private suspend fun subclassesFor(classId: String?): List<PickItem> {
+        if (classId == null) return emptyList()
         return subclassesByClass[classId]
             ?: source
                 .members(Kind.Subclass, EntryFilter(values = mapOf("class" to setOf(classId))), visibility)
@@ -340,16 +568,42 @@ class BuilderViewModel(
                 .also { subclassesByClass[classId] = it }
     }
 
-    /** The spells step only for characters with spells to pick or a spellcasting class. */
-    private fun stepsFor(
-        rules: CharacterRules,
-        evaluation: Evaluation,
-    ): List<BuilderStep> {
+    /** The spells step only for characters with spells to pick or a casting class, the levels once there are some. */
+    private fun characterSteps(resolved: ResolvedLog): List<BuilderStep> {
+        val rules = resolved.rules
         val casts =
-            rules.choices.any { it.step == BuilderStep.Spells } ||
-                rules.grantedSpells.isNotEmpty() ||
-                evaluation.sheet.spellcasting.isNotEmpty()
-        return BuilderStep.entries.filter { it != BuilderStep.Spells || casts }
+            rules.choices.any { it.level == 1 && it.step == BuilderStep.Spells } ||
+                rules.grantedSpells.any { it.level == 1 } ||
+                resolved.evaluation.sheet.spellcasting
+                    .isNotEmpty()
+        return CHARACTER_STEPS.filter {
+            when (it) {
+                BuilderStep.Spells -> casts
+                BuilderStep.Levels -> resolved.log.characterLevel > 1
+                else -> true
+            }
+        }
+    }
+
+    /** The class and what the level brings: nothing is asked that the level does not give. */
+    private fun levelSteps(
+        resolved: ResolvedLog,
+        level: Int,
+    ): List<BuilderStep> {
+        val rules = resolved.rules
+        val choices =
+            rules.choices
+                .filter { it.level == level }
+                .map { it.step }
+                .toSet()
+        return listOfNotNull(
+            BuilderStep.LevelClass,
+            BuilderStep.Subclass.takeIf { subclassClass(resolved, level) != null },
+            BuilderStep.Improvement.takeIf { rules.improvements.any { it.level == level } },
+            BuilderStep.Choices.takeIf { it in choices },
+            BuilderStep.Spells.takeIf { it in choices || rules.grantedSpells.any { spell -> spell.level == level } },
+            BuilderStep.Recap,
+        )
     }
 
     private fun edit(change: (CharacterLog) -> CharacterLog) = resolve(change(state.value.log))
@@ -364,6 +618,131 @@ class BuilderViewModel(
             state.value.log.decisions
                 .any { it is Decision.SetAbilityScores }
         if (step == BuilderStep.Abilities && !hasScores) updateAbilities { it }
+    }
+
+    // Levels after the first
+
+    /** Opens the character level [level] at [step]; the first one is the builder itself. */
+    fun onOpenLevel(
+        level: Int,
+        step: BuilderStep = BuilderStep.LevelClass,
+    ) {
+        val log = state.value.log
+        if (level !in 2..log.characterLevel) {
+            showCharacter(BuilderStep.Details)
+            return
+        }
+        savedState[KEY_LEVEL] = level
+        savedState[KEY_STEP] = step.name
+        state.update { it.copy(level = level, step = step, improvement = improvementDraft(log, level), loading = true) }
+        resolve(log)
+    }
+
+    /** The level after the one being decided, gained when there is none yet. */
+    fun onNextLevel() {
+        val level = state.value.level ?: return
+        if (level < state.value.characterLevel) onOpenLevel(level + 1) else onGainLevel()
+    }
+
+    /** One more level, in the class of the last one until the player picks another. */
+    fun onGainLevel() {
+        val log = state.value.log
+        val next = nextLevelOf(log)
+        if (next == log || saving) return
+        viewModelScope.launch {
+            // Opened to level up a saved character: the level just decided is kept before the next one starts.
+            if (levelOnly && state.value.level != null) {
+                resolveJob?.join()
+                store()
+            }
+            state.update { it.copy(log = nextLevelOf(it.log)) }
+            onOpenLevel(state.value.log.characterLevel)
+        }
+    }
+
+    /** Leaves the level being decided for the list of levels of the character being built. */
+    fun onLevelDone() = showCharacter(BuilderStep.Levels)
+
+    private fun showCharacter(step: BuilderStep) {
+        savedState.remove<Int>(KEY_LEVEL)
+        savedState[KEY_STEP] = step.name
+        state.update { it.copy(level = null, step = step, loading = true) }
+        resolve(state.value.log)
+    }
+
+    /** Takes the last level back, with what it brought. */
+    fun onRemoveLastLevel() {
+        val log = state.value.log
+        if (log.characterLevel < 2) return
+        viewModelScope.launch {
+            val shorter = resolver.withoutLastLevel(log, visibility).log
+            state.update { it.copy(log = shorter) }
+            showCharacter(if (shorter.characterLevel > 1) BuilderStep.Levels else BuilderStep.Details)
+        }
+    }
+
+    fun onSelectLevelClass(id: EntryId) {
+        val level = state.value.level ?: return
+        if (state.value.taken?.classId == id.value) return
+        edit { log -> log.withLevel(level) { Decision.GainClassLevel(id.value) } }
+        state.update { it.copy(improvement = improvementDraft(it.log, level)) }
+    }
+
+    fun onHitPoints(gain: HitPointGain) {
+        val level = state.value.level ?: return
+        edit { log -> log.withLevel(level) { it.copy(hitPoints = gain) } }
+    }
+
+    fun onRollHitPoints() {
+        val die = levelHitDie() ?: return
+        onHitPoints(HitPointGain.Rolled(roller.roll(die.sides)))
+    }
+
+    /** Changes the rolled value by hand: the dice may have been rolled at the table. */
+    fun onAdjustHitPoints(delta: Int) {
+        val die = levelHitDie() ?: return
+        val level = state.value.level ?: return
+        val gain =
+            state.value.log
+                .gainAt(level)
+                ?.hitPoints
+        val value = (gain as? HitPointGain.Rolled)?.value ?: die.average
+        onHitPoints(HitPointGain.Rolled((value + delta).coerceIn(1, die.sides)))
+    }
+
+    private fun levelHitDie(): HitDie? =
+        state.value.taken?.let {
+            state.value.rules.catalog.classes[it.classId]
+                ?.hitDie
+        }
+
+    fun onImprovementMode(mode: ImprovementMode) = updateImprovement { it.withMode(mode) }
+
+    fun onImproveAbility(ability: Ability) = updateImprovement { it.withAbility(ability) }
+
+    fun onSelectFeat(id: String) = updateImprovement { it.copy(featId = id) }
+
+    private fun updateImprovement(change: (ImprovementDraft) -> ImprovementDraft) {
+        val slot = state.value.taken ?: return
+        val draft = change(state.value.improvement)
+        val improvement = draft.improvement()
+        val current = state.value.log.improvementAt(slot)
+        state.update { it.copy(improvement = draft) }
+        // The same feat keeps the choices already made for it.
+        val same = (current as? Improvement.Feat)?.featId == (improvement as? Improvement.Feat)?.featId
+        if (improvement is Improvement.Feat && same) return
+        edit { it.withImprovement(slot, improvement) }
+    }
+
+    private fun improvementDraft(
+        log: CharacterLog,
+        level: Int,
+    ): ImprovementDraft = ImprovementDraft.of(log.levels.getOrNull(level - 1)?.let(log::improvementAt))
+
+    /** [log] with one more level in the class of its last one; unchanged without a class or at level 20. */
+    private fun nextLevelOf(log: CharacterLog): CharacterLog {
+        val last = log.levels.lastOrNull()
+        return if (last == null || log.characterLevel >= MAX_CHARACTER_LEVEL) log else log.withNextLevel(last.classId)
     }
 
     fun onNext() {
@@ -384,7 +763,7 @@ class BuilderViewModel(
     }
 
     fun onSelectSubclass(id: EntryId) {
-        val classId = state.value.classId ?: return
+        val classId = state.value.taken?.classId ?: state.value.classId ?: return
         edit { it.withSubclass(classId, id.value) }
     }
 
@@ -467,7 +846,7 @@ class BuilderViewModel(
         value: String,
     ) {
         val current = state.value.selections[spec.id].orEmpty()
-        edit { it.withChoice(spec.id, toggled(current, value, spec.count)) }
+        edit { it.withChoice(spec, toggled(current, value, spec.count)) }
     }
 
     /** Rolls the starting gold of [spec] (`5d4 × 10`) and records it in gold pieces. */
@@ -495,24 +874,24 @@ class BuilderViewModel(
         saving = true
         viewModelScope.launch {
             resolveJob?.join()
-            val log = state.value.log
-            val names =
-                log
-                    .entryIds()
-                    .mapNotNull { id ->
-                        state.value.rules.entries[id]
-                            ?.let { id to it.name }
-                    }.toMap()
-            val id =
-                if (characterId == null) {
-                    characters.create(current.name, log, names)
-                } else {
-                    characters.update(characterId, current.name, log, names)
-                    characterId
-                }
+            val id = store()
             savedState.remove<String>(KEY_DRAFT)
             state.update { it.copy(savedId = id) }
         }
+    }
+
+    /** Writes the draft as it is to the repository; returns the character's id. */
+    private suspend fun store(): Long {
+        val current = state.value
+        val log = current.log
+        val names =
+            log
+                .entryIds()
+                .mapNotNull { id -> (current.rules.entries[id]?.name ?: storedNames[id])?.let { id to it } }
+                .toMap()
+        if (characterId == null) return characters.create(current.name, log, names)
+        characters.update(characterId, current.name, log, names)
+        return characterId
     }
 
     private fun saveDraft() {
@@ -524,8 +903,6 @@ class BuilderViewModel(
         private const val KEY_DRAFT = "draft"
         private const val KEY_STEP = "step"
         private const val KEY_NAME = "name"
-
-        /** Dropping stale picks and deriving the equipment settle in one or two rounds. */
-        private const val MAX_ROUNDS = 4
+        private const val KEY_LEVEL = "level"
     }
 }

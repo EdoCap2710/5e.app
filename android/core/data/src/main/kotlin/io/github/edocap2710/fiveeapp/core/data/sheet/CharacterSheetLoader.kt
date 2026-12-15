@@ -63,7 +63,7 @@ internal class SheetFacts(
     val backgroundSections: List<String>,
 )
 
-/** The options the player picked, and the spells they add up to. */
+/** The options the player picked and still has, and the spells they add up to. */
 internal class SheetPicks(
     log: CharacterLog,
     private val rules: CharacterRules,
@@ -88,7 +88,16 @@ internal class SheetPicks(
             }
         }
 
-    fun of(id: ChoiceId): List<String> = selections[id].orEmpty()
+    /** What a later level replaced, by the choice it was picked in. */
+    private val replaced: Map<ChoiceId, Set<String>> = rules.choices.associate { it.id to it.replaced }
+
+    fun of(id: ChoiceId): List<String> = selections[id].orEmpty() - replaced[id].orEmpty()
+
+    /** What was picked for the feature [id], whose choices are named after it ("<feature id>#terrain"). */
+    fun ofFeature(id: String): List<String> =
+        rules.choices
+            .filter { it.topic == ChoiceTopic.FeatureOption && it.id.value.startsWith("$id#") }
+            .flatMap { of(it.id) }
 
     fun of(topic: ChoiceTopic): List<String> = rules.choices.filter { it.topic == topic }.flatMap { of(it.id) }
 
@@ -392,7 +401,15 @@ internal class SheetAssembler(
                 .groupBy { (_, id) -> labelOf(id) }
                 .map { (name, gains) ->
                     val id = gains.first().second
-                    val detail = gains.flatMap { picks.of(ChoiceId("${it.second}#option")) }.joinToString(", ")
+                    val detail =
+                        gains
+                            .flatMap {
+                                picks.ofFeature(
+                                    it.second.value,
+                                )
+                            }.map(::optionName)
+                            .distinct()
+                            .joinToString(", ")
                     val entryId = rules.featureLabels[id]?.entryId
                     SheetFeature(name, entryId, gains.map { it.first }.distinct(), detail.ifEmpty { null })
                 }
@@ -410,6 +427,10 @@ internal class SheetAssembler(
         }
 
     private fun Map<Int, Grants>?.featuresAt(level: Int): List<FeatureId> = this?.get(level)?.features.orEmpty()
+
+    /** An option of a feature: a word of its text, or an entry (a spell of Spell Mastery). */
+    private fun optionName(option: String): String =
+        if (':' in option) nameOf(EntryId(option)) else option.replaceFirstChar { it.titlecase() }
 
     private fun labelOf(id: FeatureId): String = rules.featureLabels[id]?.name ?: Keywords.nameOf(id.value)
 
