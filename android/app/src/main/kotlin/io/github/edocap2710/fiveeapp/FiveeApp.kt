@@ -164,7 +164,7 @@ internal fun FiveeApp(
                             onEditCharacter = { backStack.openBuilder(it) },
                             onOpenEntry = { id ->
                                 // From the builder (a list pane) the entry replaces the one shown beside it;
-                                // from a character's summary it is pushed, so Back returns to the summary.
+                                // from a character's sheet it is pushed, so Back returns to the sheet.
                                 if (backStack.lastOrNull() is CharacterKey) {
                                     backStack.openLinked(
                                         id,

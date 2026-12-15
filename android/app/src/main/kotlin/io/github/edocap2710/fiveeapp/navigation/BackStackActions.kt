@@ -55,7 +55,7 @@ internal fun MutableList<NavKey>.openCollection(collectionId: Long) {
     add(CollectionKey(collectionId))
 }
 
-/** A character was picked or saved: show its summary above the root, dropping the builder and older screens. */
+/** A character was picked or saved: show its sheet above the root, dropping the builder and older screens. */
 internal fun MutableList<NavKey>.openCharacter(characterId: Long) {
     backToRoot()
     add(CharacterKey(characterId))
@@ -63,7 +63,7 @@ internal fun MutableList<NavKey>.openCharacter(characterId: Long) {
 
 /**
  * The builder was asked for. A new character starts from the list, so no other character stays open beside
- * it on a wide window; editing [characterId] goes above its summary, where closing the builder returns.
+ * it on a wide window; editing [characterId] goes above its sheet, where closing the builder returns.
  * Nothing happens when a builder is already on top.
  */
 internal fun MutableList<NavKey>.openBuilder(characterId: Long? = null) {

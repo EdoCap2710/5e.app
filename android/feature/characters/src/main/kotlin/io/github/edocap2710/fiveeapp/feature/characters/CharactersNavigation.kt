@@ -11,6 +11,8 @@ import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderRoute
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderViewModel
+import io.github.edocap2710.fiveeapp.feature.characters.sheet.CharacterSheetRoute
+import io.github.edocap2710.fiveeapp.feature.characters.sheet.CharacterSheetViewModel
 import kotlinx.serialization.Serializable
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -19,7 +21,7 @@ import org.koin.dsl.module
 @Serializable
 data object CharactersKey : NavKey
 
-/** Navigation 3 key of a saved character's summary. */
+/** Navigation 3 key of a saved character's sheet. */
 @Serializable
 data class CharacterKey(
     val characterId: Long,
@@ -33,14 +35,14 @@ data class BuilderKey(
 
 /**
  * Registers the characters destinations; call it inside the app's `entryProvider { }`. The list and the
- * builder are list panes and a character's summary is a detail pane, so on wide windows the builder
+ * builder are list panes and a character's sheet is a detail pane, so on wide windows the builder
  * shows the compendium entry of an option beside it, and the list shows the open character.
  *
  * @param onNewCharacter the new character action was tapped.
  * @param onOpenCharacter a character was tapped, or the builder saved one.
- * @param onEditCharacter the summary's edit action was tapped.
+ * @param onEditCharacter the sheet's edit action was tapped, or something on it is still to decide.
  * @param onOpenEntry an option or feature asks to show its compendium entry.
- * @param onBack the builder or the summary asks to go back.
+ * @param onBack the builder or the sheet asks to go back.
  * @param detailPlaceholder shown in the detail pane on wide windows while nothing is open there.
  * @param selectedCharacter the character open in the detail pane, highlighted in the list.
  */
@@ -71,7 +73,7 @@ fun EntryProviderScope<NavKey>.charactersEntries(
         )
     }
     entry<CharacterKey>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
-        CharacterSummaryRoute(
+        CharacterSheetRoute(
             characterId = key.characterId,
             onEdit = { onEditCharacter(key.characterId) },
             onOpenEntry = onOpenEntry,
@@ -95,11 +97,12 @@ val charactersModule =
     module {
         viewModel { CharactersViewModel(repository = get()) }
         viewModel { params ->
-            CharacterSummaryViewModel(
+            CharacterSheetViewModel(
                 characterId = params.get(),
                 repository = get(),
                 preferences = get(),
-                loader = get(),
+                rulesLoader = get(),
+                sheetLoader = get(),
             )
         }
         viewModel { params ->

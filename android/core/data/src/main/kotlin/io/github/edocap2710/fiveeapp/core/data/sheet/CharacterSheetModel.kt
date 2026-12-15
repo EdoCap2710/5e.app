@@ -58,6 +58,18 @@ data class CharacterSheetModel(
     val features: List<SheetFeatureGroup>,
     val equipment: SheetEquipment,
 ) {
+    /** Every number the player can correct by hand. */
+    val numbers: List<SheetNumber>
+        get() =
+            listOf(armorClass, hitPoints, initiative, speed, proficiencyBonus) +
+                hitDice.map { it.count } +
+                abilities.flatMap { listOf(it.score, it.save.bonus) } +
+                skills.map { it.check.bonus } +
+                passives.map { it.score } +
+                casting.flatMap { listOf(it.saveDc, it.attackBonus) } +
+                (spellSlots + listOfNotNull(pactSlots)).map { it.count } +
+                listOf(equipment.carryingCapacity, equipment.dragLiftPush)
+
     /** True if the sheet has anything about spells to show. */
     val hasSpellcasting: Boolean
         get() = casting.isNotEmpty() || spellSlots.isNotEmpty() || pactSlots != null || spells.isNotEmpty()

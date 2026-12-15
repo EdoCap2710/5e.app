@@ -200,26 +200,17 @@
     <string name="builder_problem_expertise">La maestria richiede competenza in %1$s</string>
     <string name="builder_problem_other">Una scelta viola le regole</string>
 
-    <!-- Summary of a saved character -->
+    <!-- Sheet of a saved character -->
     <string name="summary_edit">Modifica</string>
     <string name="summary_unavailable_title">Personaggio non disponibile</string>
     <string name="summary_unavailable">È stato eliminato, o salvato da una versione più recente dell\'app.</string>
-    <plurals name="summary_pending">
-        <item quantity="one">%d decisione ancora aperta: modifica il personaggio per completarlo.</item>
-        <item quantity="many">%d decisioni ancora aperte: modifica il personaggio per completarlo.</item>
-        <item quantity="other">%d decisioni ancora aperte: modifica il personaggio per completarlo.</item>
-    </plurals>
     <string name="summary_armor_class">Classe Armatura</string>
     <string name="summary_hit_points">Punti Ferita</string>
     <string name="summary_initiative">Iniziativa</string>
     <string name="summary_speed">Velocità</string>
     <string name="summary_proficiency_bonus">Bonus di competenza</string>
-    <string name="summary_passive_perception">Percezione passiva</string>
     <string name="summary_darkvision">Scurovisione</string>
     <string name="summary_feet">%1$d piedi</string>
-    <string name="summary_abilities">Caratteristiche</string>
-    <string name="summary_save">TS %1$s</string>
-    <string name="summary_skills">Abilità e competenze</string>
     <string name="summary_armor">Armature</string>
     <string name="summary_weapons">Armi</string>
     <string name="summary_weapons_simple">Armi semplici</string>
@@ -227,12 +218,7 @@
     <string name="summary_tools">Strumenti</string>
     <string name="summary_languages">Lingue</string>
     <string name="summary_spellcasting">Incantesimi</string>
-    <string name="summary_casting_line">%1$s · CD del tiro salvezza %2$d · attacco con incantesimo %3$s</string>
-    <string name="summary_spell_slots">Slot incantesimo per livello: %1$s</string>
-    <string name="summary_pact_slots">Slot della magia del patto: %1$d, livello %2$d</string>
     <string name="summary_features">Privilegi e tratti</string>
     <string name="summary_spells">Incantesimi</string>
     <string name="summary_equipment">Equipaggiamento</string>
-    <!-- A weapon attack: weapon, attack bonus, damage dice, damage bonus. -->
-    <string name="summary_attack">%1$s: %2$s per colpire, %3$s%4$s</string>
 </resources>
