@@ -6,4 +6,17 @@
     <!-- Images: the "Wi-Fi only" setting follows whether the default network is metered. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <application>
+        <!-- Lets an app the user shares an exported file with read that file (see UserFiles). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.exports"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/exported_files" />
+        </provider>
+    </application>
+
 </manifest>

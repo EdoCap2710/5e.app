@@ -7,15 +7,20 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.work.WorkManager
 import io.github.edocap2710.fiveeapp.core.data.character.CharacterRepository
+import io.github.edocap2710.fiveeapp.core.data.character.CharacterTransfer
 import io.github.edocap2710.fiveeapp.core.data.character.RoomCharacterRepository
 import io.github.edocap2710.fiveeapp.core.data.db.ContentDatabase
 import io.github.edocap2710.fiveeapp.core.data.db.FiveeDatabaseFactory
 import io.github.edocap2710.fiveeapp.core.data.db.inspectDatabaseFile
+import io.github.edocap2710.fiveeapp.core.data.files.AndroidUserFiles
+import io.github.edocap2710.fiveeapp.core.data.files.UserFiles
 import io.github.edocap2710.fiveeapp.core.data.image.DataStoreImageSettingsRepository
 import io.github.edocap2710.fiveeapp.core.data.image.ImageSettingsRepository
 import io.github.edocap2710.fiveeapp.core.data.image.connectionFlow
 import io.github.edocap2710.fiveeapp.core.data.library.LibraryRepository
 import io.github.edocap2710.fiveeapp.core.data.library.RoomLibraryRepository
+import io.github.edocap2710.fiveeapp.core.data.officialsheet.FileOfficialSheetRepository
+import io.github.edocap2710.fiveeapp.core.data.officialsheet.OfficialSheetRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppCompatLanguageRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppLanguageRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppearancePreferencesRepository
@@ -47,6 +52,7 @@ import io.github.edocap2710.fiveeapp.core.data.update.allocatableBytes
 import io.github.edocap2710.fiveeapp.core.data.update.apiBaseUrl
 import io.github.edocap2710.fiveeapp.core.data.user.UserDatabase
 import io.github.edocap2710.fiveeapp.core.data.user.UserDatabaseFactory
+import io.github.edocap2710.fiveeapp.core.sheet.pdf.PdfSheetFiller
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -90,6 +96,14 @@ val dataModule =
             )
         }
         single<CharacterRepository> { RoomCharacterRepository(get<UserDatabase>().characterDao()) }
+        single { CharacterTransfer(get()) }
+        single<OfficialSheetRepository> {
+            val context = androidContext()
+            val pdf by lazy { PdfSheetFiller(context) }
+            // Out of backups: the sheets are large, and can be downloaded and imported again.
+            FileOfficialSheetRepository(File(context.noBackupFilesDir, "official-sheets"), pdf = { pdf })
+        }
+        single<UserFiles> { AndroidUserFiles(androidContext()) }
         single<DataStore<Preferences>>(named(USER_PREFERENCES)) {
             val context = androidContext()
             PreferenceDataStoreFactory.create(produceFile = { context.preferencesDataStoreFile(USER_PREFERENCES) })

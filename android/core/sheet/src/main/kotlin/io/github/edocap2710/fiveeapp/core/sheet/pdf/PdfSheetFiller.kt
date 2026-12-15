@@ -36,6 +36,7 @@ import io.github.edocap2710.fiveeapp.core.sheet.SheetComposer
 import io.github.edocap2710.fiveeapp.core.sheet.SheetDetection
 import io.github.edocap2710.fiveeapp.core.sheet.SheetDetector
 import io.github.edocap2710.fiveeapp.core.sheet.SheetEdition
+import io.github.edocap2710.fiveeapp.core.sheet.SheetTemplate
 import io.github.edocap2710.fiveeapp.core.sheet.SheetValues
 import io.github.edocap2710.fiveeapp.core.sheet.TextAlign
 import java.io.ByteArrayOutputStream
@@ -58,6 +59,19 @@ sealed interface FillResult {
     ) : FillResult
 }
 
+/** Reads and writes the PDF of an official sheet; [PdfSheetFiller] is the real one. */
+interface SheetPdf {
+    /** Tells which known sheet [pdf] is, without changing it. */
+    fun detect(pdf: InputStream): SheetDetection
+
+    /** Fills [pdf] with the [values] for its template and writes the result to [output] when the PDF is a known sheet. */
+    fun fill(
+        pdf: InputStream,
+        values: (SheetTemplate) -> SheetValues,
+        output: OutputStream,
+    ): FillResult
+}
+
 /**
  * Recognises and fills an official blank character sheet imported by the user, with PdfBox-Android.
  *
@@ -66,13 +80,12 @@ sealed interface FillResult {
  */
 class PdfSheetFiller(
     context: Context,
-) {
+) : SheetPdf {
     init {
         PDFBoxResourceLoader.init(context.applicationContext)
     }
 
-    /** Tells which known sheet [pdf] is, without changing it. */
-    fun detect(pdf: InputStream): SheetDetection =
+    override fun detect(pdf: InputStream): SheetDetection =
         withDocument(pdf, { it }) { document -> detect(document, readForm(document)) }
 
     private fun detect(
@@ -85,10 +98,9 @@ class PdfSheetFiller(
             SheetDetector.detect(form.boxes.map { FormFieldInfo(it.name, it.kind) })
         }
 
-    /** Fills [pdf] with [values] and writes the result to [output] when the PDF is a known sheet. */
-    fun fill(
+    override fun fill(
         pdf: InputStream,
-        values: SheetValues,
+        values: (SheetTemplate) -> SheetValues,
         output: OutputStream,
     ): FillResult =
         withDocument(pdf, { FillResult.Rejected(it) }) { document ->
@@ -103,7 +115,7 @@ class PdfSheetFiller(
                     form.boxes,
                     PdfFontMetrics(formFont.font),
                     PdfFontMetrics(PAGE_FONT),
-                ).compose(values)
+                ).compose(values(detection.template))
             composed.fields.forEach { paint -> writeText(document, form, formFont, paint) }
             composed.checks.forEach { paint -> writeCheck(form, paint) }
             writePageTexts(document, composed.pageTexts)

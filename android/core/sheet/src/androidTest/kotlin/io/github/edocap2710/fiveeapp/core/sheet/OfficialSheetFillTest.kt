@@ -68,7 +68,7 @@ class OfficialSheetFillTest {
         val output = File(outputDir, "$outputName.pdf")
         val result =
             input.inputStream().use { pdf ->
-                output.outputStream().use { out -> filler.fill(pdf, SampleCharacter.values, out) }
+                output.outputStream().use { out -> filler.fill(pdf, { SampleCharacter.values }, out) }
             }
         assertTrue("got $result", result is FillResult.Filled)
         result as FillResult.Filled

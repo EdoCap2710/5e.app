@@ -44,12 +44,18 @@ data class CharacterDocument(
             decisions = decisions.mapNotNull(StoredDecision::toDecision),
         )
 
+    /** [names] by entry. */
+    fun entryNames(): Map<EntryId, String> = names.mapKeys { EntryId(it.key) }
+
     fun encode(): String = format.encodeToString(serializer(), this)
 
     companion object {
         const val CURRENT_VERSION = 1
         private const val EDITION_2014 = "2014"
         private const val EDITION_2024 = "2024"
+
+        /** Every value of [edition]. */
+        val EDITIONS = setOf(EDITION_2014, EDITION_2024)
 
         private val format =
             Json {
