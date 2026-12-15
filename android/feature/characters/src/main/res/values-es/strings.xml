@@ -110,7 +110,7 @@
     <string name="builder_decrease">Bajar %1$s</string>
     <string name="builder_background_increases">Aumentos del trasfondo</string>
     <string name="builder_increase_two_one">+2 y +1</string>
-    <string name="builder_increase_three">+1 a las tres</string>
+    <string name="builder_increase_three">+1 a tres</string>
     <string name="builder_increase_three_hint">+1 a %1$s.</string>
     <string name="builder_plus_two">+2</string>
     <string name="builder_plus_one">+1</string>
@@ -153,6 +153,7 @@
         <item quantity="other">faltan %d</item>
     </plurals>
     <string name="builder_no_options">No hay opciones en tus libros.</string>
+    <string name="builder_spellbook_first">Anota primero conjuros en el libro: los preparas desde ahí.</string>
     <string name="builder_no_choices">No hay nada que elegir aquí.</string>
 
     <string name="builder_equipment_items">El equipo</string>
@@ -190,7 +191,7 @@
     <string name="builder_problem_score_range">%1$s %2$d está fuera del rango de este método</string>
     <string name="builder_problem_above_cap">%1$s no puede superar %2$d</string>
     <string name="builder_problem_size">Esta especie no puede tener ese tamaño</string>
-    <string name="builder_problem_background_increases">Los aumentos del trasfondo deben ser +2 y +1, o +1 a las tres</string>
+    <string name="builder_problem_background_increases">Los aumentos del trasfondo deben ser +2 y +1, o +1 a tres características</string>
     <string name="builder_problem_too_many">Elecciones permitidas: %1$d</string>
     <string name="builder_problem_not_allowed">%1$s no es una de las opciones</string>
     <string name="builder_problem_duplicate">%1$s está elegido dos veces</string>

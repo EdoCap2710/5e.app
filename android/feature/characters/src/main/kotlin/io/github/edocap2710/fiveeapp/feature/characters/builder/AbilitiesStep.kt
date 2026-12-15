@@ -245,7 +245,11 @@ private fun BaseScoreControl(
                     current = draft.rolled[ability]?.let { draft.rolls[it].total.toString() } ?: "—",
                     options =
                         draft.rolls.map { roll ->
-                            stringResource(R.string.builder_roll_dice, roll.total, roll.dice.joinToString(" "))
+                            if (roll.dice.isEmpty()) {
+                                roll.total.toString()
+                            } else {
+                                stringResource(R.string.builder_roll_dice, roll.total, roll.dice.joinToString(" "))
+                            }
                         },
                     description = name,
                     onPick = { index -> actions.onAssignRoll(ability, index) },
@@ -333,9 +337,7 @@ private fun BackgroundIncreases(
                     label = {
                         Text(
                             stringResource(
-                                if (mode ==
-                                    IncreaseMode.PlusTwoPlusOne
-                                ) {
+                                if (mode == IncreaseMode.PlusTwoPlusOne) {
                                     R.string.builder_increase_two_one
                                 } else {
                                     R.string.builder_increase_three
@@ -347,8 +349,20 @@ private fun BackgroundIncreases(
             }
         }
         if (draft.mode == IncreaseMode.PlusTwoPlusOne) {
-            AbilityChips(stringResource(R.string.builder_plus_two), options, draft.plusTwo, actions.onPlusTwo)
-            AbilityChips(stringResource(R.string.builder_plus_one), options, draft.plusOne, actions.onPlusOne)
+            AbilityChips(
+                stringResource(R.string.builder_plus_two),
+                options,
+                setOfNotNull(draft.plusTwo),
+                actions.onPlusTwo,
+            )
+            AbilityChips(
+                stringResource(R.string.builder_plus_one),
+                options,
+                setOfNotNull(draft.plusOne),
+                actions.onPlusOne,
+            )
+        } else if (options.size > IncreaseDraft.THREE) {
+            AbilityChips(stringResource(R.string.builder_plus_one), options, draft.threeOnes, actions.onOneOfThree)
         } else {
             Hint(
                 stringResource(
@@ -366,7 +380,7 @@ private fun BackgroundIncreases(
 private fun AbilityChips(
     label: String,
     options: List<Ability>,
-    selected: Ability?,
+    selected: Set<Ability>,
     onSelect: (Ability) -> Unit,
 ) {
     Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -374,7 +388,7 @@ private fun AbilityChips(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             options.forEach { ability ->
                 FilterChip(
-                    selected = selected == ability,
+                    selected = ability in selected,
                     onClick = { onSelect(ability) },
                     label = { Text(stringResource(ability.labelRes)) },
                 )

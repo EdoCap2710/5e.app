@@ -4,7 +4,6 @@ import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
-import io.github.edocap2710.fiveeapp.core.rules.AbilityRoll
 import io.github.edocap2710.fiveeapp.core.rules.AbilityScoreMethod
 import io.github.edocap2710.fiveeapp.core.rules.AbilityScores
 import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
@@ -67,13 +66,19 @@ data class PickItem(
 /** How the 2024 background's three abilities are increased. */
 enum class IncreaseMode { PlusTwoPlusOne, ThreeTimesPlusOne }
 
+/** One rolled score; [dice] is empty when only the score is known (a saved character does not keep them). */
+data class RolledScore(
+    val total: Int,
+    val dice: List<Int> = emptyList(),
+)
+
 /** The base scores as the player enters them, per method, so switching methods keeps each one's values. */
 data class AbilityDraft(
     val method: AbilityScoreMethod = AbilityScoreMethod.StandardArray,
     val standard: Map<Ability, Int> = Ability.entries.zip(StandardArray.scores).toMap(),
     val pointBuy: Map<Ability, Int> = Ability.entries.associateWith { PointBuy.scoreRange.first },
     /** The six 4d6 rolls, empty until rolled. */
-    val rolls: List<AbilityRoll> = emptyList(),
+    val rolls: List<RolledScore> = emptyList(),
     /** Ability → index in [rolls]. */
     val rolled: Map<Ability, Int> = emptyMap(),
     val manual: Map<Ability, Int> = Ability.entries.associateWith { DEFAULT_MANUAL },
@@ -129,7 +134,7 @@ data class AbilityDraft(
     }
 
     /** New rolls, assigned in order (Str gets the first); the player can swap them. */
-    fun withRolls(rolls: List<AbilityRoll>): AbilityDraft =
+    fun withRolls(rolls: List<RolledScore>): AbilityDraft =
         copy(rolls = rolls, rolled = Ability.entries.mapIndexed { index, ability -> ability to index }.toMap())
 
     /** Gives [ability] the roll at [index], swapping with the ability that had it. */
@@ -176,20 +181,11 @@ data class AbilityDraft(
                 }
 
                 AbilityScoreMethod.Rolled -> {
-                    // The dice are not stored: each total stands for a roll of 3 dice that make it.
-                    val rolls = Ability.entries.map { AbilityRoll(diceFor(decision.scores[it])) }
+                    val rolls = decision.scores.toList().map { RolledScore(it) }
                     AbilityDraft(method = decision.method).withRolls(rolls)
                 }
             }
         }
-
-        private fun diceFor(total: Int): List<Int> {
-            val first = minOf(DIE_SIDES, total - 2)
-            val second = minOf(DIE_SIDES, total - first - 1)
-            return listOf(first, second, total - first - second, 1)
-        }
-
-        private const val DIE_SIDES = 6
 
         private fun scoresOf(values: Map<Ability, Int>): AbilityScores =
             AbilityScores.of(
@@ -201,17 +197,22 @@ data class AbilityDraft(
     }
 }
 
-/** The 2024 background increase as picked: [plusTwo] and [plusOne] for +2/+1; all three abilities for +1/+1/+1. */
+/**
+ * The 2024 background increase as picked: [plusTwo] and [plusOne], or [threeOnes]. A 2024 background offers
+ * three abilities, so +1 to three of them is +1 to all; one of an older book offers all six.
+ */
 data class IncreaseDraft(
     val mode: IncreaseMode = IncreaseMode.PlusTwoPlusOne,
     val plusTwo: Ability? = null,
     val plusOne: Ability? = null,
+    val threeOnes: Set<Ability> = emptySet(),
 ) {
     /** The increases among [options], or null while incomplete. */
     fun increases(options: Set<Ability>): Map<Ability, Int>? =
         when (mode) {
             IncreaseMode.ThreeTimesPlusOne -> {
-                options.takeIf { it.size == THREE }?.associateWith { 1 }
+                val picked = if (options.size == THREE) options else threeOnes.filter { it in options }.toSet()
+                picked.takeIf { it.size == THREE }?.associateWith { 1 }
             }
 
             IncreaseMode.PlusTwoPlusOne -> {
@@ -221,15 +222,22 @@ data class IncreaseDraft(
             }
         }
 
+    /** [ability] added to or removed from the three +1; a fourth is ignored. */
+    fun withOne(ability: Ability): IncreaseDraft =
+        when {
+            ability in threeOnes -> copy(threeOnes = threeOnes - ability)
+            threeOnes.size < THREE -> copy(threeOnes = threeOnes + ability)
+            else -> this
+        }
+
     companion object {
-        private const val THREE = 3
+        const val THREE = 3
 
         fun of(increases: Map<Ability, Int>): IncreaseDraft =
             if (increases.values.all { it == 1 }) {
-                IncreaseDraft(IncreaseMode.ThreeTimesPlusOne)
+                IncreaseDraft(IncreaseMode.ThreeTimesPlusOne, threeOnes = increases.keys)
             } else {
                 IncreaseDraft(
-                    IncreaseMode.PlusTwoPlusOne,
                     plusTwo = increases.entries.firstOrNull { it.value == 2 }?.key,
                     plusOne = increases.entries.firstOrNull { it.value == 1 }?.key,
                 )

@@ -110,7 +110,7 @@
     <string name="builder_decrease">Diminuer %1$s</string>
     <string name="builder_background_increases">Augmentations de l\'historique</string>
     <string name="builder_increase_two_one">+2 et +1</string>
-    <string name="builder_increase_three">+1 aux trois</string>
+    <string name="builder_increase_three">+1 à trois</string>
     <string name="builder_increase_three_hint">+1 en %1$s.</string>
     <string name="builder_plus_two">+2</string>
     <string name="builder_plus_one">+1</string>
@@ -153,6 +153,7 @@
         <item quantity="other">encore %d</item>
     </plurals>
     <string name="builder_no_options">Aucune option dans vos livres.</string>
+    <string name="builder_spellbook_first">Remplissez d\'abord le grimoire : vous préparez vos sorts à partir de celui-ci.</string>
     <string name="builder_no_choices">Rien à choisir ici.</string>
 
     <string name="builder_equipment_items">L\'équipement</string>
@@ -190,7 +191,7 @@
     <string name="builder_problem_score_range">%1$s %2$d est hors limites pour cette méthode</string>
     <string name="builder_problem_above_cap">%1$s ne peut pas dépasser %2$d</string>
     <string name="builder_problem_size">Cette espèce ne peut pas avoir cette taille</string>
-    <string name="builder_problem_background_increases">Les augmentations de l\'historique doivent être +2 et +1, ou +1 aux trois</string>
+    <string name="builder_problem_background_increases">Les augmentations de l\'historique doivent être +2 et +1, ou +1 à trois caractéristiques</string>
     <string name="builder_problem_too_many">Choix permis : %1$d</string>
     <string name="builder_problem_not_allowed">%1$s ne fait pas partie des options</string>
     <string name="builder_problem_duplicate">%1$s est choisi deux fois</string>

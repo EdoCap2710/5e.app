@@ -65,6 +65,10 @@ internal fun ChoiceCard(
                     GoldPicker(spec, selected.firstOrNull(), actions.onRollGold)
                 }
 
+                options.isEmpty() && state.waitsForSpellbook(spec) -> {
+                    Hint(stringResource(R.string.builder_spellbook_first), Modifier.padding(horizontal = 16.dp))
+                }
+
                 options.isEmpty() -> {
                     Hint(
                         stringResource(R.string.builder_no_options),
@@ -175,15 +179,14 @@ private fun OptionRows(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         )
     }
+    val labelled = options.map { it to it.label() }
     val shown =
-        options.filter { option ->
-            filter.isBlank() || option.value in selected ||
-                (option.name ?: option.value).contains(filter.trim(), ignoreCase = true)
+        labelled.filter { (option, label) ->
+            option.value in selected || label.contains(filter.trim(), ignoreCase = true)
         }
-    shown.forEach { option ->
+    shown.forEach { (option, label) ->
         val picked = option.value in selected
         val enabled = picked || spec.count == 1 || selected.size < spec.count
-        val label = option.label()
         val rowModifier =
             if (spec.count == 1) {
                 Modifier.selectable(
@@ -222,20 +225,24 @@ private fun OptionRows(
                     )
                 }
             }
+            option.source?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
             option.entryId?.let { id -> InfoButton(label, { actions.onOpenEntry(id) }) }
         }
     }
 }
 
-/** The source book of an entry, or the contents of an equipment option. */
+/** The contents of an equipment option. */
 @Composable
 private fun optionDetails(option: ChoiceOption): String? {
-    if (option.items.isNotEmpty() || option.coinsCp > 0) {
-        val lines =
-            option.items.map { it.label() } + listOfNotNull(option.coinsCp.takeIf { it > 0 }?.let { coinsLabel(it) })
-        return lines.joinToString(", ")
-    }
-    return option.source
+    val coins = option.coinsCp.takeIf { it > 0 }?.let { coinsLabel(it) }
+    return (option.items.map { it.label() } + listOfNotNull(coins)).joinToString(", ").ifEmpty { null }
 }
 
 /** 2014 starting gold: roll the class's dice, the result in gold pieces. */

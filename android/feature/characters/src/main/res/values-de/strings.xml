@@ -110,7 +110,7 @@
     <string name="builder_decrease">%1$s senken</string>
     <string name="builder_background_increases">Erhöhungen durch den Hintergrund</string>
     <string name="builder_increase_two_one">+2 und +1</string>
-    <string name="builder_increase_three">+1 auf alle drei</string>
+    <string name="builder_increase_three">+1 auf drei</string>
     <string name="builder_increase_three_hint">+1 auf %1$s.</string>
     <string name="builder_plus_two">+2</string>
     <string name="builder_plus_one">+1</string>
@@ -151,6 +151,7 @@
         <item quantity="other">noch %d</item>
     </plurals>
     <string name="builder_no_options">Keine Optionen in deinen Büchern.</string>
+    <string name="builder_spellbook_first">Trage zuerst Zauber ins Zauberbuch ein: Du bereitest sie daraus vor.</string>
     <string name="builder_no_choices">Hier gibt es nichts zu wählen.</string>
 
     <string name="builder_equipment_items">Die Ausrüstung</string>
@@ -187,7 +188,7 @@
     <string name="builder_problem_score_range">%1$s %2$d liegt außerhalb des Bereichs dieser Methode</string>
     <string name="builder_problem_above_cap">%1$s kann nicht über %2$d steigen</string>
     <string name="builder_problem_size">Diese Spezies kann diese Größe nicht haben</string>
-    <string name="builder_problem_background_increases">Die Erhöhungen des Hintergrunds müssen +2 und +1 oder +1 auf alle drei sein</string>
+    <string name="builder_problem_background_increases">Die Erhöhungen des Hintergrunds müssen +2 und +1 oder +1 auf drei Attribute sein</string>
     <string name="builder_problem_too_many">Erlaubte Auswahl: %1$d</string>
     <string name="builder_problem_not_allowed">%1$s gehört nicht zu den Optionen</string>
     <string name="builder_problem_duplicate">%1$s ist doppelt gewählt</string>

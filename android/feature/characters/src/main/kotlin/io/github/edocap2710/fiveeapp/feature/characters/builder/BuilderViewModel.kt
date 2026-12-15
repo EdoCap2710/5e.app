@@ -149,20 +149,37 @@ data class BuilderUiState(
      * proficiencies as they are now.
      */
     fun optionsOf(spec: ChoiceSpec): List<ChoiceOption> {
-        if (spec.topic != ChoiceTopic.Expertise || !spec.anyOption) return spec.options
+        val offered = if (spec.topic == ChoiceTopic.Expertise && spec.anyOption) proficiencies() else spec.options
+        if (spec.topic == ChoiceTopic.Gold) return emptyList()
+        // A pick that is no longer offered (a spell taken out of the spellbook, a book turned off) stays
+        // visible, so the player can see the problem and take it back.
+        val gone = selections[spec.id].orEmpty() - offered.map { it.value }.toSet()
+        return offered + gone.map(::optionOf)
+    }
+
+    private fun optionOf(value: String): ChoiceOption {
+        if (':' !in value) return ChoiceOption(value)
+        val entry = rules.entries[EntryId(value)]
+        return ChoiceOption(value, entry?.name ?: EntryId(value).fallbackName(), entry?.id, entry?.source)
+    }
+
+    /** The skills and tools the character is proficient in. */
+    private fun proficiencies(): List<ChoiceOption> {
         val sheet = evaluation?.sheet ?: return emptyList()
+        val known = setOf(ProficiencyLevel.Proficient, ProficiencyLevel.Expertise)
         val skills =
             sheet.skills
-                .filterValues { it.proficiency in setOf(ProficiencyLevel.Proficient, ProficiencyLevel.Expertise) }
+                .filterValues { it.proficiency in known }
                 .keys
                 .map { ChoiceOption(it.id) }
-        val tools =
-            sheet.proficiencies.tools.map { tool ->
-                val entry = rules.entries[EntryId(tool)]
-                ChoiceOption(tool, entry?.name ?: EntryId(tool).fallbackName(), entry?.id, entry?.source)
-            }
+        val tools = sheet.proficiencies.tools.map(::optionOf)
         return skills + tools
     }
+
+    /** True for the prepared spells of a class whose spellbook is still empty: they are picked from it. */
+    fun waitsForSpellbook(spec: ChoiceSpec): Boolean =
+        spec.topic == ChoiceTopic.ClassSpells &&
+            rules.choices.any { it.topic == ChoiceTopic.Spellbook && it.sourceId == spec.sourceId }
 
     /** Rules problems of the picks of the choice [id]. */
     fun problemsOf(id: ChoiceId): List<RulesProblem> = evaluation?.problems.orEmpty().filter { it.choiceId == id }
@@ -203,7 +220,8 @@ class BuilderViewModel(
 
     private var visibility = ContentVisibility()
     private var resolveJob: Job? = null
-    private var subclassesOf: String? = null
+    private val subclassesByClass = mutableMapOf<String, List<PickItem>>()
+    private var saving = false
 
     init {
         viewModelScope.launch { start() }
@@ -279,8 +297,8 @@ class BuilderViewModel(
                         log = current,
                         rules = rules,
                         evaluation = evaluation,
-                        subclasses = subclasses ?: it.subclasses,
-                        steps = stepsFor(rules),
+                        subclasses = subclasses,
+                        steps = stepsFor(rules, evaluation),
                     )
                 }
                 if (current != log) saveDraft()
@@ -290,21 +308,24 @@ class BuilderViewModel(
     private suspend fun subclassesFor(
         classId: String?,
         rules: CharacterRules,
-    ): List<PickItem>? {
+    ): List<PickItem> {
         if (classId == null || rules.catalog.classes[classId]?.subclassLevel != 1) return emptyList()
-        if (subclassesOf == classId) return null
-        subclassesOf = classId
-        val filter = EntryFilter(values = mapOf("class" to setOf(classId)))
-        return source.members(Kind.Subclass, filter, visibility).map(::pick)
+        return subclassesByClass[classId]
+            ?: source
+                .members(Kind.Subclass, EntryFilter(values = mapOf("class" to setOf(classId))), visibility)
+                .map(::pick)
+                .also { subclassesByClass[classId] = it }
     }
 
     /** The spells step only for characters with spells to pick or a spellcasting class. */
-    private fun stepsFor(rules: CharacterRules): List<BuilderStep> {
+    private fun stepsFor(
+        rules: CharacterRules,
+        evaluation: Evaluation,
+    ): List<BuilderStep> {
         val casts =
             rules.choices.any { it.step == BuilderStep.Spells } ||
                 rules.grantedSpells.isNotEmpty() ||
-                rules.catalog.classes.values
-                    .any { it.spellcasting != null }
+                evaluation.sheet.spellcasting.isNotEmpty()
         return BuilderStep.entries.filter { it != BuilderStep.Spells || casts }
     }
 
@@ -376,7 +397,10 @@ class BuilderViewModel(
         delta: Int,
     ) = updateAbilities { it.withPointBuy(ability, delta) }
 
-    fun onRoll() = updateAbilities { it.withRolls(FourD6DropLowest.rollSet(roller)) }
+    fun onRoll() =
+        updateAbilities {
+            it.withRolls(FourD6DropLowest.rollSet(roller).map { roll -> RolledScore(roll.total, roll.dice) })
+        }
 
     fun onAssignRoll(
         ability: Ability,
@@ -402,6 +426,8 @@ class BuilderViewModel(
 
     fun onPlusOne(ability: Ability) =
         updateIncreases { it.copy(plusOne = ability, plusTwo = it.plusTwo.takeUnless { two -> two == ability }) }
+
+    fun onOneOfThree(ability: Ability) = updateIncreases { it.withOne(ability) }
 
     private fun updateIncreases(change: (IncreaseDraft) -> IncreaseDraft) {
         val draft = change(state.value.increases)
@@ -442,7 +468,8 @@ class BuilderViewModel(
     /** Saves the character; the screen leaves once [BuilderUiState.savedId] is set. */
     fun onSave() {
         val current = state.value
-        if (current.name.isBlank() || current.loading) return
+        if (current.name.isBlank() || current.loading || saving) return
+        saving = true
         viewModelScope.launch {
             resolveJob?.join()
             val log = state.value.log
@@ -477,8 +504,5 @@ class BuilderViewModel(
 
         /** Dropping stale picks and deriving the equipment settle in one or two rounds. */
         private const val MAX_ROUNDS = 4
-
-        /** Topics whose options are picked with a value typed or rolled, not from a list. */
-        internal val valueTopics = setOf(ChoiceTopic.Gold)
     }
 }

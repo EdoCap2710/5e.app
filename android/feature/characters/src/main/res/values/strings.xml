@@ -110,7 +110,7 @@
     <string name="builder_decrease">Lower %1$s</string>
     <string name="builder_background_increases">Background increases</string>
     <string name="builder_increase_two_one">+2 and +1</string>
-    <string name="builder_increase_three">+1 to all three</string>
+    <string name="builder_increase_three">+1 to three</string>
     <string name="builder_increase_three_hint">+1 to %1$s.</string>
     <string name="builder_plus_two">+2</string>
     <string name="builder_plus_one">+1</string>
@@ -151,6 +151,7 @@
         <item quantity="other">%d more</item>
     </plurals>
     <string name="builder_no_options">No options in your books.</string>
+    <string name="builder_spellbook_first">Put spells in the spellbook first: you prepare from there.</string>
     <string name="builder_no_choices">Nothing to choose here.</string>
 
     <string name="builder_equipment_items">The equipment</string>
@@ -187,7 +188,7 @@
     <string name="builder_problem_score_range">%1$s %2$d is out of range for this method</string>
     <string name="builder_problem_above_cap">%1$s cannot go above %2$d</string>
     <string name="builder_problem_size">This species cannot be that size</string>
-    <string name="builder_problem_background_increases">Background increases must be +2 and +1, or +1 to all three</string>
+    <string name="builder_problem_background_increases">Background increases must be +2 and +1, or +1 to three abilities</string>
     <string name="builder_problem_too_many">Picks allowed: %1$d</string>
     <string name="builder_problem_not_allowed">%1$s is not one of the options</string>
     <string name="builder_problem_duplicate">%1$s is picked twice</string>

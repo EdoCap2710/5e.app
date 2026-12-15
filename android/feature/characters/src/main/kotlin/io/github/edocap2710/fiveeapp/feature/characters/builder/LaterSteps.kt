@@ -25,6 +25,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
+import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
+import io.github.edocap2710.fiveeapp.core.rules.CasterProgression
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.abilityModifier
 import io.github.edocap2710.fiveeapp.feature.characters.R
@@ -142,11 +145,14 @@ private fun CastingSummary(state: BuilderUiState) {
     val picksSpells =
         state.rules.choices.any {
             it.sourceId.value == classId && it.step == BuilderStep.Spells &&
-                it.topic != io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic.Cantrips
+                it.topic != ChoiceTopic.Cantrips
         }
-    if (state.edition == RulesEdition.Edition2014 && !picksSpells) {
+    val castsAlready = sheet.spellcasting.any { it.classId == classId }
+    if (state.edition == RulesEdition.Edition2014 && castsAlready && !picksSpells) {
         val score = sheet.abilities[casting.ability]?.score?.value ?: return
-        val prepared = maxOf(1, abilityModifier(score) + sheet.characterLevel)
+        // Clerics and druids add their level, artificers half of it.
+        val divisor = if (casting.progression == CasterProgression.Full) 1 else 2
+        val prepared = maxOf(1, abilityModifier(score) + sheet.characterLevel / divisor)
         Hint(
             pluralStringResource(R.plurals.builder_prepared_daily, prepared, prepared),
             Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -155,7 +161,7 @@ private fun CastingSummary(state: BuilderUiState) {
 }
 
 private fun LazyListScope.choiceCards(
-    choices: List<io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec>,
+    choices: List<ChoiceSpec>,
     state: BuilderUiState,
     actions: BuilderActions,
 ) {
