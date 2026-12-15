@@ -138,4 +138,13 @@ class BackStackActionsTest {
 
         assertEquals(listOf(CharactersKey, CharacterKey(1), BuilderKey(1)), stack)
     }
+
+    @Test
+    fun aLevelUpOpensAboveTheSummary() {
+        val stack = mutableListOf<NavKey>(CharactersKey, CharacterKey(1))
+
+        stack.openBuilder(1, levelUp = true)
+
+        assertEquals(listOf(CharactersKey, CharacterKey(1), BuilderKey(1, levelUp = true)), stack)
+    }
 }

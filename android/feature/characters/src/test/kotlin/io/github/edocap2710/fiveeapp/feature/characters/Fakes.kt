@@ -74,7 +74,7 @@ internal class FakePreferences(
 
 /**
  * A few entries with rules cut down from the real ones: enough for a 2024 fighter and wizard and a 2014
- * cleric to go through the builder. Pools answer by kind and spell level only.
+ * cleric to go through the builder, the wizard up to level 5. Pools answer by kind and spell level only.
  */
 internal class FakeRulesSource : RulesSource {
     private val rules =
@@ -84,11 +84,21 @@ internal class FakeRulesSource : RulesSource {
                 "proficiencies":{"skills":[{"choices":[{"count":2,"from":["athletics","history","perception"]}]}],
                  "armor":[{"fixed":["light","medium","heavy","shield"]}],"weapons":[{"fixed":["simple","martial"]}]},
                 "equipment":{"groups":[{"options":[{"label":"A","items":[{"item":"item:chain mail|xphb"}]},
-                 {"label":"B","items":[{"valueCp":15500}]}]}]},"subclassLevels":[3]}""",
+                 {"label":"B","items":[{"valueCp":15500}]}]}]},"subclassLevels":[3],
+                "multiclass":{"requirements":[{"str":13},{"dex":13}]}}""",
             "class:wizard|xphb" to
-                """{"hitDie":6,"saves":["int","wis"],"subclassLevels":[3],
-                "spellcasting":{"progression":"full","ability":"int","cantrips":[1],"prepared":[1],"spellbook":[2],
-                 "slots":[[2,0,0,0,0,0,0,0,0]]}}""",
+                """{"hitDie":6,"saves":["int","wis"],"subclassLevels":[3],"asiLevels":[4],
+                "multiclass":{"requirements":[{"int":13}]},
+                "spellcasting":{"progression":"full","ability":"int","cantrips":[1,1,1,2,2],
+                 "prepared":[1,1,2,2,3],"preparedChange":"longRest","spellbook":[2,1,1,1,1],
+                 "slots":[[2,0,0,0,0,0,0,0,0],[3,0,0,0,0,0,0,0,0],[4,2,0,0,0,0,0,0,0],[4,3,0,0,0,0,0,0,0],
+                  [4,3,2,0,0,0,0,0,0]]}}""",
+            "subclass:evoker|wizard|xphb|xphb" to "{}",
+            "feat:tough|xphb" to """{"category":"O"}""",
+            "feat:athlete|xphb" to
+                """{"category":"G","prerequisites":[{"level":4}],
+                "abilities":[{"choices":[{"from":["str","dex"],"amounts":[1]}]}]}""",
+            "feat:boon of fate|xphb" to """{"category":"EB","prerequisites":[{"level":19}]}""",
             "class:cleric|phb" to
                 """{"hitDie":8,"saves":["wis","cha"],"subclassLevels":[1,2],
                 "spellcasting":{"progression":"full","ability":"wis","cantrips":[1],
@@ -122,14 +132,19 @@ internal class FakeRulesSource : RulesSource {
                 Kind.Spell -> {
                     when (filter.values["level"]) {
                         setOf("0") -> listOf("spell:light|xphb", "spell:fire bolt|xphb")
-                        else -> listOf("spell:shield|xphb", "spell:sleep|xphb", "spell:alarm|xphb")
+                        setOf("1") -> listOf("spell:shield|xphb", "spell:sleep|xphb", "spell:alarm|xphb")
+                        setOf("2") -> listOf("spell:web|xphb", "spell:misty step|xphb")
+                        setOf("3") -> listOf("spell:fireball|xphb", "spell:fly|xphb")
+                        else -> emptyList()
                     }
                 }
 
                 Kind.Subclass -> {
-                    listOf(
-                        "subclass:life|cleric|phb|phb",
-                    ).filter { filter.values["class"] == setOf("class:cleric|phb") }
+                    when (filter.values["class"]) {
+                        setOf("class:cleric|phb") -> listOf("subclass:life|cleric|phb|phb")
+                        setOf("class:wizard|xphb") -> listOf("subclass:evoker|wizard|xphb|xphb")
+                        else -> emptyList()
+                    }
                 }
 
                 Kind.Language -> {
