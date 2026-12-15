@@ -337,5 +337,5 @@ internal object DigestWriter {
     private const val MAX_LENGTH = 230
 
     /** The opening of a subclass leaves room for the names of its features. */
-    private const val MAX_OPENING = 150
+    private const val MAX_OPENING = 110
 }

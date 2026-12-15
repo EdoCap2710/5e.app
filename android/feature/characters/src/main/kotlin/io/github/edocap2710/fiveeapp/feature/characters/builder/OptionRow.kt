@@ -31,6 +31,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
@@ -66,6 +67,7 @@ import io.github.edocap2710.fiveeapp.feature.characters.labelRes
 import io.github.edocap2710.fiveeapp.feature.characters.shortRes
 import io.github.edocap2710.fiveeapp.feature.characters.signed
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /** How a row is picked. */
 internal enum class OptionControl {
@@ -296,7 +298,8 @@ private fun Description(
                 style = MaterialTheme.typography.bodyMedium,
                 color = color,
                 minLines = if (waited) WAITING_LINES else 1,
-                maxLines = if (waited) WAITING_LINES else DIGEST_LINES,
+                // Larger letters take more lines for the same words.
+                maxLines = if (waited) WAITING_LINES else (DIGEST_LINES * LocalDensity.current.fontScale).roundToInt(),
                 overflow = TextOverflow.Ellipsis,
             )
         }

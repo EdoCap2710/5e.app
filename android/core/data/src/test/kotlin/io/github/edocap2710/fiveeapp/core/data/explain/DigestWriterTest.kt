@@ -145,7 +145,7 @@ class DigestWriterTest {
             digest("subclass:evoker|wizard|xphb|xphb"),
         )
         val life = digest("subclass:life|cleric|phb|phb")
-        assertTrue(life.summary, life.summary.startsWith("The Life domain focuses on") && life.summary.length <= 151)
+        assertTrue(life.summary, life.summary.startsWith("The Life domain focuses on") && life.summary.length <= 111)
         assertEquals(listOf("Bonus Proficiency", "Disciple of Life"), life.more.take(2))
         // Tasha's notes "1st-level Clockwork Soul feature" are no description.
         assertEquals(
