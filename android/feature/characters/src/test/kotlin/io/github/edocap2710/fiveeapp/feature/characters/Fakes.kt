@@ -1,0 +1,152 @@
+package io.github.edocap2710.fiveeapp.feature.characters
+
+import io.github.edocap2710.fiveeapp.core.data.character.CharacterRepository
+import io.github.edocap2710.fiveeapp.core.data.character.SavedCharacter
+import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferences
+import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
+import io.github.edocap2710.fiveeapp.core.data.rules.RulesEntry
+import io.github.edocap2710.fiveeapp.core.data.rules.RulesSource
+import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
+import io.github.edocap2710.fiveeapp.core.model.Edition
+import io.github.edocap2710.fiveeapp.core.model.EntryId
+import io.github.edocap2710.fiveeapp.core.model.EntrySummary
+import io.github.edocap2710.fiveeapp.core.model.FiveeJson
+import io.github.edocap2710.fiveeapp.core.model.Kind
+import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
+import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.serialization.json.jsonObject
+
+internal class FakeCharacterRepository : CharacterRepository {
+    val saved = MutableStateFlow<Map<Long, SavedCharacter>>(emptyMap())
+    private var nextId = 1L
+
+    override fun characters(): Flow<List<SavedCharacter>> = saved.map { it.values.toList() }
+
+    override fun character(id: Long): Flow<SavedCharacter?> = saved.map { it[id] }
+
+    override suspend fun create(
+        name: String,
+        log: CharacterLog,
+        names: Map<EntryId, String>,
+    ): Long {
+        val id = nextId++
+        saved.value += id to SavedCharacter(id, name, log, names, createdAt = 1, updatedAt = 1)
+        return id
+    }
+
+    override suspend fun update(
+        id: Long,
+        name: String,
+        log: CharacterLog,
+        names: Map<EntryId, String>,
+    ) {
+        saved.value += id to saved.value.getValue(id).copy(name = name, log = log, names = names)
+    }
+
+    override suspend fun rename(
+        id: Long,
+        name: String,
+    ) {
+        saved.value += id to saved.value.getValue(id).copy(name = name)
+    }
+
+    override suspend fun delete(id: Long): SavedCharacter? = saved.value[id]?.also { saved.value -= id }
+
+    override suspend fun restore(character: SavedCharacter) {
+        saved.value += character.id to character
+    }
+}
+
+internal class FakePreferences(
+    edition: Edition,
+) : UserPreferencesRepository {
+    override val preferences = MutableStateFlow(UserPreferences(edition))
+
+    override suspend fun setEdition(edition: Edition) {
+        preferences.value = preferences.value.copy(edition = edition)
+    }
+
+    override suspend fun updateDisabledSources(transform: (Set<String>) -> Set<String>) = Unit
+}
+
+/**
+ * A few entries with rules cut down from the real ones: enough for a 2024 fighter and wizard and a 2014
+ * cleric to go through the builder. Pools answer by kind and spell level only.
+ */
+internal class FakeRulesSource : RulesSource {
+    private val rules =
+        mapOf(
+            "class:fighter|xphb" to
+                """{"hitDie":10,"saves":["str","con"],
+                "proficiencies":{"skills":[{"choices":[{"count":2,"from":["athletics","history","perception"]}]}],
+                 "armor":[{"fixed":["light","medium","heavy","shield"]}],"weapons":[{"fixed":["simple","martial"]}]},
+                "equipment":{"groups":[{"options":[{"label":"A","items":[{"item":"item:chain mail|xphb"}]},
+                 {"label":"B","items":[{"valueCp":15500}]}]}]},"subclassLevels":[3]}""",
+            "class:wizard|xphb" to
+                """{"hitDie":6,"saves":["int","wis"],"subclassLevels":[3],
+                "spellcasting":{"progression":"full","ability":"int","cantrips":[1],"prepared":[1],"spellbook":[2],
+                 "slots":[[2,0,0,0,0,0,0,0,0]]}}""",
+            "class:cleric|phb" to
+                """{"hitDie":8,"saves":["wis","cha"],"subclassLevels":[1,2],
+                "spellcasting":{"progression":"full","ability":"wis","cantrips":[1],
+                 "preparedFormula":{"ability":"wis","levelDivisor":1},"slots":[[2,0,0,0,0,0,0,0,0]]}}""",
+            "race:orc|xphb" to """{"size":["medium"],"speed":{"walk":30}}""",
+            "race:human|xphb" to """{"size":["small","medium"],"speed":{"walk":30}}""",
+            "background:soldier|xphb" to
+                """{"feats":[{"fixed":["feat:savage attacker|xphb"]}],
+                "abilities":[{"choices":[{"from":["str","dex","con"],"amounts":[2,1]}]},
+                 {"choices":[{"from":["str","dex","con"],"amounts":[1,1,1]}]}]}""",
+            "item:chain mail|xphb" to """{"armor":{"category":"heavy","ac":16,"dexCap":0,"strength":13}}""",
+        ).mapKeys { EntryId(it.key) }
+
+    private fun name(id: EntryId) = id.fallbackName()
+
+    override suspend fun entries(ids: Collection<EntryId>): Map<EntryId, RulesEntry> =
+        ids.associateWith { id ->
+            val json = rules[id]?.let { FiveeJson.parseToJsonElement(it).jsonObject }
+            val source = id.value.substringAfterLast('|').uppercase()
+            val edition = if (source == "PHB") Edition.Classic else Edition.Modern
+            RulesEntry(id, Kind.fromId(id.value.substringBefore(':')), name(id), source, edition, null, json)
+        }
+
+    override suspend fun members(
+        kind: Kind,
+        filter: EntryFilter,
+        visibility: ContentVisibility,
+    ): List<EntrySummary> {
+        val ids =
+            when (kind) {
+                Kind.Spell -> {
+                    when (filter.values["level"]) {
+                        setOf("0") -> listOf("spell:light|xphb", "spell:fire bolt|xphb")
+                        else -> listOf("spell:shield|xphb", "spell:sleep|xphb", "spell:alarm|xphb")
+                    }
+                }
+
+                Kind.Subclass -> {
+                    listOf(
+                        "subclass:life|cleric|phb|phb",
+                    ).filter { filter.values["class"] == setOf("class:cleric|phb") }
+                }
+
+                Kind.Language -> {
+                    listOf("language:common|xphb", "language:orc|xphb", "language:elvish|xphb")
+                }
+
+                else -> {
+                    rules.keys.map { it.value }.filter { it.startsWith("${kind.id}:") }
+                }
+            }
+        return ids.map(::EntryId).map { EntrySummary(it, kind, name(it), "XPHB", null) }
+    }
+
+    override suspend fun parents(
+        kind: Kind,
+        visibility: ContentVisibility,
+    ): Set<EntryId> = emptySet()
+
+    override suspend fun sectionTitles(id: EntryId): List<String> = emptyList()
+}
