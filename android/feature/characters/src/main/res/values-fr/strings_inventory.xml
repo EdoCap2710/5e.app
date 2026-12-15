@@ -31,11 +31,11 @@
     <string name="inventory_copper">Pièces de cuivre</string>
     <string name="inventory_weight">Poids transporté</string>
     <!-- What is wrong with the equipment; the character can keep it that way. -->
-    <string name="inventory_problem_armors">%1$d armures portées : seule la meilleure compte</string>
-    <string name="inventory_problem_shields">%1$d boucliers utilisés : seul le meilleur compte</string>
+    <string name="inventory_problem_armors">Armures portées : %1$d. Seule la meilleure compte.</string>
+    <string name="inventory_problem_shields">Boucliers utilisés : %1$d. Seul le meilleur compte.</string>
     <string name="inventory_problem_off_hand">Un bouclier et une arme sont dans la même main</string>
     <string name="inventory_problem_training">Pas de formation avec %1$s</string>
-    <string name="inventory_problem_attuned">Harmonisé avec %1$d objets, mais la limite est de %2$d</string>
+    <string name="inventory_problem_attuned">Objets harmonisés : %1$d, la limite est de %2$d</string>
     <string name="inventory_problem_twice">Harmonisé avec plusieurs %1$s : un seul compte</string>
     <string name="inventory_problem_weight">Transporte %1$s lb, plus que la capacité de %2$s lb</string>
     <!-- Adding items -->

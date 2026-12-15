@@ -31,11 +31,11 @@
     <string name="inventory_copper">Monete di rame</string>
     <string name="inventory_weight">Peso trasportato</string>
     <!-- What is wrong with the equipment; the character can keep it that way. -->
-    <string name="inventory_problem_armors">%1$d armature indossate: conta solo la migliore</string>
-    <string name="inventory_problem_shields">%1$d scudi in uso: conta solo il migliore</string>
+    <string name="inventory_problem_armors">Armature indossate: %1$d. Conta solo la migliore.</string>
+    <string name="inventory_problem_shields">Scudi in uso: %1$d. Conta solo il migliore.</string>
     <string name="inventory_problem_off_hand">Uno scudo e un\'arma sono nella stessa mano</string>
     <string name="inventory_problem_training">Nessun addestramento con %1$s</string>
-    <string name="inventory_problem_attuned">In sintonia con %1$d oggetti, ma il limite è %2$d</string>
+    <string name="inventory_problem_attuned">Oggetti in sintonia: %1$d, il limite è %2$d</string>
     <string name="inventory_problem_twice">In sintonia con più di un %1$s: conta una volta sola</string>
     <string name="inventory_problem_weight">Trasporta %1$s lb, più della capacità di %2$s lb</string>
     <!-- Adding items -->

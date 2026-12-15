@@ -31,11 +31,11 @@
     <string name="inventory_copper">Copper pieces</string>
     <string name="inventory_weight">Carried weight</string>
     <!-- What is wrong with the equipment; the character can keep it that way. -->
-    <string name="inventory_problem_armors">%1$d suits of armor worn: only the best one counts</string>
-    <string name="inventory_problem_shields">%1$d shields in use: only the best one counts</string>
+    <string name="inventory_problem_armors">Suits of armor worn: %1$d. Only the best one counts.</string>
+    <string name="inventory_problem_shields">Shields in use: %1$d. Only the best one counts.</string>
     <string name="inventory_problem_off_hand">A shield and a weapon are in the same hand</string>
     <string name="inventory_problem_training">No training with %1$s</string>
-    <string name="inventory_problem_attuned">Attuned to %1$d items, but the limit is %2$d</string>
+    <string name="inventory_problem_attuned">Attuned items: %1$d, the limit is %2$d</string>
     <string name="inventory_problem_twice">Attuned to more than one %1$s: it counts once</string>
     <string name="inventory_problem_weight">Carrying %1$s lb., more than the capacity of %2$s lb.</string>
     <!-- Adding items -->
