@@ -2,6 +2,8 @@ package io.github.edocap2710.fiveeapp.core.data.character
 
 import io.github.edocap2710.fiveeapp.core.data.user.CharacterDao
 import io.github.edocap2710.fiveeapp.core.data.user.CharacterEntity
+import io.github.edocap2710.fiveeapp.core.data.user.CharacterPortraitEntity
+import io.github.edocap2710.fiveeapp.core.data.user.CharacterPortraitRow
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
 import io.github.edocap2710.fiveeapp.core.rules.Decision
@@ -12,6 +14,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -75,6 +78,76 @@ class RoomCharacterRepositoryTest {
         }
 
     @Test
+    fun theLogAndTheProfileChangeApart() =
+        runTest {
+            val id = repository.create("Elminster", log, names, CharacterProfile(age = "1300"))
+            val longer = log + Decision.ChooseBackground("background:sage|xphb")
+
+            repository.update(id, "Elminster", longer, names)
+            assertEquals(
+                "1300",
+                repository
+                    .character(id)
+                    .first()
+                    ?.profile
+                    ?.age,
+            )
+
+            repository.updateProfile(id, CharacterProfile(eyes = "Blue"))
+            val saved = repository.character(id).first()
+            assertEquals(CharacterProfile(eyes = "Blue"), saved?.profile)
+            assertEquals(longer, saved?.log)
+            assertEquals(names, saved?.names)
+        }
+
+    @Test
+    fun aPortraitIsKeptReplacedAndRemoved() =
+        runTest {
+            val id = repository.create("Elminster", log, names, portrait = portrait(1))
+            val first =
+                repository
+                    .characters()
+                    .first()
+                    .single()
+                    .portrait
+            assertEquals(portrait(1), repository.portrait(id))
+
+            repository.setPortrait(id, portrait(2))
+            val second = repository.character(id).first()?.portrait
+            assertEquals(portrait(2), repository.portrait(id))
+            assertNotEquals("the same reference would show the cached picture", first, second)
+
+            repository.setPortrait(id, null)
+            assertNull(repository.character(id).first()?.portrait)
+            assertNull(repository.portrait(id))
+        }
+
+    @Test
+    fun aMissingCharacterTakesNoPortraitAndNoProfile() =
+        runTest {
+            repository.setPortrait(9, portrait(1))
+            repository.updateProfile(9, CharacterProfile(age = "30"))
+
+            assertNull(repository.portrait(9))
+            assertNull(repository.character(9).first())
+        }
+
+    @Test
+    fun aRestoredCharacterHasItsProfileAndPortraitAgain() =
+        runTest {
+            val id = repository.create("Elminster", log, names, CharacterProfile(age = "1300"), portrait(1))
+
+            val deleted = checkNotNull(repository.delete(id))
+            assertNull(repository.portrait(id))
+            repository.restore(deleted)
+
+            assertEquals(deleted, repository.character(id).first())
+            assertEquals(portrait(1), repository.portrait(id))
+        }
+
+    private fun portrait(content: Int) = Portrait(byteArrayOf(content.toByte()))
+
+    @Test
     fun aDocumentOfANewerAppIsListedWithoutALog() =
         runTest {
             dao.insert(CharacterEntity(7, "From the future", """{"version":99,"edition":"2024"}""", 1, 1))
@@ -124,5 +197,21 @@ private class FakeCharacterDao : CharacterDao {
 
     override suspend fun delete(id: Long) {
         rows.value -= id
+        portraits.value -= id
+    }
+
+    private val portraits = MutableStateFlow<Map<Long, CharacterPortraitEntity>>(emptyMap())
+
+    override fun observePortraits(): Flow<List<CharacterPortraitRow>> =
+        portraits.map { all -> all.values.map { CharacterPortraitRow(it.characterId, it.changedAt) } }
+
+    override suspend fun portrait(characterId: Long): CharacterPortraitEntity? = portraits.value[characterId]
+
+    override suspend fun insertPortrait(portrait: CharacterPortraitEntity) {
+        portraits.value += portrait.characterId to portrait
+    }
+
+    override suspend fun deletePortrait(characterId: Long) {
+        portraits.value -= characterId
     }
 }

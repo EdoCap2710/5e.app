@@ -3,19 +3,21 @@ package io.github.edocap2710.fiveeapp.core.data.character
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
+import java.util.Base64
 
 /**
  * A character as a file of its own, for a backup or another phone: JSON with the name and the stored
- * [CharacterDocument].
+ * [CharacterDocument], and its portrait as a JPEG in base64.
  *
  * ```
- * { "format": "5e.app character", "version": 1, "name": "Nim", "character": { … } }
+ * { "format": "5e.app character", "version": 1, "name": "Nim", "character": { … }, "portrait": "/9j/4AAQ…" }
  * ```
  * [VERSION] covers this wrapper, the document has its own version. Both follow the rule of the document: new fields
  * are optional, a change of meaning takes a new version, and a newer version is refused rather than half read.
@@ -27,9 +29,11 @@ internal object CharacterFile {
 
     /** The outcome of [decode]. */
     sealed interface Content {
-        data class Character(
+        class Character(
             val name: String,
             val document: CharacterDocument,
+            /** What the file gives as the portrait; only [PortraitCodec.read] can tell whether it is a picture. */
+            val portrait: ByteArray?,
         ) : Content
 
         data class Unusable(
@@ -40,6 +44,7 @@ internal object CharacterFile {
     fun encode(
         name: String,
         document: CharacterDocument,
+        portrait: Portrait?,
     ): String =
         json.encodeToString(
             JsonObject.serializer(),
@@ -48,6 +53,7 @@ internal object CharacterFile {
                 put("version", VERSION)
                 put("name", name)
                 put("character", json.parseToJsonElement(document.encode()))
+                portrait?.let { put("portrait", Base64.getEncoder().encodeToString(it.jpeg)) }
             },
         )
 
@@ -71,10 +77,16 @@ internal object CharacterFile {
             return Content.Unusable(CharacterRejection.Newer)
         }
         val name = file.text("name")?.trim().orEmpty()
-        val document = character?.let { CharacterDocument.decode(it.toString()) }
+        val document = character?.let(CharacterDocument::decode)
         val sound = versions.all { (version, _) -> version != null && version > 0 } && name.isNotEmpty()
         return if (sound && document != null && document.isSound) {
-            Content.Character(name.take(MAX_NAME_LENGTH), document)
+            val portrait =
+                try {
+                    file.portrait()
+                } catch (_: IllegalArgumentException) {
+                    return Content.Unusable(CharacterRejection.Damaged)
+                }
+            Content.Character(name.take(MAX_NAME_LENGTH), document, portrait)
         } else {
             Content.Unusable(CharacterRejection.Damaged)
         }
@@ -87,7 +99,15 @@ internal object CharacterFile {
     private val CharacterDocument.isSound: Boolean
         get() =
             edition in CharacterDocument.EDITIONS &&
+                profile.isWithinLimits &&
                 CharacterDocument.of(toLog(), entryNames()).decisions == decisions
+
+    /** The bytes of the portrait, null without one; fails when they are not base64. */
+    private fun JsonObject.portrait(): ByteArray? =
+        when (val value = get("portrait")) {
+            null, JsonNull -> null
+            else -> Base64.getDecoder().decode(requireNotNull(text("portrait")) { "not text: ${value::class}" })
+        }
 
     private fun JsonObject.text(key: String): String? = (get(key) as? JsonPrimitive)?.takeIf { it.isString }?.content
 
@@ -131,12 +151,14 @@ sealed interface CharacterImport {
 /** Writes characters of the [repository] as files and reads them back. */
 class CharacterTransfer(
     private val repository: CharacterRepository,
+    private val portraits: PortraitCodec,
 ) {
     /** The file of the character [id]; null when it is gone or was saved by a newer app version. */
     suspend fun export(id: Long): String? {
         val saved = repository.character(id).first() ?: return null
         val log = saved.log ?: return null
-        return CharacterFile.encode(saved.name, CharacterDocument.of(log, saved.names))
+        val document = CharacterDocument.of(log, saved.names, saved.profile)
+        return CharacterFile.encode(saved.name, document, repository.portrait(id))
     }
 
     /**
@@ -150,13 +172,32 @@ class CharacterTransfer(
             }
 
             is CharacterFile.Content.Character -> {
-                val taken = repository.characters().first().mapTo(HashSet()) { it.name }
-                val name =
-                    generateSequence(1) { it + 1 }
-                        .map { if (it == 1) content.name else "${content.name} ($it)" }
-                        .first { it !in taken }
-                val id = repository.create(name, content.document.toLog(), content.document.entryNames())
-                CharacterImport.Imported(id, name)
+                val portrait = content.portrait?.let { portraits.read(it) }
+                if (content.portrait != null && portrait == null) {
+                    // Like any other part that cannot be read: better no character than one that lost something.
+                    CharacterImport.Rejected(CharacterRejection.Damaged)
+                } else {
+                    save(content, portrait)
+                }
             }
         }
+
+    private suspend fun save(
+        content: CharacterFile.Content.Character,
+        portrait: Portrait?,
+    ): CharacterImport {
+        val taken = repository.characters().first().mapTo(HashSet()) { it.name }
+        val name =
+            generateSequence(1) { it + 1 }
+                .map { if (it == 1) content.name else "${content.name} ($it)" }
+                .first { it !in taken }
+        val document = content.document
+        val id = repository.create(name, document.toLog(), document.entryNames(), document.profile, portrait)
+        return CharacterImport.Imported(id, name)
+    }
+
+    companion object {
+        /** Larger than any file [export] makes: every field full to its limit and the largest portrait. */
+        const val MAX_FILE_BYTES = 6 * 1024 * 1024
+    }
 }

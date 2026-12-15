@@ -71,5 +71,10 @@ private val SheetText.textSection: SheetSection
             SheetText.ElectrumPieces, SheetText.GoldPieces, SheetText.PlatinumPieces,
             -> SheetSection.Equipment
 
+            SheetText.PersonalityTraits, SheetText.Ideals, SheetText.Bonds, SheetText.Flaws, SheetText.Age,
+            SheetText.Height, SheetText.Weight, SheetText.Eyes, SheetText.Skin, SheetText.Hair, SheetText.Appearance,
+            SheetText.AlliesAndOrganizations, SheetText.FactionName, SheetText.Backstory,
+            -> SheetSection.Roleplay
+
             else -> SheetSection.Identity
         }

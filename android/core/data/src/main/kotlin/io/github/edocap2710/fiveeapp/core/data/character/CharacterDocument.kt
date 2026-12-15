@@ -19,23 +19,28 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 
 /**
  * The stored form of a character (`character.document`): its decision log and the names of the entries
  * it refers to when it was saved, so an entry removed by a content update can still be named.
  *
  * The format is versioned and never changes meaning: a new field is optional, and a change of meaning
- * bumps [CURRENT_VERSION] with a conversion from the older versions in [decode]. Enum values are stored as
+ * bumps [CURRENT_VERSION] with a conversion from the older versions in [decode]. Version 2 adds the [profile]: an
+ * app that only knows version 1 refuses the document instead of dropping it. Enum values are stored as
  * stable lowercase ids, never as Kotlin names, so renaming a constant cannot break saved characters.
  */
 @Serializable
 data class CharacterDocument(
-    val version: Int = CURRENT_VERSION,
+    /** Absent from the documents of version 1, whose writers left it out. */
+    val version: Int = 1,
     /** `2014` or `2024`. */
     val edition: String,
     val decisions: List<StoredDecision> = emptyList(),
     /** Entry id → name, for the entries the decisions refer to. */
     val names: Map<String, String> = emptyMap(),
+    /** Since version 2. */
+    val profile: CharacterProfile = CharacterProfile(),
 ) {
     /** The decision log, as the rules engine takes it. */
     fun toLog(): CharacterLog =
@@ -50,7 +55,7 @@ data class CharacterDocument(
     fun encode(): String = format.encodeToString(serializer(), this)
 
     companion object {
-        const val CURRENT_VERSION = 1
+        const val CURRENT_VERSION = 2
         private const val EDITION_2014 = "2014"
         private const val EDITION_2024 = "2024"
 
@@ -68,17 +73,25 @@ data class CharacterDocument(
         fun of(
             log: CharacterLog,
             names: Map<EntryId, String>,
+            profile: CharacterProfile = CharacterProfile(),
         ): CharacterDocument =
             CharacterDocument(
+                version = CURRENT_VERSION,
                 edition = if (log.edition == RulesEdition.Edition2014) EDITION_2014 else EDITION_2024,
                 decisions = log.decisions.map(StoredDecision::of),
                 names = names.mapKeys { it.key.value },
+                profile = profile,
             )
 
         /** Parses a stored document; null when it is unreadable or written by a newer format version. */
-        fun decode(json: String): CharacterDocument? =
+        fun decode(json: String): CharacterDocument? = decode { format.decodeFromString(serializer(), json) }
+
+        /** [decode] of JSON that is already parsed. */
+        fun decode(json: JsonObject): CharacterDocument? = decode { format.decodeFromJsonElement(serializer(), json) }
+
+        private inline fun decode(read: () -> CharacterDocument): CharacterDocument? =
             try {
-                format.decodeFromString(serializer(), json).takeIf { it.version <= CURRENT_VERSION }
+                read().takeIf { it.version <= CURRENT_VERSION }
             } catch (_: SerializationException) {
                 null
             } catch (_: IllegalArgumentException) {

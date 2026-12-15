@@ -4,6 +4,7 @@ import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
+import androidx.room3.Transaction
 import kotlinx.coroutines.flow.Flow
 
 /** Queries of the characters in the user database. */
@@ -40,4 +41,28 @@ interface CharacterDao {
 
     @Query("DELETE FROM character WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Query("SELECT character_id, changed_at FROM character_portrait")
+    fun observePortraits(): Flow<List<CharacterPortraitRow>>
+
+    @Query("SELECT * FROM character_portrait WHERE character_id = :characterId")
+    suspend fun portrait(characterId: Long): CharacterPortraitEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertPortrait(portrait: CharacterPortraitEntity)
+
+    @Query("DELETE FROM character_portrait WHERE character_id = :characterId")
+    suspend fun deletePortrait(characterId: Long)
+
+    /** Inserts [character] with its [image], if it has one, or neither. */
+    @Transaction
+    suspend fun insert(
+        character: CharacterEntity,
+        image: ByteArray?,
+        changedAt: Long,
+    ): Long {
+        val id = insert(character)
+        if (image != null) insertPortrait(CharacterPortraitEntity(id, image, changedAt))
+        return id
+    }
 }

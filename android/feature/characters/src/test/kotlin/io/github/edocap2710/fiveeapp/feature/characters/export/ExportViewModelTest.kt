@@ -10,6 +10,7 @@ import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
 import io.github.edocap2710.fiveeapp.core.rules.Decision
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.feature.characters.FakeCharacterRepository
+import io.github.edocap2710.fiveeapp.feature.characters.FakePortraitCodec
 import io.github.edocap2710.fiveeapp.feature.characters.sheet.SheetSamples
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -47,7 +48,7 @@ class ExportViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun viewModel(id: Long = 1) =
-        ExportViewModel(id, officialSheets, CharacterTransfer(characters), files, savedState)
+        ExportViewModel(id, officialSheets, CharacterTransfer(characters, FakePortraitCodec), files, savedState)
 
     @Test
     fun theBlankSheetIsAskedForOnceThenFilled() =
@@ -149,7 +150,7 @@ class ExportViewModelTest {
             model.onSave("place")
             assertEquals(ExportState.Ready(ExportKind.CharacterFile, "Grom.json", saved = true), model.uiState.value)
 
-            val import = ImportViewModel(CharacterTransfer(characters), files)
+            val import = ImportViewModel(CharacterTransfer(characters, FakePortraitCodec), files)
             import.onFilePicked("place")
             val copy = checkNotNull(import.uiState.value.importedId)
             assertEquals(
@@ -180,7 +181,7 @@ class ExportViewModelTest {
     fun aRejectedImportSaysWhy() =
         runTest {
             files.documents["note"] = "a shopping list"
-            val import = ImportViewModel(CharacterTransfer(characters), files)
+            val import = ImportViewModel(CharacterTransfer(characters, FakePortraitCodec), files)
 
             import.onFilePicked("note")
             assertEquals(CharacterRejection.NotACharacter, import.uiState.value.rejection)

@@ -1,5 +1,7 @@
 package io.github.edocap2710.fiveeapp.core.data.sheet
 
+import io.github.edocap2710.fiveeapp.core.data.character.CharacterProfile
+import io.github.edocap2710.fiveeapp.core.data.character.PortraitRef
 import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRules
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
@@ -32,7 +34,8 @@ class CharacterSheetLoader(
 ) {
     /**
      * The sheet of the character [name] with decisions [log], whose [rules] gave the computed [sheet].
-     * [names] are the names saved with the character, for entries that are no longer in the content.
+     * [names] are the names saved with the character, for entries that are no longer in the content. The [profile] and
+     * the [portrait] go on the sheet as they are.
      */
     suspend fun load(
         name: String,
@@ -40,6 +43,8 @@ class CharacterSheetLoader(
         rules: CharacterRules,
         sheet: CharacterSheet,
         names: Map<EntryId, String> = emptyMap(),
+        profile: CharacterProfile = CharacterProfile(),
+        portrait: PortraitRef? = null,
     ): CharacterSheetModel {
         val picks = SheetPicks(log, rules)
         val spells = picks.spellSources.keys
@@ -51,7 +56,9 @@ class CharacterSheetLoader(
                 speciesSections = sheet.speciesId?.let { source.sectionTitles(EntryId(it)) }.orEmpty(),
                 backgroundSections = sheet.backgroundId?.let { source.sectionTitles(EntryId(it)) }.orEmpty(),
             )
-        return SheetAssembler(log, rules, sheet, names, picks, facts).assemble(name)
+        return SheetAssembler(log, rules, sheet, names, picks, facts)
+            .assemble(name)
+            .copy(profile = profile, portrait = portrait)
     }
 }
 

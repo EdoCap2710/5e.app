@@ -28,7 +28,7 @@ class ImportViewModel(
 
     fun onFilePicked(uri: String) {
         viewModelScope.launch {
-            val text = files.readText(uri, MAX_BYTES)
+            val text = files.readText(uri, CharacterTransfer.MAX_FILE_BYTES)
             val result =
                 if (text == null) CharacterImport.Rejected(CharacterRejection.Unreadable) else transfer.import(text)
             mutableState.value =
@@ -42,10 +42,5 @@ class ImportViewModel(
     /** The message was closed or the imported character opened. */
     fun onDone() {
         mutableState.value = ImportUiState()
-    }
-
-    private companion object {
-        /** Far more than any character takes. */
-        const val MAX_BYTES = 1024 * 1024
     }
 }
