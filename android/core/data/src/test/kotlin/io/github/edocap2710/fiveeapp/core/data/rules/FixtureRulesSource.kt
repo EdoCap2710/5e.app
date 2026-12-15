@@ -20,7 +20,10 @@ internal fun rulesFixture(name: String): String =
 /**
  * A [RulesSource] over real data: `rules/catalog.json` holds entries and the members of every pool the
  * test characters use, as the pipeline built them at v2.42.0 (2024 pools list XPHB entries, 2014 pools
- * PHB entries). A pool that is not in the fixture fails the test, so new pools are noticed.
+ * PHB entries). `rules/levels.json` adds the classes, subclasses, feats and optional features the level-up
+ * tests need, and an index of every PHB and XPHB spell, feat, optional feature, language, tool and weapon
+ * with the facets pools filter on; a pool that the first file does not list is filtered from it. A pool of
+ * another kind or facet fails the test, so new ones are noticed.
  */
 internal class FixtureRulesSource : RulesSource {
     @Serializable
@@ -49,6 +52,23 @@ internal class FixtureRulesSource : RulesSource {
     )
 
     @Serializable
+    private data class Levels(
+        val entries: List<FixtureEntry>,
+        val index: List<Indexed>,
+    )
+
+    @Serializable
+    private data class Indexed(
+        val id: String,
+        val name: String,
+        val source: String,
+        val edition: String,
+        val facets: Map<String, List<String>>,
+    ) {
+        val kind: String get() = id.substringBefore(':')
+    }
+
+    @Serializable
     private data class Member(
         val id: String,
         val name: String,
@@ -56,7 +76,15 @@ internal class FixtureRulesSource : RulesSource {
     )
 
     private val fixture = FiveeJson.decodeFromString(Fixture.serializer(), rulesFixture("catalog.json"))
-    private val byId = fixture.entries.associateBy { EntryId(it.id) }
+    private val levels = FiveeJson.decodeFromString(Levels.serializer(), rulesFixture("levels.json"))
+    private val byId =
+        levels.index
+            .map { FixtureEntry(it.id, it.kind, it.name, it.source, it.edition) }
+            .plus(levels.entries)
+            .plus(fixture.entries)
+            .associateBy { EntryId(it.id) }
+    private val facetsByKind =
+        levels.index.groupBy({ it.kind }, { it.facets.keys }).mapValues { (_, keys) -> keys.flatten().toSet() }
 
     /** Entry ids read through [entries], to check that loading stays lazy. */
     val requested = mutableListOf<EntryId>()
@@ -91,8 +119,28 @@ internal class FixtureRulesSource : RulesSource {
                     candidate.pool.pool == kind.id &&
                     candidate.pool.filters.mapValues { it.value.toSet() } == filter.values
             }
-        checkNotNull(pool) { "Pool not in the fixture: $kind $filter ${visibility.edition}" }
+        if (pool == null) return indexed(kind, filter, visibility)
         return pool.members.map { EntrySummary(EntryId(it.id), kind, it.name, it.source, null) }
+    }
+
+    private fun indexed(
+        kind: Kind,
+        filter: EntryFilter,
+        visibility: ContentVisibility,
+    ): List<EntrySummary> {
+        check(facetsByKind[kind.id].orEmpty().containsAll(filter.values.keys)) {
+            "Pool not in the fixture: $kind $filter ${visibility.edition}"
+        }
+        return levels.index
+            .filter { it.kind == kind.id && it.edition == visibility.edition.id }
+            .filter { entry ->
+                filter.values.all { (key, values) ->
+                    // `false` is the absence of the facet (contract §11.2).
+                    val facet = entry.facets[key] ?: listOf("false")
+                    facet.any { it in values }
+                }
+            }.map { EntrySummary(EntryId(it.id), kind, it.name, it.source, null) }
+            .sortedBy { it.name }
     }
 
     override suspend fun parents(

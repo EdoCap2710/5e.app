@@ -80,6 +80,8 @@ data class ChoiceDefinition(
 data class Grants(
     val savingThrows: Set<Ability> = emptySet(),
     val skills: Set<Skill> = emptySet(),
+    /** Skills with expertise, as far as the character is proficient in them. */
+    val expertise: Set<Skill> = emptySet(),
     val armor: Set<ArmorTraining> = emptySet(),
     val weapons: Set<WeaponProficiency> = emptySet(),
     val tools: Set<String> = emptySet(),

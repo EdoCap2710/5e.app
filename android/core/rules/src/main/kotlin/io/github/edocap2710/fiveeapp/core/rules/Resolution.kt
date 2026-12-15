@@ -84,6 +84,7 @@ internal class Resolution(
 
     private val usedChoiceIds = mutableSetOf<ChoiceId>()
     private val expandedFeats = mutableSetOf<FeatureId>()
+    private val fixedExpertise = mutableSetOf<Skill>()
     private val expertiseRequests = mutableListOf<Pair<ChoiceId, String>>()
     private val increases = mutableListOf<ScoreIncrease>()
 
@@ -387,6 +388,7 @@ internal class Resolution(
     ) {
         savingThrows += grants.savingThrows
         skills += grants.skills
+        fixedExpertise += grants.expertise
         armorTraining += grants.armor
         weaponProficiencies += grants.weapons
         tools += grants.tools
@@ -511,6 +513,7 @@ internal class Resolution(
     }
 
     private fun resolveExpertise() {
+        expertise += fixedExpertise.filter { it in skills }
         expertiseRequests.forEach { (choiceId, option) ->
             val skill = Skill.fromId(option)
             when {
