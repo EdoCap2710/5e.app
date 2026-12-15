@@ -74,4 +74,4 @@ The **Data** workflow builds the database daily and publishes it as a GitHub Rel
 
 Hobby project for personal use, not affiliated with 5e.tools or Wizards of the Coast. D&D content belongs to its respective owners; this repo contains only code, data is downloaded from the public source.
 
-Built with [Claude](https://claude.com/claude-code).
+Built with Claude.
