@@ -202,7 +202,7 @@ private fun Origins(
                 }
             },
         )
-    BalancedGrid(cells, columns = listOf(3, 1), minCellWidth = 88.dp)
+    BalancedGrid(cells, columns = listOf(3, 1), minCellWidth = 68.dp)
 }
 
 @Composable
