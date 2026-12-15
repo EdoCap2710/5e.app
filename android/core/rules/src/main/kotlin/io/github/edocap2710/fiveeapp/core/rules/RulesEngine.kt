@@ -318,7 +318,7 @@ private class SheetCalculator(
         className: String?,
     ): SpellcastingLine {
         val covers = { scope: SpellScope ->
-            (scope.className == null || scope.className == className) &&
+            (scope.classes.isEmpty() || className in scope.classes) &&
                 (scope.ability == null || scope.ability == ability)
         }
         val dc = sumOf<RuleModifier.SpellSaveDcBonus> { if (covers(it.scope)) it.amount else 0 }

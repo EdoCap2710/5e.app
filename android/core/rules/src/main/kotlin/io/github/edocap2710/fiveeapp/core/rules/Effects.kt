@@ -29,8 +29,8 @@ sealed interface WeaponScope {
 
 /** Which spells a bonus is for; nothing given means all of them. */
 data class SpellScope(
-    /** Lowercase class names; spells that come from no class are then left out. */
-    val className: String? = null,
+    /** Lowercase names of the classes whose spells it is for; spells that come from no class are then left out. */
+    val classes: Set<String> = emptySet(),
     val ability: Ability? = null,
 ) {
     companion object {

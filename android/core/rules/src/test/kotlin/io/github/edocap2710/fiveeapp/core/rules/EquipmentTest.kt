@@ -360,9 +360,9 @@ class EquipmentTest {
 
     @Test
     fun spellBonusesAreForTheirClassOrAbility() {
-        val mine = SpellScope(className = "test")
+        val mine = SpellScope(setOf("test"))
         val rod = item("item:rod|dmg", RuleModifier.SpellSaveDcBonus(2, mine), RuleModifier.SpellAttackBonus(2))
-        val other = item("item:grimoire|tce", RuleModifier.SpellSaveDcBonus(3, SpellScope(className = "wizard")))
+        val other = item("item:grimoire|tce", RuleModifier.SpellSaveDcBonus(3, SpellScope(setOf("wizard"))))
         val mask = item("item:mask|bmt", RuleModifier.SpellSaveDcBonus(3, SpellScope(ability = Ability.Charisma)))
         val sheet =
             evaluate(
