@@ -10,7 +10,7 @@
     <!-- %1$s: "2024 sheet" or "2014 sheet". -->
     <string name="export_needs_sheet">La aplicación escribe tu personaje en la hoja oficial. La hoja pertenece a Wizards of the Coast, así que la aplicación no puede incluirla: este personaje necesita la que está en blanco (%1$s). La añades una vez y se queda en la aplicación.</string>
     <string name="export_needs_sheet_steps">Descarga el PDF rellenable de la editorial con el botón de abajo y luego vuelve y elige el archivo.</string>
-    <string name="export_get_sheet">Abrir en el navegador</string>
+    <string name="export_get_sheet">Obtener la hoja en línea</string>
     <string name="export_choose_file">Elegir archivo</string>
     <string name="export_no_picker">Este dispositivo no tiene ninguna aplicación para elegir archivos</string>
     <!-- %1$s: the sheet just picked, e.g. "2014 sheet"; %2$s: the one needed. -->

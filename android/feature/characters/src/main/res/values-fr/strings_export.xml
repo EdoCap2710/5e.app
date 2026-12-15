@@ -10,7 +10,7 @@
     <!-- %1$s: "2024 sheet" or "2014 sheet". -->
     <string name="export_needs_sheet">L\'application écrit votre personnage sur la fiche officielle. Celle-ci appartient à Wizards of the Coast, l\'application ne peut donc pas l\'inclure : il faut la fiche vierge pour ce personnage (%1$s). Vous l\'ajoutez une seule fois et elle reste dans l\'application.</string>
     <string name="export_needs_sheet_steps">Téléchargez le PDF à remplir chez l\'éditeur avec le bouton ci-dessous, puis revenez choisir le fichier.</string>
-    <string name="export_get_sheet">Ouvrir dans le navigateur</string>
+    <string name="export_get_sheet">Obtenir la fiche en ligne</string>
     <string name="export_choose_file">Choisir le fichier</string>
     <string name="export_no_picker">Cet appareil n\'a pas d\'application pour choisir des fichiers</string>
     <!-- %1$s: the sheet just picked, e.g. "2014 sheet"; %2$s: the one needed. -->

@@ -10,7 +10,7 @@
     <!-- %1$s: "2024 sheet" or "2014 sheet". -->
     <string name="export_needs_sheet">L\'app scrive il tuo personaggio sulla scheda ufficiale. La scheda appartiene a Wizards of the Coast, quindi l\'app non può includerla: per questo personaggio serve quella vuota (%1$s). La aggiungi una volta e resta nell\'app.</string>
     <string name="export_needs_sheet_steps">Scarica il PDF compilabile dall\'editore con il pulsante qui sotto, poi torna qui e scegli il file.</string>
-    <string name="export_get_sheet">Apri nel browser</string>
+    <string name="export_get_sheet">Scarica la scheda</string>
     <string name="export_choose_file">Scegli file</string>
     <string name="export_no_picker">Questo dispositivo non ha un\'app per scegliere i file</string>
     <!-- %1$s: the sheet just picked, e.g. "2014 sheet"; %2$s: the one needed. -->
