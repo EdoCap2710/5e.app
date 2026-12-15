@@ -35,6 +35,8 @@ internal data class RenderContext(
     val listDepth: Int = 0,
     /** Where images come from and whether they may be loaded. */
     val images: ImageSettings = ImageSettings.Disabled,
+    /** Inside a row of another screen ([CompactEntry]): headings are small. */
+    val compact: Boolean = false,
 )
 
 /** Spacing between sibling blocks. */

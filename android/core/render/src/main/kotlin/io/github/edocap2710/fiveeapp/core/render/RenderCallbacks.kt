@@ -18,4 +18,6 @@ data class RenderCallbacks(
      * target, scaling) for hosts that need more than the expression. Called together with [onDiceClick].
      */
     val onDiceSpanClick: (Inline.Dice) -> Unit = {},
+    /** False where a roll would have nowhere to show: dice are then part of the text, not tappable. */
+    val rollableDice: Boolean = true,
 )
