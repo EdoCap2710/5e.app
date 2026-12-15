@@ -6,6 +6,7 @@ import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.AttackText
 import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
+import io.github.edocap2710.fiveeapp.core.rules.ChoiceId
 import io.github.edocap2710.fiveeapp.core.rules.Coins
 import io.github.edocap2710.fiveeapp.core.rules.Decision
 import io.github.edocap2710.fiveeapp.core.rules.Inventory
@@ -168,7 +169,7 @@ class InventorySheetTest {
                     .first { it.ability == Ability.Strength }
                     .score.value
             val gauntlets = "item:gauntlets of ogre power|xdmg"
-            assertEquals(14, score(edited("unfinished") { it.wear(gauntlets) }.model))
+            assertEquals(15, score(edited("unfinished") { it.wear(gauntlets) }.model))
             val strong = edited("unfinished") { it.wear(gauntlets, attuned = true) }
             assertEquals(19, score(strong.model))
             assertEquals("2d6+4", strong.attack("Greatsword").damage)
@@ -266,11 +267,11 @@ class InventorySheetTest {
     @Test
     fun damageCantripsAreAttacks() =
         runTest {
-            // Wizard 4 / Cleric 1: level 5, so two dice.
+            // Wizard 5 / Cleric 3: level 8, so two dice.
             val sheet = load("wizard-cleric").model
             val cantrips = sheet.attacks.filter { it.kind == AttackKind.Cantrip }
 
-            assertEquals(listOf("Chill Touch", "Fire Bolt", "Sacred Flame"), cantrips.map { it.name })
+            assertEquals(listOf("Chill Touch", "Fire Bolt", "Sacred Flame", "Toll the Dead"), cantrips.map { it.name })
             val (touch, bolt, flame) = cantrips
             assertEquals("2d10" to "necrotic", touch.damage to touch.damageType)
             assertEquals("+7", bolt.attackBonus)
@@ -287,10 +288,19 @@ class InventorySheetTest {
     @Test
     fun agonizingBlastAddsCharismaToEachBeam() =
         runTest {
-            val blast = load("paladin-warlock").attack("Eldritch Blast")
+            val log = fixture.log("paladin-warlock")
+            val plain = fixture.load(log).attack("Eldritch Blast")
+            val slot = ChoiceId("class:warlock|xphb#slot:Eldritch Invocations:2")
+            val agonizing = "optfeature:agonizing blast|xphb"
+            val improved =
+                fixture
+                    .load(
+                        log + Decision.MakeChoice(slot, listOf(agonizing, "optfeature:pact of the blade|xphb")) +
+                            Decision.MakeChoice(ChoiceId("$agonizing#cantrip"), listOf("spell:eldritch blast|xphb")),
+                    ).attack("Eldritch Blast")
 
-            assertEquals(2, blast.beams)
-            assertEquals("1d10+3", blast.damage)
+            assertEquals(2, plain.beams)
+            assertEquals("1d10" to "1d10+3", plain.damage to improved.damage)
         }
 
     @Test

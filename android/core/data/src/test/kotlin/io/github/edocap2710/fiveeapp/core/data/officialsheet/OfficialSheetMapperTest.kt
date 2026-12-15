@@ -153,7 +153,7 @@ class OfficialSheetMapperTest {
             val modern = map(many, SheetLayout.Sheet2024)
             assertEquals(2, modern.attacksInText)
             assertEquals(
-                listOf("MORE WEAPONS", "Sword 7: +4, 2d6+2 slashing", "Sword 8: +4, 2d6+2 slashing"),
+                listOf("MORE ATTACKS", "Sword 7: +4, 2d6+2 slashing", "Sword 8: +4, 2d6+2 slashing"),
                 modern.lines(SheetText.ClassFeatures).takeLast(3),
             )
             val classic = map(many, SheetLayout.Sheet2014)

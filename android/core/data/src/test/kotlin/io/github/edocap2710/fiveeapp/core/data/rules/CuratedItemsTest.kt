@@ -190,44 +190,64 @@ class CuratedItemsTest {
         assertTrue(formula !in modifiers("robe of the archmagi|dmg", context(armor = armor)))
     }
 
-    /** Every item the data gives a flat bonus either has that bonus or is listed above for a reason. */
+    /** Every item the data gives a bonus of its own either counts or is left out for a reason named here. */
     @Test
     fun nothingElseIsLeftOut() {
         val silent = items.filter { modifiersOf(it).isEmpty() }.map { it.entry.name }.toSet()
-        val known =
-            setOf(
-                "potion",
-                "manual",
-                "tome",
-                "deck",
-                "book",
-                "defender",
-                "rod of alertness",
-                "banner",
-                "chariot",
-                "horn",
-                "keelboat",
-                "teeth",
-                "infernal machine",
-                "statuette",
-                "quarterstaff of the acrobat",
-                "true-ice shards",
-                "hammer of thunderbolts",
-                "maul of thunderbolts",
-                "ioun stone of vitality",
-                "leather golem",
-                "shield",
-                "armor",
-                "chain",
-                "ammunition",
-            )
-        val unexplained = silent.filterNot { name -> known.any { it in name } }
-        println(unexplained)
-        assertEquals(emptyList<String>(), unexplained.filterNot { it in weaponsInDisguise })
+        val unexplained = silent.filterNot { name -> (leftOut + weaponsInDisguise).any { it in name } }
+        assertEquals(emptyList<String>(), unexplained)
+        assertEquals(emptyList<String>(), weaponsInDisguise.filterNot { name -> silent.any { name in it } })
     }
 
-    /** Wondrous items that turn into a weapon: the compendium has no weapon statistics for them. */
-    private val weaponsInDisguise = emptySet<String>()
+    private val leftOut =
+        setOf(
+            // For an hour, or for good once read or drawn.
+            "potion",
+            "oil",
+            "manual",
+            "tome",
+            "deck",
+            "book",
+            // At times, or for others.
+            "defender",
+            "rod of alertness",
+            "banner",
+            "chariot",
+            "horn",
+            "keelboat",
+            "teeth",
+            "infernal machine",
+            "statuette",
+            "quarterstaff of the acrobat",
+            "true-ice shards",
+            "of thunderbolts",
+            "ioun stone of vitality",
+            "leather golem",
+            // Only once the ruidium is destroyed; only in another form.
+            "ruidium",
+            "feral guardian",
+            // Part of the armour and shield themselves.
+            "shield",
+            "armor",
+            "chain",
+            // For the shots, not for the bow.
+            "arrow",
+            "bullets",
+            // The player picks the score it raises.
+            "endless wisdom",
+        )
+
+    /** Items used as a weapon the compendium has no statistics for; their attack is written by hand. */
+    private val weaponsInDisguise =
+        setOf(
+            "baba yaga's mortar and pestle",
+            "donjon's sundering sphere",
+            "infiltrator's key",
+            "rod of lordly might",
+            "ruby rod of asmodeus",
+            "warrior's passkey",
+            "witchlight vane",
+        )
 
     private fun modifiersOf(item: Item): List<RuleModifier> =
         CuratedItems
