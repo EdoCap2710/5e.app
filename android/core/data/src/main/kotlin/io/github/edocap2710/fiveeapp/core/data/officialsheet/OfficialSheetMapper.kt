@@ -142,10 +142,10 @@ internal class OfficialSheetMapper(
             val backstory = text(ProfileField.Backstory)
             if (template.supports(SheetText.Appearance)) {
                 put(SheetText.Appearance, lines(figure.joinToString(), text(ProfileField.Appearance)))
-                put(
-                    SheetText.Backstory,
-                    (personality + backstory + relations).filter(String::isNotEmpty).joinToString("\n"),
-                )
+                // The box is small: names tell the parts apart in less room than empty lines.
+                val alone = personality.isEmpty() && relations.isEmpty()
+                val story = if (alone) backstory else backstory.labelled("Backstory")
+                put(SheetText.Backstory, lines(*personality.toTypedArray(), story, *relations.toTypedArray()))
             } else {
                 put(SheetText.Backstory, lines(backstory, text(ProfileField.Appearance).labelled("Appearance")))
             }

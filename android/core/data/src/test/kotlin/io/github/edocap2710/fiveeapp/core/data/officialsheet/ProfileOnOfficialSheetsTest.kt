@@ -100,7 +100,7 @@ class ProfileOnOfficialSheetsTest {
                         "Ideals: <Ideals>",
                         "Bonds: <Bonds>",
                         "Flaws: <Flaws>",
-                        "<Backstory>",
+                        "Backstory: <Backstory>",
                         "Faction: <FactionName>",
                         "Allies: <Allies>",
                     ),
@@ -109,6 +109,13 @@ class ProfileOnOfficialSheetsTest {
                 assertTrue(sheet[SheetText.Equipment].orEmpty().endsWith("\nTreasure: <Treasure>"))
                 assertTrue(sheet[SheetText.ClassFeatures].orEmpty().endsWith("Player: <PlayerName>\nNOTES\n<Notes>"))
             }
+        }
+
+    @Test
+    fun aBackstoryAloneNeedsNoName() =
+        runTest {
+            val sheet = map(SheetLayout.Sheet2024, CharacterProfile(backstory = "Born in a tavern."))
+            assertEquals("Born in a tavern.", sheet[SheetText.Backstory])
         }
 
     @Test
