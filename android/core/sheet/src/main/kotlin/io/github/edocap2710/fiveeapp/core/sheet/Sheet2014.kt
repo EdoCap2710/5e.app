@@ -13,6 +13,9 @@ internal object Sheet2014 {
     private const val BIG_NUMBER = 16f
     private const val NUMBER = 12f
 
+    /** Fits the lowest rows, so every level is written in the same size. */
+    private const val SPELL_NAME = 8f
+
     private fun box(
         field: String,
         maxFontSize: Float? = null,
@@ -162,7 +165,12 @@ internal object Sheet2014 {
                 put(SpellSlotsExpended(level), box("SlotsRemaining ${18 + level}"))
             }
             spellRows.forEachIndexed { level, rows ->
-                rows.forEachIndexed { row, (spell, _) -> put(SpellByLevelName(level, row), box("Spells $spell")) }
+                rows.forEachIndexed {
+                    row,
+                    (spell, _),
+                    ->
+                    put(SpellByLevelName(level, row), box("Spells $spell", SPELL_NAME))
+                }
             }
         }
 

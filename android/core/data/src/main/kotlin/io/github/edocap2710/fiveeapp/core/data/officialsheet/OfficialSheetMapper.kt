@@ -268,7 +268,8 @@ internal class OfficialSheetMapper(
             val rest = ready.drop(template.spellListRows).groupBy({ it.first }, { it.second })
             continueSpells("More prepared spells", rest.toList())
             val unprepared = sheet.spells.map { group -> group.level to group.spells.filterNot { it.ready } }
-            notes += spellParagraph("In the spellbook, not prepared", unprepared)
+            // Only wizards have a spellbook: no need to name the class of each spell.
+            notes += spellParagraph("In the spellbook, not prepared", unprepared) { it.entry.name }
         }
 
         private fun continueSpells(
@@ -282,12 +283,13 @@ internal class OfficialSheetMapper(
         private fun spellParagraph(
             title: String,
             groups: List<Pair<Int, List<SheetSpell>>>,
+            label: (SheetSpell) -> String = { it.nameWithSource() },
         ): List<String> =
             paragraph(
                 title,
                 groups.filter { it.second.isNotEmpty() }.map { (level, spells) ->
-                    val label = if (level == 0) "Cantrips" else "Level $level"
-                    "$label: ${spells.joinToString { it.nameWithSource() }}"
+                    val heading = if (level == 0) "Cantrips" else "Level $level"
+                    "$heading: ${spells.joinToString(transform = label)}"
                 },
             )
 
