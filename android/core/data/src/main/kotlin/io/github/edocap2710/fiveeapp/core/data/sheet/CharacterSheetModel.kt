@@ -1,0 +1,291 @@
+package io.github.edocap2710.fiveeapp.core.data.sheet
+
+import io.github.edocap2710.fiveeapp.core.model.EntryId
+import io.github.edocap2710.fiveeapp.core.rules.Ability
+import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
+import io.github.edocap2710.fiveeapp.core.rules.HitDie
+import io.github.edocap2710.fiveeapp.core.rules.ProficiencyLevel
+import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
+import io.github.edocap2710.fiveeapp.core.rules.Size
+import io.github.edocap2710.fiveeapp.core.rules.Skill
+import io.github.edocap2710.fiveeapp.core.rules.StatKey
+import io.github.edocap2710.fiveeapp.core.rules.WeaponCategory
+import io.github.edocap2710.fiveeapp.core.rules.WeaponProperty
+
+/**
+ * A computed character ready to be shown or printed: names instead of ids, formatted numbers, rows of
+ * attacks, spells and features. Made by [CharacterSheetLoader]; it knows nothing of the UI, so the in-app
+ * sheet and the official PDF are filled from the same values.
+ *
+ * Names of entries are content, in English like the rest of the compendium. The vocabulary of the rules
+ * (abilities, skills, armour training) stays typed, for whoever shows it to name it in their language.
+ */
+data class CharacterSheetModel(
+    val name: String,
+    val edition: RulesEdition,
+    /** Total of all class levels; 0 before the first. */
+    val characterLevel: Int,
+    /** In the order the classes were first taken. */
+    val classes: List<SheetClass>,
+    val species: SheetEntry?,
+    val background: SheetEntry?,
+    val size: Size,
+    val armorClass: SheetNumber,
+    val hitPoints: SheetNumber,
+    val hitDice: List<SheetHitDice>,
+    val initiative: SheetNumber,
+    /** Walking speed in feet. */
+    val speed: SheetNumber,
+    val proficiencyBonus: SheetNumber,
+    /** The six abilities in their usual order. */
+    val abilities: List<SheetAbility>,
+    /** All eighteen skills, alphabetical in English. */
+    val skills: List<SheetSkill>,
+    /** Passive Perception, Investigation and Insight. */
+    val passives: List<SheetPassive>,
+    val senses: List<SheetSense>,
+    val attacks: List<SheetAttack>,
+    val proficiencies: SheetProficiencies,
+    /** One per spellcasting class. */
+    val casting: List<SheetCasting>,
+    /** Spell slots of the Spellcasting feature, only the levels with slots. */
+    val spellSlots: List<SheetSlots>,
+    /** Pact Magic slots, which never mix with [spellSlots]. */
+    val pactSlots: SheetSlots?,
+    /** Cantrips (level 0) first, then each spell level with spells. */
+    val spells: List<SheetSpellLevel>,
+    /** Class features per class, then species traits, the background's feature and feats; empty groups are left out. */
+    val features: List<SheetFeatureGroup>,
+    val equipment: SheetEquipment,
+) {
+    /** True if the sheet has anything about spells to show. */
+    val hasSpellcasting: Boolean
+        get() = casting.isNotEmpty() || spellSlots.isNotEmpty() || pactSlots != null || spells.isNotEmpty()
+
+    /** True if the spells come from more than one source, so each needs to say which. */
+    val hasSeveralSpellSources: Boolean
+        get() =
+            spells
+                .flatMap { it.spells }
+                .flatMap { it.sources }
+                .distinct()
+                .size > 1
+}
+
+/** A named entry of the compendium. */
+data class SheetEntry(
+    val id: EntryId,
+    val name: String,
+)
+
+/** A computed number with the player's correction, if any; [key] is what an override is stored under. */
+data class SheetNumber(
+    val key: StatKey,
+    /** The number to show: the correction if there is one. */
+    val value: Int,
+    /** What the rules give. */
+    val computed: Int,
+    val isOverridden: Boolean,
+    /** True for modifiers and bonuses, shown with their sign. */
+    val signed: Boolean,
+) {
+    /** [value] as written on a sheet: `16`, `+5`, `−1` (with a real minus sign). */
+    val text: String get() = format(value)
+
+    val computedText: String get() = format(computed)
+
+    /** [number] written like [text]. */
+    fun format(number: Int): String = if (signed) signed(number) else number.toString()
+}
+
+/** A modifier or bonus with its sign: `+2`, `−1`. */
+fun signed(value: Int): String = if (value >= 0) "+$value" else "−${-value}"
+
+data class SheetClass(
+    val entry: SheetEntry,
+    val level: Int,
+    val subclass: SheetEntry?,
+)
+
+/** The hit dice of one size: `5d10`. */
+data class SheetHitDice(
+    val die: HitDie,
+    val count: SheetNumber,
+) {
+    val text: String get() = "${count.text}d${die.sides}"
+
+    val computedText: String get() = "${count.computedText}d${die.sides}"
+}
+
+data class SheetAbility(
+    val ability: Ability,
+    val score: SheetNumber,
+    /** Derived from the score: correct that instead. */
+    val modifier: String,
+    val save: SheetCheck,
+)
+
+/** A saving throw or skill: its total bonus and how proficient the character is. */
+data class SheetCheck(
+    val bonus: SheetNumber,
+    val proficiency: ProficiencyLevel,
+)
+
+data class SheetSkill(
+    val skill: Skill,
+    val check: SheetCheck,
+)
+
+data class SheetPassive(
+    val skill: Skill,
+    val score: SheetNumber,
+)
+
+/** A sense with its range; [id] is the keyword of the data (`darkvision`, `blindsight`, …). */
+data class SheetSense(
+    val id: String,
+    val feet: Int,
+)
+
+/** An attack with a weapon the character wields. */
+data class SheetAttack(
+    val name: String,
+    val entryId: EntryId,
+    val ability: Ability,
+    val proficient: Boolean,
+    /** `+5`. */
+    val attackBonus: String,
+    /** Dice and bonus, `1d8+3`; null for a weapon that deals no damage (a net). */
+    val damage: String?,
+    /** `slashing`, from the data. */
+    val damageType: String?,
+    /** The weapon's properties in words: `Finesse, Light, Thrown (20/60 ft.)`. */
+    val properties: String?,
+    /** The mastery property (2024), only when the character has mastered this kind of weapon. */
+    val mastery: String?,
+)
+
+/** What the character is proficient with. */
+data class SheetProficiencies(
+    val armor: List<ArmorTraining>,
+    val weapons: List<SheetWeaponTraining>,
+    /** Weapon kinds whose mastery property the character can use (2024). */
+    val masteries: List<SheetEntry>,
+    val tools: List<SheetTool>,
+    val languages: List<SheetEntry>,
+)
+
+/** A weapon proficiency: a category, possibly only its weapons with one of [properties], or one kind of weapon. */
+sealed interface SheetWeaponTraining {
+    data class Category(
+        val category: WeaponCategory,
+        val properties: Set<WeaponProperty> = emptySet(),
+    ) : SheetWeaponTraining
+
+    data class Kind(
+        val weapon: SheetEntry,
+    ) : SheetWeaponTraining
+}
+
+data class SheetTool(
+    val tool: SheetEntry,
+    val expertise: Boolean,
+)
+
+/** The spellcasting numbers of one class. */
+data class SheetCasting(
+    val source: SheetEntry,
+    val ability: Ability,
+    /** The ability's modifier, `+3`. */
+    val modifier: String,
+    val saveDc: SheetNumber,
+    val attackBonus: SheetNumber,
+    /** 2014 classes that prepare spells anew each day: how many. Null when the spells prepared are picks. */
+    val preparedDaily: Int?,
+)
+
+data class SheetSlots(
+    /** Spell level, 1 to 9. */
+    val level: Int,
+    val count: SheetNumber,
+)
+
+data class SheetSpellLevel(
+    /** 0 for cantrips. */
+    val level: Int,
+    val spells: List<SheetSpell>,
+)
+
+/** One spell of the character. The words of the data are kept short enough for a row. */
+data class SheetSpell(
+    val entry: SheetEntry,
+    /** Classes, species, backgrounds and feats it comes from. */
+    val sources: List<String>,
+    /** False for a spell that is in the spellbook but not prepared. */
+    val ready: Boolean,
+    /** `Action`, `1 bonus action`, without the condition of a reaction. */
+    val castingTime: String?,
+    val range: String?,
+    /** `V, S, M`, without the materials. */
+    val components: String?,
+    /** `1 hour`, `Instantaneous`, without "Concentration, up to". */
+    val duration: String?,
+    val concentration: Boolean,
+    val ritual: Boolean,
+    val material: Boolean,
+)
+
+/** Where a group of features comes from. */
+enum class FeatureSource { Class, Species, Background, Feats }
+
+data class SheetFeatureGroup(
+    val source: FeatureSource,
+    /** The class, species or background; null for feats. */
+    val entry: SheetEntry?,
+    val features: List<SheetFeature>,
+)
+
+/** A feature, trait or feat. */
+data class SheetFeature(
+    val name: String,
+    /** What describes it: its own entry, or the species or background whose text holds it. */
+    val entryId: EntryId?,
+    /** Class levels that give it, ascending; empty for what does not come with a level. */
+    val levels: List<Int> = emptyList(),
+    /** What was picked for it (Divine Order: "Protector") or the slot it fills ("Eldritch Invocations"). */
+    val detail: String? = null,
+)
+
+data class SheetEquipment(
+    val items: List<SheetItem>,
+    val coins: SheetCoins,
+    /** In pounds. */
+    val carryingCapacity: SheetNumber,
+    /** Weight the character can drag, lift or push, in pounds. */
+    val dragLiftPush: SheetNumber,
+)
+
+data class SheetItem(
+    val name: String,
+    val entryId: EntryId?,
+    val quantity: Int,
+    /** True for the armour and shield that count in the Armor Class. */
+    val worn: Boolean,
+)
+
+data class SheetCoins(
+    val gold: Int,
+    val silver: Int,
+    val copper: Int,
+) {
+    val isEmpty: Boolean get() = gold == 0 && silver == 0 && copper == 0
+
+    companion object {
+        private const val CP_PER_GP = 100
+        private const val CP_PER_SP = 10
+
+        /** [copper] pieces as the fewest coins. */
+        fun of(copper: Int): SheetCoins =
+            SheetCoins(copper / CP_PER_GP, copper % CP_PER_GP / CP_PER_SP, copper % CP_PER_SP)
+    }
+}

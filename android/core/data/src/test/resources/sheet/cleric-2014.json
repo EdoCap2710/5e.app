@@ -1,0 +1,156 @@
+{
+ "version": 1,
+ "edition": "2014",
+ "decisions": [
+  {
+   "type": "abilityScores",
+   "method": "pointBuy",
+   "scores": [
+    14,
+    8,
+    14,
+    10,
+    15,
+    10
+   ]
+  },
+  {
+   "type": "species",
+   "id": "race:dwarf (hill)|phb"
+  },
+  {
+   "type": "background",
+   "id": "background:acolyte|phb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:cleric|phb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:cleric|phb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:cleric|phb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:cleric|phb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:cleric|phb"
+  },
+  {
+   "type": "subclass",
+   "classId": "class:cleric|phb",
+   "subclassId": "subclass:life|cleric|phb|phb"
+  },
+  {
+   "type": "improvement",
+   "classId": "class:cleric|phb",
+   "classLevel": 4,
+   "increases": {
+    "wis": 2
+   }
+  },
+  {
+   "type": "choice",
+   "id": "class:cleric|phb#proficiencies:skills:0",
+   "options": [
+    "medicine",
+    "persuasion"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "race:dwarf (hill)|phb#tools:0",
+   "options": [
+    "item:mason's tools|phb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "background:acolyte|phb#languages:0",
+   "options": [
+    "language:elvish|phb",
+    "language:giant|phb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:cleric|phb#cantrips:1",
+   "options": [
+    "spell:guidance|phb",
+    "spell:sacred flame|phb",
+    "spell:thaumaturgy|phb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:cleric|phb#cantrips:4",
+   "options": [
+    "spell:light|phb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:cleric|phb#equipment",
+   "options": [
+    "items"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:cleric|phb#equipment:0",
+   "options": [
+    "b"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:cleric|phb#equipment:1",
+   "options": [
+    "c"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:cleric|phb#equipment:2",
+   "options": [
+    "a"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:cleric|phb#equipment:3",
+   "options": [
+    "a"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:cleric|phb#equipment:4:fixed:1",
+   "options": [
+    "item:amulet|phb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "background:acolyte|phb#equipment:1",
+   "options": [
+    "a"
+   ]
+  },
+  {
+   "type": "equip",
+   "armor": "item:chain mail|phb",
+   "shield": "item:shield|phb",
+   "weapons": [
+    "item:warhammer|phb",
+    "item:light crossbow|phb"
+   ]
+  }
+ ]
+}

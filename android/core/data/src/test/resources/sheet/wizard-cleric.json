@@ -1,0 +1,297 @@
+{
+ "version": 1,
+ "edition": "2024",
+ "decisions": [
+  {
+   "type": "abilityScores",
+   "method": "standardArray",
+   "scores": [
+    8,
+    12,
+    13,
+    15,
+    14,
+    10
+   ]
+  },
+  {
+   "type": "species",
+   "id": "race:human|xphb",
+   "size": "medium"
+  },
+  {
+   "type": "background",
+   "id": "background:sage|xphb"
+  },
+  {
+   "type": "backgroundIncreases",
+   "increases": {
+    "int": 2,
+    "wis": 1
+   }
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:wizard|xphb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:wizard|xphb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:wizard|xphb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:wizard|xphb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:wizard|xphb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:cleric|xphb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:cleric|xphb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:cleric|xphb"
+  },
+  {
+   "type": "subclass",
+   "classId": "class:wizard|xphb",
+   "subclassId": "subclass:evoker|wizard|xphb|xphb"
+  },
+  {
+   "type": "subclass",
+   "classId": "class:cleric|xphb",
+   "subclassId": "subclass:life|cleric|xphb|xphb"
+  },
+  {
+   "type": "improvement",
+   "classId": "class:wizard|xphb",
+   "classLevel": 4,
+   "increases": {
+    "int": 1,
+    "con": 1
+   }
+  },
+  {
+   "type": "choice",
+   "id": "race:human|xphb#skills:0",
+   "options": [
+    "perception"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "race:human|xphb#languages:starting",
+   "options": [
+    "language:elvish|xphb",
+    "language:draconic|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "race:human|xphb#feats:0",
+   "options": [
+    "feat:alert|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:wizard|xphb#proficiencies:skills:0",
+   "options": [
+    "investigation",
+    "insight"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:wizard|xphb#cantrips:1",
+   "options": [
+    "spell:fire bolt|xphb",
+    "spell:mage hand|xphb",
+    "spell:light|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:wizard|xphb#cantrips:4",
+   "options": [
+    "spell:prestidigitation|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:wizard|xphb#spellbook:1",
+   "options": [
+    "spell:magic missile|xphb",
+    "spell:shield|xphb",
+    "spell:detect magic|xphb",
+    "spell:find familiar|xphb",
+    "spell:mage armor|xphb",
+    "spell:sleep|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:wizard|xphb#spellbook:2",
+   "options": [
+    "spell:feather fall|xphb",
+    "spell:identify|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:wizard|xphb#spellbook:3",
+   "options": [
+    "spell:misty step|xphb",
+    "spell:mirror image|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:wizard|xphb#spellbook:4",
+   "options": [
+    "spell:web|xphb",
+    "spell:invisibility|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:wizard|xphb#spellbook:5",
+   "options": [
+    "spell:counterspell|xphb",
+    "spell:fly|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:wizard|xphb#spells:1",
+   "options": [
+    "spell:magic missile|xphb",
+    "spell:shield|xphb",
+    "spell:mage armor|xphb",
+    "spell:detect magic|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:wizard|xphb#spells:2",
+   "options": [
+    "spell:feather fall|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:wizard|xphb#spells:3",
+   "options": [
+    "spell:misty step|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:wizard|xphb#spells:4",
+   "options": [
+    "spell:web|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:wizard|xphb#spells:5",
+   "options": [
+    "spell:counterspell|xphb",
+    "spell:fly|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "subclass:evoker|wizard|xphb|xphb#spells:0",
+   "options": [
+    "spell:scorching ray|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "subclass:evoker|wizard|xphb|xphb#spells:1",
+   "options": [
+    "spell:shatter|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "subclass:evoker|wizard|xphb|xphb#spells:2",
+   "options": [
+    "spell:fireball|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "classfeature:divine order|cleric|xphb|1|xphb#option",
+   "options": [
+    "Thaumaturge"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:cleric|xphb#cantrips:1",
+   "options": [
+    "spell:guidance|xphb",
+    "spell:sacred flame|xphb",
+    "spell:spare the dying|xphb",
+    "spell:toll the dead|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:cleric|xphb#spells:1",
+   "options": [
+    "spell:bless|xphb",
+    "spell:healing word|xphb",
+    "spell:guiding bolt|xphb",
+    "spell:sanctuary|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:cleric|xphb#spells:2",
+   "options": [
+    "spell:command|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:cleric|xphb#spells:3",
+   "options": [
+    "spell:hold person|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:wizard|xphb#equipment:0",
+   "options": [
+    "A"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "background:sage|xphb#equipment:0",
+   "options": [
+    "A"
+   ]
+  },
+  {
+   "type": "equip",
+   "weapons": [
+    "item:dagger|xphb",
+    "item:quarterstaff|xphb"
+   ]
+  }
+ ]
+}

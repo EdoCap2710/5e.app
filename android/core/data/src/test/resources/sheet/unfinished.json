@@ -1,0 +1,66 @@
+{
+ "version": 1,
+ "edition": "2024",
+ "decisions": [
+  {
+   "type": "abilityScores",
+   "method": "standardArray",
+   "scores": [
+    15,
+    15,
+    13,
+    8,
+    12,
+    10
+   ]
+  },
+  {
+   "type": "species",
+   "id": "race:human|xphb"
+  },
+  {
+   "type": "background",
+   "id": "background:soldier|xphb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:fighter|xphb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:fighter|xphb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:fighter|xphb"
+  },
+  {
+   "type": "classLevel",
+   "classId": "class:fighter|xphb"
+  },
+  {
+   "type": "choice",
+   "id": "class:fighter|xphb#proficiencies:skills:0",
+   "options": [
+    "athletics",
+    "perception"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "class:fighter|xphb#equipment:0",
+   "options": [
+    "A"
+   ]
+  },
+  {
+   "type": "equip",
+   "armor": "item:chain mail|xphb",
+   "weapons": [
+    "item:greatsword|xphb",
+    "item:flail|xphb",
+    "item:javelin|xphb"
+   ]
+  }
+ ]
+}
