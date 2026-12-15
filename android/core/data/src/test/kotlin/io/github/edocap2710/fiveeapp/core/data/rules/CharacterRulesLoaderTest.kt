@@ -6,6 +6,7 @@ import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.AbilityScoreMethod
 import io.github.edocap2710.fiveeapp.core.rules.AbilityScores
+import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
 import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
 import io.github.edocap2710.fiveeapp.core.rules.ChoiceId
 import io.github.edocap2710.fiveeapp.core.rules.Decision
@@ -93,6 +94,7 @@ class CharacterRulesLoaderTest {
                             ),
                             choice("$fighter#equipment:0", "A"),
                             choice("$human#skills:0", "insight"),
+                            choice("$human#languages:starting", "language:dwarvish|xphb", "language:orc|xphb"),
                             choice("$human#feats:0", "feat:alert|xphb"),
                             choice("$soldier#tools:0", "item:dice set|xphb"),
                             choice("$soldier#equipment:0", "A"),
@@ -265,5 +267,147 @@ class CharacterRulesLoaderTest {
 
             assertFalse(source.requested.any { it.value.startsWith("spell:") })
             assertFalse(source.requested.contains(EntryId("class:wizard|xphb")))
+        }
+
+    // Rules that no entry carries, or only in prose
+
+    @Test
+    fun a2024CharacterKnowsCommonAndPicksTwoStandardLanguages() =
+        runTest {
+            val rules = loader.load(CharacterLog(RulesEdition.Edition2024, fighterBasics), modern)
+
+            val languages = rules.spec("$human#languages:starting")
+            assertEquals(2, languages.count)
+            assertFalse(languages.options.any { it.value == "language:common|xphb" })
+            val known =
+                rules.catalog.species
+                    .getValue(human)
+                    .grants.languages
+            assertEquals(setOf("language:common|xphb"), known)
+        }
+
+    @Test
+    fun anOlderBackgroundIn2024RaisesAnyAbilityAndGivesAnOriginFeat() =
+        runTest {
+            val criminal = "background:criminal|phb"
+            val decisions = listOf(Decision.ChooseBackground(criminal))
+
+            val rules = loader.load(CharacterLog(RulesEdition.Edition2024, decisions), modern)
+            val in2014 = loader.load(CharacterLog(RulesEdition.Edition2014, decisions), classic)
+
+            assertEquals(
+                Ability.entries.toSet(),
+                rules.catalog.backgrounds
+                    .getValue(criminal)
+                    .abilityOptions,
+            )
+            assertTrue(rules.spec("$criminal#feats:origin").options.any { it.value == "feat:alert|xphb" })
+            assertEquals(
+                emptySet<Ability>(),
+                in2014.catalog.backgrounds
+                    .getValue(criminal)
+                    .abilityOptions,
+            )
+            assertTrue(in2014.choices.none { it.topic == ChoiceTopic.Feats })
+        }
+
+    @Test
+    fun theDivineOrderGivesWhatItsOptionSays() =
+        runTest {
+            val cleric = "class:cleric|xphb"
+            val order = "classfeature:divine order|cleric|xphb|1|xphb#option"
+            val log = CharacterLog(RulesEdition.Edition2024, listOf(Decision.GainClassLevel(cleric)))
+            val protector = log + choice(order, "Protector")
+            val thaumaturge = log + choice(order, "Thaumaturge")
+
+            val armored = loader.load(protector, modern)
+            val learned = loader.load(thaumaturge, modern)
+
+            val armor = { rules: CharacterRules, log: CharacterLog ->
+                rules
+                    .evaluate(log)
+                    .sheet.proficiencies.armor
+            }
+            assertTrue(ArmorTraining.Heavy in armor(armored, protector))
+            assertFalse(ArmorTraining.Heavy in armor(learned, thaumaturge))
+            assertEquals(3, armored.spec("$cleric#cantrips:1").count)
+            assertEquals(4, learned.spec("$cleric#cantrips:1").count)
+        }
+
+    @Test
+    fun aLifeClericWearsHeavyArmorAndHasItsDomainSpells() =
+        runTest {
+            val cleric = "class:cleric|phb"
+            val log =
+                CharacterLog(
+                    RulesEdition.Edition2014,
+                    listOf(
+                        Decision.GainClassLevel(cleric),
+                        Decision.ChooseSubclass(cleric, "subclass:life|cleric|phb|phb"),
+                    ),
+                )
+
+            val rules = loader.load(log, classic)
+
+            assertTrue(
+                ArmorTraining.Heavy in
+                    rules
+                        .evaluate(log)
+                        .sheet.proficiencies.armor,
+            )
+            val granted = rules.grantedSpells.map { it.spellId.value }
+            assertEquals(listOf("spell:bless|phb", "spell:cure wounds|phb"), granted)
+            assertEquals("Bless", rules.entries[EntryId("spell:bless|phb")]?.name)
+        }
+
+    @Test
+    fun aPatronsExpandedSpellsJoinTheWarlockListAtTheirLevel() =
+        runTest {
+            val warlock = "class:warlock|phb"
+            val log = CharacterLog(RulesEdition.Edition2014, listOf(Decision.GainClassLevel(warlock)))
+            val fiend = log + Decision.ChooseSubclass(warlock, "subclass:fiend|warlock|phb|phb")
+
+            val plain =
+                loader
+                    .load(log, classic)
+                    .spec("$warlock#spells:1")
+                    .options
+                    .map { it.value }
+            val expanded =
+                loader
+                    .load(fiend, classic)
+                    .spec("$warlock#spells:1")
+                    .options
+                    .map { it.value }
+
+            assertEquals(setOf("spell:burning hands|phb", "spell:command|phb"), expanded.toSet() - plain.toSet())
+        }
+
+    @Test
+    fun a2024RoguePicksALanguageBesidesThievesCant() =
+        runTest {
+            val rogue = "class:rogue|xphb"
+            val log = CharacterLog(RulesEdition.Edition2024, listOf(Decision.GainClassLevel(rogue)))
+
+            val rules = loader.load(log, modern)
+
+            val choice = rules.spec("classfeature:thieves' cant|rogue|xphb|1|xphb#languages")
+            assertEquals(1, choice.count)
+            assertFalse(choice.options.any { it.value == "language:thieves' cant|xphb" })
+            assertTrue(
+                "language:thieves' cant|xphb" in
+                    rules
+                        .evaluate(log)
+                        .sheet.proficiencies.languages,
+            )
+        }
+
+    @Test
+    fun skillOptionsLinkToTheirEntryOfTheEdition() =
+        runTest {
+            val rules = loader.load(CharacterLog(RulesEdition.Edition2024, fighterBasics), modern)
+
+            val arcana = rules.spec("$human#skills:0").options.single { it.value == Skill.Arcana.id }
+            assertEquals(EntryId("skill:arcana|xphb"), arcana.entryId)
         }
 }

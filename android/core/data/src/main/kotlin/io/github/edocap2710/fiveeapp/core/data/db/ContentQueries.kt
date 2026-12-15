@@ -273,14 +273,18 @@ internal object ContentQueries {
             ).appendList(subclassIds.sorted())
             .build()
 
-    /** The ids of the entries that are the parent (contract §2.5) of a visible entry of [kind], as [IdRow]s. */
+    /**
+     * The ids of the entries that are the parent (contract §2.5) of a visible entry of [kind], as [IdRow]s.
+     * Children named "Variant; …" do not count: they are options on top of a parent that is complete alone.
+     */
     fun parentsOfVisible(
         kind: String,
         visibility: ContentVisibility,
     ): SqlQuery =
         SqlBuilder()
             .append(
-                "SELECT DISTINCT e.parent_id AS id FROM entry e WHERE e.kind = ? AND e.parent_id IS NOT NULL AND ",
+                "SELECT DISTINCT e.parent_id AS id FROM entry e WHERE e.kind = ? AND e.parent_id IS NOT NULL" +
+                    " AND e.name NOT LIKE 'Variant;%' AND ",
                 kind,
             ).visible(visibility)
             .build()

@@ -1,6 +1,7 @@
 package io.github.edocap2710.fiveeapp.core.data.rules
 
 import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
+import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
@@ -162,7 +163,7 @@ class CharacterRulesLoader(
         poolCache.getOrPut(pool to visibility) {
             when (pool.pool) {
                 "skill" -> {
-                    Skill.entries.map { ChoiceOption(it.id) }
+                    Skill.entries.map { RulesMapper.skillOption(it, coreBook(visibility.edition == Edition.Classic)) }
                 }
 
                 else -> {
@@ -185,7 +186,7 @@ class CharacterRulesLoader(
         private val classic = log.edition == RulesEdition.Edition2014
         private val chosen: Map<ChoiceId, List<String>> =
             log.decisions.filterIsInstance<Decision.MakeChoice>().associate { it.choiceId to it.options }
-        private val mapper = RulesMapper(chosen) { pool -> members(pool, visibility) }
+        private val mapper = RulesMapper(chosen, coreBook(classic)) { pool -> members(pool, visibility) }
         private val classes = mutableListOf<ClassDefinition>()
         private val subclasses = mutableListOf<SubclassDefinition>()
         private val species = mutableListOf<SpeciesDefinition>()
@@ -231,7 +232,10 @@ class CharacterRulesLoader(
             mapFeats(log.decisions, characterLevel)
             val items = mapItems()
             fetchGrantedNames()
-            val choices = withNames(filterByPrerequisites(mapper.specs.distinctBy { it.id }, characterLevel))
+            val choices =
+                withNames(
+                    filterByPrerequisites(mapper.withExpandedSpells(mapper.specs.distinctBy { it.id }), characterLevel),
+                )
             val inventory = withItemNames(mapper.inventory)
             val namedChoices =
                 choices.map { spec ->
@@ -323,7 +327,8 @@ class CharacterRulesLoader(
             val grantRules = json?.let { decodeRules<GrantRules>(it) } ?: GrantRules()
             // 2024: species give no ability increases, even those of older books; the background does.
             val abilities = if (classic) rules.abilities else emptyList()
-            val grants = mapper.mapGrants(entry, grantRules, abilities, rules.spells, level)
+            val own = mapper.mapGrants(entry, grantRules, abilities, rules.spells, level)
+            val grants = if (classic) own else mapper.startingLanguages(entry, own)
             val titles = titleCache.getOrPut(id) { source.sectionTitles(id) }
             val traits = CuratedFeatures.speciesEffects(entry.name, entry.edition, titles)
             traits.forEach { (trait, name) -> labels[trait] = FeatureLabel(name, id) }
@@ -349,13 +354,22 @@ class CharacterRulesLoader(
             val json = entry.rules
             val rules = json?.let { decodeRules<BackgroundRules>(it) } ?: BackgroundRules()
             val grantRules = json?.let { decodeRules<GrantRules>(it) } ?: GrantRules()
-            val options =
+            val weighted =
                 rules.abilities
                     .flatMap { grant -> grant.choices.flatMap { it.from } }
                     .mapNotNull(Keywords::ability)
                     .toSet()
-            val grants = mapper.mapGrants(entry, grantRules, emptyList(), rules.spells, level)
-            backgrounds += BackgroundDefinition(id.value, options, grants)
+            // 2024, "Backgrounds and Species from Older Books": a background without increases lets the player
+            // raise any ability, and one without a feat gives an Origin feat. In 2014 the species raises them.
+            val options =
+                when {
+                    classic -> emptySet()
+                    weighted.isEmpty() -> Ability.entries.toSet()
+                    else -> weighted
+                }
+            val own = mapper.mapGrants(entry, grantRules, emptyList(), rules.spells, level)
+            if (!classic && grantRules.feats.isEmpty()) mapper.originFeat(entry)
+            backgrounds += BackgroundDefinition(id.value, options, own)
             mapper.backgroundEquipment(entry, rules.equipment)
         }
 
@@ -426,7 +440,7 @@ class CharacterRulesLoader(
                     grant.tools + grant.languages +
                         grant.weapons.filterIsInstance<WeaponProficiency.Specific>().map { it.weaponId }
                 } + chosen.values.flatten()
-            fetch(ids.filter { ':' in it }.map(::EntryId))
+            fetch(ids.filter { ':' in it }.map(::EntryId) + mapper.grantedSpells.map { it.spellId })
         }
 
         private inner class Items(
@@ -586,6 +600,8 @@ class CharacterRulesLoader(
 
     private companion object {
         const val DEFAULT_SPEED = 30
+
+        fun coreBook(classic: Boolean): String = if (classic) "phb" else "xphb"
 
         /** Feats that grant feats that grant feats: deep enough for any real chain. */
         const val MAX_FEAT_DEPTH = 5

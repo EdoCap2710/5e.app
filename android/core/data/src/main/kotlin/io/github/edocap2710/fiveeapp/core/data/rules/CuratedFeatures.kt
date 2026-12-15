@@ -119,33 +119,3 @@ object CuratedFeatures {
             "powerful build" to FeatureIds.SPECIES_POWERFUL_BUILD,
         )
 }
-
-/** A choice that a class feature describes only in prose (contract §11.10), curated here. */
-internal sealed interface FeatureChoice {
-    /** Expertise in [count] of the character's skill or tool proficiencies. */
-    data class Expertise(
-        val count: Int,
-    ) : FeatureChoice
-
-    /** One of [options], named as in the feature's text. */
-    data class OneOf(
-        val options: List<String>,
-    ) : FeatureChoice
-}
-
-/** The curated prose choices of class features, keyed by feature name and class (any book). */
-internal object FeatureChoices {
-    fun of(id: EntryId): FeatureChoice? {
-        if (!id.value.startsWith("classfeature:")) return null
-        val parts = id.value.removePrefix("classfeature:").split('|')
-        return choices[parts.first() to parts.getOrNull(1)]
-    }
-
-    private val choices: Map<Pair<String, String?>, FeatureChoice> =
-        mapOf(
-            ("expertise" to "rogue") to FeatureChoice.Expertise(2),
-            ("expertise" to "bard") to FeatureChoice.Expertise(2),
-            ("divine order" to "cleric") to FeatureChoice.OneOf(listOf("Protector", "Thaumaturge")),
-            ("primal order" to "druid") to FeatureChoice.OneOf(listOf("Magician", "Warden")),
-        )
-}

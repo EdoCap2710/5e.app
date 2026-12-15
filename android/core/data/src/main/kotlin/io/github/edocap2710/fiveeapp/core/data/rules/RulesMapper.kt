@@ -14,6 +14,7 @@ import io.github.edocap2710.fiveeapp.core.model.rules.OptionSlot
 import io.github.edocap2710.fiveeapp.core.model.rules.Pool
 import io.github.edocap2710.fiveeapp.core.model.rules.RulesChoice
 import io.github.edocap2710.fiveeapp.core.model.rules.SpellAlternative
+import io.github.edocap2710.fiveeapp.core.model.rules.SpellGrant
 import io.github.edocap2710.fiveeapp.core.model.rules.SpellcastingRules
 import io.github.edocap2710.fiveeapp.core.model.rules.SubclassRules
 import io.github.edocap2710.fiveeapp.core.model.rules.WeaponRules
@@ -161,6 +162,8 @@ internal sealed interface SpecOwner {
  */
 internal class RulesMapper(
     private val chosen: Map<ChoiceId, List<String>>,
+    /** Source, as written in ids, of the core book of the character's edition: `phb` or `xphb`. */
+    private val coreBook: String,
     private val resolve: suspend (Pool) -> List<ChoiceOption>,
 ) {
     /** Which definition's grants carry each choice, so the engine knows it. */
@@ -244,7 +247,7 @@ internal class RulesMapper(
                     gained.forEach { builder.features += FeatureId(it.id) }
                     if (level <= classLevel) {
                         owner = SpecOwner.ClassLevel(entry.id.value, level)
-                        gained.forEach { featureChoice(scope, it.id) }
+                        gained.forEach { featureGrant(scope, it.id, builder) }
                         optionSlots(scope, rules.optionalFeatures + rules.featSlots, level)
                         weaponMasteries(scope, rules.weaponMasteries, level, starting.weapons)
                         rules.spellcasting?.let { classSpells(scope, entry.name, it, level) }
@@ -293,11 +296,11 @@ internal class RulesMapper(
             (1..MAX_CHARACTER_LEVEL)
                 .associateWith { level ->
                     val builder = GrantsBuilder()
-                    rules.features
-                        .filter { it.level == level && !it.optional }
-                        .forEach { builder.features += FeatureId(it.id) }
+                    val gained = rules.features.filter { it.level == level && !it.optional }
+                    gained.forEach { builder.features += FeatureId(it.id) }
                     if (level <= classLevel) {
                         owner = SpecOwner.SubclassLevel(entry.id.value, level)
+                        gained.forEach { featureGrant(scope, it.id, builder) }
                         optionSlots(scope, rules.optionalFeatures + rules.featSlots, level)
                         spells(scope, "spells", rules.spells, level)
                     }
@@ -321,40 +324,128 @@ internal class RulesMapper(
     private fun abilityMinimums(minimums: Map<String, Int>): Map<Ability, Int> =
         minimums.mapNotNull { (key, value) -> Keywords.ability(key)?.let { it to value } }.toMap()
 
-    private suspend fun featureChoice(
+    /** What a feature gives only in prose ([CuratedGrants]): values into [builder], picks as choices. */
+    private suspend fun featureGrant(
         scope: Scope,
         featureId: String,
+        builder: GrantsBuilder,
     ) {
-        when (val choice = FeatureChoices.of(EntryId(featureId))) {
-            null -> {}
+        val grant = CuratedGrants.of(EntryId(featureId)) ?: return
+        curated(scope, featureId, grant, builder)
+        if (grant.options.isEmpty()) return
+        val spec =
+            choice(
+                scope,
+                ChoiceId("$featureId#option"),
+                ChoiceTopic.FeatureOption,
+                1,
+                grant.options.keys.map {
+                    ChoiceOption(it, name = it)
+                },
+            ).copy(label = Keywords.nameOf(featureId))
+        specs += spec
+        grant.options[chosen[spec.id]?.firstOrNull()]?.let { curated(scope, featureId, it, builder) }
+    }
 
-            is FeatureChoice.Expertise -> {
-                specs +=
-                    ChoiceSpec(
-                        id = ChoiceId("$featureId#expertise"),
-                        topic = ChoiceTopic.Expertise,
-                        count = choice.count,
-                        options = emptyList(),
-                        sourceId = scope.sourceId,
-                        sourceName = scope.sourceName,
-                        anyOption = true,
-                    )
-            }
-
-            is FeatureChoice.OneOf -> {
-                specs +=
-                    ChoiceSpec(
-                        id = ChoiceId("$featureId#option"),
-                        topic = ChoiceTopic.FeatureOption,
-                        count = 1,
-                        options = choice.options.map { ChoiceOption(it, name = it) },
-                        sourceId = scope.sourceId,
-                        sourceName = scope.sourceName,
-                        label = Keywords.nameOf(featureId),
-                    )
-            }
+    private suspend fun curated(
+        scope: Scope,
+        featureId: String,
+        grant: FeatureGrant,
+        builder: GrantsBuilder,
+    ) {
+        // `classfeature:<name>|<class>|<class source>|…`: PHB or XPHB, whose items and languages are meant.
+        val book = featureId.split('|').getOrNull(2)
+        builder.armor += grant.armor
+        builder.weapons += grant.weapons
+        builder.skills += grant.skills
+        grant.tools.forEach { builder.tools += "item:$it|$book" }
+        val languages = grant.languages.map { "language:$it|$book" }
+        builder.languages += languages
+        extraCantrips += grant.extraCantrips
+        val skillOptions = { skills: List<Skill> -> skills.map { skillOption(it, coreBook) } }
+        if (grant.skillCount > 0) {
+            val id = ChoiceId("$featureId#skills")
+            specs += choice(scope, id, ChoiceTopic.Skills, grant.skillCount, skillOptions(grant.skillOptions))
+        }
+        if (grant.expertiseCount > 0) {
+            val id = ChoiceId("$featureId#expertise")
+            specs +=
+                choice(scope, id, ChoiceTopic.Expertise, grant.expertiseCount, skillOptions(grant.expertiseOptions))
+                    .copy(anyOption = grant.expertiseOptions.isEmpty())
+        }
+        if (grant.languageCount > 0) {
+            val options = resolve(grant.languagePool).filter { it.value !in languages }
+            specs +=
+                choice(scope, ChoiceId("$featureId#languages"), ChoiceTopic.Languages, grant.languageCount, options)
         }
     }
+
+    private fun choice(
+        scope: Scope,
+        id: ChoiceId,
+        topic: ChoiceTopic,
+        count: Int,
+        options: List<ChoiceOption>,
+    ): ChoiceSpec = ChoiceSpec(id, topic, count, options, scope.sourceId, scope.sourceName)
+
+    /**
+     * 2024: every character knows Common and two standard languages, a rule of character creation that no
+     * entry carries. Older species that bring their own languages keep them instead.
+     */
+    suspend fun startingLanguages(
+        entry: RulesEntry,
+        grants: Grants,
+    ): Grants {
+        if (grants.languages.isNotEmpty()) return grants
+        owner = SpecOwner.Entry(entry.id)
+        val scope = Scope(entry.id, entry.name)
+        val standard = resolve(Pool("language", mapOf("type" to listOf("standard"))))
+        val options = standard.filter { it.value != COMMON_2024 }
+        specs += choice(scope, scope.id("languages:starting"), ChoiceTopic.Languages, STARTING_LANGUAGES, options)
+        return grants.copy(languages = setOf(COMMON_2024))
+    }
+
+    /** 2024: the Origin feat of the player's choice that a background of an older book gives. */
+    suspend fun originFeat(entry: RulesEntry) {
+        owner = SpecOwner.Entry(entry.id)
+        val scope = Scope(entry.id, entry.name)
+        val options = resolve(Pool("feat", mapOf("category" to listOf("O"))))
+        val spec = choice(scope, scope.id("feats:origin"), ChoiceTopic.Feats, 1, options)
+        specs += spec
+        featureIds += chosen[spec.id].orEmpty()
+    }
+
+    /**
+     * Adds the spells that the species, background, feats and subclass put on the character's class list
+     * (`expanded` grants, contract §11.2) to the class's own spell choices of the same spell levels.
+     */
+    fun withExpandedSpells(specs: List<ChoiceSpec>): List<ChoiceSpec> {
+        if (expandedSpells.isEmpty()) return specs
+        return specs.map { spec ->
+            val levels = classSpellLevels[spec.id] ?: return@map spec
+            val book = if (spec.topic == ChoiceTopic.ClassSpells) spellbookPicks[spec.sourceId] else null
+            val added =
+                expandedSpells
+                    .filter { it.level in levels }
+                    .flatMap { it.options }
+                    .filter { book == null || it.value in book }
+            spec.copy(options = (spec.options + added).distinctBy { it.value })
+        }
+    }
+
+    private class ExpandedSpells(
+        val level: Int,
+        val options: List<ChoiceOption>,
+    )
+
+    private val expandedSpells = mutableListOf<ExpandedSpells>()
+
+    /** The spell levels each choice of a class's own spells takes. */
+    private val classSpellLevels = mutableMapOf<ChoiceId, IntRange>()
+
+    /** For classes with a spellbook, the spells picked for it: prepared spells come from there. */
+    private val spellbookPicks = mutableMapOf<EntryId, Set<String>>()
+    private var extraCantrips = 0
 
     /** New picks of option slots at class [level]: the increase of `known` over the previous level. */
     private suspend fun optionSlots(
@@ -457,8 +548,10 @@ internal class RulesMapper(
     ) {
         val maxSpellLevel = maxSpellLevel(casting, level)
         val classFilter = "classes" to listOf(className.lowercase())
-        val cantrips = gain(casting.cantrips, level)
+        val cantrips = gain(casting.cantrips, level) + extraCantrips
+        extraCantrips = 0
         if (cantrips > 0) {
+            classSpellLevels[scope.id("cantrips:$level")] = 0..0
             specs +=
                 ChoiceSpec(
                     id = scope.id("cantrips:$level"),
@@ -474,6 +567,7 @@ internal class RulesMapper(
         val spellPool = Pool("spell", mapOf(levelFilter, classFilter))
         val spellbook = gain(casting.spellbook, level, total = false)
         if (spellbook > 0) {
+            classSpellLevels[scope.id("spellbook:$level")] = 1..maxSpellLevel
             specs +=
                 ChoiceSpec(
                     id = scope.id("spellbook:$level"),
@@ -486,6 +580,7 @@ internal class RulesMapper(
         }
         val learned = gain(casting.known, level) + gain(casting.prepared, level)
         if (learned > 0) {
+            classSpellLevels[scope.id("spells:$level")] = 1..maxSpellLevel
             val inBook =
                 if (casting.spellbook.isEmpty()) {
                     null
@@ -496,6 +591,7 @@ internal class RulesMapper(
                             .values
                             .flatten()
                             .toSet()
+                    spellbookPicks[scope.sourceId] = picked
                     resolve(spellPool).filter { it.value in picked }
                 }
             specs +=
@@ -630,7 +726,11 @@ internal class RulesMapper(
                 ?.choose
                 .orEmpty()
                 .mapNotNull(Keywords::ability)
-        val gained = alternative.grants.withIndex().filter { (it.value.level ?: 1) == level }
+        alternative.grants.filter { it.type == "expanded" && (it.level ?: 1) == level }.forEach { expand(it) }
+        val gained =
+            alternative.grants.withIndex().filter { (_, grant) ->
+                grant.type != "expanded" && (grant.level ?: 1) == level && (grant.spellLevel ?: 1) <= 1
+            }
         if (choose.isNotEmpty() && level == 1) {
             specs +=
                 ChoiceSpec(
@@ -644,7 +744,6 @@ internal class RulesMapper(
                 )
         }
         gained.forEach { (index, grant) ->
-            if (grant.type == "expanded") return@forEach
             grant.spell?.let { grantedSpells += GrantedSpell(EntryId(it), scope.sourceId, grant.type) }
             grant.choose?.let { choice ->
                 val cantrips = choice.pools.all { it.pool == "spell" && it.filters["level"] == listOf("0") }
@@ -658,6 +757,25 @@ internal class RulesMapper(
                         sourceName = scope.sourceName,
                         label = alternative.name,
                     )
+            }
+        }
+    }
+
+    private suspend fun expand(grant: SpellGrant) {
+        val spellLevel = grant.spellLevel
+        val spell = grant.spell
+        val pool = grant.all
+        if (spell != null && spellLevel != null) {
+            val option = ChoiceOption(spell, Keywords.nameOf(spell), EntryId(spell))
+            expandedSpells += ExpandedSpells(spellLevel, listOf(option))
+        }
+        // One group per spell level of the pool: the choices take some levels only.
+        pool?.filters?.get("level").orEmpty().mapNotNull { it.toIntOrNull() }.forEach { level ->
+            val filters = checkNotNull(pool).filters + ("level" to listOf(level.toString()))
+            if (level <=
+                BUILDER_SPELL_LEVEL
+            ) {
+                expandedSpells += ExpandedSpells(level, resolve(pool.copy(filters = filters)))
             }
         }
     }
@@ -808,7 +926,7 @@ internal class RulesMapper(
 
     private fun optionOf(value: String): ChoiceOption =
         when {
-            Keywords.skill(value) != null -> ChoiceOption(checkNotNull(Keywords.skill(value)).id)
+            Keywords.skill(value) != null -> skillOption(checkNotNull(Keywords.skill(value)), coreBook)
             ':' in value -> ChoiceOption(value, Keywords.nameOf(value), EntryId(value))
             else -> ChoiceOption(value)
         }
@@ -941,8 +1059,19 @@ internal class RulesMapper(
     }
 
     companion object {
+        /** A skill as an option, linked to its entry in the core book [book]. */
+        fun skillOption(
+            skill: Skill,
+            book: String,
+        ): ChoiceOption = ChoiceOption(skill.id, entryId = EntryId("skill:${skill.id.replace('-', ' ')}|$book"))
+
         const val CP_PER_GP = 100
         private const val DEFAULT_SUBCLASS_LEVEL = 3
+        private const val COMMON_2024 = "language:common|xphb"
+        private const val STARTING_LANGUAGES = 2
+
+        /** Highest spell level a level 1 character picks; larger expanded pools are not listed. */
+        private const val BUILDER_SPELL_LEVEL = 1
 
         /** The engine's armour for an item's rules, if it is armour. */
         fun armorOf(
