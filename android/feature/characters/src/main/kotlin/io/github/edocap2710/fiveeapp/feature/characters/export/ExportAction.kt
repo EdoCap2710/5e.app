@@ -225,7 +225,10 @@ private fun NeedsSheetDialog(
                     val other = stringResource(state.edition.other.sheetLabelRes)
                     ImportMessage(stringResource(R.string.export_other_edition, other, sheetName))
                 }
-                Text(stringResource(R.string.export_needs_sheet, sheetName))
+                // Once a file was picked, the reason for asking is known: only what to do next matters.
+                if (state.rejection == null && !state.keptForOtherEdition) {
+                    Text(stringResource(R.string.export_needs_sheet, sheetName))
+                }
                 Text(stringResource(R.string.export_needs_sheet_steps))
                 BlankSheetLink(state.edition)
             }
