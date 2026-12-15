@@ -49,7 +49,10 @@ internal object CuratedGrants {
             }
 
             "subclassfeature" -> {
-                subclassFeatures.firstOrNull { it.name == name && it.className == parts.getOrNull(1) }
+                // The 2024 Player's Handbook has subclasses of the same names ("Life Domain") that give no training.
+                subclassFeatures
+                    .firstOrNull { it.name == name && it.className == parts.getOrNull(1) }
+                    ?.takeIf { parts.getOrNull(SUBCLASS_SOURCE) != "xphb" }
             }
 
             else -> {
@@ -57,6 +60,9 @@ internal object CuratedGrants {
             }
         }?.grant
     }
+
+    /** `subclassfeature:<name>|<class>|<class source>|<subclass>|<subclass source>|…` */
+    private const val SUBCLASS_SOURCE = 4
 
     private class Rule(
         val name: String,
