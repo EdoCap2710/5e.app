@@ -70,6 +70,10 @@ data class ChoiceDefinition(
     val options: List<String> = emptyList(),
     val amount: Int = 1,
     val maximum: Int = ABILITY_SCORE_CAP,
+    /** The player may leave it empty (replacing a spell at a level up): nothing is pending then. */
+    val optional: Boolean = false,
+    /** Picks the player has since replaced: they still fill the choice but no longer count. */
+    val replaced: Set<String> = emptySet(),
 )
 
 /** What a source (class level, species, background, feat) gives a character. */
@@ -182,6 +186,11 @@ class RulesCatalog(
     armor: Collection<Armor> = emptyList(),
     shields: Collection<Shield> = emptyList(),
     weapons: Collection<Weapon> = emptyList(),
+    /**
+     * Feats taken as an Ability Score Improvement, by the class level that gave it. Two takings of a repeatable
+     * feat differ in their choices, so each slot has its own definition; a slot without one uses [feats].
+     */
+    val improvementFeats: Map<ClassLevel, FeatDefinition> = emptyMap(),
 ) {
     val classes: Map<String, ClassDefinition> = classes.associateBy { it.id }
     val subclasses: Map<String, SubclassDefinition> = subclasses.associateBy { it.id }
