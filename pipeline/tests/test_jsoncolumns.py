@@ -45,5 +45,11 @@ def test_trained_dictionary_fills_the_window():
     assert len(zdict) == DICTIONARY_SIZE
 
 
+def test_very_long_headers_are_not_training_samples():
+    prose = f'{{"rules":"{"unique prose " * 400}"}}'.encode()
+    zdict = train_dictionary([HEADER.encode(), prose], [FACETS.encode()], [BODY.encode()])
+    assert zdict == (FACETS + HEADER + BODY).encode()
+
+
 def test_dictionary_text_is_standard_base64():
     assert base64.b64decode(dictionary_text(b"\xff\x00ab")) == b"\xff\x00ab"

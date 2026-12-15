@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Final
 lazy from collections.abc import Callable
 
 from fivee_pipeline.inline import parse_inline
-from fivee_pipeline.jsonutil import Json, JsonObj, get_text, list_of
+from fivee_pipeline.jsonutil import Json, JsonObj, get_text, list_of, obj_or_none
 from fivee_pipeline.kinds import make_ref
 from fivee_pipeline.plaintext import inl_text
 from fivee_pipeline.ruledata.model import Notes, RuleObj, RuleRef, RuleValue
@@ -85,6 +85,7 @@ MUNDANE: Final[dict[str, list[RuleValue]]] = {"origin": ["base", "item"], "magic
 """Pool filters of mundane gear: base items and items, not groups, variants or magic items."""
 
 _LEVEL_RANGE: Final = re.compile(r"^(\d+)-(\d+)$")
+_TAG: Final = re.compile(r"\{@(\w+) ([^{}]*)\}")
 
 
 @dataclass(frozen=True, slots=True)
@@ -269,6 +270,23 @@ def weapon_pool(expression: str, notes: Notes) -> RuleObj | None:
 def strings_of(value: Json) -> list[str]:
     """The strings of a JSON list."""
     return [v for v in list_of(value) if isinstance(v, str)]
+
+
+def tables_in(value: Json) -> list[JsonObj]:
+    """Every table of an upstream entry tree, in reading order."""
+    if isinstance(value, list):
+        return [table for item in value for table in tables_in(item)]
+    obj = obj_or_none(value)
+    if obj is None:
+        return []
+    if obj.get("type") == "table":
+        return [obj]
+    return [table for child in obj.values() for table in tables_in(child)]
+
+
+def tags_in(markup: str, *names: str) -> list[tuple[str, str]]:
+    """The `{@name arguments}` tags of a string called one of `names`, as (name, arguments)."""
+    return [(m[1], m[2]) for m in _TAG.finditer(markup) if m[1] in names]
 
 
 def rules_of(

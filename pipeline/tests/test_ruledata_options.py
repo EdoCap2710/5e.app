@@ -1,6 +1,7 @@
 """Species, background, feat and optional feature rules data on real records (§11.5 to §11.8)."""
 
 from conftest import record
+from fivee_pipeline.jsonutil import as_obj
 from fivee_pipeline.ruledata.model import FINDING_UNPARSED
 from fivee_pipeline.ruledata.options import (
     background_rules,
@@ -9,7 +10,7 @@ from fivee_pipeline.ruledata.options import (
     race_rules,
 )
 from rules_helpers import at, items_at, plain_rules
-lazy from fivee_pipeline.jsonutil import Json
+lazy from fivee_pipeline.jsonutil import Json, JsonObj
 lazy from fivee_pipeline.model import Finding
 
 ANY_TOOL = {
@@ -143,6 +144,90 @@ def test_mixed_skill_tool_language_alternatives():
         {"choices": [{"count": 1, "pools": [language]}, {"count": 1, "pools": [ANY_TOOL]}]},
         {"choices": [{"count": 1, "pools": [ANY_TOOL]}]},
     ]
+
+
+def test_suggested_characteristics():
+    characteristics = at(background("Acolyte", "PHB"), "characteristics")
+    assert list(as_obj(characteristics, "characteristics")) == [
+        "personalityTraits",
+        "ideals",
+        "bonds",
+        "flaws",
+    ]
+    assert len(items_at(characteristics, "personalityTraits")) == 8
+    assert at(characteristics, "personalityTraits", 1) == (
+        "I can find common ground between the fiercest enemies, empathizing with them and always "
+        "working toward peace."
+    )
+    assert at(characteristics, "ideals", 1) == {
+        "text": "Charity. I always try to help those in need, no matter what the personal cost.",
+        "alignment": "good",
+    }
+    assert len(items_at(characteristics, "bonds")) == 6
+    assert len(items_at(characteristics, "flaws")) == 6
+
+
+def test_ideal_markup_becomes_plain_text():
+    ideals = items_at(background("Azorius Functionary", "GGR"), "characteristics", "ideals")
+    assert ideals[0] == {
+        "text": "Guild. My guild is all that really matters.",
+        "alignment": "any",
+    }
+
+
+def test_ideal_alignment_written_as_law():
+    ideals = items_at(background("Volstrucker Agent", "EGW"), "characteristics", "ideals")
+    assert ideals[0] == {
+        "text": "Order. The will of the crown is absolute.",
+        "alignment": "lawful",
+    }
+
+
+def test_ideal_without_alignment_keeps_its_parentheses():
+    ideals = items_at(background("Vizier", "PSA"), "characteristics", "ideals")
+    assert ideals[0] == {
+        "text": (
+            "Solidarity. The worthy must respect the worthy. In the afterlife, all will be united "
+            "in goal and action. (Oketra)"
+        )
+    }
+
+
+def test_suggestion_tables_headed_horror_characteristics():
+    characteristics = at(background("Haunted One", "VRGR"), "characteristics")
+    for key in ("personalityTraits", "ideals", "bonds", "flaws"):
+        assert len(items_at(characteristics, key)) == 12
+    assert "alignment" not in as_obj(at(characteristics, "ideals", 0), "ideal")
+
+
+def test_background_with_personality_traits_only():
+    characteristics = as_obj(
+        at(background("Lorehold Student", "SCC"), "characteristics"), "characteristics"
+    )
+    assert list(characteristics) == ["personalityTraits"]
+    assert len(items_at(characteristics, "personalityTraits")) == 6
+
+
+def test_background_that_uses_the_tables_of_another():
+    assert at(background("City Watch", "SCAG"), "characteristics") == {
+        "tablesOf": "background:soldier|phb"
+    }
+
+
+def test_background_without_suggestions():
+    assert "characteristics" not in background("Sage", "XPHB")
+    assert "characteristics" not in background("Custom Background", "PHB")
+
+
+def test_suggestion_table_with_a_missing_row_is_reported():
+    broken: JsonObj = {
+        "name": "Acolyte",
+        "source": "PHB",
+        "entries": [{"type": "table", "colLabels": ["d6", "Bond"], "rows": [["1", "A bond."]]}],
+    }
+    rules, findings = plain_rules(background_rules, broken, "2014")
+    assert rules == {}
+    assert [f.type for f in findings] == [FINDING_UNPARSED]
 
 
 def feat(name: str, source: str) -> tuple[dict[str, Json], tuple[Finding, ...]]:

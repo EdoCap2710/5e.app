@@ -28,9 +28,10 @@ from fivee_pipeline.ruledata.common import (
     strings_of,
 )
 from fivee_pipeline.ruledata.equipment import class_equipment
+from fivee_pipeline.ruledata.feature_tables import magic_item_plans, wild_shape, with_nested
 from fivee_pipeline.ruledata.grants import class_proficiencies
 from fivee_pipeline.ruledata.model import RuleObj, RuleRef, RuleValue, compact
-from fivee_pipeline.ruledata.spells import spell_grants
+from fivee_pipeline.ruledata.spells import spell_grants, without_spellbook_cantrips
 lazy from fivee_pipeline.model import Ref
 
 if TYPE_CHECKING:
@@ -40,6 +41,8 @@ SLOT_LEVELS: Final = 9
 ASI_FEATURE: Final = "ability score improvement"
 MULTICLASS_MINIMUM: Final = 13
 """2024 rule: a score of at least 13 in the primary ability (the class body states it too)."""
+SPELLBOOK_PROGRESSION: Final = "spellsKnownProgressionFixed"
+"""Upstream key of the spells a class adds to its spellbook at each level."""
 _PREPARED_FORMULA: Final = re.compile(
     r"^<\$level\$>\s*(?:/\s*(?P<divisor>\d+))?\s*\+\s*<\$(?P<ability>[a-z]{3})_mod\$>$"
 )
@@ -79,11 +82,15 @@ def feature_items(items: Json, tag: str) -> list[FeatureItem]:
     return out
 
 
-def _features(items: Sequence[FeatureItem], is_variant: Callable[[Ref], bool]) -> list[RuleValue]:
+type FeatureLookup = Callable[[Ref], JsonObj | None]
+"""The upstream record of a class or subclass feature, None when it is unknown."""
+
+
+def _features(items: Sequence[FeatureItem], lookup: FeatureLookup) -> list[RuleValue]:
     out: list[RuleValue] = []
     for item in items:
         feature: RuleObj = {"level": item.level, "id": RuleRef((item.ref,))}
-        if is_variant(item.ref):
+        if (lookup(item.ref) or {}).get("isClassFeatureVariant") is True:
             feature["optional"] = True
         out.append(feature)
     return out
@@ -249,9 +256,9 @@ def spellcasting(record: JsonObj, tables: Tables, scope: Scope) -> RuleObj:
     if change is not None and change not in _PREPARED_CHANGE:
         scope.notes.unparsed(f"preparedSpellsChange {change!r}")
     out["preparedChange"] = _PREPARED_CHANGE.get(change or "")
-    if "spellsKnownProgressionFixed" in record:
+    if SPELLBOOK_PROGRESSION in record:
         out["spellbook"] = per_level(
-            record["spellsKnownProgressionFixed"], scope.notes, "spellsKnownProgressionFixed"
+            record[SPELLBOOK_PROGRESSION], scope.notes, SPELLBOOK_PROGRESSION
         )
         if record.get("spellsKnownProgressionFixedAllowLowerLevel") is True:
             out["spellbookAnyLevel"] = True
@@ -364,7 +371,7 @@ def _levels(items: Sequence[FeatureItem], keep: Callable[[FeatureItem], bool]) -
     return [*sorted({i.level for i in items if keep(i)})]
 
 
-def class_rules(record: JsonObj, scope: Scope, is_variant: Callable[[Ref], bool]) -> RuleObj:
+def class_rules(record: JsonObj, scope: Scope, lookup: FeatureLookup) -> RuleObj:
     """Rules of a class entry (§11.4)."""
     items = feature_items(record.get("classFeatures"), "classFeature")
     hd = obj_or_none(record.get("hd")) or {}
@@ -375,6 +382,7 @@ def class_rules(record: JsonObj, scope: Scope, is_variant: Callable[[Ref], bool]
     primary: list[RuleValue] = [[*group] for group in primary_ability(record.get("primaryAbility"))]
     saves: list[RuleValue] = [a for a in strings_of(record.get("proficiency")) if a in ABILITIES]
     masteries = record.get("itemMasteriesProgression")
+    texts = with_nested((item.ref for item in items), lookup)
     return compact(
         {
             "hitDie": get_int(hd, "faces"),
@@ -385,7 +393,7 @@ def class_rules(record: JsonObj, scope: Scope, is_variant: Callable[[Ref], bool]
             ),
             "equipment": class_equipment(record.get("startingEquipment"), scope),
             "multiclass": _multiclass(record, scope),
-            "features": _features(items, is_variant),
+            "features": _features(items, lookup),
             "subclassLevels": _levels(items, lambda i: i.gains_subclass),
             "asiLevels": _levels(items, lambda i: i.name.lower() == ASI_FEATURE),
             "spellcasting": spellcasting(record, tables, scope),
@@ -399,21 +407,28 @@ def class_rules(record: JsonObj, scope: Scope, is_variant: Callable[[Ref], bool]
             "weaponMasteries": per_level(masteries, scope.notes, "itemMasteriesProgression")
             if masteries is not None
             else None,
+            "magicItemPlans": magic_item_plans(texts, tables.columns, scope),
+            "wildShape": wild_shape(texts, scope),
             "spells": spell_grants(record.get("additionalSpells"), scope),
         }
     )
 
 
-def subclass_rules(record: JsonObj, scope: Scope, is_variant: Callable[[Ref], bool]) -> RuleObj:
-    """Rules of a subclass entry (§11.4)."""
+def subclass_rules(
+    record: JsonObj, scope: Scope, lookup: FeatureLookup, parent: JsonObj | None
+) -> RuleObj:
+    """Rules of a subclass entry of the class `parent` (§11.4)."""
     items = feature_items(record.get("subclassFeatures"), "subclassFeature")
     has_spell_progressions = any(prop in record for prop, _ in _SPELL_PROGRESSIONS)
     tables = read_tables(
         objects(record.get("subclassTableGroups")), has_spell_progressions=has_spell_progressions
     )
+    spells = spell_grants(record.get("additionalSpells"), scope)
+    if SPELLBOOK_PROGRESSION in (parent or {}):
+        spells = without_spellbook_cantrips(spells)
     return compact(
         {
-            "features": _features(items, is_variant),
+            "features": _features(items, lookup),
             "spellcasting": spellcasting(record, tables, scope),
             "columns": tables.columns,
             "optionalFeatures": option_slots(
@@ -422,6 +437,7 @@ def subclass_rules(record: JsonObj, scope: Scope, is_variant: Callable[[Ref], bo
             "featSlots": option_slots(
                 record.get("featProgression"), "feat", scope, per_class_level=True
             ),
-            "spells": spell_grants(record.get("additionalSpells"), scope),
+            "wildShape": wild_shape(with_nested((i.ref for i in items), lookup), scope),
+            "spells": spells,
         }
     )
