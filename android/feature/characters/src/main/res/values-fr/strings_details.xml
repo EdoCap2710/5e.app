@@ -38,7 +38,7 @@
     <!-- In an empty field that opens the text editor. -->
     <string name="details_write">Touchez pour écrire</string>
     <!-- Characters written and the most there is room for. -->
-    <string name="details_length">%1$,d caractères sur %2$,d</string>
+    <string name="details_length">Caractères : %1$,d / %2$,d</string>
     <string name="details_read_all">Tout lire</string>
     <string name="details_done">Terminé</string>
     <!-- Opens the suggestions of the background. -->

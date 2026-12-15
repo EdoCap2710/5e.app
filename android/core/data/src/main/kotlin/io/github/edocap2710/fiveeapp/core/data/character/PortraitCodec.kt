@@ -7,6 +7,8 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.scale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
@@ -66,7 +68,7 @@ internal class AndroidPortraitCodec : PortraitCodec {
         area: Rect,
     ): Portrait {
         val side = minOf(area.width(), Portrait.MAX_SIDE)
-        val square = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+        val square = createBitmap(side, side)
         val canvas = Canvas(square)
         canvas.drawColor(Color.WHITE)
         val whole = RectF(0f, 0f, side.toFloat(), side.toFloat())
@@ -84,7 +86,7 @@ internal class AndroidPortraitCodec : PortraitCodec {
     ): Bitmap {
         var current = Bitmap.createBitmap(this, area.left, area.top, area.width(), area.height())
         while (current.width >= side * 2) {
-            current = Bitmap.createScaledBitmap(current, current.width / 2, current.height / 2, true)
+            current = current.scale(current.width / 2, current.height / 2)
         }
         return current
     }
