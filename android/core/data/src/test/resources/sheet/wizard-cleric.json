@@ -292,6 +292,35 @@
     "item:dagger|xphb",
     "item:quarterstaff|xphb"
    ]
+  },
+  {
+   "type": "choice",
+   "id": "feat:magic initiate; wizard|xphb#spells:ability",
+   "options": [
+    "int"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "feat:magic initiate; wizard|xphb#spells:0",
+   "options": [
+    "spell:burning hands|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "feat:magic initiate; wizard|xphb#spells:1",
+   "options": [
+    "spell:chill touch|xphb",
+    "spell:minor illusion|xphb"
+   ]
+  },
+  {
+   "type": "choice",
+   "id": "classfeature:scholar|wizard|xphb|2|xphb#expertise",
+   "options": [
+    "arcana"
+   ]
   }
  ]
 }

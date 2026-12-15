@@ -248,16 +248,27 @@ class ValidationTest {
     }
 
     @Test
-    fun prerequisitesUseTheScoresAtThatPointOfTheLog() {
+    fun prerequisitesUseTheScoresAtTheLevelOfTheNewClass() {
         val raiseIntelligence = ImproveAbilities("fighter", 4, Improvement.Increase(mapOf(Ability.Intelligence to 2)))
+        val scores = scores(15, 10, 10, 11, 10, 10)
         val before = levels("fighter", 4) + raiseIntelligence + GainClassLevel("wizard")
-        val after = levels("fighter", 4) + GainClassLevel("wizard") + raiseIntelligence
+        val after = levels("fighter", 3) + GainClassLevel("wizard") + GainClassLevel("fighter") + raiseIntelligence
 
-        assertEquals(emptyList<RulesProblem>(), problems2014(scores(15, 10, 10, 11, 10, 10), *before.toTypedArray()))
+        assertEquals(emptyList<RulesProblem>(), problems2014(scores, *before.toTypedArray()))
         assertEquals(
             listOf(MulticlassPrerequisiteNotMet("wizard", "wizard", Fixtures.wizard.multiclassRequirement)),
-            problems2014(scores(15, 10, 10, 11, 10, 10), *after.toTypedArray()),
+            problems2014(scores, *after.toTypedArray()),
         )
+    }
+
+    @Test
+    fun prerequisitesDoNotDependOnWhereADecisionSitsInTheLog() {
+        // Editing the scores or an improvement moves the decision to the end of the log.
+        val raiseIntelligence = ImproveAbilities("fighter", 4, Improvement.Increase(mapOf(Ability.Intelligence to 2)))
+        val edited =
+            levels("fighter", 4) + GainClassLevel("wizard") + raiseIntelligence + scores(15, 10, 10, 11, 10, 10)
+
+        assertEquals(emptyList<RulesProblem>(), problems2014(*edited.toTypedArray()))
     }
 
     @Test

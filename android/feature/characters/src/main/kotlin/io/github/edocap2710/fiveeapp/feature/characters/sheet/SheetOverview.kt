@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ButtonDefaults
@@ -234,11 +235,11 @@ private fun Origin(
 /** Lines shown of a long list of open decisions; the builder has the rest. */
 private const val MAX_LINES = 4
 
-/** What is still to decide and what breaks the rules; leads to the builder, where both are put right. */
+/** What is still to decide and what breaks the rules; each line leads to where the builder puts it right. */
 @Composable
 internal fun OpenPointsCard(
-    pending: List<String>,
-    problems: List<String>,
+    pending: List<OpenPoint>,
+    problems: List<OpenPoint>,
     actions: SheetActions,
     modifier: Modifier = Modifier,
 ) {
@@ -250,19 +251,20 @@ internal fun OpenPointsCard(
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (problems.isNotEmpty()) {
-                OpenPoints(stringResource(R.string.builder_problems), problems, warning = true)
+                OpenPoints(stringResource(R.string.builder_problems), problems, actions, warning = true)
             }
             if (pending.isNotEmpty()) {
                 val gap = if (problems.isEmpty()) 0.dp else 8.dp
                 OpenPoints(
                     stringResource(R.string.builder_still_to_decide),
                     pending,
+                    actions,
                     warning = false,
                     Modifier.padding(top = gap),
                 )
             }
             TextButton(
-                onClick = actions.onEdit,
+                onClick = { (problems + pending).firstOrNull()?.let { actions.onDecide(it.start) } },
                 colors =
                     ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSecondaryContainer),
                 modifier = Modifier.align(Alignment.End),
@@ -276,7 +278,8 @@ internal fun OpenPointsCard(
 @Composable
 private fun OpenPoints(
     title: String,
-    lines: List<String>,
+    lines: List<OpenPoint>,
+    actions: SheetActions,
     warning: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -292,8 +295,18 @@ private fun OpenPoints(
             )
             Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         }
-        lines.take(MAX_LINES).forEach {
-            Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 28.dp))
+        lines.take(MAX_LINES).forEach { point ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable { actions.onDecide(point.start) }
+                    .heightIn(min = 48.dp)
+                    .padding(start = 28.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(point.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+            }
         }
         val more = lines.size - MAX_LINES
         if (more > 0) {

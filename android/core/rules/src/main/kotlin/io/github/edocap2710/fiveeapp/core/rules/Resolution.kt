@@ -25,7 +25,7 @@ internal data class ActiveFeature(
 /**
  * Folds a decision log into the character's resolved state: class levels, subclasses, ability scores,
  * proficiencies, features and choices, collecting rule problems and pending decisions on the way.
- * Multiclass prerequisites are checked against the scores of the log up to each new class.
+ * Multiclass prerequisites are checked against the scores at the character level of each new class.
  */
 internal class Resolution(
     private val catalog: RulesCatalog,
@@ -46,6 +46,9 @@ internal class Resolution(
     private val choiceDecisions = linkedMapOf<ChoiceId, List<String>>()
     private var equipDecision: Decision.Equip? = null
     private var ignoredLevels = 0
+
+    /** Class level decisions read so far, unknown classes included. */
+    private var levelDecisions = 0
 
     val levels = mutableListOf<TakenLevel>()
     val overrides = linkedMapOf<StatKey, Int>()
@@ -81,6 +84,7 @@ internal class Resolution(
 
     private val usedChoiceIds = mutableSetOf<ChoiceId>()
     private val expandedFeats = mutableSetOf<FeatureId>()
+    private val fixedExpertise = mutableSetOf<Skill>()
     private val expertiseRequests = mutableListOf<Pair<ChoiceId, String>>()
     private val increases = mutableListOf<ScoreIncrease>()
 
@@ -91,7 +95,7 @@ internal class Resolution(
     )
 
     init {
-        decisions.forEachIndexed(::fold)
+        decisions.forEach(::fold)
         if (ignoredLevels > 0) problems += RulesProblem.TooManyLevels(levels.size + ignoredLevels)
         resolveSpeciesAndBackground()
         resolveClasses()
@@ -105,10 +109,7 @@ internal class Resolution(
     /** Every pending decision: basics first, then subclasses and improvements, then choices. */
     val pending: List<PendingDecision> get() = pendingDecisions + pendingChoices
 
-    private fun fold(
-        index: Int,
-        decision: Decision,
-    ) {
+    private fun fold(decision: Decision) {
         when (decision) {
             is Decision.SetAbilityScores -> {
                 scoresDecision = decision
@@ -127,7 +128,7 @@ internal class Resolution(
             }
 
             is Decision.GainClassLevel -> {
-                gainLevel(index, decision)
+                gainLevel(decision)
             }
 
             is Decision.ChooseSubclass -> {
@@ -152,10 +153,8 @@ internal class Resolution(
         }
     }
 
-    private fun gainLevel(
-        index: Int,
-        decision: Decision.GainClassLevel,
-    ) {
+    private fun gainLevel(decision: Decision.GainClassLevel) {
+        levelDecisions++
         val definition = catalog.classes[decision.classId]
         if (definition == null) {
             problems += RulesProblem.UnknownReference(ReferenceKind.Class, decision.classId)
@@ -173,22 +172,15 @@ internal class Resolution(
             hitPoints = HitPointGain.Rolled(hitPoints.value.coerceIn(1, definition.hitDie.sides))
         }
         if (checkMulticlassPrerequisites && classLevel == 1 && levels.isNotEmpty()) {
-            checkMulticlass(index, definition)
+            checkMulticlass(definition)
         }
         levels += TakenLevel(definition, hitPoints)
     }
 
-    private fun checkMulticlass(
-        index: Int,
-        newClass: ClassDefinition,
-    ) {
-        val scoresThen =
-            Resolution(
-                catalog,
-                edition,
-                decisions.take(index),
-                checkMulticlassPrerequisites = false,
-            ).scores
+    private fun checkMulticlass(newClass: ClassDefinition) {
+        // By level, not by position in the log: editing an early decision moves it to the end.
+        val then = CharacterLog(edition, decisions).upToLevel(levelDecisions - 1)
+        val scoresThen = Resolution(catalog, edition, then.decisions, checkMulticlassPrerequisites = false).scores
         val involved = levels.map { it.definition }.distinctBy { it.id } + newClass
         involved
             .filterNot { it.multiclassRequirement.isMetBy(scoresThen) }
@@ -366,7 +358,9 @@ internal class Resolution(
             }
 
             is Improvement.Feat -> {
-                val feat = catalog.feats[improvement.featId]
+                val feat =
+                    catalog.improvementFeats[ClassLevel(classId, classLevel)]?.takeIf { it.id == improvement.featId }
+                        ?: catalog.feats[improvement.featId]
                 if (feat == null) {
                     problems += RulesProblem.UnknownReference(ReferenceKind.Feat, improvement.featId.value)
                     return
@@ -394,6 +388,7 @@ internal class Resolution(
     ) {
         savingThrows += grants.savingThrows
         skills += grants.skills
+        fixedExpertise += grants.expertise
         armorTraining += grants.armor
         weaponProficiencies += grants.weapons
         tools += grants.tools
@@ -425,6 +420,7 @@ internal class Resolution(
     ) {
         if (embedded == null) usedChoiceIds += choice.id
         val selection = if (embedded == null) choiceDecisions[choice.id] else embedded[choice.id]
+        if (selection == null && choice.optional) return
         if (selection == null) {
             pendingChoices += PendingDecision.Choice(choice.id, choice.kind, choice.count)
             return
@@ -443,10 +439,9 @@ internal class Resolution(
             pendingChoices += PendingDecision.Choice(choice.id, choice.kind, choice.count - distinct.size)
         }
         distinct.take(choice.count).forEach { option ->
-            if (isAllowed(choice, option)) {
-                applyOption(choice, option, sourceClassId)
-            } else {
-                problems += RulesProblem.OptionNotAllowed(choice.id, option)
+            when {
+                !isAllowed(choice, option) -> problems += RulesProblem.OptionNotAllowed(choice.id, option)
+                option !in choice.replaced -> applyOption(choice, option, sourceClassId)
             }
         }
     }
@@ -518,6 +513,7 @@ internal class Resolution(
     }
 
     private fun resolveExpertise() {
+        expertise += fixedExpertise.filter { it in skills }
         expertiseRequests.forEach { (choiceId, option) ->
             val skill = Skill.fromId(option)
             when {

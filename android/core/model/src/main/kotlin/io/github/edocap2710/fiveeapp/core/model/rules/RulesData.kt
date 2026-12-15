@@ -285,11 +285,14 @@ data class MulticlassRules(
     val proficiencies: GrantRules = GrantRules(),
 )
 
-/** A class's or subclass's spellcasting (contract §11.4); per-level arrays have 20 elements. */
+/**
+ * A class's or subclass's spellcasting (contract §11.4); per-level arrays have 20 elements. Some subclasses
+ * only name the ability of their few spells, so every key may be missing.
+ */
 @Serializable
 data class SpellcastingRules(
-    val progression: String,
-    val ability: String,
+    val progression: String = "",
+    val ability: String = "",
     val cantrips: List<Int> = emptyList(),
     val known: List<Int> = emptyList(),
     val prepared: List<Int> = emptyList(),
@@ -297,6 +300,7 @@ data class SpellcastingRules(
     val preparedChange: String? = null,
     val spellbook: List<Int> = emptyList(),
     val spellbookAnyLevel: Boolean = false,
+    val fixedSpells: List<FixedSpells> = emptyList(),
     val slots: List<List<Int>> = emptyList(),
     val pactSlots: List<PactSlots> = emptyList(),
 )
@@ -306,6 +310,14 @@ data class SpellcastingRules(
 data class PreparedFormula(
     val ability: String,
     val levelDivisor: Int = 1,
+)
+
+/** [count] spells of level [spellLevel] learned at class level [level] (Mystic Arcanum). */
+@Serializable
+data class FixedSpells(
+    val level: Int,
+    val spellLevel: Int,
+    val count: Int = 1,
 )
 
 @Serializable

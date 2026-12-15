@@ -50,6 +50,8 @@ class BuilderViewModelTest {
         // Every die shows 4.
         return BuilderViewModel(
             characterId,
+            levelUp = false,
+            start = null,
             characters,
             FakePreferences(edition),
             CharacterRulesLoader(source),

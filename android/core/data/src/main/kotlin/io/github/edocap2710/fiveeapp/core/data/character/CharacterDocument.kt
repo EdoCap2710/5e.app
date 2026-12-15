@@ -163,12 +163,21 @@ sealed interface StoredDecision {
         override fun toDecision(): Decision? {
             val improvement =
                 when {
-                    featId != null -> Improvement.Feat(FeatureId(featId), choices.mapKeys { ChoiceId(it.key) })
+                    featId != null -> Improvement.Feat(FeatureId(featId), choices.mapKeys { choiceId(it.key, featId) })
                     increases != null -> Improvement.Increase(abilities(increases))
                     else -> return null
                 }
             return Decision.ImproveAbilities(classId, classLevel, improvement)
         }
+
+        /**
+         * The id of a choice of the feat as the rules offer it: named after the class level, because a feat
+         * can be taken again. A document may still name it after the feat ("<feat id>#<path>").
+         */
+        private fun choiceId(
+            stored: String,
+            feat: String,
+        ): ChoiceId = ChoiceId(stored.replaceFirst("$feat#", "$classId#feat:$classLevel:"))
     }
 
     @Serializable
