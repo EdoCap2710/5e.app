@@ -74,6 +74,15 @@ internal fun ChoiceCard(
                     Hint(stringResource(R.string.builder_spellbook_first), Modifier.padding(horizontal = 16.dp))
                 }
 
+                // A fighter who becomes a wizard may have none of the skills a Scholar can be an expert in.
+                options.isEmpty() && spec.topic == ChoiceTopic.Expertise && spec.options.isNotEmpty() -> {
+                    val skills = spec.options.map { it.label() }.joinToString(", ")
+                    Hint(
+                        stringResource(R.string.builder_problem_expertise, skills),
+                        Modifier.padding(horizontal = 16.dp),
+                    )
+                }
+
                 options.isEmpty() -> {
                     Hint(
                         stringResource(R.string.builder_no_options),
