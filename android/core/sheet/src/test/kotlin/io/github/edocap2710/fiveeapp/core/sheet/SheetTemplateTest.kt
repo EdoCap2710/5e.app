@@ -12,10 +12,10 @@ import kotlin.math.abs
 /** Checks each template against the committed field inventory of its blank sheet. */
 @RunWith(Parameterized::class)
 class SheetTemplateTest(
-    private val edition: SheetEdition,
+    private val layout: SheetLayout,
 ) {
-    private val template = SheetTemplates.of(edition)
-    private val inventory = Inventory.byName(edition)
+    private val template = SheetTemplates.of(layout)
+    private val inventory = Inventory.byName(layout)
 
     private fun textTargetFields(): List<Pair<SheetField, String>> =
         template.texts.flatMap { (field, targets) ->
@@ -101,7 +101,7 @@ class SheetTemplateTest(
 
     @Test
     fun pageTextLiesOnThePageOutsideEveryField() {
-        val (width, height) = Inventory.pageSize(edition)
+        val (width, height) = Inventory.pageSize(layout)
         template.texts.forEach { (field, targets) ->
             targets.filterIsInstance<TextTarget.PageText>().forEach { target ->
                 val r = target.rect
@@ -208,8 +208,8 @@ class SheetTemplateTest(
 
     @Test
     fun capacitiesMatchThePrintedSheet() {
-        when (edition) {
-            SheetEdition.Sheet2014 -> {
+        when (layout) {
+            SheetLayout.Sheet2014 -> {
                 assertEquals(3, template.attackRows)
                 val rows = mapOf(0 to 8, 1 to 12, 2 to 13, 3 to 13, 4 to 13, 5 to 9, 6 to 9, 7 to 9, 8 to 7, 9 to 7)
                 assertEquals(rows, template.spellRowsByLevel)
@@ -217,7 +217,7 @@ class SheetTemplateTest(
                 assertEquals(emptyMap<Int, Int>(), template.slotMarksByLevel)
             }
 
-            SheetEdition.Sheet2024 -> {
+            SheetLayout.Sheet2024, SheetLayout.Sheet2024Book -> {
                 assertEquals(6, template.attackRows)
                 assertEquals(emptyMap<Int, Int>(), template.spellRowsByLevel)
                 assertEquals(30, template.spellListRows)
@@ -232,6 +232,6 @@ class SheetTemplateTest(
 
         @JvmStatic
         @Parameterized.Parameters(name = "{0}")
-        fun editions(): List<SheetEdition> = SheetEdition.entries
+        fun layouts(): List<SheetLayout> = SheetLayout.entries
     }
 }

@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SheetDetectorTest {
-    private fun fields(edition: SheetEdition) = Inventory.of(edition).map { FormFieldInfo(it.name, it.kind) }
+    private fun fields(layout: SheetLayout) = Inventory.of(layout).map { FormFieldInfo(it.name, it.kind) }
 
     private fun recognized(fields: List<FormFieldInfo>): SheetDetection.Recognized {
         val detection = SheetDetector.detect(fields)
@@ -14,22 +14,17 @@ class SheetDetectorTest {
     }
 
     @Test
-    fun recognizesTheBlank2014Sheet() {
-        val detection = recognized(fields(SheetEdition.Sheet2014))
-        assertEquals(SheetEdition.Sheet2014, detection.template.edition)
-        assertEquals(emptySet<String>(), detection.missingFields)
-    }
-
-    @Test
-    fun recognizesTheBlank2024Sheet() {
-        val detection = recognized(fields(SheetEdition.Sheet2024))
-        assertEquals(SheetEdition.Sheet2024, detection.template.edition)
-        assertEquals(emptySet<String>(), detection.missingFields)
+    fun recognizesEveryBlankSheet() {
+        SheetLayout.entries.forEach { layout ->
+            val detection = recognized(fields(layout))
+            assertEquals(layout, detection.template.layout)
+            assertEquals(emptySet<String>(), detection.missingFields)
+        }
     }
 
     @Test
     fun toleratesAFewDroppedAndAddedFields() {
-        val all = fields(SheetEdition.Sheet2024)
+        val all = fields(SheetLayout.Sheet2024)
         val dropped = all.filterIndexed { index, _ -> index % 25 == 0 }
         val altered = all - dropped.toSet() + (1..5).map { FormFieldInfo("extra_$it", FormFieldKind.Text) }
         val detection = recognized(altered)
@@ -39,7 +34,7 @@ class SheetDetectorTest {
 
     @Test
     fun matchesNamesWhoseTrailingSpacesWereTrimmed() {
-        val trimmed = fields(SheetEdition.Sheet2014).map { it.copy(name = it.name.trim()) }
+        val trimmed = fields(SheetLayout.Sheet2014).map { it.copy(name = it.name.trim()) }
         val detection = recognized(trimmed)
         assertEquals(SheetEdition.Sheet2014, detection.template.edition)
         assertEquals(emptySet<String>(), detection.missingFields)
@@ -60,13 +55,13 @@ class SheetDetectorTest {
 
     @Test
     fun rejectsAHalfMatchingForm() {
-        val half = fields(SheetEdition.Sheet2014).take(150)
+        val half = fields(SheetLayout.Sheet2014).take(150)
         assertTrue(SheetDetector.detect(half) is SheetDetection.Unknown)
     }
 
     @Test
     fun rejectsBothSheetsMergedIntoOneForm() {
-        val merged = fields(SheetEdition.Sheet2014) + fields(SheetEdition.Sheet2024)
+        val merged = fields(SheetLayout.Sheet2014) + fields(SheetLayout.Sheet2024)
         assertTrue(SheetDetector.detect(merged) is SheetDetection.Unknown)
     }
 }

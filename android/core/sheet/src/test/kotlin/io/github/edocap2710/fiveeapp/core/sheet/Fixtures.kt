@@ -1,6 +1,6 @@
 package io.github.edocap2710.fiveeapp.core.sheet
 
-/** One AcroForm field of a blank sheet, as recorded in `src/test/resources/sheets/fields-<edition>.tsv`. */
+/** One AcroForm field of a blank sheet, as recorded in `src/test/resources/sheets/fields-<layout>.tsv`. */
 data class InventoryField(
     val name: String,
     val type: String,
@@ -35,24 +35,26 @@ data class InventoryField(
 
 /** The committed field inventories of the official blank sheets (metadata only). */
 object Inventory {
-    private val cache = HashMap<SheetEdition, List<InventoryField>>()
+    private val cache = HashMap<SheetLayout, List<InventoryField>>()
 
-    fun of(edition: SheetEdition): List<InventoryField> = cache.getOrPut(edition) { load(edition) }
+    fun of(layout: SheetLayout): List<InventoryField> = cache.getOrPut(layout) { load(layout) }
 
-    fun byName(edition: SheetEdition): Map<String, InventoryField> = of(edition).associateBy { it.name }
+    fun byName(layout: SheetLayout): Map<String, InventoryField> = of(layout).associateBy { it.name }
 
     /** Page size in points. */
-    fun pageSize(edition: SheetEdition): Pair<Float, Float> =
-        when (edition) {
-            SheetEdition.Sheet2014 -> 612f to 792f
-            SheetEdition.Sheet2024 -> 603f to 774f
+    fun pageSize(layout: SheetLayout): Pair<Float, Float> =
+        when (layout) {
+            SheetLayout.Sheet2014 -> 612f to 792f
+            SheetLayout.Sheet2024 -> 612f to 792f
+            SheetLayout.Sheet2024Book -> 603f to 774f
         }
 
-    private fun load(edition: SheetEdition): List<InventoryField> {
+    private fun load(layout: SheetLayout): List<InventoryField> {
         val file =
-            when (edition) {
-                SheetEdition.Sheet2014 -> "fields-2014.tsv"
-                SheetEdition.Sheet2024 -> "fields-2024.tsv"
+            when (layout) {
+                SheetLayout.Sheet2014 -> "fields-2014.tsv"
+                SheetLayout.Sheet2024 -> "fields-2024.tsv"
+                SheetLayout.Sheet2024Book -> "fields-2024-book.tsv"
             }
         val stream = checkNotNull(Inventory::class.java.getResourceAsStream("/sheets/$file")) { "missing $file" }
         return stream.bufferedReader().readLines().filter { it.isNotEmpty() && !it.startsWith("#") }.map { line ->

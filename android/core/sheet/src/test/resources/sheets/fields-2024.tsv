@@ -1,402 +1,413 @@
-# Field inventory of the official 2024 blank sheet (2024-fillable.pdf): AcroForm metadata only, no page content.
+# Field inventory of the official fillable 2024 sheet (character-sheet.pdf of the D&D Beyond Basic Rules): AcroForm metadata only, no page content.
 # name	type	page	x0	y0	x1	y1	multiline	quadding	on_state	widgets
-text_1imkp	text	0	25	744	249	758	0	0		1
-text_4deth	text	0	262	728	290	745	0	0		1
-text_6agjh	text	0	325	726	353	743	0	0		1
-text_10mexx	text	0	439	726	476	742	0	0		1
-text_11dcsb	text	0	492	725	529	742	0	0		1
-text_2qgox	text	0	25	723	249	736	0	0		1
-checkbox_83uays	checkbox	0	540	725	551	736	0	0	Yes_sceo	1
-checkbox_84cpmm	checkbox	0	552	725	563	736	0	0	Yes_sceo	1
-checkbox_85xlev	checkbox	0	564	725	575	736	0	0	Yes_sceo	1
-text_7lehl	text	0	325	710	353	727	0	0		1
-text_5mocb	text	0	255	706	298	721	0	0		1
-text_8bjml	text	0	380	703	424	720	0	0		1
-text_9efgi	text	0	439	703	476	718	0	0		1
-text_12kvai	text	0	491	702	528	717	0	0		1
-text_3bfkv	text	0	24	700	248	714	0	0		1
-checkbox_86iksy	checkbox	0	540	703	551	714	0	0	Yes_sceo	1
-checkbox_87keam	checkbox	0	552	703	563	714	0	0	Yes_sceo	1
-checkbox_88iabv	checkbox	0	563	703	574	714	0	0	Yes_sceo	1
-checkbox_82wlwz	checkbox	0	334	693	345	704	0	0	Yes_sceo	1
-text_15cqja	text	0	433	630	470	647	0	0		1
-text_16wgea	text	0	528	630	565	647	0	0		1
-text_13wrft	text	0	244	629	281	646	0	0		1
-text_14lvnq	text	0	339	629	376	646	0	0		1
-text_19lqwv	text	0	137	618	161	639	0	0		1
-text_427aebp	text	0	45	607	69	638	0	0		1
-text_24rqar	text	0	170	615	189	632	0	0		1
-text_54bfgy	text	0	135	582	152	595	0	0		1
-checkbox_119phvx	checkbox	0	122	581	133	592	0	0	Yes_lyky	1
-text_95mtme	text	0	223	562	334	579	0	0		1
-text_101ohoi	text	0	337	562	380	579	0	0		1
-text_107qvwl	text	0	384	562	458	579	0	0		1
-text_113tpwa	text	0	462	561	589	578	0	0		1
-text_55nptn	text	0	135	562	152	575	0	0		1
-checkbox_120drb	checkbox	0	121	562	132	573	0	0	Yes_lyky	1
-text_17vpmg	text	0	31	540	55	561	0	0		1
-text_56ksru	text	0	134	548	151	561	0	0		1
-checkbox_121xgrv	checkbox	0	122	548	133	559	0	0	Yes_lyky	1
-text_96nzoa	text	0	223	542	334	559	0	0		1
-text_102yibj	text	0	337	542	380	559	0	0		1
-text_108aybq	text	0	384	542	458	559	0	0		1
-text_114lhuk	text	0	462	542	589	559	0	0		1
-text_23ewgq	text	0	64	538	83	555	0	0		1
-text_57bjob	text	0	134	534	151	547	0	0		1
-checkbox_122zffm	checkbox	0	122	533	133	544	0	0	Yes_lyky	1
-text_97iydj	text	0	223	523	334	540	0	0		1
-text_103rlae	text	0	337	523	380	540	0	0		1
-text_109slbn	text	0	384	523	458	540	0	0		1
-text_115pcxn	text	0	462	522	589	539	0	0		1
-text_58zoel	text	0	135	520	152	533	0	0		1
-checkbox_123smy	checkbox	0	122	519	133	530	0	0	Yes_lyky	1
-text_98wnad	text	0	223	504	334	521	0	0		1
-text_104qwkw	text	0	337	504	380	521	0	0		1
-text_110lbdh	text	0	384	504	458	521	0	0		1
-text_116sohv	text	0	462	503	589	520	0	0		1
-text_59mfqs	text	0	134	506	151	519	0	0		1
-text_60zpuk	text	0	28	504	45	517	0	0		1
-checkbox_124zscb	checkbox	0	123	505	134	516	0	0	Yes_lyky	1
-checkbox_125msvq	checkbox	0	15	504	26	515	0	0	Yes_lyky	1
-text_99bdzl	text	0	223	484	334	501	0	0		1
-text_105gvuz	text	0	337	484	380	501	0	0		1
-text_111ubex	text	0	384	484	458	501	0	0		1
-text_117fabc	text	0	462	484	589	501	0	0		1
-text_61knsn	text	0	28	485	45	498	0	0		1
-checkbox_126dqaq	checkbox	0	16	484	27	495	0	0	Yes_lyky	1
-text_100zmbl	text	0	223	465	334	482	0	0		1
-text_112omg	text	0	384	465	458	482	0	0		1
-text_106vkdo	text	0	336	464	379	481	0	0		1
-text_118cokl	text	0	462	464	589	481	0	0		1
-text_20zbar	text	0	138	443	162	464	0	0		1
-text_25blbj	text	0	170	442	189	459	0	0		1
-text_18ruyf	text	0	31	422	55	443	0	0		1
-text_26ccgh	text	0	64	420	83	437	0	0		1
-textarea_93szqe	text	0	223	216	407	427	1	0		1
-textarea_94ci	text	0	407	216	591	427	1	0		1
-text_62yaan	text	0	134	408	151	421	0	0		1
-checkbox_245mnu	checkbox	0	122	407	133	418	0	0	Yes_hqrv	1
-text_63uhiv	text	0	134	388	151	401	0	0		1
-text_68bipd	text	0	28	386	45	399	0	0		1
-checkbox_246hqns	checkbox	0	121	388	132	399	0	0	Yes_hqrv	1
-checkbox_127neck	checkbox	0	16	386	27	397	0	0	Yes_lyky	1
-text_64odvk	text	0	135	374	152	387	0	0		1
-checkbox_247lffe	checkbox	0	122	373	133	384	0	0	Yes_hqrv	1
-text_69srmm	text	0	29	367	46	380	0	0		1
-checkbox_128cefr	checkbox	0	16	366	27	377	0	0	Yes_lyky	1
-text_65hnhb	text	0	134	359	151	372	0	0		1
-checkbox_248scbg	checkbox	0	122	360	133	371	0	0	Yes_hqrv	1
-text_70obrk	text	0	28	353	45	366	0	0		1
-checkbox_129tlov	checkbox	0	16	353	27	364	0	0	Yes_lyky	1
-text_66djlf	text	0	134	346	151	359	0	0		1
-checkbox_249voxf	checkbox	0	122	346	133	357	0	0	Yes_hqrv	1
-text_71pflk	text	0	28	339	45	352	0	0		1
-checkbox_130ukqx	checkbox	0	16	338	27	349	0	0	Yes_lyky	1
-text_67cr	text	0	134	332	151	345	0	0		1
-checkbox_250mjvi	checkbox	0	122	331	133	342	0	0	Yes_hqrv	1
-text_21kabi	text	0	31	275	55	296	0	0		1
-text_28owjh	text	0	64	274	83	291	0	0		1
-text_22bxjy	text	0	137	270	161	291	0	0		1
-text_27jhio	text	0	171	268	190	285	0	0		1
-text_72gnbq	text	0	29	241	46	254	0	0		1
-checkbox_131jtbq	checkbox	0	15	240	26	251	0	0	Yes_lyky	1
-text_73cwxt	text	0	134	234	151	247	0	0		1
-checkbox_251dtie	checkbox	0	122	234	133	245	0	0	Yes_hqrv	1
-text_74rkfi	text	0	135	214	152	227	0	0		1
-checkbox_252naxc	checkbox	0	122	214	133	225	0	0	Yes_hqrv	1
-text_75pauh	text	0	135	200	152	213	0	0		1
-checkbox_253mbyq	checkbox	0	122	199	133	210	0	0	Yes_hqrv	1
-text_76vfsc	text	0	134	185	151	198	0	0		1
-checkbox_254ypds	checkbox	0	122	184	133	195	0	0	Yes_hqrv	1
-checkbox_132oesm	checkbox	0	52	177	63	188	0	0	Yes_lyky	1
-textarea_91jawi	text	0	223	12	396	186	1	0		1
-textarea_92aaks	text	0	408	12	592	186	1	0		1
-text_77nads	text	0	134	172	151	185	0	0		1
-checkbox_255ltdr	checkbox	0	122	171	133	182	0	0	Yes_hqrv	1
-checkbox_80xjpq	checkbox	0	136	122	146	132	0	0	Yes_priu	1
-checkbox_79gwxi	checkbox	0	92	121	102	131	0	0	Yes_priu	1
-checkbox_81xqwc	checkbox	0	174	121	184	131	0	0	Yes_priu	1
-checkbox_78ywrl	checkbox	0	58	120	68	130	0	0	Yes_priu	1
-textarea_89gsxf	text	0	12	56	211	108	1	0		1
-textarea_90mfnr	text	0	13	11	211	49	1	0		1
-textarea_273pluw	text	1	409	668	591	743	1	0		1
-text_270axdp	text	1	17	707	45	724	0	0		1
-text_271dmmw	text	1	17	679	45	696	0	0		1
-checkbox_133fsnv	checkbox	1	197	679	207	689	0	0	Yes_lyky	1
-checkbox_134uxes	checkbox	1	208	679	218	689	0	0	Yes_lyky	1
-checkbox_135smcx	checkbox	1	217	679	227	689	0	0	Yes_lyky	1
-checkbox_136eqsh	checkbox	1	227	679	237	689	0	0	Yes_lyky	1
-checkbox_143wmsd	checkbox	1	285	679	295	689	0	0	Yes_lyky	1
-checkbox_144ypdo	checkbox	1	295	679	305	689	0	0	Yes_lyky	1
-checkbox_145rsbk	checkbox	1	306	679	316	689	0	0	Yes_lyky	1
-checkbox_151rogi	checkbox	1	363	679	373	689	0	0	Yes_lyky	1
-checkbox_152mibc	checkbox	1	373	679	383	689	0	0	Yes_lyky	1
-checkbox_137bkvv	checkbox	1	197	665	207	675	0	0	Yes_lyky	1
-checkbox_138hfaf	checkbox	1	207	665	217	675	0	0	Yes_lyky	1
-checkbox_139xewc	checkbox	1	217	665	227	675	0	0	Yes_lyky	1
-checkbox_146rcj	checkbox	1	286	665	296	675	0	0	Yes_lyky	1
-checkbox_147dpvm	checkbox	1	295	665	305	675	0	0	Yes_lyky	1
-checkbox_148pgfy	checkbox	1	305	665	315	675	0	0	Yes_lyky	1
-checkbox_153ylth	checkbox	1	365	665	375	675	0	0	Yes_lyky	1
-text_272rsuk	text	1	17	652	45	669	0	0		1
-checkbox_140asxv	checkbox	1	197	651	207	661	0	0	Yes_lyky	1
-checkbox_141tzzj	checkbox	1	207	651	217	661	0	0	Yes_lyky	1
-checkbox_142llnt	checkbox	1	217	651	227	661	0	0	Yes_lyky	1
-checkbox_149fdie	checkbox	1	286	651	296	661	0	0	Yes_lyky	1
-checkbox_150mpij	checkbox	1	296	651	306	661	0	0	Yes_lyky	1
-checkbox_154nskw	checkbox	1	364	651	374	661	0	0	Yes_lyky	1
-textarea_274seuz	text	1	409	494	591	638	1	0		1
-text_276tnnb	text	1	17	581	38	597	0	0		1
-text_306noh	text	1	41	581	151	597	0	0		1
-text_336ipws	text	1	155	582	186	597	0	0		1
-text_366kvbn	text	1	188	582	229	597	0	0		1
-text_396fpbx	text	1	303	582	395	597	0	0		1
-checkbox_156dpdh	checkbox	1	260	585	270	595	0	0	Yes_lyky	1
-checkbox_157mcmr	checkbox	1	282	585	292	595	0	0	Yes_lyky	1
-checkbox_155igkk	checkbox	1	238	584	248	594	0	0	Yes_lyky	1
-text_277ozpu	text	1	17	562	38	578	0	0		1
-text_307kiz	text	1	41	562	151	578	0	0		1
-text_337wzyu	text	1	155	563	186	578	0	0		1
-text_367lrli	text	1	189	562	230	577	0	0		1
-text_397ytaj	text	1	303	562	395	577	0	0		1
-checkbox_158tnpw	checkbox	1	239	566	249	576	0	0	Yes_lyky	1
-checkbox_159ykcu	checkbox	1	260	565	270	575	0	0	Yes_lyky	1
-checkbox_160leix	checkbox	1	282	565	292	575	0	0	Yes_lyky	1
-text_278naaw	text	1	17	542	38	558	0	0		1
-text_308oany	text	1	41	542	151	558	0	0		1
-text_368gjzj	text	1	188	543	229	558	0	0		1
-text_398joio	text	1	303	543	395	558	0	0		1
-text_338ytza	text	1	155	542	186	557	0	0		1
-checkbox_163waps	checkbox	1	282	546	292	556	0	0	Yes_lyky	1
-checkbox_161puyr	checkbox	1	238	545	248	555	0	0	Yes_lyky	1
-checkbox_162tygu	checkbox	1	260	545	270	555	0	0	Yes_lyky	1
-text_309vlmr	text	1	41	523	151	539	0	0		1
-text_339arfm	text	1	155	524	186	539	0	0		1
-text_369ncpf	text	1	189	524	230	539	0	0		1
-text_279pbow	text	1	17	522	38	538	0	0		1
-text_399zzff	text	1	303	523	395	538	0	0		1
-checkbox_164vghx	checkbox	1	238	526	248	536	0	0	Yes_lyky	1
-checkbox_165zsg	checkbox	1	260	526	270	536	0	0	Yes_lyky	1
-checkbox_166rrhd	checkbox	1	281	526	291	536	0	0	Yes_lyky	1
-text_310iatm	text	1	41	504	151	520	0	0		1
-text_280sjlk	text	1	17	503	38	519	0	0		1
-text_340ccjc	text	1	155	504	186	519	0	0		1
-text_370fitk	text	1	188	504	229	519	0	0		1
-text_400jtrv	text	1	303	504	395	519	0	0		1
-checkbox_168wqfx	checkbox	1	260	507	270	517	0	0	Yes_lyky	1
-checkbox_167ftoe	checkbox	1	238	506	248	516	0	0	Yes_lyky	1
-checkbox_169vree	checkbox	1	282	506	292	516	0	0	Yes_lyky	1
-text_281pirp	text	1	17	484	38	500	0	0		1
-text_311eska	text	1	41	484	151	500	0	0		1
-text_341ifjx	text	1	155	484	186	499	0	0		1
-text_371nwgj	text	1	188	484	229	499	0	0		1
-text_401evaj	text	1	303	484	395	499	0	0		1
-checkbox_171wuib	checkbox	1	260	488	270	498	0	0	Yes_lyky	1
-checkbox_170xhdq	checkbox	1	238	487	248	497	0	0	Yes_lyky	1
-checkbox_172yxmq	checkbox	1	282	487	292	497	0	0	Yes_lyky	1
-text_275cexd	text	1	413	471	587	488	0	0		1
-text_282ncxo	text	1	17	465	38	481	0	0		1
-text_312trhs	text	1	41	465	151	481	0	0		1
-text_342porh	text	1	155	465	186	480	0	0		1
-text_372pdui	text	1	189	465	230	480	0	0		1
-text_402rmvx	text	1	303	465	395	480	0	0		1
-checkbox_173fcki	checkbox	1	238	468	248	478	0	0	Yes_lyky	1
-checkbox_174ux	checkbox	1	260	468	270	478	0	0	Yes_lyky	1
-checkbox_175jjkg	checkbox	1	282	468	292	478	0	0	Yes_lyky	1
-text_283dvfl	text	1	17	445	38	461	0	0		1
-text_313jros	text	1	41	445	151	461	0	0		1
-text_343pgkv	text	1	155	446	186	461	0	0		1
-text_373ldhy	text	1	189	446	230	461	0	0		1
-text_403alrh	text	1	303	446	395	461	0	0		1
-checkbox_176hwey	checkbox	1	238	449	248	459	0	0	Yes_lyky	1
-checkbox_177gcrg	checkbox	1	260	448	270	458	0	0	Yes_lyky	1
-checkbox_178mfym	checkbox	1	282	448	292	458	0	0	Yes_lyky	1
-text_284xpfb	text	1	17	426	38	442	0	0		1
-text_314gyue	text	1	41	426	151	442	0	0		1
-text_344avnr	text	1	155	426	186	441	0	0		1
-text_374zkkr	text	1	189	426	230	441	0	0		1
-text_404cd	text	1	303	426	395	441	0	0		1
-checkbox_179rogc	checkbox	1	238	429	248	439	0	0	Yes_lyky	1
-checkbox_180wozz	checkbox	1	260	429	270	439	0	0	Yes_lyky	1
-checkbox_181xloo	checkbox	1	282	429	292	439	0	0	Yes_lyky	1
-textarea_259fnwq	text	1	409	397	593	435	1	0		1
-text_285hhix	text	1	17	406	38	422	0	0		1
-text_315plkl	text	1	41	406	151	422	0	0		1
-text_345dqn	text	1	155	407	186	422	0	0		1
-text_375zhpt	text	1	189	407	230	422	0	0		1
-text_405dpvo	text	1	303	407	395	422	0	0		1
-checkbox_182fzje	checkbox	1	238	409	248	419	0	0	Yes_lyky	1
-checkbox_183jbbp	checkbox	1	259	409	269	419	0	0	Yes_lyky	1
-checkbox_184cqbx	checkbox	1	282	409	292	419	0	0	Yes_lyky	1
-text_286sxcn	text	1	17	387	38	403	0	0		1
-text_316ndrn	text	1	42	387	152	403	0	0		1
-text_376igdr	text	1	188	388	229	403	0	0		1
-text_406wdqh	text	1	303	388	395	403	0	0		1
-text_346kmra	text	1	155	387	186	402	0	0		1
-checkbox_185eyvk	checkbox	1	238	390	248	400	0	0	Yes_lyky	1
-checkbox_186byvu	checkbox	1	260	390	270	400	0	0	Yes_lyky	1
-checkbox_187vtmi	checkbox	1	282	390	292	400	0	0	Yes_lyky	1
-text_287swf	text	1	17	367	38	383	0	0		1
-text_317gkbw	text	1	41	367	151	383	0	0		1
-text_347zdgy	text	1	155	368	186	383	0	0		1
-text_377akvu	text	1	189	368	230	383	0	0		1
-text_407rgml	text	1	303	368	395	383	0	0		1
-checkbox_188nykl	checkbox	1	238	371	248	381	0	0	Yes_lyky	1
-checkbox_189xfur	checkbox	1	260	371	270	381	0	0	Yes_lyky	1
-checkbox_190psyl	checkbox	1	282	371	292	381	0	0	Yes_lyky	1
-textarea_260nudr	text	1	407	186	591	367	1	0		1
-text_288woyc	text	1	17	347	38	363	0	0		1
-text_318ogf	text	1	41	347	151	363	0	0		1
-text_348rbre	text	1	155	348	186	363	0	0		1
-text_378ongo	text	1	189	348	230	363	0	0		1
-text_408ekxz	text	1	303	348	395	363	0	0		1
-checkbox_191mrty	checkbox	1	238	351	248	361	0	0	Yes_lyky	1
-checkbox_192mbn	checkbox	1	260	351	270	361	0	0	Yes_lyky	1
-checkbox_193lbfy	checkbox	1	282	351	292	361	0	0	Yes_xpyh	1
-text_289qjuu	text	1	17	328	38	344	0	0		1
-text_319huqd	text	1	41	328	151	344	0	0		1
-text_349jhxa	text	1	155	329	186	344	0	0		1
-text_379isil	text	1	188	329	229	344	0	0		1
-text_409bfis	text	1	303	329	395	344	0	0		1
-checkbox_194dlof	checkbox	1	237	331	247	341	0	0	Yes_xpyh	1
-checkbox_196zsjg	checkbox	1	282	330	293	341	0	0	Yes_xpyh	1
-checkbox_195knvm	checkbox	1	260	330	270	340	0	0	Yes_xpyh	1
-text_290yetj	text	1	17	309	38	325	0	0		1
-text_320kzak	text	1	41	309	151	325	0	0		1
-text_350bvre	text	1	155	310	186	325	0	0		1
-text_380vqyg	text	1	189	310	230	325	0	0		1
-text_410ntrj	text	1	303	310	395	325	0	0		1
-checkbox_198ylpb	checkbox	1	260	312	271	323	0	0	Yes_xpyh	1
-checkbox_199bnrg	checkbox	1	282	312	293	323	0	0	Yes_xpyh	1
-checkbox_197btgs	checkbox	1	237	311	248	322	0	0	Yes_xpyh	1
-text_291kfeq	text	1	17	290	38	306	0	0		1
-text_321ucnv	text	1	41	289	151	305	0	0		1
-text_351cwtu	text	1	155	290	186	305	0	0		1
-text_381ozpu	text	1	189	290	230	305	0	0		1
-text_411ozsg	text	1	303	290	395	305	0	0		1
-checkbox_200yvql	checkbox	1	238	292	249	303	0	0	Yes_xpyh	1
-checkbox_201blxv	checkbox	1	260	292	271	303	0	0	Yes_xpyh	1
-checkbox_202etpy	checkbox	1	282	292	293	303	0	0	Yes_xpyh	1
-text_292feom	text	1	17	270	38	286	0	0		1
-text_322wcdj	text	1	41	270	151	286	0	0		1
-text_352kpni	text	1	155	271	186	286	0	0		1
-text_382pvih	text	1	189	271	230	286	0	0		1
-text_412awsp	text	1	303	271	395	286	0	0		1
-checkbox_203kayy	checkbox	1	238	272	249	283	0	0	Yes_xpyh	1
-checkbox_204fvv	checkbox	1	260	272	271	283	0	0	Yes_xpyh	1
-checkbox_205vyoc	checkbox	1	281	272	292	283	0	0	Yes_xpyh	1
-text_293caxd	text	1	17	251	38	267	0	0		1
-text_323kmpj	text	1	41	251	151	267	0	0		1
-text_353ealo	text	1	155	251	186	266	0	0		1
-text_383fvoy	text	1	188	251	229	266	0	0		1
-text_413nmfu	text	1	303	251	395	266	0	0		1
-checkbox_207eqsq	checkbox	1	260	253	271	264	0	0	Yes_xpyh	1
-checkbox_208szzi	checkbox	1	281	253	292	264	0	0	Yes_xpyh	1
-checkbox_206bbas	checkbox	1	237	252	248	263	0	0	Yes_xpyh	1
-text_294mbxc	text	1	17	231	38	247	0	0		1
-text_324jzvi	text	1	41	231	151	247	0	0		1
-text_354rrdf	text	1	155	232	186	247	0	0		1
-text_384nbpp	text	1	189	232	230	247	0	0		1
-text_414zrqc	text	1	303	232	395	247	0	0		1
-checkbox_210kdhg	checkbox	1	260	234	271	245	0	0	Yes_xpyh	1
-checkbox_211ytvj	checkbox	1	282	234	293	245	0	0	Yes_xpyh	1
-checkbox_209cyju	checkbox	1	237	233	248	244	0	0	Yes_xpyh	1
-text_295mhkj	text	1	17	212	38	228	0	0		1
-text_325xpvz	text	1	41	212	151	228	0	0		1
-text_355thdu	text	1	155	212	186	227	0	0		1
-text_385otxt	text	1	188	212	229	227	0	0		1
-text_415wftz	text	1	303	212	395	227	0	0		1
-checkbox_212askh	checkbox	1	237	214	248	225	0	0	Yes_xpyh	1
-checkbox_213mjyz	checkbox	1	260	214	271	225	0	0	Yes_xpyh	1
-checkbox_214apke	checkbox	1	281	214	292	225	0	0	Yes_xpyh	1
-text_296nuzy	text	1	17	192	38	208	0	0		1
-text_326ydhp	text	1	41	192	151	208	0	0		1
-text_356jgbg	text	1	155	193	186	208	0	0		1
-text_386cqq	text	1	189	193	230	208	0	0		1
-text_416aaoo	text	1	303	193	395	208	0	0		1
-checkbox_215jxzh	checkbox	1	237	195	248	206	0	0	Yes_xpyh	1
-checkbox_216apsx	checkbox	1	260	195	271	206	0	0	Yes_xpyh	1
-checkbox_217iidt	checkbox	1	282	195	293	206	0	0	Yes_xpyh	1
-text_297ormh	text	1	17	173	38	189	0	0		1
-text_327kpws	text	1	41	172	151	188	0	0		1
-text_357fywm	text	1	155	173	186	188	0	0		1
-text_387rwzj	text	1	189	173	230	188	0	0		1
-text_417ssbh	text	1	303	173	395	188	0	0		1
-checkbox_218yxjn	checkbox	1	237	175	248	186	0	0	Yes_xpyh	1
-checkbox_219bduk	checkbox	1	259	175	270	186	0	0	Yes_xpyh	1
-checkbox_220gshh	checkbox	1	282	175	293	186	0	0	Yes_xpyh	1
-text_262lxdq	text	1	429	163	587	180	0	0		1
-checkbox_256gnfj	checkbox	1	417	166	428	177	0	0	Yes_hlfw	1
-text_298dend	text	1	17	153	38	169	0	0		1
-text_328uom	text	1	41	153	151	169	0	0		1
-text_358ttbz	text	1	155	154	186	169	0	0		1
-text_388fzpy	text	1	189	154	230	169	0	0		1
-text_418ffqz	text	1	303	154	395	169	0	0		1
-checkbox_223shy	checkbox	1	237	156	248	167	0	0	Yes_xpyh	1
-checkbox_222vhxa	checkbox	1	260	156	271	167	0	0	Yes_xpyh	1
-checkbox_221jhtt	checkbox	1	282	156	293	167	0	0	Yes_xpyh	1
-text_263nbcj	text	1	429	143	587	160	0	0		1
-checkbox_257pzgq	checkbox	1	418	146	429	157	0	0	Yes_hlfw	1
-text_299jfya	text	1	17	134	38	150	0	0		1
-text_329yurm	text	1	41	134	151	150	0	0		1
-text_359sdzx	text	1	155	135	186	150	0	0		1
-text_419cgqy	text	1	303	135	395	150	0	0		1
-text_389njna	text	1	189	134	230	149	0	0		1
-checkbox_224zwyr	checkbox	1	237	137	248	148	0	0	Yes_xpyh	1
-checkbox_225xkfx	checkbox	1	260	137	271	148	0	0	Yes_xpyh	1
-checkbox_226hdqs	checkbox	1	282	137	293	148	0	0	Yes_xpyh	1
-text_264exxd	text	1	429	122	587	139	0	0		1
-checkbox_258imyr	checkbox	1	418	126	429	137	0	0	Yes_hlfw	1
-text_300sbgt	text	1	17	115	38	131	0	0		1
-text_330jyte	text	1	41	114	151	130	0	0		1
-text_360qkby	text	1	155	115	186	130	0	0		1
-text_390xssq	text	1	189	115	230	130	0	0		1
-text_420inil	text	1	303	115	395	130	0	0		1
-checkbox_227ktzl	checkbox	1	237	118	248	129	0	0	Yes_xpyh	1
-checkbox_228tcym	checkbox	1	260	118	271	129	0	0	Yes_xpyh	1
-checkbox_229denx	checkbox	1	282	118	293	129	0	0	Yes_xpyh	1
-text_301jjge	text	1	17	95	38	111	0	0		1
-text_331jfme	text	1	41	95	151	111	0	0		1
-text_391ujd	text	1	189	96	230	111	0	0		1
-text_361zakc	text	1	155	95	186	110	0	0		1
-text_421kyai	text	1	303	95	395	110	0	0		1
-checkbox_230hvot	checkbox	1	237	98	248	109	0	0	Yes_xpyh	1
-checkbox_231dimi	checkbox	1	260	98	271	109	0	0	Yes_xpyh	1
-checkbox_232djkv	checkbox	1	281	98	292	109	0	0	Yes_xpyh	1
-text_302sawd	text	1	17	75	38	91	0	0		1
-text_332xoqp	text	1	41	75	151	91	0	0		1
-text_362lmcs	text	1	155	76	186	91	0	0		1
-text_392jwxs	text	1	189	76	230	91	0	0		1
-text_422beva	text	1	303	76	395	91	0	0		1
-checkbox_233cbqw	checkbox	1	237	78	248	89	0	0	Yes_xpyh	1
-checkbox_234tauj	checkbox	1	260	78	271	89	0	0	Yes_xpyh	1
-checkbox_235ofts	checkbox	1	282	78	293	89	0	0	Yes_xpyh	1
-text_303lxiz	text	1	17	56	38	72	0	0		1
-text_333ekrb	text	1	41	56	151	72	0	0		1
-text_363wmjv	text	1	155	57	186	72	0	0		1
-text_423zfql	text	1	303	57	395	72	0	0		1
-text_393yigx	text	1	189	56	230	71	0	0		1
-checkbox_236shat	checkbox	1	237	60	248	71	0	0	Yes_xpyh	1
-checkbox_237xylb	checkbox	1	260	60	271	71	0	0	Yes_xpyh	1
-checkbox_238izpl	checkbox	1	282	60	293	71	0	0	Yes_xpyh	1
-text_265qztg	text	1	414	52	442	69	0	0		1
-text_266ykte	text	1	450	52	478	69	0	0		1
-text_267yykj	text	1	486	52	514	69	0	0		1
-text_268lycv	text	1	521	52	549	69	0	0		1
-text_269bzjf	text	1	556	52	584	69	0	0		1
-text_334zias	text	1	40	37	150	53	0	0		1
-text_364cpss	text	1	155	38	186	53	0	0		1
-text_424reea	text	1	303	38	395	53	0	0		1
-text_304nwpr	text	1	17	36	38	52	0	0		1
-text_394kcfb	text	1	189	37	230	52	0	0		1
-checkbox_241yngw	checkbox	1	282	41	293	52	0	0	Yes_xpyh	1
-checkbox_240szbj	checkbox	1	260	40	271	51	0	0	Yes_xpyh	1
-checkbox_239oups	checkbox	1	237	39	248	50	0	0	Yes_xpyh	1
-text_305gycb	text	1	17	17	38	33	0	0		1
-text_335znlw	text	1	40	17	150	33	0	0		1
-text_425sosz	text	1	303	18	395	33	0	0		1
-text_365zoza	text	1	155	17	186	32	0	0		1
-text_395sjli	text	1	189	17	230	32	0	0		1
-checkbox_242wdhz	checkbox	1	238	20	249	31	0	0	Yes_xpyh	1
-checkbox_243yotb	checkbox	1	260	20	271	31	0	0	Yes_xpyh	1
-checkbox_244wrfp	checkbox	1	282	20	293	31	0	0	Yes_xpyh	1
+Text1	text	0	26.57	758.36	248.12	773.22	0	0		1
+Check Box3	checkbox	0	339.96	707.56	348.76	716.53	0	0	Yes	1
+Check Box4	checkbox	0	125.0	593.33	134.3	602.3	0	0	Yes	1
+Text6	text	0	25.47	736.5	145.44	750.02	0	0		1
+Text7	text	0	150.58	736.5	248.79	750.02	0	0		1
+Text8	text	0	25.02	714.64	145.21	728.77	0	0		1
+Text9	text	0	150.58	714.68	249.23	728.77	0	0		1
+Text11	text	0	266.17	740.98	293.52	763.31	0	1		1
+Text12	text	0	261.3	719.73	298.83	733.42	0	1		1
+Text13	text	0	325.51	728.8	362.83	751.58	0	1		1
+Text14	text	0	383.98	715.96	432.8	742.72	0	1		1
+Text15	text	0	444.65	738.1	488.6	751.35	0	0		1
+Text16	text	0	444.87	716.4	488.16	730.32	0	0		1
+Text17	text	0	499.79	716.18	537.54	730.32	0	0		1
+Text18	text	0	499.57	737.88	537.32	752.02	0	0		1
+Text19	text	0	42.96	618.75	74.51	641.08	0	1		1
+Text20	text	0	137.86	627.88	166.54	650.21	0	1		1
+Text21	text	0	29.34	549.64	59.12	571.97	0	1		1
+Text22	text	0	29.67	430.08	58.35	452.41	0	1		1
+Text23	text	0	136.63	451.88	166.19	474.2	0	1		1
+Text24	text	0	29.73	282.09	58.63	304.42	0	1		1
+Text25	text	0	137.46	275.5	166.58	297.83	0	1		1
+Text26	text	0	245.13	634.69	287.76	657.02	0	1		1
+Text27	text	0	338.14	634.69	386.52	657.02	0	1		1
+Text28	text	0	436.68	634.47	479.52	656.8	0	1		1
+Text29	text	0	528.79	634.47	581.83	656.8	0	1		1
+Text30	text	0	231.45	572.69	337.19	590.59	0	0		1
+Text31	text	0	341.86	572.82	385.5	589.0	0	0		1
+Text32	text	0	389.99	572.83	464.62	589.34	0	0		1
+Text33	text	0	468.83	572.59	594.36	589.74	0	0		1
+Text34	text	0	231.57	553.09	337.21	570.56	0	0		1
+Text35	text	0	341.61	553.25	385.58	570.4	0	0		1
+Text36	text	0	389.91	553.17	464.8	570.65	0	0		1
+Text37	text	0	469.06	553.16	594.44	569.67	0	0		1
+Text38	text	0	231.65	533.43	336.96	551.23	0	0		1
+Text39	text	0	341.54	533.42	385.59	550.57	0	0		1
+Text40	text	0	390.31	533.43	464.88	551.22	0	0		1
+Text41	text	0	469.08	533.43	594.04	551.22	0	0		1
+Text42	text	0	231.49	513.6	337.12	530.43	0	0		1
+Text43	text	0	341.44	513.68	385.26	530.19	0	0		1
+Text44	text	0	389.99	513.68	464.88	530.18	0	0		1
+Text45	text	0	468.96	513.69	594.33	531.49	0	0		1
+Text46	text	0	231.49	493.79	337.12	510.94	0	0		1
+Text47	text	0	341.37	493.86	385.51	511.01	0	0		1
+Text48	text	0	389.99	493.86	464.64	511.01	0	0		1
+Text49	text	0	468.9	494.02	594.27	511.17	0	0		1
+Text50	text	0	231.51	474.21	337.07	492.0	0	0		1
+Text51	text	0	341.69	474.29	385.19	491.76	0	0		1
+Text52	text	0	390.07	474.2	464.31	491.68	0	0		1
+Text53	text	0	468.95	474.2	594.0	491.67	0	0		1
+Text54	text	0	232.05	228.23	407.92	430.83	1	0		1
+Text55	text	0	418.47	228.56	593.69	430.83	1	0		1
+Check Box5	checkbox	0	549.55	738.57	558.36	747.53	0	0	Yes	1
+Check Box6	checkbox	0	560.85	738.62	569.65	747.59	0	0	Yes	1
+Check Box7	checkbox	0	571.92	738.84	580.72	747.81	0	0	Yes	1
+Check Box8	checkbox	0	549.47	716.53	558.27	725.5	0	0	Yes	1
+Check Box9	checkbox	0	560.76	716.87	569.57	725.83	0	0	Yes	1
+Check Box10	checkbox	0	572.13	716.79	580.93	725.76	0	0	Yes	1
+Text57	text	0	232.37	21.75	395.94	185.83	1	0		1
+Text58	text	0	419.12	21.1	595.3	186.48	1	0		1
+Text59	text	0	17.8	59.61	208.88	109.78	1	0		1
+Text60	text	0	16.83	29.52	209.2	50.23	0	0		1
+Check Box11	checkbox	0	53.07	182.66	63.92	193.18	0	0	Yes	1
+Text63	text	0	172.06	626.2	195.42	646.89	0	1		1
+Text64	text	0	64.44	547.22	88.46	569.55	0	1		1
+Text65	text	0	171.72	449.66	194.42	470.51	0	1		1
+Text66	text	0	64.44	428.08	87.47	448.83	0	1		1
+Text67	text	0	63.11	280.05	89.79	300.79	0	1		1
+Text68	text	0	170.06	273.19	195.09	294.04	0	1		1
+Check Box12	checkbox	0	177.0	126.26	185.81	135.23	0	0	Yes	1
+Check Box13	checkbox	0	59.67	125.76	68.47	134.73	0	0	Yes	1
+Check Box14	checkbox	0	94.21	126.2	103.02	135.17	0	0	Yes	1
+Check Box15	checkbox	0	139.13	125.8	147.93	134.77	0	0	Yes	1
+Check Box16	checkbox	0	124.81	573.54	134.11	582.51	0	0	Yes	1
+Check Box17	checkbox	0	124.94	559.31	134.24	568.28	0	0	Yes	1
+Check Box18	checkbox	0	124.88	516.59	134.18	525.55	0	0	Yes	1
+Check Box19	checkbox	0	124.78	544.96	134.08	553.93	0	0	Yes	1
+Check Box20	checkbox	0	125.08	530.73	134.38	539.7	0	0	Yes	1
+Check Box21	checkbox	0	125.21	416.82	134.51	425.79	0	0	Yes	1
+Check Box22	checkbox	0	125.02	397.03	134.32	406.0	0	0	Yes	1
+Check Box23	checkbox	0	125.14	382.8	134.44	391.77	0	0	Yes	1
+Check Box25	checkbox	0	124.99	368.45	134.29	377.42	0	0	Yes	1
+Check Box31	checkbox	0	125.29	354.22	134.59	363.19	0	0	Yes	1
+Check Box24	checkbox	0	125.09	340.08	134.39	349.05	0	0	Yes	1
+Check Box26	checkbox	0	125.04	240.29	134.34	249.26	0	0	Yes	1
+Check Box27	checkbox	0	124.85	220.5	134.15	229.47	0	0	Yes	1
+Check Box28	checkbox	0	124.98	206.28	134.28	215.25	0	0	Yes	1
+Check Box30	checkbox	0	124.82	191.92	134.12	200.89	0	0	Yes	1
+Check Box29	checkbox	0	125.13	177.7	134.43	186.67	0	0	Yes	1
+Check Box32	checkbox	0	17.22	247.3	26.52	256.27	0	0	Yes	1
+Check Box33	checkbox	0	17.11	395.38	26.41	404.35	0	0	Yes	1
+Check Box34	checkbox	0	16.91	375.59	26.21	384.56	0	0	Yes	1
+Check Box35	checkbox	0	17.04	361.37	26.34	370.33	0	0	Yes	1
+Check Box36	checkbox	0	16.88	347.01	26.18	355.98	0	0	Yes	1
+Check Box37	checkbox	0	17.26	514.95	26.56	523.92	0	0	Yes	1
+Check Box38	checkbox	0	17.31	495.08	26.61	504.05	0	0	Yes	1
+Text69	text	0	135.68	593.56	153.07	606.59	0	1		1
+Text70	text	0	135.66	573.83	153.04	586.86	0	1		1
+Text71	text	0	135.88	559.55	153.26	572.58	0	1		1
+Text72	text	0	135.88	545.43	153.26	558.46	0	1		1
+Text73	text	0	135.71	531.32	153.1	544.35	0	1		1
+Text74	text	0	135.51	517.07	152.89	530.1	0	1		1
+Text75	text	0	135.71	417.35	153.09	430.37	0	1		1
+Text76	text	0	135.73	397.37	153.12	410.4	0	1		1
+Text77	text	0	135.74	383.42	153.12	396.45	0	1		1
+Text78	text	0	135.66	369.14	153.04	382.17	0	1		1
+Text79	text	0	135.57	354.78	152.95	367.81	0	1		1
+Text80	text	0	135.59	340.56	152.97	353.59	0	1		1
+Text81	text	0	135.78	240.8	153.17	253.83	0	1		1
+Text82	text	0	135.73	220.91	153.11	233.94	0	1		1
+Text83	text	0	135.65	206.55	153.04	219.58	0	1		1
+Text84	text	0	135.74	192.35	153.12	205.38	0	1		1
+Text85	text	0	135.73	178.24	153.12	191.26	0	1		1
+Text86	text	0	27.93	247.48	45.31	260.51	0	1		1
+Text87	text	0	27.75	395.7	45.13	408.72	0	1		1
+Text90	text	0	27.92	347.49	45.3	360.52	0	1		1
+Text88	text	0	27.78	375.8	45.16	388.83	0	1		1
+Text89	text	0	27.78	361.61	45.16	374.63	0	1		1
+Text91	text	0	28.08	515.19	45.46	528.22	0	1		1
+Text92	text	0	28.11	495.3	45.49	508.32	0	1		1
+Text93	text	1	13.95	715.78	47.61	742.27	0	1		1
+Text94	text	1	13.21	687.71	47.83	713.38	0	1		1
+Text95	text	1	13.28	659.55	47.62	684.81	0	1		1
+Text96	text	1	417.85	686.07	593.68	753.57	1	0		1
+Text97	text	1	418.52	508.36	594.34	645.62	1	0		1
+Text98	text	1	418.52	408.31	595.67	440.34	1	0		1
+Text99	text	1	418.85	194.47	594.34	370.59	1	0		1
+Text100	text	1	419.18	481.64	594.01	497.81	0	0		1
+Text101	text	1	437.78	168.9	594.17	185.25	0	0		1
+Text102	text	1	437.89	148.85	594.06	165.2	0	0		1
+Text103	text	1	438.12	128.37	594.28	145.39	0	0		1
+Text105.0	text	1	17.8	593.02	38.23	609.25	0	0		1
+Text106.0	text	1	42.94	593.02	152.38	609.77	0	0		1
+Text107.0	text	1	157.09	593.02	186.94	609.25	0	0		1
+Text108	text	1	309.24	593.22	396.71	609.23	0	0		1
+Text109.0	text	1	191.65	593.02	233.54	609.25	0	0		1
+Text111	text	1	24.91	755.2	135.09	773.16	0	0		1
+Text112	text	1	184.35	692.81	199.41	703.18	0	0		1
+Text113	text	1	184.33	678.38	199.39	688.75	0	0		1
+Text114	text	1	184.33	664.26	199.39	674.63	0	0		1
+Text115	text	1	273.76	664.24	288.82	674.61	0	0		1
+Text116	text	1	273.76	678.36	288.82	688.73	0	0		1
+Text117	text	1	273.77	692.63	288.83	703.0	0	0		1
+Text118	text	1	353.49	692.76	368.55	703.13	0	0		1
+Text119	text	1	353.48	678.44	368.54	688.81	0	0		1
+Text120	text	1	353.48	664.32	368.54	674.69	0	0		1
+Text208	text	1	309.18	573.33	396.65	589.35	0	0		1
+Text209	text	1	309.18	553.62	396.65	569.64	0	0		1
+Text210	text	1	309.2	534.06	396.67	550.08	0	0		1
+Text211	text	1	309.18	514.32	396.65	530.34	0	0		1
+Text212	text	1	309.29	494.55	396.76	510.57	0	0		1
+Text213	text	1	309.2	474.82	396.66	490.84	0	0		1
+Text214	text	1	309.18	454.97	396.65	470.99	0	0		1
+Text215	text	1	309.4	435.27	396.87	451.29	0	0		1
+Text216	text	1	309.26	415.6	396.73	431.61	0	0		1
+Text217	text	1	309.4	395.79	396.87	411.81	0	0		1
+Text218	text	1	309.46	376.08	396.93	392.1	0	0		1
+Text219	text	1	309.31	356.37	396.78	372.38	0	0		1
+Text220	text	1	309.4	336.61	396.87	352.63	0	0		1
+Text221	text	1	309.2	316.83	396.67	332.85	0	0		1
+Text222	text	1	309.24	297.14	396.71	313.16	0	0		1
+Text223	text	1	309.46	277.38	396.93	293.4	0	0		1
+Text224	text	1	309.14	257.71	396.61	273.72	0	0		1
+Text225	text	1	309.35	237.96	396.82	253.98	0	0		1
+Text227	text	1	309.3	218.43	396.76	234.44	0	0		1
+Text228	text	1	309.15	198.42	396.62	214.44	0	0		1
+Text229	text	1	309.18	178.84	396.65	194.86	0	0		1
+Text230	text	1	309.12	159.24	396.59	175.26	0	0		1
+Text244	text	1	309.25	139.24	396.72	155.25	0	0		1
+Text231	text	1	309.24	119.43	396.71	135.45	0	0		1
+Text232	text	1	309.35	100.01	396.82	116.03	0	0		1
+Text233	text	1	309.48	80.23	396.95	96.25	0	0		1
+Text234	text	1	309.4	60.37	396.87	76.39	0	0		1
+Text235	text	1	309.18	40.66	396.65	56.68	0	0		1
+Text236	text	1	309.26	21.1	396.73	37.12	0	0		1
+Text226	text	1	418.52	54.52	450.74	74.64	0	1		1
+Text267	text	1	455.11	53.95	486.67	74.06	0	1		1
+Text268	text	1	491.21	54.17	522.76	74.29	0	1		1
+Text269	text	1	526.71	54.54	558.26	74.66	0	1		1
+Text270	text	1	562.43	54.02	593.99	74.14	0	1		1
+Check Box227	checkbox	1	201.62	692.67	210.17	701.64	0	0	Yes	1
+Check Box228	checkbox	1	211.25	692.7	219.81	701.67	0	0	Yes	1
+Check Box229	checkbox	1	220.85	692.82	229.4	701.79	0	0	Yes	1
+Check Box230	checkbox	1	230.43	692.7	238.99	701.67	0	0	Yes	1
+Check Box231	checkbox	1	201.72	678.34	210.27	687.31	0	0	Yes	1
+Check Box232	checkbox	1	211.35	678.37	219.91	687.34	0	0	Yes	1
+Check Box233	checkbox	1	220.95	678.49	229.5	687.46	0	0	Yes	1
+Check Box234	checkbox	1	201.6	663.93	210.15	672.9	0	0	Yes	1
+Check Box235	checkbox	1	211.23	663.96	219.79	672.93	0	0	Yes	1
+Check Box236	checkbox	1	220.75	664.0	229.3	672.96	0	0	Yes	1
+Check Box237	checkbox	1	291.03	692.5	299.58	701.47	0	0	Yes	1
+Check Box238	checkbox	1	300.66	692.53	309.21	701.5	0	0	Yes	1
+Check Box239	checkbox	1	310.17	692.57	318.73	701.53	0	0	Yes	1
+Check Box240	checkbox	1	290.78	678.22	299.33	687.19	0	0	Yes	1
+Check Box241	checkbox	1	300.41	678.25	308.97	687.22	0	0	Yes	1
+Check Box242	checkbox	1	309.93	678.28	318.48	687.25	0	0	Yes	1
+Check Box243	checkbox	1	290.97	664.04	299.52	673.01	0	0	Yes	1
+Check Box244	checkbox	1	300.6	664.07	309.15	673.03	0	0	Yes	1
+Check Box245	checkbox	1	370.69	692.52	379.24	701.49	0	0	Yes	1
+Check Box246	checkbox	1	380.32	692.55	388.87	701.52	0	0	Yes	1
+Check Box247	checkbox	1	370.77	678.25	379.32	687.22	0	0	Yes	1
+Check Box248	checkbox	1	370.82	664.09	379.37	673.06	0	0	Yes	1
+Check Box249	checkbox	1	425.29	172.13	433.84	181.09	0	0	Yes	1
+Check Box250	checkbox	1	425.15	151.87	433.7	160.83	0	0	Yes	1
+Check Box251	checkbox	1	425.26	131.6	433.81	140.57	0	0	Yes	1
+Check Box252.0	checkbox	1	242.64	596.29	251.28	605.26	0	0	Yes	1
+Check Box253.0	checkbox	1	264.56	596.62	273.2	605.59	0	0	Yes	1
+Check Box254.0.0	checkbox	1	286.82	596.46	295.12	605.59	0	0	Yes	1
+Check Box252.1	checkbox	1	242.64	576.53	251.28	585.5	0	0	Yes	1
+Check Box252.2	checkbox	1	242.64	556.76	251.28	565.73	0	0	Yes	1
+Check Box252.3	checkbox	1	242.64	537.0	251.28	545.97	0	0	Yes	1
+Check Box252.4	checkbox	1	242.64	517.24	251.28	526.21	0	0	Yes	1
+Check Box252.5	checkbox	1	242.64	497.47	251.28	506.44	0	0	Yes	1
+Check Box252.6	checkbox	1	242.64	477.71	251.28	486.68	0	0	Yes	1
+Check Box253.1	checkbox	1	264.56	576.86	273.2	585.83	0	0	Yes	1
+Check Box253.2	checkbox	1	264.56	557.1	273.2	566.07	0	0	Yes	1
+Check Box253.3	checkbox	1	264.56	537.33	273.2	546.3	0	0	Yes	1
+Check Box253.4	checkbox	1	264.56	517.57	273.2	526.54	0	0	Yes	1
+Check Box253.5	checkbox	1	264.56	497.81	273.2	506.77	0	0	Yes	1
+Check Box253.6	checkbox	1	264.56	478.04	273.2	487.01	0	0	Yes	1
+Check Box254.0.1	checkbox	1	286.82	576.69	295.12	585.83	0	0	Yes	1
+Check Box254.0.2	checkbox	1	286.82	556.93	295.12	566.07	0	0	Yes	1
+Check Box254.0.3	checkbox	1	286.82	537.17	295.12	546.3	0	0	Yes	1
+Check Box254.0.4	checkbox	1	286.82	517.4	295.12	526.54	0	0	Yes	1
+Check Box254.0.5	checkbox	1	286.82	497.64	295.12	506.77	0	0	Yes	1
+Check Box254.0.6	checkbox	1	286.82	477.88	295.12	487.01	0	0	Yes	1
+Check Box255.0	checkbox	1	242.7	457.95	251.55	467.25	0	0	Yes	1
+Check Box256.0	checkbox	1	264.84	458.39	273.25	467.25	0	0	Yes	1
+Check Box257.0	checkbox	1	286.98	458.39	295.4	467.25	0	0	Yes	1
+Check Box255.1	checkbox	1	242.7	438.02	251.55	447.32	0	0	Yes	1
+Check Box255.2	checkbox	1	242.7	418.53	251.55	427.83	0	0	Yes	1
+Check Box255.3	checkbox	1	242.81	398.49	251.66	407.79	0	0	Yes	1
+Check Box255.4	checkbox	1	242.7	378.78	251.55	388.08	0	0	Yes	1
+Check Box255.5	checkbox	1	242.7	359.19	251.55	368.49	0	0	Yes	1
+Check Box255.6	checkbox	1	242.59	339.48	251.44	348.78	0	0	Yes	1
+Check Box255.7	checkbox	1	242.81	319.66	251.66	328.96	0	0	Yes	1
+Check Box255.8	checkbox	1	242.59	299.95	251.44	309.25	0	0	Yes	1
+Check Box255.9	checkbox	1	242.59	280.36	251.44	289.65	0	0	Yes	1
+Check Box255.10	checkbox	1	242.7	260.65	251.55	269.95	0	0	Yes	1
+Check Box255.11	checkbox	1	242.36	240.94	251.22	250.24	0	0	Yes	1
+Check Box255.12	checkbox	1	242.36	221.12	251.22	230.42	0	0	Yes	1
+Check Box256.1	checkbox	1	264.84	438.46	273.25	447.32	0	0	Yes	1
+Check Box256.2	checkbox	1	264.84	418.98	273.25	427.83	0	0	Yes	1
+Check Box256.3	checkbox	1	264.95	398.94	273.37	407.79	0	0	Yes	1
+Check Box256.4	checkbox	1	264.84	379.23	273.25	388.08	0	0	Yes	1
+Check Box256.5	checkbox	1	264.84	359.63	273.25	368.49	0	0	Yes	1
+Check Box256.6	checkbox	1	264.73	339.92	273.14	348.78	0	0	Yes	1
+Check Box256.7	checkbox	1	264.95	320.1	273.37	328.96	0	0	Yes	1
+Check Box256.8	checkbox	1	264.73	300.39	273.14	309.25	0	0	Yes	1
+Check Box256.9	checkbox	1	264.73	280.8	273.14	289.65	0	0	Yes	1
+Check Box256.10	checkbox	1	264.84	261.09	273.25	269.95	0	0	Yes	1
+Check Box256.11	checkbox	1	264.51	241.38	272.92	250.24	0	0	Yes	1
+Check Box256.12	checkbox	1	264.51	221.56	272.92	230.42	0	0	Yes	1
+Check Box257.1	checkbox	1	286.98	438.46	295.4	447.32	0	0	Yes	1
+Check Box257.2	checkbox	1	286.98	418.98	295.4	427.83	0	0	Yes	1
+Check Box257.3	checkbox	1	287.09	398.94	295.51	407.79	0	0	Yes	1
+Check Box257.4	checkbox	1	286.98	379.23	295.4	388.08	0	0	Yes	1
+Check Box257.5	checkbox	1	286.98	359.63	295.4	368.49	0	0	Yes	1
+Check Box257.6	checkbox	1	286.87	339.92	295.29	348.78	0	0	Yes	1
+Check Box257.7	checkbox	1	286.98	320.32	295.4	329.18	0	0	Yes	1
+Check Box257.8	checkbox	1	286.87	300.39	295.29	309.25	0	0	Yes	1
+Check Box257.9	checkbox	1	286.87	280.8	295.29	289.65	0	0	Yes	1
+Check Box257.10	checkbox	1	286.98	261.09	295.4	269.95	0	0	Yes	1
+Check Box257.11	checkbox	1	286.65	241.38	295.07	250.24	0	0	Yes	1
+Check Box257.12	checkbox	1	286.65	221.56	295.07	230.42	0	0	Yes	1
+Check Box258.0	checkbox	1	242.7	201.52	251.55	210.82	0	0	Yes	1
+Check Box259.0	checkbox	1	264.84	201.97	273.25	210.82	0	0	Yes	1
+Check Box260.0	checkbox	1	286.76	201.97	295.18	210.82	0	0	Yes	1
+Check Box258.1	checkbox	1	242.7	181.81	251.55	191.11	0	0	Yes	1
+Check Box258.2	checkbox	1	242.7	162.1	251.55	171.41	0	0	Yes	1
+Check Box258.3	checkbox	1	242.7	142.4	251.55	151.7	0	0	Yes	1
+Check Box258.4	checkbox	1	242.7	122.69	251.55	131.99	0	0	Yes	1
+Check Box258.5	checkbox	1	242.7	102.98	251.55	112.28	0	0	Yes	1
+Check Box258.6	checkbox	1	242.7	83.27	251.55	92.57	0	0	Yes	1
+Check Box258.7	checkbox	1	242.7	63.57	251.55	72.87	0	0	Yes	1
+Check Box258.8	checkbox	1	242.7	43.86	251.55	53.16	0	0	Yes	1
+Check Box258.9	checkbox	1	242.7	24.15	251.55	33.45	0	0	Yes	1
+Check Box259.1	checkbox	1	264.84	182.26	273.25	191.11	0	0	Yes	1
+Check Box259.2	checkbox	1	264.84	162.55	273.25	171.41	0	0	Yes	1
+Check Box259.3	checkbox	1	264.84	142.84	273.25	151.7	0	0	Yes	1
+Check Box259.4	checkbox	1	264.84	123.13	273.25	131.99	0	0	Yes	1
+Check Box259.5	checkbox	1	264.84	103.42	273.25	112.28	0	0	Yes	1
+Check Box259.6	checkbox	1	264.84	83.72	273.25	92.57	0	0	Yes	1
+Check Box259.7	checkbox	1	264.84	64.01	273.25	72.87	0	0	Yes	1
+Check Box259.8	checkbox	1	264.84	44.3	273.25	53.16	0	0	Yes	1
+Check Box259.9	checkbox	1	264.84	24.59	273.25	33.45	0	0	Yes	1
+Check Box260.1	checkbox	1	286.76	182.26	295.18	191.11	0	0	Yes	1
+Check Box260.2	checkbox	1	286.76	162.55	295.18	171.41	0	0	Yes	1
+Check Box260.3	checkbox	1	286.76	142.84	295.18	151.7	0	0	Yes	1
+Check Box260.4	checkbox	1	286.76	123.13	295.18	131.99	0	0	Yes	1
+Check Box260.5	checkbox	1	286.76	103.42	295.18	112.28	0	0	Yes	1
+Check Box260.6	checkbox	1	286.76	83.72	295.18	92.57	0	0	Yes	1
+Check Box260.7	checkbox	1	286.76	64.01	295.18	72.87	0	0	Yes	1
+Check Box260.8	checkbox	1	286.76	44.3	295.18	53.16	0	0	Yes	1
+Check Box260.9	checkbox	1	286.76	24.59	295.18	33.45	0	0	Yes	1
+Text105.1	text	1	17.72	573.44	38.14	589.67	0	0		1
+Text105.2	text	1	17.84	553.68	38.27	569.91	0	0		1
+Text105.3	text	1	17.8	533.9	38.23	550.13	0	0		1
+Text105.4	text	1	17.86	514.3	38.28	530.53	0	0		1
+Text105.5	text	1	17.84	494.51	38.27	510.75	0	0		1
+Text105.6	text	1	17.8	474.77	38.23	491.0	0	0		1
+Text105.7	text	1	17.69	455.18	38.12	471.41	0	0		1
+Text105.8	text	1	17.86	435.4	38.28	451.64	0	0		1
+Text105.9	text	1	17.8	415.65	38.23	431.88	0	0		1
+Text105.10	text	1	17.8	396.0	38.23	412.23	0	0		1
+Text105.11	text	1	17.86	376.12	38.28	392.35	0	0		1
+Text105.12	text	1	17.8	356.52	38.23	372.76	0	0		1
+Text105.13	text	1	17.72	336.72	38.14	352.96	0	0		1
+Text105.14	text	1	17.8	316.78	38.23	333.01	0	0		1
+Text105.15	text	1	17.8	297.4	38.23	313.63	0	0		1
+Text105.16	text	1	17.8	277.52	38.23	293.75	0	0		1
+Text105.17	text	1	17.8	257.65	38.23	273.88	0	0		1
+Text105.18	text	1	17.69	238.12	38.12	254.35	0	0		1
+Text105.19	text	1	17.8	218.23	38.23	234.46	0	0		1
+Text105.20	text	1	17.8	198.53	38.23	214.76	0	0		1
+Text105.21	text	1	17.8	178.72	38.23	194.95	0	0		1
+Text105.22	text	1	17.86	159.05	38.28	175.29	0	0		1
+Text105.23	text	1	17.8	139.41	38.23	155.64	0	0		1
+Text105.24	text	1	17.91	119.7	38.33	135.94	0	0		1
+Text105.25	text	1	17.8	99.66	38.23	115.89	0	0		1
+Text105.26	text	1	17.8	80.28	38.23	96.52	0	0		1
+Text105.27	text	1	17.75	60.47	38.17	76.7	0	0		1
+Text105.28	text	1	17.8	40.53	38.23	56.77	0	0		1
+Text105.29	text	1	17.8	21.16	38.23	37.39	0	0		1
+Text106.1	text	1	42.86	573.44	152.3	590.2	0	0		1
+Text106.2	text	1	42.98	553.68	152.42	570.43	0	0		1
+Text106.3	text	1	42.94	533.9	152.38	550.65	0	0		1
+Text106.4	text	1	42.99	514.3	152.43	531.06	0	0		1
+Text106.5	text	1	42.98	494.51	152.42	511.27	0	0		1
+Text106.6	text	1	42.94	474.77	152.38	491.53	0	0		1
+Text106.7	text	1	42.83	455.18	152.27	471.94	0	0		1
+Text106.8	text	1	42.99	435.4	152.43	452.16	0	0		1
+Text106.9	text	1	42.94	415.65	152.38	432.4	0	0		1
+Text106.10	text	1	42.94	396.0	152.38	412.76	0	0		1
+Text106.11	text	1	42.99	376.12	152.43	392.87	0	0		1
+Text106.12	text	1	42.94	356.52	152.38	373.28	0	0		1
+Text106.13	text	1	42.86	336.72	152.3	353.48	0	0		1
+Text106.14	text	1	42.94	316.78	152.38	333.53	0	0		1
+Text106.15	text	1	42.94	297.4	152.38	314.16	0	0		1
+Text106.16	text	1	42.94	277.52	152.38	294.27	0	0		1
+Text106.17	text	1	42.94	257.65	152.38	274.41	0	0		1
+Text106.18	text	1	42.83	238.12	152.27	254.87	0	0		1
+Text106.19	text	1	42.94	218.23	152.38	234.99	0	0		1
+Text106.20	text	1	42.94	198.53	152.38	215.29	0	0		1
+Text106.21	text	1	42.94	178.72	152.38	195.47	0	0		1
+Text106.22	text	1	42.99	159.05	152.43	175.81	0	0		1
+Text106.23	text	1	42.94	139.41	152.38	156.16	0	0		1
+Text106.24	text	1	43.05	119.7	152.49	136.46	0	0		1
+Text106.25	text	1	42.94	99.66	152.38	116.41	0	0		1
+Text106.26	text	1	42.94	80.28	152.38	97.04	0	0		1
+Text106.27	text	1	42.88	60.47	152.32	77.23	0	0		1
+Text106.28	text	1	42.94	40.53	152.38	57.29	0	0		1
+Text106.29	text	1	42.94	21.16	152.38	37.92	0	0		1
+Text107.1	text	1	157.01	573.44	186.86	589.67	0	0		1
+Text107.2	text	1	157.13	553.68	186.98	569.91	0	0		1
+Text107.3	text	1	157.09	533.9	186.94	550.13	0	0		1
+Text107.4	text	1	157.15	514.3	186.99	530.53	0	0		1
+Text107.5	text	1	157.13	494.51	186.98	510.75	0	0		1
+Text107.6	text	1	157.09	474.77	186.94	491.0	0	0		1
+Text107.7	text	1	156.98	455.18	186.83	471.41	0	0		1
+Text107.8	text	1	157.15	435.4	186.99	451.64	0	0		1
+Text107.9	text	1	157.09	415.65	186.94	431.88	0	0		1
+Text107.10	text	1	157.09	396.0	186.94	412.23	0	0		1
+Text107.11	text	1	157.15	376.12	186.99	392.35	0	0		1
+Text107.12	text	1	157.09	356.52	186.94	372.76	0	0		1
+Text107.13	text	1	157.01	336.72	186.86	352.96	0	0		1
+Text107.14	text	1	157.09	316.78	186.94	333.01	0	0		1
+Text107.15	text	1	157.09	297.4	186.94	313.63	0	0		1
+Text107.16	text	1	157.09	277.52	186.94	293.75	0	0		1
+Text107.17	text	1	157.09	257.65	186.94	273.88	0	0		1
+Text107.18	text	1	156.98	238.12	186.83	254.35	0	0		1
+Text107.19	text	1	157.09	218.23	186.94	234.46	0	0		1
+Text107.20	text	1	157.09	198.53	186.94	214.76	0	0		1
+Text107.21	text	1	157.09	178.72	186.94	194.95	0	0		1
+Text107.22	text	1	157.15	159.05	186.99	175.29	0	0		1
+Text107.23	text	1	157.09	139.41	186.94	155.64	0	0		1
+Text107.24	text	1	157.2	119.7	187.05	135.94	0	0		1
+Text107.25	text	1	157.09	99.66	186.94	115.89	0	0		1
+Text107.26	text	1	157.09	80.28	186.94	96.52	0	0		1
+Text107.27	text	1	157.04	60.47	186.88	76.7	0	0		1
+Text107.28	text	1	157.09	40.53	186.94	56.77	0	0		1
+Text107.29	text	1	157.09	21.16	186.94	37.39	0	0		1
+Text109.1	text	1	191.57	573.44	233.46	589.67	0	0		1
+Text109.2	text	1	191.69	553.68	233.58	569.91	0	0		1
+Text109.3	text	1	191.65	533.9	233.54	550.13	0	0		1
+Text109.4	text	1	191.71	514.3	233.6	530.53	0	0		1
+Text109.5	text	1	191.69	494.51	233.58	510.75	0	0		1
+Text109.6	text	1	191.65	474.77	233.54	491.0	0	0		1
+Text109.7	text	1	191.54	455.18	233.43	471.41	0	0		1
+Text109.8	text	1	191.71	435.4	233.6	451.64	0	0		1
+Text109.9	text	1	191.65	415.65	233.54	431.88	0	0		1
+Text109.10	text	1	191.65	396.0	233.54	412.23	0	0		1
+Text109.11	text	1	191.71	376.12	233.6	392.35	0	0		1
+Text109.12	text	1	191.65	356.52	233.54	372.76	0	0		1
+Text109.13	text	1	191.57	336.72	233.46	352.96	0	0		1
+Text109.14	text	1	191.65	316.78	233.54	333.01	0	0		1
+Text109.15	text	1	191.65	297.4	233.54	313.63	0	0		1
+Text109.16	text	1	191.65	277.52	233.54	293.75	0	0		1
+Text109.17	text	1	191.65	257.65	233.54	273.88	0	0		1
+Text109.18	text	1	191.54	238.12	233.43	254.35	0	0		1
+Text109.19	text	1	191.65	218.23	233.54	234.46	0	0		1
+Text109.20	text	1	191.65	198.53	233.54	214.76	0	0		1
+Text109.21	text	1	191.65	178.72	233.54	194.95	0	0		1
+Text109.22	text	1	191.71	159.05	233.6	175.29	0	0		1
+Text109.23	text	1	191.65	139.41	233.54	155.64	0	0		1
+Text109.24	text	1	191.76	119.7	233.65	135.94	0	0		1
+Text109.25	text	1	191.65	99.66	233.54	115.89	0	0		1
+Text109.26	text	1	191.65	80.28	233.54	96.52	0	0		1
+Text109.27	text	1	191.6	60.47	233.49	76.7	0	0		1
+Text109.28	text	1	191.65	40.53	233.54	56.77	0	0		1
+Text109.29	text	1	191.65	21.16	233.54	37.39	0	0		1

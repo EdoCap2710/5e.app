@@ -1,7 +1,21 @@
 package io.github.edocap2710.fiveeapp.core.sheet
 
-/** The official blank sheets the app knows how to fill. */
+/** The rules a blank sheet is made for. */
 enum class SheetEdition { Sheet2014, Sheet2024 }
+
+/** The blank sheets the app knows how to fill: the same printed sheet comes with different form fields. */
+enum class SheetLayout(
+    val edition: SheetEdition,
+) {
+    /** The official fillable sheet of the 2014 rules. */
+    Sheet2014(SheetEdition.Sheet2014),
+
+    /** The official fillable sheet of the 2024 rules. */
+    Sheet2024(SheetEdition.Sheet2024),
+
+    /** The 2024 sheet at the size of the book, which is published without fields, with fields added. */
+    Sheet2024Book(SheetEdition.Sheet2024),
+}
 
 /** Values to write into a sheet: text per text field and the set of marked fields; anything else is left empty. */
 data class SheetValues(
@@ -98,11 +112,13 @@ sealed interface MarkTarget {
  * committed field inventory; [fieldNames] is therefore the sheet's fingerprint for [SheetDetector].
  */
 class SheetTemplate(
-    val edition: SheetEdition,
+    val layout: SheetLayout,
     val texts: Map<SheetField.Text, List<TextTarget>>,
     val marks: Map<SheetField.Mark, MarkTarget>,
     val ignoredFields: Map<String, String>,
 ) {
+    val edition: SheetEdition get() = layout.edition
+
     /** Every AcroForm field name the blank sheet has. */
     val fieldNames: Set<String> =
         buildSet {
@@ -152,8 +168,8 @@ class SheetTemplate(
 /** The templates of every known sheet. */
 object SheetTemplates {
     /** All known sheets, in detection order. */
-    val all: List<SheetTemplate> by lazy { listOf(Sheet2014.template, Sheet2024.template) }
+    val all: List<SheetTemplate> by lazy { listOf(Sheet2014.template, Sheet2024.template, Sheet2024Book.template) }
 
-    /** The template of [edition]. */
-    fun of(edition: SheetEdition): SheetTemplate = all.first { it.edition == edition }
+    /** The template of [layout]. */
+    fun of(layout: SheetLayout): SheetTemplate = all.first { it.layout == layout }
 }

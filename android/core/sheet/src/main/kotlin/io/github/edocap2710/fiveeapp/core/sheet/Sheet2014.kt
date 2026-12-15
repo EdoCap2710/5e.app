@@ -92,7 +92,7 @@ internal object Sheet2014 {
         return spells.zip(checks) { spell, box -> "$spell" to box }
     }
 
-    val template: SheetTemplate by lazy { SheetTemplate(SheetEdition.Sheet2014, texts(), marks(), ignored) }
+    val template: SheetTemplate by lazy { SheetTemplate(SheetLayout.Sheet2014, texts(), marks(), ignored) }
 
     private val ignored =
         mapOf(
