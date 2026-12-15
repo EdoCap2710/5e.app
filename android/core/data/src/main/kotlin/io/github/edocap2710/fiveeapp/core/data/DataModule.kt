@@ -11,6 +11,8 @@ import io.github.edocap2710.fiveeapp.core.data.character.BodyCharacteristicSourc
 import io.github.edocap2710.fiveeapp.core.data.character.CharacterRepository
 import io.github.edocap2710.fiveeapp.core.data.character.CharacterTransfer
 import io.github.edocap2710.fiveeapp.core.data.character.CharacteristicSource
+import io.github.edocap2710.fiveeapp.core.data.character.DetailsDrafts
+import io.github.edocap2710.fiveeapp.core.data.character.FileDetailsDrafts
 import io.github.edocap2710.fiveeapp.core.data.character.PortraitCodec
 import io.github.edocap2710.fiveeapp.core.data.character.RoomCharacterRepository
 import io.github.edocap2710.fiveeapp.core.data.db.ContentDatabase
@@ -101,6 +103,10 @@ val dataModule =
         }
         single<CharacterRepository> { RoomCharacterRepository(get<UserDatabase>().characterDao()) }
         single<CharacteristicSource> { BodyCharacteristicSource(get()) }
+        single<DetailsDrafts> {
+            // Out of backups: the draft of an unsaved character means nothing on another device.
+            FileDetailsDrafts(File(androidContext().noBackupFilesDir, "details-drafts"))
+        }
         single<PortraitCodec> { AndroidPortraitCodec() }
         single { CharacterTransfer(get(), get()) }
         single<OfficialSheetRepository> {
