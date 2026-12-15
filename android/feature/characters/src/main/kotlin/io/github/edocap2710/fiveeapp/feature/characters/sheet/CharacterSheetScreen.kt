@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
@@ -22,6 +23,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SecondaryScrollableTabRow
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -50,11 +53,16 @@ import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.PendingDecision
 import io.github.edocap2710.fiveeapp.core.rules.StatKey
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
+import io.github.edocap2710.fiveeapp.core.ui.component.UndoSnackbarEffect
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import io.github.edocap2710.fiveeapp.feature.characters.LevelActions
 import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderStart
 import io.github.edocap2710.fiveeapp.feature.characters.export.ExportAction
+import io.github.edocap2710.fiveeapp.feature.characters.inventory.InventoryActions
+import io.github.edocap2710.fiveeapp.feature.characters.inventory.InventoryCard
+import io.github.edocap2710.fiveeapp.feature.characters.inventory.InventoryDialog
+import io.github.edocap2710.fiveeapp.feature.characters.inventory.InventoryDialogs
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -65,12 +73,21 @@ internal fun CharacterSheetRoute(
     characterId: Long,
     onEdit: (BuilderStart?) -> Unit,
     onLevelUp: () -> Unit,
+    onAddItem: () -> Unit,
     onOpenEntry: (EntryId) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CharacterSheetViewModel = koinViewModel(key = "character-$characterId") { parametersOf(characterId) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val removed by viewModel.removed.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+    UndoSnackbarEffect(
+        hostState = snackbar,
+        message = removed?.let { stringResource(R.string.inventory_removed, it.name) },
+        onUndo = viewModel::onUndoRemove,
+        onDismissed = viewModel::onRemoveSeen,
+    )
     CharacterSheetScreen(
         state = state,
         onCorrect = viewModel::onCorrect,
@@ -80,6 +97,18 @@ internal fun CharacterSheetRoute(
         modifier = modifier,
         levelActions = { LevelActions(characterId, onLevelUp, onEdit = { onEdit(null) }) },
         exportAction = { sheet -> ExportAction(characterId, sheet) },
+        inventoryActions =
+            InventoryActions(
+                onAdd = onAddItem,
+                onToggleUse = viewModel::onToggleUse,
+                onToggleAttuned = viewModel::onToggleAttuned,
+                onToggleOffHand = viewModel::onToggleOffHand,
+                onEditItem = viewModel::onEditItem,
+                onRemoveItem = viewModel::onRemoveItem,
+                onCoins = viewModel::onCoins,
+                onWriteAttack = viewModel::onWriteAttack,
+            ),
+        snackbar = snackbar,
     )
 }
 
@@ -102,6 +131,8 @@ internal fun CharacterSheetScreen(
     modifier: Modifier = Modifier,
     levelActions: @Composable () -> Unit = {},
     exportAction: @Composable (CharacterSheetModel) -> Unit = {},
+    inventoryActions: InventoryActions = InventoryActions(),
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val ready = state as? SheetUiState.Ready
     Scaffold(
@@ -126,6 +157,7 @@ internal fun CharacterSheetScreen(
                 windowInsets = WindowInsets(0.dp),
             )
         },
+        snackbarHost = { SnackbarHost(snackbar, Modifier.navigationBarsPadding()) },
         contentWindowInsets = WindowInsets(0.dp),
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -143,7 +175,10 @@ internal fun CharacterSheetScreen(
 
                 is SheetUiState.Ready -> {
                     var correcting by rememberSaveable(stateSaver = keysSaver) { mutableStateOf(emptyList()) }
-                    SheetContent(state, SheetActions({ correcting = it }, onOpenEntry, onEdit))
+                    var dialog by rememberSaveable { mutableStateOf<String?>(null) }
+                    val inventory = inventoryActions.copy(onOpen = { dialog = it.id })
+                    SheetContent(state, SheetActions({ correcting = it }, onOpenEntry, onEdit, inventory = inventory))
+                    InventoryDialogs(dialog?.let(InventoryDialog::of), state.sheet, inventory, { dialog = null })
                     val numbers = state.sheet.numbers.filter { it.key in correcting }
                     if (numbers.isNotEmpty()) {
                         CorrectionDialog(
@@ -194,7 +229,7 @@ private fun sheetBlocks(
         add(SheetBlock("senses", SheetPart.Skills) { SensesCard(sheet, actions) })
         add(SheetBlock("proficiencies", SheetPart.Skills) { ProficienciesCard(sheet) })
         add(SheetBlock("attacks", SheetPart.Attacks) { AttacksCard(sheet, actions) })
-        if (sheet.casting.isNotEmpty() || sheet.spellSlots.isNotEmpty() || sheet.pactSlots != null) {
+        if (sheet.hasCastingNumbers) {
             add(SheetBlock("casting", SheetPart.Spells) { SpellcastingCard(sheet, actions) })
         }
         sheet.spells.forEach { group ->
@@ -211,7 +246,7 @@ private fun sheetBlocks(
                 },
             )
         }
-        add(SheetBlock("equipment", SheetPart.Equipment) { EquipmentCard(sheet, actions) })
+        add(SheetBlock("equipment", SheetPart.Equipment) { InventoryCard(sheet, state.equipmentProblems(), actions) })
     }
 }
 
@@ -238,7 +273,12 @@ private fun SheetContent(
     actions: SheetActions,
 ) {
     val gridState = rememberLazyStaggeredGridState()
-    val blocks = sheetBlocks(state, actions)
+    val scope = rememberCoroutineScope()
+    // Known once the cards are listed, long before one of them is tapped.
+    var equipment = 0
+    val showEquipment: () -> Unit = { scope.launch { gridState.animateScrollToItem(equipment) } }
+    val blocks = sheetBlocks(state, actions.copy(onShowEquipment = showEquipment))
+    equipment = blocks.indexOfFirst { it.part == SheetPart.Equipment }
     Column {
         PartTabs(blocks, gridState)
         BoxWithConstraints(Modifier.weight(1f)) {

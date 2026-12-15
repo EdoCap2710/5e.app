@@ -79,6 +79,10 @@ data class CharacterSheetModel(
     val hasSpellcasting: Boolean
         get() = casting.isNotEmpty() || spellSlots.isNotEmpty() || pactSlots != null || spells.isNotEmpty()
 
+    /** True if there are spellcasting numbers or slots, whatever gives them. */
+    val hasCastingNumbers: Boolean
+        get() = casting.isNotEmpty() || grantedCasting.isNotEmpty() || spellSlots.isNotEmpty() || pactSlots != null
+
     /** True if the spells come from more than one source, so each needs to say which. */
     val hasSeveralSpellSources: Boolean
         get() =
@@ -201,7 +205,10 @@ data class SheetAttack(
     val correction: AttackText? = null,
     /** The row as the rules give it, when it has a [correction]. */
     val computed: SheetAttack? = null,
-)
+) {
+    /** The place of an attack added by hand among the others. */
+    val addedIndex: Int? get() = key.substringAfter(AttackRows.ADDED, "").toIntOrNull()
+}
 
 /** What the character is proficient with. */
 data class SheetProficiencies(
@@ -328,6 +335,8 @@ data class SheetItem(
     val inUse: Boolean = false,
     val attuned: Boolean = false,
     val requiresAttunement: Boolean = false,
+    /** Wearing or holding it makes a difference the sheet knows of. */
+    val usable: Boolean = kind != SheetItemKind.Other || requiresAttunement || inUse,
     /** Held in the other hand. */
     val offHand: Boolean = false,
     /** It can be held in the other hand. */
@@ -338,7 +347,7 @@ data class SheetItem(
 )
 
 /** Pounds as written: `3`, `0.5`. */
-internal fun pounds(weight: Double): String {
+fun pounds(weight: Double): String {
     val hundredths = Math.round(weight * HUNDRED)
     return if (hundredths % HUNDRED == 0L) {
         (hundredths / HUNDRED).toString()

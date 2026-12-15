@@ -90,10 +90,12 @@ internal class AttackRows(
 
     private fun SheetAttack.corrected(): SheetAttack {
         val text = byHand.corrections[key] ?: return this
+        val attackBonusByHand = text.toHit
         return copy(
             name = text.name ?: name,
-            attackBonus = text.toHit ?: attackBonus,
-            save = save.takeIf { text.toHit == null },
+            attackBonus = attackBonusByHand ?: attackBonus,
+            // "+7" is an attack roll, "15" still a save DC.
+            save = save.takeIf { attackBonusByHand?.firstOrNull()?.isDigit() != false },
             damage = text.damage ?: damage,
             damageType = text.damageType ?: damageType,
             // What the rules give in two hands or thrown says nothing about a damage set by hand.

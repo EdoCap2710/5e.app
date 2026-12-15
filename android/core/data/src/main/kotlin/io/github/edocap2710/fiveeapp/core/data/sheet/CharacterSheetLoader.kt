@@ -19,6 +19,7 @@ import io.github.edocap2710.fiveeapp.core.rules.Decision
 import io.github.edocap2710.fiveeapp.core.rules.FeatureId
 import io.github.edocap2710.fiveeapp.core.rules.Grants
 import io.github.edocap2710.fiveeapp.core.rules.Improvement
+import io.github.edocap2710.fiveeapp.core.rules.InventoryLine
 import io.github.edocap2710.fiveeapp.core.rules.Skill
 import io.github.edocap2710.fiveeapp.core.rules.SpellcastingLine
 import io.github.edocap2710.fiveeapp.core.rules.StatKey
@@ -211,37 +212,39 @@ internal class SheetAssembler(
                 ),
         )
 
-    private fun items(): List<SheetItem> =
-        inventory.lines.map { line ->
-            val id = line.itemId?.let(::EntryId)
-            val weapon = rules.catalog.weapons[line.itemId]
-            SheetItem(
-                key = line.key,
-                name = line.name ?: id?.let(::nameOf).orEmpty(),
-                // An entry that is gone cannot be opened.
-                entryId = id?.takeIf { it in rules.entries },
-                quantity = line.quantity,
-                kind =
-                    when {
-                        line.itemId in rules.catalog.armor -> SheetItemKind.Armor
-                        line.itemId in rules.catalog.shields -> SheetItemKind.Shield
-                        weapon != null -> SheetItemKind.Weapon
-                        else -> SheetItemKind.Other
-                    },
-                inUse = line.inUse,
-                attuned = line.attuned,
-                requiresAttunement = id?.let { rules.itemFacts[it] }?.requiresAttunement == true,
-                offHand = line.offHand,
-                oneHanded = weapon != null && WeaponProperty.TwoHanded !in weapon.properties,
-                notes = line.notes,
-                weight =
-                    (
-                        line.weight ?: rules.catalog.items[line.itemId]
-                            ?.weight
-                            ?.takeIf { it > 0 }
-                    )?.let(::pounds),
-            )
-        }
+    private fun items(): List<SheetItem> = inventory.lines.map(::item)
+
+    private fun item(line: InventoryLine): SheetItem {
+        val id = line.itemId?.let(::EntryId)
+        val catalog = rules.catalog
+        val weapon = catalog.weapons[line.itemId]
+        val definition = catalog.items[line.itemId]
+        val kind =
+            when {
+                line.itemId in catalog.armor -> SheetItemKind.Armor
+                line.itemId in catalog.shields -> SheetItemKind.Shield
+                weapon != null -> SheetItemKind.Weapon
+                else -> SheetItemKind.Other
+            }
+        val requiresAttunement = id?.let { rules.itemFacts[it] }?.requiresAttunement == true
+        return SheetItem(
+            key = line.key,
+            name = line.name ?: id?.let(::nameOf).orEmpty(),
+            // An entry that is gone cannot be opened.
+            entryId = id?.takeIf { it in rules.entries },
+            quantity = line.quantity,
+            kind = kind,
+            inUse = line.inUse,
+            attuned = line.attuned,
+            requiresAttunement = requiresAttunement,
+            usable =
+                kind != SheetItemKind.Other || requiresAttunement || line.inUse || definition?.effect != null,
+            offHand = line.offHand,
+            oneHanded = weapon != null && WeaponProperty.TwoHanded !in weapon.properties,
+            notes = line.notes,
+            weight = (line.weight ?: definition?.weight?.takeIf { it > 0 })?.let(::pounds),
+        )
+    }
 
     private fun nameOf(id: EntryId): String = rules.entries[id]?.name ?: names[id] ?: Keywords.nameOf(id.value)
 

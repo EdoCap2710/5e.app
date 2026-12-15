@@ -56,6 +56,7 @@ import io.github.edocap2710.fiveeapp.core.ui.theme.OrnamentedCard
 import io.github.edocap2710.fiveeapp.core.ui.theme.cardTexture
 import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderStart
+import io.github.edocap2710.fiveeapp.feature.characters.inventory.InventoryActions
 
 /** What the sections of the sheet can ask for. */
 internal data class SheetActions(
@@ -64,6 +65,9 @@ internal data class SheetActions(
     val onOpenEntry: (EntryId) -> Unit = {},
     /** Go where an open decision is taken. */
     val onDecide: (BuilderStart) -> Unit = {},
+    /** Show the equipment, where its problems are put right. */
+    val onShowEquipment: () -> Unit = {},
+    val inventory: InventoryActions = InventoryActions(),
 )
 
 internal val SheetSpacing = 12.dp

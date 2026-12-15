@@ -10,6 +10,7 @@ import io.github.edocap2710.fiveeapp.core.rules.Decision
 import io.github.edocap2710.fiveeapp.core.rules.Evaluation
 import io.github.edocap2710.fiveeapp.core.rules.Improvement
 import io.github.edocap2710.fiveeapp.core.rules.RulesProblem
+import io.github.edocap2710.fiveeapp.core.rules.inventory
 
 /** A log without decisions it no longer offers, with its rules and evaluation. */
 internal data class ResolvedLog(
@@ -25,7 +26,10 @@ internal data class ResolvedLog(
 internal class LogResolver(
     private val loader: CharacterRulesLoader,
 ) {
-    /** Resolves [log]; with [wearStartingEquipment] what the character wears follows its starting equipment. */
+    /**
+     * Resolves [log]; with [wearStartingEquipment] what the character wears follows its starting equipment, as
+     * long as the player has not changed the inventory: then it is theirs, and no decision touches it.
+     */
     suspend fun resolve(
         log: CharacterLog,
         visibility: ContentVisibility,
@@ -38,7 +42,7 @@ internal class LogResolver(
             val kept = current.copy(decisions = current.decisions.mapNotNull { offered(it, current, rules) })
             val evaluation = rules.evaluate(kept)
             val next =
-                if (wearStartingEquipment) {
+                if (wearStartingEquipment && kept.inventory == null) {
                     kept.replacing(rules.suggestedEquipment(evaluation).takeUnless { it == Decision.Equip() })
                 } else {
                     kept

@@ -16,6 +16,8 @@ import io.github.edocap2710.fiveeapp.feature.characters.export.ExportViewModel
 import io.github.edocap2710.fiveeapp.feature.characters.export.ImportViewModel
 import io.github.edocap2710.fiveeapp.feature.characters.export.OfficialSheetsRoute
 import io.github.edocap2710.fiveeapp.feature.characters.export.OfficialSheetsViewModel
+import io.github.edocap2710.fiveeapp.feature.characters.inventory.ItemPickerRoute
+import io.github.edocap2710.fiveeapp.feature.characters.inventory.ItemPickerViewModel
 import io.github.edocap2710.fiveeapp.feature.characters.sheet.CharacterSheetRoute
 import io.github.edocap2710.fiveeapp.feature.characters.sheet.CharacterSheetViewModel
 import kotlinx.serialization.Serializable
@@ -43,6 +45,12 @@ data class BuilderKey(
     val start: BuilderStart? = null,
 ) : NavKey
 
+/** Navigation 3 key of the list of items to add to the character [characterId]. */
+@Serializable
+data class ItemPickerKey(
+    val characterId: Long,
+) : NavKey
+
 /** Navigation 3 key of the blank official sheets the app fills in; opened from the settings. */
 @Serializable
 data object OfficialSheetsKey : NavKey
@@ -57,6 +65,7 @@ data object OfficialSheetsKey : NavKey
  * @param onOpenCharacter a character was tapped, or the builder saved one.
  * @param onEditCharacter the sheet's edit action was tapped, or with a start something still to decide on it.
  * @param onLevelUp the sheet's level up action was tapped.
+ * @param onAddItem the sheet's add item action was tapped.
  * @param onOpenEntry an option or feature asks to show its compendium entry.
  * @param onBack the builder or the sheet asks to go back.
  * @param detailPlaceholder shown in the detail pane on wide windows while nothing is open there.
@@ -68,6 +77,7 @@ fun EntryProviderScope<NavKey>.charactersEntries(
     onOpenCharacter: (Long) -> Unit,
     onEditCharacter: (Long, BuilderStart?) -> Unit,
     onLevelUp: (Long) -> Unit,
+    onAddItem: (Long) -> Unit,
     onOpenEntry: (EntryId) -> Unit,
     onBack: () -> Unit,
     detailPlaceholder: @Composable () -> Unit,
@@ -95,9 +105,13 @@ fun EntryProviderScope<NavKey>.charactersEntries(
             characterId = key.characterId,
             onEdit = { start -> onEditCharacter(key.characterId, start) },
             onLevelUp = { onLevelUp(key.characterId) },
+            onAddItem = { onAddItem(key.characterId) },
             onOpenEntry = onOpenEntry,
             onBack = onBack,
         )
+    }
+    entry<ItemPickerKey>(metadata = listPane) { key ->
+        ItemPickerRoute(characterId = key.characterId, onOpenEntry = onOpenEntry, onBack = onBack)
     }
     entry<OfficialSheetsKey> { OfficialSheetsRoute(onBack = onBack) }
 }
@@ -134,6 +148,16 @@ val charactersModule =
                 preferences = get(),
                 rulesLoader = get(),
                 sheetLoader = get(),
+            )
+        }
+        viewModel { params ->
+            ItemPickerViewModel(
+                characterId = params.get(),
+                characters = get(),
+                entries = get(),
+                preferences = get(),
+                rulesLoader = get(),
+                savedState = get(),
             )
         }
         viewModel { params ->

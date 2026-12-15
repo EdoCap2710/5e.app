@@ -6,6 +6,7 @@ import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.feature.browse.KindListKey
 import io.github.edocap2710.fiveeapp.feature.characters.BuilderKey
 import io.github.edocap2710.fiveeapp.feature.characters.CharacterKey
+import io.github.edocap2710.fiveeapp.feature.characters.ItemPickerKey
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderStart
 import io.github.edocap2710.fiveeapp.feature.detail.DetailKey
 import io.github.edocap2710.fiveeapp.feature.favorites.CollectionKey
@@ -76,6 +77,12 @@ internal fun MutableList<NavKey>.openBuilder(
     if (lastOrNull() is BuilderKey) return
     if (characterId == null) backToRoot()
     add(BuilderKey(characterId, levelUp, start))
+}
+
+/** The items to add to [characterId] were asked for: list them above its sheet, in place of an entry opened there. */
+internal fun MutableList<NavKey>.openItemPicker(characterId: Long) {
+    while (lastOrNull() is DetailKey) removeAt(lastIndex)
+    if (lastOrNull() !is ItemPickerKey) add(ItemPickerKey(characterId))
 }
 
 /** Back from a screen: pop, but never the root of the destination. */

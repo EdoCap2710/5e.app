@@ -711,7 +711,12 @@ class EquipmentTest {
         val inventory = Inventory().add(InventoryLine(0, "a")).add(InventoryLine(0, "b")).add(InventoryLine(0, "c"))
         val line = checkNotNull(inventory[2])
         assertEquals(inventory, inventory.remove(2).restore(line, 1))
-        assertEquals(inventory, inventory.restore(line, 0))
+        // Something added since took its key.
+        val since = inventory.remove(3).add(InventoryLine(0, "d"))
+        assertEquals(
+            listOf("a" to 1, "b" to 2, "c" to 4, "d" to 3),
+            since.restore(checkNotNull(inventory[3]), 2).lines.map { it.itemId to it.key },
+        )
     }
 
     @Test

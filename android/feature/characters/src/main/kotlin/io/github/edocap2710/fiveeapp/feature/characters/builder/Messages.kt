@@ -5,6 +5,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRules
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceOption
+import io.github.edocap2710.fiveeapp.core.data.sheet.pounds
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.AbilityRequirement
 import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
@@ -255,8 +256,48 @@ internal fun problemText(
             stringResource(R.string.builder_problem_expertise, optionName(problem.option, state))
         }
 
+        is RulesProblem.Equipment -> {
+            equipmentProblem(problem, state)
+        }
+
         else -> {
             stringResource(R.string.builder_problem_other)
+        }
+    }
+
+/** What is wrong with what the character wears or carries. */
+@Composable
+internal fun equipmentProblem(
+    problem: RulesProblem.Equipment,
+    state: BuilderUiState,
+): String =
+    when (problem) {
+        is RulesProblem.SeveralArmors -> {
+            stringResource(R.string.inventory_problem_armors, problem.count)
+        }
+
+        is RulesProblem.SeveralShields -> {
+            stringResource(R.string.inventory_problem_shields, problem.count)
+        }
+
+        RulesProblem.ShieldInOffHand -> {
+            stringResource(R.string.inventory_problem_off_hand)
+        }
+
+        is RulesProblem.ArmorWithoutTraining -> {
+            stringResource(R.string.inventory_problem_training, optionName(problem.itemId, state))
+        }
+
+        is RulesProblem.TooManyAttuned -> {
+            stringResource(R.string.inventory_problem_attuned, problem.count, problem.limit)
+        }
+
+        is RulesProblem.AttunedTwice -> {
+            stringResource(R.string.inventory_problem_twice, optionName(problem.itemId, state))
+        }
+
+        is RulesProblem.TooMuchWeight -> {
+            stringResource(R.string.inventory_problem_weight, pounds(problem.weight), pounds(problem.capacity))
         }
     }
 

@@ -10,12 +10,14 @@ import io.github.edocap2710.fiveeapp.core.data.sheet.SheetWeaponTraining
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.PendingDecision
 import io.github.edocap2710.fiveeapp.core.rules.ProficiencyLevel
+import io.github.edocap2710.fiveeapp.core.rules.RulesProblem
 import io.github.edocap2710.fiveeapp.core.rules.StatKey
 import io.github.edocap2710.fiveeapp.core.rules.WeaponCategory
 import io.github.edocap2710.fiveeapp.core.rules.WeaponProperty
 import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderStart
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderUiState
+import io.github.edocap2710.fiveeapp.feature.characters.builder.equipmentProblem
 import io.github.edocap2710.fiveeapp.feature.characters.builder.pendingText
 import io.github.edocap2710.fiveeapp.feature.characters.builder.problemText
 import io.github.edocap2710.fiveeapp.feature.characters.builder.startOf
@@ -157,15 +159,16 @@ internal fun StatKey.label(sheet: CharacterSheetModel): String =
         }
     }
 
-/** The class is named only when there are several to tell apart. */
+/** The class, species or feat is named only when there are several to tell apart. */
 @Composable
 private fun ofClass(
     label: String,
     classId: String,
     sheet: CharacterSheetModel,
 ): String {
-    val source = sheet.casting.firstOrNull { it.source.id.value == classId }?.source
-    return if (sheet.casting.size < 2 || source == null) {
+    val casting = sheet.casting + sheet.grantedCasting
+    val source = casting.firstOrNull { it.source.id.value == classId }?.source
+    return if (casting.size < 2 || source == null) {
         label
     } else {
         stringResource(R.string.sheet_of_class, label, source.name)
@@ -186,10 +189,10 @@ internal fun numberDescription(
         stringResource(R.string.sheet_number, label, text)
     }
 
-/** A line of the card of open points, and where the builder settles it. */
+/** A line of the card of open points, and where the builder settles it; null for the equipment of the sheet. */
 internal data class OpenPoint(
     val text: String,
-    val start: BuilderStart,
+    val start: BuilderStart?,
 )
 
 /** What is still to decide, in words, in the order of the levels. */
@@ -202,11 +205,22 @@ internal fun SheetUiState.Ready.pendingLines(): List<OpenPoint> {
         .mapNotNull { (decision, start) -> pendingText(decision, state)?.let { OpenPoint(it, start) } }
 }
 
+/** What is wrong with the equipment, in words. */
+@Composable
+internal fun SheetUiState.Ready.equipmentProblems(): List<String> {
+    val state = BuilderUiState(log = log, rules = rules)
+    return problems.filterIsInstance<RulesProblem.Equipment>().map { equipmentProblem(it, state) }.distinct()
+}
+
 /** The rules problems, in words. */
 @Composable
 internal fun SheetUiState.Ready.problemLines(): List<OpenPoint> {
     val state = BuilderUiState(log = log, rules = rules)
-    return problems.map { OpenPoint(problemText(it, state), startOf(it, log, rules)) }.distinctBy { it.text }
+    return problems
+        .map { problem ->
+            val start = if (problem is RulesProblem.Equipment) null else startOf(problem, log, rules)
+            OpenPoint(problemText(problem, state), start)
+        }.distinctBy { it.text }
 }
 
 /** How to correct a number, and how many are. */

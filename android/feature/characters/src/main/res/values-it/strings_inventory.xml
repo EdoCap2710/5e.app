@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Inventory on the sheet -->
+    <string name="inventory_add">Aggiungi oggetto</string>
+    <!-- Headings of the inventory: what is in use, then the rest. -->
+    <string name="inventory_in_use">Indossato e impugnato</string>
+    <string name="inventory_carried">Trasportato</string>
+    <!-- Switches of an item: armor and shields, weapons, anything else, the other hand, attunement. -->
+    <string name="inventory_worn">Indossato</string>
+    <string name="inventory_wielded">Impugnata</string>
+    <string name="inventory_used">In uso</string>
+    <string name="inventory_off_hand">Mano secondaria</string>
+    <string name="inventory_attuned">In sintonia</string>
+    <!-- How many items the character is attuned to, and the limit. -->
+    <string name="inventory_attunement">Oggetti in sintonia: %1$d di %2$d</string>
+    <string name="inventory_edit_item">Modifica %1$s</string>
+    <string name="inventory_name">Nome</string>
+    <string name="inventory_quantity">Quantità</string>
+    <string name="inventory_notes">Note</string>
+    <string name="inventory_item_weight">Peso di uno, in libbre</string>
+    <string name="inventory_remove">Rimuovi</string>
+    <string name="inventory_removed">%1$s rimosso</string>
+    <string name="inventory_coins_ep">%1$d me</string>
+    <string name="inventory_coins_pp">%1$d mp</string>
+    <string name="inventory_edit_money">Modifica il denaro</string>
+    <string name="inventory_no_money">Nessuno</string>
+    <string name="inventory_platinum">Monete di platino</string>
+    <string name="inventory_gold">Monete d\'oro</string>
+    <string name="inventory_electrum">Monete di electrum</string>
+    <string name="inventory_silver">Monete d\'argento</string>
+    <string name="inventory_copper">Monete di rame</string>
+    <string name="inventory_weight">Peso trasportato</string>
+    <!-- What is wrong with the equipment; the character can keep it that way. -->
+    <string name="inventory_problem_armors">%1$d armature indossate: conta solo la migliore</string>
+    <string name="inventory_problem_shields">%1$d scudi in uso: conta solo il migliore</string>
+    <string name="inventory_problem_off_hand">Uno scudo e un\'arma sono nella stessa mano</string>
+    <string name="inventory_problem_training">Nessun addestramento con %1$s</string>
+    <string name="inventory_problem_attuned">In sintonia con %1$d oggetti, ma il limite è %2$d</string>
+    <string name="inventory_problem_twice">In sintonia con più di un %1$s: conta una volta sola</string>
+    <string name="inventory_problem_weight">Trasporta %1$s lb, più della capacità di %2$s lb</string>
+    <!-- Adding items -->
+    <string name="inventory_search">Cerca oggetti per nome</string>
+    <string name="inventory_clear_search">Cancella ricerca</string>
+    <string name="inventory_by_hand">Scrivi un oggetto a mano</string>
+    <string name="inventory_add_named">Aggiungi %1$s</string>
+    <string name="inventory_added">%1$s aggiunto</string>
+    <!-- How many of an item of the list the character already has. -->
+    <string name="inventory_have">Nell\'inventario: %1$d</string>
+    <!-- Builder: the inventory was changed on the sheet. -->
+    <string name="inventory_kept">Hai modificato l\'inventario sulla scheda. Resta com\'è: queste opzioni non lo cambiano più.</string>
+    <!-- Attacks -->
+    <string name="attack_add">Aggiungi attacco</string>
+    <string name="attack_correct">Correggi %1$s</string>
+    <string name="attack_unarmed">Colpo senz\'armi</string>
+    <string name="attack_to_hit">Bonus di attacco o CD del tiro salvezza</string>
+    <string name="attack_damage">Danni</string>
+    <string name="attack_damage_type">Tipo di danno</string>
+    <!-- Goes back from an attack written by hand to what the rules give. -->
+    <string name="attack_restore">Usa le regole</string>
+    <!-- Other damage of a weapon, e.g. "1d10+3 with two hands". -->
+    <string name="attack_two_hands">%1$s a due mani</string>
+    <string name="attack_thrown">%1$s da lancio</string>
+    <!-- Under the DC of a cantrip: the ability of the saving throw, e.g. "DC DEX". -->
+    <string name="attack_save_dc">CD %1$s</string>
+    <!-- The numbers of a spell that comes from a feat or species, e.g. "DC 13, +5 to hit". -->
+    <string name="attack_spell_numbers">CD %1$s, %2$s per colpire</string>
+    <!-- Attack rolls a cantrip makes. -->
+    <plurals name="attack_beams">
+        <item quantity="one">%d attacco</item>
+        <item quantity="many">%d attacchi</item>
+        <item quantity="other">%d attacchi</item>
+    </plurals>
+</resources>

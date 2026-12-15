@@ -375,6 +375,7 @@ internal fun CharacterLog.entryIds(): Set<EntryId> =
                 is Decision.ChooseSubclass -> listOf(decision.classId, decision.subclassId)
                 is Decision.MakeChoice -> decision.options
                 is Decision.Equip -> listOfNotNull(decision.armorId, decision.shieldId) + decision.weaponIds
+                is Decision.SetInventory -> decision.inventory.lines.mapNotNull { it.itemId }
                 is Decision.ImproveAbilities -> decision.improvement.entryIds()
                 else -> emptyList()
             }

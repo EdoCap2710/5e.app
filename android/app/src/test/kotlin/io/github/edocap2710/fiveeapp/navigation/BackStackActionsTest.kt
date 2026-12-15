@@ -8,6 +8,7 @@ import io.github.edocap2710.fiveeapp.feature.browse.KindListKey
 import io.github.edocap2710.fiveeapp.feature.characters.BuilderKey
 import io.github.edocap2710.fiveeapp.feature.characters.CharacterKey
 import io.github.edocap2710.fiveeapp.feature.characters.CharactersKey
+import io.github.edocap2710.fiveeapp.feature.characters.ItemPickerKey
 import io.github.edocap2710.fiveeapp.feature.detail.DetailKey
 import io.github.edocap2710.fiveeapp.feature.favorites.CollectionKey
 import io.github.edocap2710.fiveeapp.feature.favorites.FavoritesKey
@@ -146,5 +147,15 @@ class BackStackActionsTest {
         stack.openBuilder(1, levelUp = true)
 
         assertEquals(listOf(CharactersKey, CharacterKey(1), BuilderKey(1, levelUp = true)), stack)
+    }
+
+    @Test
+    fun theItemPickerOpensAboveTheSheetInPlaceOfItsEntry() {
+        val stack = mutableListOf<NavKey>(CharactersKey, CharacterKey(1), DetailKey(EntryId("item:shield|xphb")))
+
+        stack.openItemPicker(1)
+        stack.openItemPicker(1)
+
+        assertEquals(listOf(CharactersKey, CharacterKey(1), ItemPickerKey(1)), stack)
     }
 }

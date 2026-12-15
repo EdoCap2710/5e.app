@@ -79,14 +79,14 @@ data class Inventory(
 
     fun remove(key: Int): Inventory = copy(lines = lines.filterNot { it.key == key })
 
-    /** Puts [line] back at [index], to undo [remove]; nothing changes if its key is taken. */
+    /** Puts [line] back at [index], to undo [remove]; under a new key if another line has taken its own since. */
     fun restore(
         line: InventoryLine,
         index: Int,
     ): Inventory {
-        if (get(line.key) != null) return this
         val at = index.coerceIn(0, lines.size)
-        return copy(lines = lines.take(at) + line + lines.drop(at))
+        val back = if (get(line.key) == null) line else line.copy(key = nextKey)
+        return copy(lines = lines.take(at) + back + lines.drop(at))
     }
 }
 

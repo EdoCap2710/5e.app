@@ -263,8 +263,10 @@ internal fun OpenPointsCard(
                     Modifier.padding(top = gap),
                 )
             }
+            val start = (problems + pending).firstNotNullOfOrNull { it.start }
+            if (start == null) return@Column
             TextButton(
-                onClick = { (problems + pending).firstOrNull()?.let { actions.onDecide(it.start) } },
+                onClick = { actions.onDecide(start) },
                 colors =
                     ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSecondaryContainer),
                 modifier = Modifier.align(Alignment.End),
@@ -299,7 +301,7 @@ private fun OpenPoints(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clickable { actions.onDecide(point.start) }
+                    .clickable { point.start?.let(actions.onDecide) ?: actions.onShowEquipment() }
                     .heightIn(min = 48.dp)
                     .padding(start = 28.dp),
                 verticalAlignment = Alignment.CenterVertically,

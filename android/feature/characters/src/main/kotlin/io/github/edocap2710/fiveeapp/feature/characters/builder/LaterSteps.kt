@@ -36,6 +36,7 @@ import io.github.edocap2710.fiveeapp.core.rules.CasterProgression
 import io.github.edocap2710.fiveeapp.core.rules.MAX_CHARACTER_LEVEL
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.abilityModifier
+import io.github.edocap2710.fiveeapp.core.rules.inventory
 import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.coinsLabel
 import io.github.edocap2710.fiveeapp.feature.characters.fallbackName
@@ -70,6 +71,10 @@ internal fun EquipmentStep(
     LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(vertical = 8.dp)) {
         if (choices.isEmpty()) item { Hint(stringResource(R.string.builder_no_choices), Modifier.padding(16.dp)) }
         choiceCards(choices, state, actions)
+        if (state.log.inventory != null) {
+            item(key = "kept") { Hint(stringResource(R.string.inventory_kept), Modifier.padding(16.dp)) }
+            return@LazyColumn
+        }
         item(key = "inventory") {
             SectionTitle(stringResource(R.string.builder_your_equipment), Modifier.padding(top = 12.dp))
             val lines = state.rules.inventory.filterNot { it.unpicked }

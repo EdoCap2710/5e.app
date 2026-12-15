@@ -14,6 +14,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -22,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.edocap2710.fiveeapp.core.data.sheet.AttackKind
 import io.github.edocap2710.fiveeapp.core.data.sheet.CharacterSheetModel
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetAttack
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetCasting
@@ -30,19 +33,28 @@ import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSpell
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSpellLevel
 import io.github.edocap2710.fiveeapp.core.rules.StatKey
 import io.github.edocap2710.fiveeapp.feature.characters.R
+import io.github.edocap2710.fiveeapp.feature.characters.inventory.AddButton
+import io.github.edocap2710.fiveeapp.feature.characters.inventory.InventoryDialog
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
+import io.github.edocap2710.fiveeapp.feature.characters.shortRes
 
 /** Above this font scale a row puts its numbers under its name instead of beside it. */
 private const val STACK_FONT_SCALE = 1.3f
 
-/** The attacks with the weapons the character wields. */
+/** The attacks with what the character wields, its damage cantrips and what the player added. */
 @Composable
 internal fun AttacksCard(
     sheet: CharacterSheetModel,
     actions: SheetActions,
     modifier: Modifier = Modifier,
 ) {
-    SheetCard(stringResource(R.string.sheet_section_attacks), modifier) {
+    SheetCard(
+        stringResource(R.string.sheet_section_attacks),
+        modifier,
+        trailing = {
+            AddButton(stringResource(R.string.attack_add)) { actions.inventory.onOpen(InventoryDialog.NewAttack) }
+        },
+    ) {
         if (sheet.attacks.isEmpty()) {
             Note(stringResource(R.string.sheet_no_attacks), Modifier.cardInset())
         }
@@ -58,23 +70,52 @@ internal fun RowDivider() {
     HorizontalDivider(Modifier.cardInset(), color = MaterialTheme.colorScheme.outlineVariant)
 }
 
+/** An attack: its name opens the entry, its numbers are corrected like every other number of the sheet. */
 @Composable
 private fun AttackRow(
     attack: SheetAttack,
     actions: SheetActions,
 ) {
-    val label = stringResource(R.string.builder_open_entry, attack.name)
+    val name = attack.label()
+    val correct = { actions.inventory.onOpen(InventoryDialog.Attack(attack.key)) }
+    val correctLabel = stringResource(R.string.attack_correct, name)
+    val entryId = attack.entryId
     val numbers: @Composable () -> Unit = {
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            LabelledValue(attack.attackBonus, stringResource(R.string.sheet_to_hit), AttackBonusWidth)
-            LabelledValue(attack.damage ?: "—", attack.damageType ?: stringResource(R.string.sheet_damage), DamageWidth)
+        Row(
+            Modifier
+                .clip(MaterialTheme.shapes.small)
+                .clickable(onClickLabel = correctLabel, role = Role.Button, onClick = correct)
+                .heightIn(min = 48.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val save = attack.save
+            LabelledValue(
+                attack.attackBonus.ifEmpty { "—" },
+                if (save == null) {
+                    stringResource(R.string.sheet_to_hit)
+                } else {
+                    stringResource(R.string.attack_save_dc, stringResource(save.shortRes))
+                },
+                AttackBonusWidth,
+                corrected = attack.correction?.toHit != null && attack.kind != AttackKind.ByHand,
+            )
+            LabelledValue(
+                attack.damage ?: "—",
+                attack.damageType ?: stringResource(R.string.sheet_damage),
+                DamageWidth,
+                corrected = attack.correction?.damage != null && attack.kind != AttackKind.ByHand,
+            )
         }
     }
     val stacked = LocalDensity.current.fontScale > STACK_FONT_SCALE
     Row(
         Modifier
-            .clickable(onClickLabel = label, role = Role.Button) { actions.onOpenEntry(attack.entryId) }
-            .fillMaxWidth()
+            .clickable(
+                onClickLabel = if (entryId == null) correctLabel else stringResource(R.string.builder_open_entry, name),
+                role = Role.Button,
+                onClick = { if (entryId == null) correct() else actions.onOpenEntry(entryId) },
+            ).fillMaxWidth()
             .heightIn(min = 56.dp)
             .cardInset()
             .padding(vertical = 8.dp),
@@ -82,13 +123,8 @@ private fun AttackRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(attack.name, style = MaterialTheme.typography.titleMedium)
-            val details =
-                listOfNotNull(
-                    stringResource(R.string.sheet_mark_none).takeUnless { attack.proficient },
-                    attack.properties,
-                    attack.mastery?.let { stringResource(R.string.sheet_mastery, it) },
-                )
+            Text(name, style = MaterialTheme.typography.titleMedium)
+            val details = attackDetails(attack)
             if (details.isNotEmpty()) {
                 Text(
                     details.joinToString(" · "),
@@ -102,6 +138,27 @@ private fun AttackRow(
     }
 }
 
+/** An unarmed strike is no entry of the compendium, so the app names it. */
+@Composable
+internal fun SheetAttack.label(): String =
+    if (kind == AttackKind.UnarmedStrike && correction?.name == null) {
+        stringResource(R.string.attack_unarmed)
+    } else {
+        name
+    }
+
+@Composable
+private fun attackDetails(attack: SheetAttack): List<String> =
+    listOfNotNull(
+        stringResource(R.string.inventory_off_hand).takeIf { attack.offHand },
+        stringResource(R.string.sheet_mark_none).takeUnless { attack.proficient },
+        pluralStringResource(R.plurals.attack_beams, attack.beams, attack.beams).takeIf { attack.beams > 1 },
+        attack.twoHandedDamage?.let { stringResource(R.string.attack_two_hands, it) },
+        attack.thrownDamage?.let { stringResource(R.string.attack_thrown, it) },
+        attack.properties,
+        attack.mastery?.let { stringResource(R.string.sheet_mastery, it) },
+    )
+
 /** The numbers of all attacks line up in columns, which widen with the font. */
 private val AttackBonusWidth = 64.dp
 private val DamageWidth = 80.dp
@@ -112,9 +169,14 @@ private fun LabelledValue(
     value: String,
     label: String,
     width: Dp,
+    corrected: Boolean = false,
 ) {
     Column(Modifier.width(width * LocalDensity.current.fontScale), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, style = MaterialTheme.typography.titleMedium.asNumber())
+        Text(
+            value,
+            style = MaterialTheme.typography.titleMedium.asNumber(),
+            color = if (corrected) MaterialTheme.colorScheme.primary else Color.Unspecified,
+        )
         Text(
             label,
             style = MaterialTheme.typography.labelSmall,
@@ -133,7 +195,7 @@ internal fun SpellcastingCard(
 ) {
     SheetCard(stringResource(R.string.summary_spellcasting), modifier) {
         Column(Modifier.cardInset(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            sheet.casting.forEach { CastingNumbers(it, sheet, actions) }
+            (sheet.casting + sheet.grantedCasting).forEach { CastingNumbers(it, sheet, actions) }
             if (sheet.spellSlots.isNotEmpty()) {
                 SlotRow(stringResource(R.string.sheet_spell_slots), sheet.spellSlots, sheet, actions)
             }
@@ -275,4 +337,5 @@ private fun spellDetails(
         stringResource(R.string.sheet_concentration).takeIf { spell.concentration },
         stringResource(R.string.sheet_ritual).takeIf { spell.ritual },
         spell.sources.joinToString(", ").takeIf { showSources },
+        spell.grantedBy?.let { stringResource(R.string.attack_spell_numbers, it.saveDc.text, it.attackBonus.text) },
     ).joinToString(" · ")

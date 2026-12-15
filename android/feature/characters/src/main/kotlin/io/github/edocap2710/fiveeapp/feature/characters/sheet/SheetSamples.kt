@@ -7,13 +7,13 @@ import io.github.edocap2710.fiveeapp.core.data.sheet.SheetAttack
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetCasting
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetCheck
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetClass
-import io.github.edocap2710.fiveeapp.core.data.sheet.SheetCoins
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetEntry
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetEquipment
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetFeature
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetFeatureGroup
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetHitDice
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetItem
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetItemKind
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetNumber
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetPassive
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetProficiencies
@@ -28,6 +28,7 @@ import io.github.edocap2710.fiveeapp.core.data.sheet.signed
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
+import io.github.edocap2710.fiveeapp.core.rules.Coins
 import io.github.edocap2710.fiveeapp.core.rules.HitDie
 import io.github.edocap2710.fiveeapp.core.rules.ProficiencyLevel
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
@@ -151,6 +152,7 @@ internal object SheetSamples {
             attacks =
                 listOf(
                     SheetAttack(
+                        key = "item:dagger|xphb",
                         name = "Dagger",
                         entryId = EntryId("item:dagger|xphb"),
                         ability = Ability.Dexterity,
@@ -230,11 +232,18 @@ internal object SheetSamples {
                 SheetEquipment(
                     items =
                         listOf(
-                            SheetItem("Shield", EntryId("item:shield|xphb"), 1, worn = true),
-                            SheetItem("Dagger", EntryId("item:dagger|xphb"), 2, worn = false),
-                            SheetItem("Spellbook", null, 1, worn = false),
+                            SheetItem(1, "Shield", EntryId("item:shield|xphb"), 1, SheetItemKind.Shield, inUse = true),
+                            SheetItem(
+                                2,
+                                "Dagger",
+                                EntryId("item:dagger|xphb"),
+                                2,
+                                SheetItemKind.Weapon,
+                                oneHanded = true,
+                            ),
+                            SheetItem(3, "Spellbook", null, 1, notes = "Bound in blue leather"),
                         ),
-                    coins = SheetCoins(gold = 13, silver = 4, copper = 0),
+                    coins = Coins(gold = 13, silver = 4),
                     carryingCapacity = number(StatKey.CarryingCapacity, 120),
                     dragLiftPush = number(StatKey.DragLiftPush, 240),
                 ),
