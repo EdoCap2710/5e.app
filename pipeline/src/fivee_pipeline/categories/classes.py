@@ -653,7 +653,7 @@ def build_subclass(
         facets["casterProgression"] = progression
     lookup = record_lookup(data.targets)
     rules, rule_findings = rules_of(
-        lambda r, scope: subclass_rules(r, scope, lookup), record, style
+        lambda r, scope: subclass_rules(r, scope, lookup, parent), record, style
     )
     parts = EntryParts(
         header=Header(text(title or f"{class_name} Subclass")),

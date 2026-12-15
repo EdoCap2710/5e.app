@@ -210,7 +210,7 @@ def test_monk_2024_alternative_tools_and_filtered_weapons():
 
 def test_third_caster_subclass():
     rules, findings = plain_rules(
-        lambda r, s: subclass_rules(r, s, lookup),
+        lambda r, s: subclass_rules(r, s, lookup, None),
         record(FILE, "subclass", "Eldritch Knight", "PHB"),
         "2014",
     )
