@@ -1,5 +1,6 @@
 package io.github.edocap2710.fiveeapp.core.sheet
 
+import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.Skill
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -99,6 +100,22 @@ class SheetComposerTest {
         val values = SheetValues(texts = mapOf(SheetText.Ideals to "word ".repeat(3000)))
         val composed = composer(SheetLayout.Sheet2014).compose(values)
         assertEquals(setOf<SheetField>(SheetText.Ideals), composed.report.overflowing)
+    }
+
+    @Test
+    fun reportsCharactersTheFontCannotPrint() {
+        val values =
+            SheetValues(texts = mapOf(SheetText.CharacterName to "Мира", SheetText.Bonds to "Who? Her."))
+        val composed = composer(SheetLayout.Sheet2014).compose(values)
+        assertEquals(setOf<SheetField>(SheetText.CharacterName), composed.report.unprintable)
+    }
+
+    @Test
+    fun writesTheMinusSignOfNegativeNumbers() {
+        val values = SheetValues(texts = mapOf(AbilityModifier(Ability.Strength) to "\u22121"))
+        val composed = composer(SheetLayout.Sheet2014).compose(values)
+        assertEquals("-1", composed.fields.single { it.field == "STRmod" }.value)
+        assertEquals(emptySet<SheetField>(), composed.report.unprintable)
     }
 
     @Test

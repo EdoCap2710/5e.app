@@ -20,7 +20,7 @@ import java.io.File
  *
  * The sheets are WotC copyright and never part of the repo: push them to `<external files dir>/sheets/` of the test
  * app (or pass `-Pandroid.testInstrumentationRunnerArguments.sheetsDir=<dir>`); each test is skipped when its sheet
- * is absent. Output goes to `<external files dir>/sheet-shots/`.
+ * is absent. `2024-official.pdf` is the character sheet linked by the D&D Beyond Basic Rules. Output goes to `<external files dir>/sheet-shots/`.
  */
 @RunWith(AndroidJUnit4::class)
 class OfficialSheetFillTest {
@@ -42,7 +42,10 @@ class OfficialSheetFillTest {
     fun fillsThe2014Sheet() = fillAndRender("5E_CharacterSheet_Fillable.pdf", SheetEdition.Sheet2014, "filled-2014")
 
     @Test
-    fun fillsThe2024Sheet() = fillAndRender("2024-fillable.pdf", SheetEdition.Sheet2024, "filled-2024")
+    fun fillsThe2024Sheet() = fillAndRender("2024-official.pdf", SheetEdition.Sheet2024, "filled-2024")
+
+    @Test
+    fun fillsThe2024SheetOfTheBook() = fillAndRender("2024-fillable.pdf", SheetEdition.Sheet2024, "filled-2024-book")
 
     @Test
     fun rejectsThePrintable2024Sheet() {
@@ -72,9 +75,8 @@ class OfficialSheetFillTest {
         assertEquals(edition, result.edition)
         assertEquals(FillReport(emptySet(), emptySet()), result.report)
 
-        // The filled file is still recognised (field names, values and states survive the save).
-        val again = output.inputStream().use(filler::detect)
-        assertTrue("got $again", again is SheetDetection.Recognized)
+        // A filled sheet can be opened again, and is told apart from a blank one.
+        assertEquals(SheetDetection.AlreadyFilled, output.inputStream().use(filler::detect))
 
         render(output, outputName)
     }

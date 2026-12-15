@@ -73,8 +73,16 @@ class PdfSheetFiller(
 
     /** Tells which known sheet [pdf] is, without changing it. */
     fun detect(pdf: InputStream): SheetDetection =
-        withDocument(pdf, { it }) { document ->
-            SheetDetector.detect(readForm(document).boxes.map { FormFieldInfo(it.name, it.kind) })
+        withDocument(pdf, { it }) { document -> detect(document, readForm(document)) }
+
+    private fun detect(
+        document: PDDocument,
+        form: Form,
+    ): SheetDetection =
+        if (document.documentInformation.getCustomMetadataValue(FILLED_KEY) != null) {
+            SheetDetection.AlreadyFilled
+        } else {
+            SheetDetector.detect(form.boxes.map { FormFieldInfo(it.name, it.kind) })
         }
 
     /** Fills [pdf] with [values] and writes the result to [output] when the PDF is a known sheet. */
@@ -85,7 +93,7 @@ class PdfSheetFiller(
     ): FillResult =
         withDocument(pdf, { FillResult.Rejected(it) }) { document ->
             val form = readForm(document)
-            val detection = SheetDetector.detect(form.boxes.map { FormFieldInfo(it.name, it.kind) })
+            val detection = detect(document, form)
             if (detection !is SheetDetection.Recognized) return@withDocument FillResult.Rejected(detection)
             val acroForm = checkNotNull(form.acroForm)
             val formFont = FormFont.of(acroForm)
@@ -100,6 +108,7 @@ class PdfSheetFiller(
             composed.checks.forEach { paint -> writeCheck(form, paint) }
             writePageTexts(document, composed.pageTexts)
             acroForm.needAppearances = false
+            document.documentInformation.setCustomMetadataValue(FILLED_KEY, "true")
             document.save(output)
             FillResult.Filled(detection.template.edition, composed.report)
         }
@@ -332,6 +341,9 @@ class PdfSheetFiller(
 
     private companion object {
         const val OFF = "Off"
+
+        /** Document information entry that marks a sheet filled by this app. */
+        const val FILLED_KEY = "FiveeAppFilled"
         const val FALLBACK_FONT_NAME = "Helv"
         const val MAX_MAIN_MEMORY_BYTES = 64L * 1024 * 1024
 

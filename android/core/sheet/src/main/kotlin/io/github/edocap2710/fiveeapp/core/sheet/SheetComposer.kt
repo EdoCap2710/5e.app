@@ -32,10 +32,14 @@ data class PagePaint(
     val layout: BoxLayout,
 )
 
-/** What filling left out: PDF fields the template expects but the PDF lacks, and values cut because too long. */
+/**
+ * What filling left out: PDF fields the template expects but the PDF lacks, values cut because too long, and values
+ * with characters the sheet's font cannot print (replaced by a question mark).
+ */
 data class FillReport(
     val missingFields: Set<String>,
     val overflowing: Set<SheetField>,
+    val unprintable: Set<SheetField> = emptySet(),
 )
 
 /** Everything to write into the PDF; text fields and check boxes of the template without a value are cleared. */
@@ -73,6 +77,7 @@ class SheetComposer(
         val pageTexts = mutableListOf<PagePaint>()
         val missing = linkedSetOf<String>()
         val overflowing = linkedSetOf<SheetField>()
+        val unprintable = linkedSetOf<SheetField>()
         val columns = linkedMapOf<FormBox, MutableList<Pair<TextTarget.Column, String>>>()
         val columnOwners = mutableMapOf<TextTarget.Column, SheetField>()
 
@@ -83,12 +88,23 @@ class SheetComposer(
             }
             columns.forEach { (box, parts) -> columnField(box, parts) }
             template.marks.forEach { (field, target) -> mark(target, field in values.marks) }
-            return ComposedSheet(fields, checks, pageTexts, FillReport(missing, overflowing))
+            return ComposedSheet(fields, checks, pageTexts, FillReport(missing, overflowing, unprintable))
         }
 
         private fun textBox(name: String): FormBox? =
             resolve(name)?.takeIf { it.kind == FormFieldKind.Text }
                 ?: null.also { missing += name }
+
+        private fun clean(
+            field: SheetField,
+            text: String,
+            multiLine: Boolean,
+            font: FontMetrics,
+        ): String {
+            val clean = TextSanitizer.clean(text, multiLine, font)
+            if (clean.count { it == '?' } > text.count { it == '?' }) unprintable += field
+            return clean
+        }
 
         private fun text(
             field: SheetField.Text,
@@ -98,7 +114,7 @@ class SheetComposer(
             when (target) {
                 is TextTarget.Box -> {
                     val box = textBox(target.field) ?: return
-                    val clean = TextSanitizer.clean(text, box.multiLine, fieldFont)
+                    val clean = clean(field, text, box.multiLine, fieldFont)
                     val layout =
                         if (box.multiLine) {
                             TextFitter.multiLine(
@@ -123,7 +139,7 @@ class SheetComposer(
                 is TextTarget.Flow -> {
                     val boxes = target.fields.mapNotNull(::textBox)
                     if (boxes.isEmpty()) return
-                    val clean = TextSanitizer.clean(text, multiLine = true, font = fieldFont)
+                    val clean = clean(field, text, multiLine = true, font = fieldFont)
                     val layout = TextFitter.multiLine(clean, boxes.map { it.size() }, fieldFont)
                     if (layout.overflow) overflowing += field
                     fields +=
@@ -135,13 +151,13 @@ class SheetComposer(
                 is TextTarget.Column -> {
                     val box = textBox(target.field) ?: return
                     val parts = columns.getOrPut(box) { mutableListOf() }
-                    parts += target to TextSanitizer.clean(text, multiLine = false, font = fieldFont)
+                    parts += target to clean(field, text, multiLine = false, font = fieldFont)
                     // The shared field is laid out once all its columns are known; overflow is reported then.
                     columnOwners[target] = field
                 }
 
                 is TextTarget.PageText -> {
-                    val clean = TextSanitizer.clean(text, multiLine = false, font = pageFont)
+                    val clean = clean(field, text, multiLine = false, font = pageFont)
                     if (clean.isEmpty()) return
                     val size = BoxSize(target.rect.width, target.rect.height)
                     val layout =

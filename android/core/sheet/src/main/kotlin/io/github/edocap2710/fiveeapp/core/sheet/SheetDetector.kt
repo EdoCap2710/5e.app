@@ -20,6 +20,9 @@ sealed interface SheetDetection {
     /** A readable PDF without form fields, such as the printable (non-fillable) sheets. */
     data object NoFormFields : SheetDetection
 
+    /** A sheet this app filled: some of its text is drawn on the page, so it can no longer serve as the blank one. */
+    data object AlreadyFilled : SheetDetection
+
     /**
      * A PDF with form fields that match no known sheet closely enough. [closest] is the best candidate and
      * [similarity] its score in 0..1, for diagnostics.
