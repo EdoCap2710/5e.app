@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -79,7 +78,7 @@ internal fun CharacterSheetRoute(
         onOpenEntry = onOpenEntry,
         onBack = onBack,
         modifier = modifier,
-        levelActions = { LevelActions(characterId, onLevelUp) },
+        levelActions = { LevelActions(characterId, onLevelUp, onEdit = { onEdit(null) }) },
         exportAction = { sheet -> ExportAction(characterId, sheet) },
     )
 }
@@ -120,11 +119,8 @@ internal fun CharacterSheetScreen(
                 },
                 actions = {
                     if (ready != null) {
-                        IconButton(onClick = { onEdit(null) }) {
-                            Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.summary_edit))
-                        }
-                        levelActions()
                         exportAction(ready.sheet)
+                        levelActions()
                     }
                 },
                 windowInsets = WindowInsets(0.dp),

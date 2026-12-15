@@ -97,13 +97,14 @@ class LevelActionsViewModel(
 }
 
 /**
- * The level actions for the top bar of a saved character: gain a level, and take the last one back after a
- * confirmation.
+ * The level actions for the top bar of a saved character: gain a level, then the overflow menu, which also edits
+ * the character and takes the last level back after a confirmation. It closes the bar, after any other action.
  */
 @Composable
 internal fun LevelActions(
     characterId: Long,
     onLevelUp: () -> Unit,
+    onEdit: () -> Unit,
     viewModel: LevelActionsViewModel = koinViewModel(key = "levels-$characterId") { parametersOf(characterId) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -114,30 +115,35 @@ internal fun LevelActions(
             Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.level_up))
         }
     }
-    if (state.canLevelUp || state.canUndo) {
-        Box {
-            IconButton(onClick = { menuOpen = true }) {
-                Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.characters_more_options))
+    Box {
+        IconButton(onClick = { menuOpen = true }) {
+            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.characters_more_options))
+        }
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.summary_edit)) },
+                onClick = {
+                    menuOpen = false
+                    onEdit()
+                },
+            )
+            if (state.canLevelUp) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.level_up)) },
+                    onClick = {
+                        menuOpen = false
+                        onLevelUp()
+                    },
+                )
             }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                if (state.canLevelUp) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.level_up)) },
-                        onClick = {
-                            menuOpen = false
-                            onLevelUp()
-                        },
-                    )
-                }
-                if (state.canUndo) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.level_remove, state.level)) },
-                        onClick = {
-                            menuOpen = false
-                            confirming = true
-                        },
-                    )
-                }
+            if (state.canUndo) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.level_remove, state.level)) },
+                    onClick = {
+                        menuOpen = false
+                        confirming = true
+                    },
+                )
             }
         }
     }
