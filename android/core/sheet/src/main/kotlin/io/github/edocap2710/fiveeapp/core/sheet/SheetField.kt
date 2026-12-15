@@ -25,6 +25,15 @@ sealed interface SheetField {
 
     /** A box that is either marked or empty: proficiency, death save, prepared spell and the like. */
     sealed interface Mark : SheetField
+
+    /** A box that holds a picture. */
+    sealed interface Picture : SheetField
+}
+
+/** Picture boxes. */
+enum class SheetPicture : SheetField.Picture {
+    /** 2014: the character's appearance. */
+    Portrait,
 }
 
 /** Text boxes that occur at most once per sheet. */

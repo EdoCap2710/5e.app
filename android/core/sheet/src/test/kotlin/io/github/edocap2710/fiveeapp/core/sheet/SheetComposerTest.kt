@@ -151,6 +151,28 @@ class SheetComposerTest {
     }
 
     @Test
+    fun placesThePortraitOnlyWhereTheSheetHasABoxForIt() {
+        val picture = byteArrayOf(1, 2)
+        val values = SheetValues(pictures = mapOf(SheetPicture.Portrait to picture))
+
+        assertEquals(
+            listOf("CHARACTER IMAGE" to picture),
+            composer(SheetLayout.Sheet2014).compose(values).pictures.map { it.field to it.jpeg },
+        )
+        assertTrue(composer(SheetLayout.Sheet2024).compose(values).pictures.isEmpty())
+        assertTrue(composer(SheetLayout.Sheet2014).compose(SheetValues()).pictures.isEmpty())
+    }
+
+    @Test
+    fun fitsAPictureInItsBoxWithItsProportions() {
+        val box = PdfRect(10f, 20f, 110f, 220f)
+
+        assertEquals(PdfRect(15f, 75f, 105f, 165f), box.fit(640, 640, margin = 5f))
+        assertEquals(PdfRect(15f, 97.5f, 105f, 142.5f), box.fit(200, 100, margin = 5f))
+        assertEquals(PdfRect(51f, 25f, 69f, 215f).height, box.fit(10, 1000, margin = 5f).height, 0.01f)
+    }
+
+    @Test
     fun reportsFieldsMissingFromThePdfAndFillsTheRest() {
         val boxes = Inventory.of(SheetLayout.Sheet2014).map { it.toFormBox() }.filter { it.name != "AC" }
         val values = SheetValues(texts = mapOf(SheetText.ArmorClass to "15", SheetText.Speed to "30"))
