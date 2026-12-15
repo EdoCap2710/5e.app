@@ -329,18 +329,32 @@ class CharacterRulesLoader(
                     Skill.entries.map { ChoiceOption.of(it, editionOf(visibility)) }
                 }
 
+                // One query per spell level, so the options know theirs: low levels first, then by name.
+                Kind.Spell.id -> {
+                    val levels = pool.filters["level"] ?: (0..MAX_SPELL_LEVEL).map(Int::toString)
+                    levels.flatMap { level ->
+                        entriesOf(pool.copy(filters = pool.filters + ("level" to listOf(level))), visibility)
+                            .map { it.copy(spellLevel = level.toIntOrNull()) }
+                    }
+                }
+
                 else -> {
-                    val kind = Kind.fromId(pool.pool)
-                    val sources = pool.filters["source"]?.map { it.lowercase() }?.toSet()
-                    val filter =
-                        EntryFilter(values = pool.filters.filterKeys { it != "source" }.mapValues { it.value.toSet() })
-                    source
-                        .members(kind, filter, visibility)
-                        .filter { sources == null || it.source.lowercase() in sources }
-                        .map { ChoiceOption(it.id.value, it.name, it.id, it.source) }
+                    entriesOf(pool, visibility)
                 }
             }
         }
+
+    private suspend fun entriesOf(
+        pool: Pool,
+        visibility: ContentVisibility,
+    ): List<ChoiceOption> {
+        val sources = pool.filters["source"]?.map { it.lowercase() }?.toSet()
+        val filter = EntryFilter(values = pool.filters.filterKeys { it != "source" }.mapValues { it.value.toSet() })
+        return source
+            .members(Kind.fromId(pool.pool), filter, visibility)
+            .filter { sources == null || it.source.lowercase() in sources }
+            .map { ChoiceOption(it.id.value, it.name, it.id, it.source, detail = it.subtitle) }
+    }
 
     private inner class Loading(
         private val log: CharacterLog,
@@ -816,6 +830,8 @@ class CharacterRulesLoader(
 
     private companion object {
         const val DEFAULT_SPEED = 30
+
+        const val MAX_SPELL_LEVEL = 9
 
         /** The 2024 feat an improvement gives by itself: offered as the increase, not among the feats. */
         const val IMPROVEMENT_FEAT = "feat:ability score improvement|"

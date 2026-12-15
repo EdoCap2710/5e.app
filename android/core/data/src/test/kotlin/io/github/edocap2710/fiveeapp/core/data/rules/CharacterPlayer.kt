@@ -143,7 +143,8 @@ internal class CharacterPlayer(
                 .filterValues { it.proficiency == ProficiencyLevel.Proficient }
                 .keys
                 .map { it.id }
-        val listed = spec.options.map { it.value }
+        // The highest spells first, as a player would.
+        val listed = spec.options.sortedByDescending { it.spellLevel ?: 0 }.map { it.value }
         val offered =
             when (spec.topic) {
                 ChoiceTopic.Gold -> listOf("100")

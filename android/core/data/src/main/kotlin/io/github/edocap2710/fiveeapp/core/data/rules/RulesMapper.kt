@@ -532,7 +532,7 @@ internal class RulesMapper(
                     choices
                         .flatMap { spec -> spec.options.filter { it.value in chosen[spec.id].orEmpty() } }
                         .distinctBy { it.value }
-                        .sortedBy { it.name }
+                        .sortedWith(compareBy({ it.spellLevel }, { it.name }))
                 }
         return expanded.map { spec ->
             val fromBook = classSpellChoices[spec.id]?.takeIf { it.fromSpellbook }

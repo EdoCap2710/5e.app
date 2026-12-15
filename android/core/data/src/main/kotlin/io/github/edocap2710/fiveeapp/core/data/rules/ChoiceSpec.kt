@@ -83,6 +83,10 @@ data class ChoiceOption(
     val items: List<ItemLine> = emptyList(),
     /** Coins an equipment option contains, in copper pieces. */
     val coinsCp: Int = 0,
+    /** The entry's one-line description in the compendium ("Level 3 Evocation"), in the content's language. */
+    val detail: String? = null,
+    /** 0 for a cantrip; null when the option is no spell. */
+    val spellLevel: Int? = null,
 ) {
     companion object {
         /** A skill, linked to its entry in the core book of [edition]. */
