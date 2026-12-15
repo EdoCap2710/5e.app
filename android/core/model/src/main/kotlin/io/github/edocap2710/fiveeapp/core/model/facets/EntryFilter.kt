@@ -13,7 +13,10 @@ import kotlinx.serialization.Serializable
 data class EntryFilter(
     val values: Map<String, Set<String>> = emptyMap(),
     val ranges: Map<String, NumRange> = emptyMap(),
+    /** Words the name has to contain, in any order and case; a list with it has the shortest names first. */
+    val name: String = "",
 ) {
+    /** True without conditions on facets, whatever the [name]. */
     val isEmpty: Boolean get() = values.isEmpty() && ranges.isEmpty()
 
     /** Facet keys with an active condition; the count shown on the filter badge. */

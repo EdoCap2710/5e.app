@@ -88,6 +88,31 @@ class ContentQueriesTest {
     }
 
     @Test
+    fun everyWordOfTheNameHasToBeInIt() {
+        val query = SqlBuilder().matches(EntryFilter(name = " Plate  +1 ")).build()
+
+        assertEquals(" AND instr(lower(e.name), ?) > 0 AND instr(lower(e.name), ?) > 0", query.sql)
+        assertEquals(listOf("plate", "+1"), query.args)
+    }
+
+    @Test
+    fun aListByNamePagesFromShortToLongNames() {
+        val query =
+            ContentQueries.listByKind(
+                kind = "item",
+                visibility = ContentVisibility(),
+                filter = EntryFilter(name = "sword"),
+                after = "+1 Longsword" to null,
+                limit = 20,
+            )
+
+        assertTrue(query.sql.contains("(length(e.name) > length(?) OR (length(e.name) = length(?) AND (e.name"))
+        assertTrue(query.sql.contains("ORDER BY length(e.name), e.name COLLATE NOCASE"))
+        assertEquals(query.sql.count { it == '?' }, query.args.size)
+        assertEquals(query.sql.count { it == '(' }, query.sql.count { it == ')' })
+    }
+
+    @Test
     fun anEmptyFilterAddsNothing() {
         assertEquals("", SqlBuilder().matches(EntryFilter.None).build().sql)
     }

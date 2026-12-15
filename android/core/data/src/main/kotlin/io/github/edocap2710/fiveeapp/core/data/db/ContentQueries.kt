@@ -74,6 +74,10 @@ internal object ContentQueries {
      * selecting both booleans matches everything.
      */
     fun SqlBuilder.matches(filter: EntryFilter): SqlBuilder {
+        // `lower()` only knows ASCII, like the merge key: a name with "É" matches it as written.
+        filter.name.lowercase().split(' ').filter { it.isNotEmpty() }.forEach {
+            append(" AND instr(lower(e.name), ?) > 0", it)
+        }
         filter.values.toSortedMap().forEach { (key, values) ->
             if (values.isEmpty() || (FALSE in values && TRUE in values)) return@forEach
             if (values == setOf(FALSE)) {
@@ -102,7 +106,8 @@ internal object ContentQueries {
 
     /**
      * One page of the merged rows of [kind] matching [filter], ordered by name (case-insensitive), then
-     * by subtitle key. Keyset paging: pass the last row's name and subtitle as [after].
+     * by subtitle key. With a name in the filter the shortest names come first: "Longsword" before
+     * "+1 Longsword". Keyset paging: pass the last row's name and subtitle as [after].
      */
     fun listByKind(
         kind: String,
@@ -112,16 +117,26 @@ internal object ContentQueries {
         limit: Int,
     ): SqlQuery {
         val sql = SqlBuilder().append("SELECT $GROUP_COLUMNS FROM entry e WHERE e.kind = ?", kind)
+        val byLength = filter.name.isNotBlank()
         if (after != null) {
+            val (name, subtitle) = after
+            sql.append(" AND (")
+            if (byLength) {
+                sql.append("length(e.name) > length(?) OR (length(e.name) = length(?) AND (", name, name)
+            }
             sql.append(
-                " AND (e.name COLLATE NOCASE > ? OR (e.name COLLATE NOCASE = ? AND $SUBTITLE_KEY > lower(?)))",
-                after.first,
-                after.first,
-                after.second.orEmpty(),
+                "e.name COLLATE NOCASE > ? OR (e.name COLLATE NOCASE = ? AND $SUBTITLE_KEY > lower(?))",
+                name,
+                name,
+                subtitle.orEmpty(),
             )
+            sql.append(if (byLength) ")))" else ")")
         }
         sql.matches(filter).append(" AND ").visible(visibility)
-        return sql.append(" GROUP BY $GROUP_KEY ORDER BY e.name COLLATE NOCASE, $SUBTITLE_KEY LIMIT ?", limit).build()
+        val order = if (byLength) "length(e.name), " else ""
+        return sql
+            .append(" GROUP BY $GROUP_KEY ORDER BY ${order}e.name COLLATE NOCASE, $SUBTITLE_KEY LIMIT ?", limit)
+            .build()
     }
 
     /** Number of merged rows of [kind] that match [filter], as one `count` row. */
