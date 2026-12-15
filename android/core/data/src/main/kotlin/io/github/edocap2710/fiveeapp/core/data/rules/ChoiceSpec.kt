@@ -5,6 +5,8 @@ import io.github.edocap2710.fiveeapp.core.rules.ABILITY_SCORE_CAP
 import io.github.edocap2710.fiveeapp.core.rules.ChoiceDefinition
 import io.github.edocap2710.fiveeapp.core.rules.ChoiceId
 import io.github.edocap2710.fiveeapp.core.rules.ChoiceKind
+import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
+import io.github.edocap2710.fiveeapp.core.rules.Skill
 
 /** What a choice is about; decides how the builder groups and titles it and which engine kind it has. */
 enum class ChoiceTopic(
@@ -77,7 +79,18 @@ data class ChoiceOption(
     val items: List<ItemLine> = emptyList(),
     /** Coins an equipment option contains, in copper pieces. */
     val coinsCp: Int = 0,
-)
+) {
+    companion object {
+        /** A skill, linked to its entry in the core book of [edition]. */
+        fun of(
+            skill: Skill,
+            edition: RulesEdition,
+        ): ChoiceOption {
+            val book = if (edition == RulesEdition.Edition2014) "phb" else "xphb"
+            return ChoiceOption(skill.id, entryId = EntryId("skill:${skill.id.replace('-', ' ')}|$book"))
+        }
+    }
+}
 
 /**
  * A choice the builder offers, as the engine's [ChoiceDefinition] plus what the screen needs to show it.

@@ -170,7 +170,7 @@ data class BuilderUiState(
             sheet.skills
                 .filterValues { it.proficiency in proficient }
                 .keys
-                .map { ChoiceOption(it.id) }
+                .map { ChoiceOption.of(it, edition) }
         val tools = sheet.proficiencies.tools.map(::optionOf)
         return skills + tools
     }

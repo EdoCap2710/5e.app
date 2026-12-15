@@ -163,7 +163,7 @@ class CharacterRulesLoader(
         poolCache.getOrPut(pool to visibility) {
             when (pool.pool) {
                 "skill" -> {
-                    Skill.entries.map { RulesMapper.skillOption(it, coreBook(visibility.edition == Edition.Classic)) }
+                    Skill.entries.map { ChoiceOption.of(it, editionOf(visibility)) }
                 }
 
                 else -> {
@@ -186,7 +186,7 @@ class CharacterRulesLoader(
         private val classic = log.edition == RulesEdition.Edition2014
         private val chosen: Map<ChoiceId, List<String>> =
             log.decisions.filterIsInstance<Decision.MakeChoice>().associate { it.choiceId to it.options }
-        private val mapper = RulesMapper(chosen, coreBook(classic)) { pool -> members(pool, visibility) }
+        private val mapper = RulesMapper(chosen, log.edition) { pool -> members(pool, visibility) }
         private val classes = mutableListOf<ClassDefinition>()
         private val subclasses = mutableListOf<SubclassDefinition>()
         private val species = mutableListOf<SpeciesDefinition>()
@@ -601,8 +601,6 @@ class CharacterRulesLoader(
     private companion object {
         const val DEFAULT_SPEED = 30
 
-        fun coreBook(classic: Boolean): String = if (classic) "phb" else "xphb"
-
         /** Feats that grant feats that grant feats: deep enough for any real chain. */
         const val MAX_FEAT_DEPTH = 5
     }
@@ -712,3 +710,7 @@ private fun SubclassDefinition.withChoices(owned: Map<SpecOwner?, List<ChoiceDef
             },
     )
 }
+
+/** The rules edition whose content [visibility] prefers. */
+private fun editionOf(visibility: ContentVisibility): RulesEdition =
+    if (visibility.edition == Edition.Classic) RulesEdition.Edition2014 else RulesEdition.Edition2024

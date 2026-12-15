@@ -31,6 +31,7 @@ import io.github.edocap2710.fiveeapp.core.rules.FeatureId
 import io.github.edocap2710.fiveeapp.core.rules.Grants
 import io.github.edocap2710.fiveeapp.core.rules.HitDie
 import io.github.edocap2710.fiveeapp.core.rules.MAX_CHARACTER_LEVEL
+import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.Shield
 import io.github.edocap2710.fiveeapp.core.rules.Size
 import io.github.edocap2710.fiveeapp.core.rules.Skill
@@ -162,8 +163,7 @@ internal sealed interface SpecOwner {
  */
 internal class RulesMapper(
     private val chosen: Map<ChoiceId, List<String>>,
-    /** Source, as written in ids, of the core book of the character's edition: `phb` or `xphb`. */
-    private val coreBook: String,
+    private val edition: RulesEdition,
     private val resolve: suspend (Pool) -> List<ChoiceOption>,
 ) {
     /** Which definition's grants carry each choice, so the engine knows it. */
@@ -362,7 +362,7 @@ internal class RulesMapper(
         val languages = grant.languages.map { "language:$it|$book" }
         builder.languages += languages
         extraCantrips += grant.extraCantrips
-        val skillOptions = { skills: List<Skill> -> skills.map { skillOption(it, coreBook) } }
+        val skillOptions = { skills: List<Skill> -> skills.map { ChoiceOption.of(it, edition) } }
         if (grant.skillCount > 0) {
             val id = ChoiceId("$featureId#skills")
             specs += choice(scope, id, ChoiceTopic.Skills, grant.skillCount, skillOptions(grant.skillOptions))
@@ -926,7 +926,7 @@ internal class RulesMapper(
 
     private fun optionOf(value: String): ChoiceOption =
         when {
-            Keywords.skill(value) != null -> skillOption(checkNotNull(Keywords.skill(value)), coreBook)
+            Keywords.skill(value) != null -> ChoiceOption.of(checkNotNull(Keywords.skill(value)), edition)
             ':' in value -> ChoiceOption(value, Keywords.nameOf(value), EntryId(value))
             else -> ChoiceOption(value)
         }
@@ -1059,12 +1059,6 @@ internal class RulesMapper(
     }
 
     companion object {
-        /** A skill as an option, linked to its entry in the core book [book]. */
-        fun skillOption(
-            skill: Skill,
-            book: String,
-        ): ChoiceOption = ChoiceOption(skill.id, entryId = EntryId("skill:${skill.id.replace('-', ' ')}|$book"))
-
         const val CP_PER_GP = 100
         private const val DEFAULT_SUBCLASS_LEVEL = 3
         private const val COMMON_2024 = "language:common|xphb"
