@@ -8,6 +8,7 @@ import io.github.edocap2710.fiveeapp.core.data.sheet.SheetEntry
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetFeature
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetFeatureGroup
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetItem
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetItemKind
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSpell
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetWeaponTraining
 import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
@@ -20,6 +21,8 @@ import io.github.edocap2710.fiveeapp.core.sheet.AbilityScore
 import io.github.edocap2710.fiveeapp.core.sheet.ArmorTrainingMark
 import io.github.edocap2710.fiveeapp.core.sheet.AttackCell
 import io.github.edocap2710.fiveeapp.core.sheet.AttackColumn
+import io.github.edocap2710.fiveeapp.core.sheet.AttunedItem
+import io.github.edocap2710.fiveeapp.core.sheet.AttunedItemMark
 import io.github.edocap2710.fiveeapp.core.sheet.SavingThrowBonus
 import io.github.edocap2710.fiveeapp.core.sheet.SavingThrowProficiency
 import io.github.edocap2710.fiveeapp.core.sheet.SheetEdition
@@ -158,28 +161,41 @@ internal class OfficialSheetMapper(
         private fun attacks() {
             val rows = sheet.attacks.take(template.attackRows)
             rows.forEachIndexed { row, attack ->
-                put(AttackCell(row, AttackColumn.Name), attack.name)
-                put(AttackCell(row, AttackColumn.AttackBonus), attack.attackBonus)
+                put(AttackCell(row, AttackColumn.Name), attack.label)
+                put(AttackCell(row, AttackColumn.AttackBonus), attack.toHitText)
                 put(AttackCell(row, AttackColumn.Damage), attack.damageText)
                 put(AttackCell(row, AttackColumn.Notes), attack.notes)
             }
             val rest = sheet.attacks.drop(template.attackRows)
             attacksInText = rest.size
-            val lines = rest.map { "${it.name}: ${listOfNotNull(it.attackBonus, it.damageText).joinToString()}" }
+            val lines =
+                rest.map { attack ->
+                    "${attack.label}: ${listOfNotNull(attack.toHitText, attack.damageText).joinToString()}"
+                }
             if (hasAttackText) {
                 // The 2014 rows have no column for what the weapon can do.
-                val properties = sheet.attacks.mapNotNull { attack -> attack.notes?.let { "${attack.name}: $it" } }
+                val properties = sheet.attacks.mapNotNull { attack -> attack.notes?.let { "${attack.label}: $it" } }
                 put(SheetText.AttacksAndSpellcasting, (lines + properties + castingNotes()).joinToString("\n"))
             } else {
-                notes += paragraph("More weapons", lines)
+                notes += paragraph("More attacks", lines)
             }
         }
 
         private val hasAttackText get() = template.supports(SheetText.AttacksAndSpellcasting)
 
         private fun equipment() {
-            put(SheetText.Equipment, sheet.equipment.items.joinToString { it.label() })
+            val slots = template.attunementSlots
+            val attuned = sheet.equipment.items.filter { it.attuned }
+            attuned.take(slots).forEachIndexed { slot, item ->
+                put(AttunedItem(slot), item.name)
+                marks += AttunedItemMark(slot)
+            }
+            // What has a box of its own for the attunement does not say it twice.
+            val elsewhere = attuned.drop(slots).toSet()
+            put(SheetText.Equipment, sheet.equipment.items.joinToString { it.label(sayAttuned = it in elsewhere) })
             val coins = sheet.equipment.coins
+            put(SheetText.PlatinumPieces, coins.platinum.orBlank())
+            put(SheetText.ElectrumPieces, coins.electrum.orBlank())
             put(SheetText.GoldPieces, coins.gold.orBlank())
             put(SheetText.SilverPieces, coins.silver.orBlank())
             put(SheetText.CopperPieces, coins.copper.orBlank())
@@ -225,6 +241,11 @@ internal class OfficialSheetMapper(
 
         private fun castingNotes(): List<String> =
             buildList {
+                // The boxes are for the classes: what else gives spells has its numbers here.
+                sheet.grantedCasting.forEach { line ->
+                    val numbers = "save DC ${line.saveDc.text}, spell attack ${line.attackBonus.text}"
+                    add("${line.source.name} spells (${line.ability.name}): $numbers")
+                }
                 sheet.casting.forEach { line ->
                     line.preparedDaily?.let { add("Prepared ${line.source.name} spells: $it a day") }
                 }
@@ -418,11 +439,32 @@ internal class OfficialSheetMapper(
 
         val SheetAttack.damageText get() = damage?.let { listOfNotNull(it, damageType).joinToString(" ") }
 
-        val SheetAttack.notes get() = listOfNotNull(mastery, properties).joinToString("; ").ifEmpty { null }
+        val SheetAttack.label get() = if (offHand) "$name (off hand)" else name
 
-        fun SheetItem.label(): String {
+        /** `+5`, or `DC 15` when the target rolls instead. */
+        val SheetAttack.toHitText get() = if (save == null) attackBonus else "DC $attackBonus"
+
+        val SheetAttack.notes
+            get() =
+                listOfNotNull(
+                    save?.let { "${it.name.take(ABBREVIATION_LENGTH)} save" },
+                    "$beams attacks".takeIf { beams > 1 },
+                    twoHandedDamage?.let { "$it in two hands" },
+                    thrownDamage?.let { "$it thrown" },
+                    mastery,
+                    properties,
+                ).joinToString("; ").ifEmpty { null }
+
+        fun SheetItem.label(sayAttuned: Boolean): String {
             val count = if (quantity > 1) " ($quantity)" else ""
-            return name + count + if (worn) " (worn)" else ""
+            val state =
+                listOfNotNull(
+                    // A weapon in use is in the attack table.
+                    "worn".takeIf { inUse && kind != SheetItemKind.Weapon },
+                    "attuned".takeIf { sayAttuned },
+                )
+            val states = if (state.isEmpty()) "" else " (${state.joinToString()})"
+            return name + count + states + if (notes.isBlank()) "" else " [${notes.trim()}]"
         }
 
         fun SheetWeaponTraining.label(): String =

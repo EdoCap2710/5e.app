@@ -8,7 +8,6 @@ import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.body.plainText
 import io.github.edocap2710.fiveeapp.core.model.header.Header
 import io.github.edocap2710.fiveeapp.core.model.rules.ClassRules
-import io.github.edocap2710.fiveeapp.core.model.rules.ItemRules
 import io.github.edocap2710.fiveeapp.core.model.rules.SubclassRules
 import io.github.edocap2710.fiveeapp.core.model.rules.decodeRules
 import io.github.edocap2710.fiveeapp.core.rules.Ability
@@ -21,10 +20,11 @@ import io.github.edocap2710.fiveeapp.core.rules.FeatureId
 import io.github.edocap2710.fiveeapp.core.rules.Grants
 import io.github.edocap2710.fiveeapp.core.rules.Improvement
 import io.github.edocap2710.fiveeapp.core.rules.Skill
+import io.github.edocap2710.fiveeapp.core.rules.SpellcastingLine
 import io.github.edocap2710.fiveeapp.core.rules.StatKey
 import io.github.edocap2710.fiveeapp.core.rules.StatValue
-import io.github.edocap2710.fiveeapp.core.rules.WeaponAttack
 import io.github.edocap2710.fiveeapp.core.rules.WeaponProficiency
+import io.github.edocap2710.fiveeapp.core.rules.WeaponProperty
 
 /** Builds the [CharacterSheetModel] of a character from its evaluated rules and the facts of its entries. */
 class CharacterSheetLoader(
@@ -44,10 +44,12 @@ class CharacterSheetLoader(
         val picks = SheetPicks(log, rules)
         val spells = picks.spellSources.keys
         val weapons = sheet.weaponAttacks.map { EntryId(it.weaponId) }
+        val levels = source.spellLevels(spells)
         val facts =
             SheetFacts(
-                spellLevels = source.spellLevels(spells),
+                spellLevels = levels,
                 headers = source.headers(spells + weapons),
+                cantrips = source.cantrips(levels.filterValues { it == 0 }.keys),
                 speciesSections = sheet.speciesId?.let { source.sectionTitles(EntryId(it)) }.orEmpty(),
                 backgroundSections = sheet.backgroundId?.let { source.sectionTitles(EntryId(it)) }.orEmpty(),
             )
@@ -61,6 +63,7 @@ internal class SheetFacts(
     val headers: Map<EntryId, Header>,
     val speciesSections: List<String>,
     val backgroundSections: List<String>,
+    val cantrips: Map<EntryId, CantripFacts> = emptyMap(),
 )
 
 /** The options the player picked and still has, and the spells they add up to. */
@@ -137,8 +140,10 @@ internal class SheetAssembler(
     private val picks: SheetPicks,
     private val facts: SheetFacts,
 ) {
-    private val equipped = log.decisions.filterIsInstance<Decision.Equip>().lastOrNull()
-    private val worn = equipped?.let { setOfNotNull(it.armorId, it.shieldId) }.orEmpty()
+    private val inventory = rules.inventoryOf(log)
+    private val attacksByHand =
+        log.decisions.filterIsInstance<Decision.SetAttacks>().lastOrNull() ?: Decision.SetAttacks()
+    private val attackRows = AttackRows(rules, sheet, picks, facts, inventory, attacksByHand, ::nameOf)
 
     // The engine leaves out what is no longer in the content; the sheet still names it.
     private val species =
@@ -181,9 +186,10 @@ internal class SheetAssembler(
                     passive(Skill.Insight, sheet.passiveInsight),
                 ),
             senses = rules.senses.filterValues { it > 0 }.map { (id, feet) -> SheetSense(id, feet) },
-            attacks = sheet.weaponAttacks.map(::attack),
+            attacks = attackRows.all(),
             proficiencies = proficiencies(),
-            casting = casting(),
+            casting = sheet.spellcasting.map { casting(it, preparedDaily(it.classId)) },
+            grantedCasting = grantedCasting,
             spellSlots =
                 sheet.spellSlots.mapIndexedNotNull { index, slots ->
                     val level = index + 1
@@ -196,22 +202,46 @@ internal class SheetAssembler(
             equipment =
                 SheetEquipment(
                     items = items(),
-                    coins = SheetCoins.of(rules.coinsCp),
+                    coins = inventory.coins,
                     carryingCapacity = number(StatKey.CarryingCapacity, sheet.carryingCapacity),
                     dragLiftPush = number(StatKey.DragLiftPush, sheet.dragLiftPush),
-                    shieldWorn = equipped?.shieldId != null,
+                    weight = pounds(sheet.load.weight),
+                    attuned = sheet.load.attuned,
+                    attunementLimit = sheet.load.attunementLimit,
                 ),
         )
 
-    /** The inventory, the same thing from two sources (a robe of the class and of the background) on one line. */
     private fun items(): List<SheetItem> =
-        rules.inventory
-            .filterNot { it.unpicked }
-            .groupBy { it.entryId to it.name }
-            .map { (item, lines) ->
-                val (id, name) = item
-                SheetItem(name, id, lines.sumOf { it.quantity }, worn = id?.value in worn)
-            }
+        inventory.lines.map { line ->
+            val id = line.itemId?.let(::EntryId)
+            val weapon = rules.catalog.weapons[line.itemId]
+            SheetItem(
+                key = line.key,
+                name = line.name ?: id?.let(::nameOf).orEmpty(),
+                // An entry that is gone cannot be opened.
+                entryId = id?.takeIf { it in rules.entries },
+                quantity = line.quantity,
+                kind =
+                    when {
+                        line.itemId in rules.catalog.armor -> SheetItemKind.Armor
+                        line.itemId in rules.catalog.shields -> SheetItemKind.Shield
+                        weapon != null -> SheetItemKind.Weapon
+                        else -> SheetItemKind.Other
+                    },
+                inUse = line.inUse,
+                attuned = line.attuned,
+                requiresAttunement = id?.let { rules.itemFacts[it] }?.requiresAttunement == true,
+                offHand = line.offHand,
+                oneHanded = weapon != null && WeaponProperty.TwoHanded !in weapon.properties,
+                notes = line.notes,
+                weight =
+                    (
+                        line.weight ?: rules.catalog.items[line.itemId]
+                            ?.weight
+                            ?.takeIf { it > 0 }
+                    )?.let(::pounds),
+            )
+        }
 
     private fun nameOf(id: EntryId): String = rules.entries[id]?.name ?: names[id] ?: Keywords.nameOf(id.value)
 
@@ -239,28 +269,6 @@ internal class SheetAssembler(
         skill: Skill,
         score: StatValue<Int>,
     ): SheetPassive = SheetPassive(skill, number(StatKey.Passive(skill), score))
-
-    // Attacks
-
-    private fun attack(attack: WeaponAttack): SheetAttack {
-        val id = EntryId(attack.weaponId)
-        val item = rules.entries[id]?.rules?.let { decodeRules<ItemRules>(it) } ?: ItemRules()
-        val header = facts.headers[id]
-        val dice = attack.damage.takeIf { 'd' in it || it.toIntOrNull() != 0 }
-        val bonus = if (attack.damageBonus == 0) "" else signed(attack.damageBonus)
-        val mastered = picks.of(ChoiceTopic.WeaponMastery)
-        return SheetAttack(
-            name = nameOf(id),
-            entryId = id,
-            ability = attack.ability,
-            proficient = attack.proficient,
-            attackBonus = signed(attack.attackBonus),
-            damage = dice?.let { it + bonus },
-            damageType = item.weapon?.damageType?.takeIf { dice != null },
-            properties = header?.field("properties"),
-            mastery = header?.field("mastery")?.takeIf { id.value in mastered || item.baseItem in mastered },
-        )
-    }
 
     // Proficiencies
 
@@ -294,18 +302,25 @@ internal class SheetAssembler(
 
     // Spells
 
-    private fun casting(): List<SheetCasting> =
-        sheet.spellcasting.map { line ->
-            val abilityLine = sheet.abilities.getValue(line.ability)
-            SheetCasting(
-                source = entry(line.classId),
-                ability = line.ability,
-                modifier = signed(abilityLine.modifier),
-                saveDc = number(StatKey.SpellSaveDc(line.classId), line.saveDc),
-                attackBonus = number(StatKey.SpellAttackBonus(line.classId), line.attackBonus, signed = true),
-                preparedDaily = preparedDaily(line.classId),
-            )
-        }
+    private fun casting(
+        line: SpellcastingLine,
+        preparedDaily: Int? = null,
+    ): SheetCasting =
+        SheetCasting(
+            source = entry(line.classId),
+            ability = line.ability,
+            modifier = signed(sheet.abilities.getValue(line.ability).modifier),
+            saveDc = number(StatKey.SpellSaveDc(line.classId), line.saveDc),
+            attackBonus = number(StatKey.SpellAttackBonus(line.classId), line.attackBonus, signed = true),
+            preparedDaily = preparedDaily,
+        )
+
+    /** What gives spells of its own, as far as the character has any of them. */
+    private val grantedCasting: List<SheetCasting> =
+        sheet.grantedSpellcasting
+            .filter { line ->
+                picks.spellSources.values.any { origins -> origins.any { it.sourceId.value == line.classId } }
+            }.map { casting(it) }
 
     /** 2014: class level divided by the formula's divisor, plus the ability modifier, at least one. */
     private fun preparedDaily(classId: String): Int? {
@@ -350,6 +365,12 @@ internal class SheetAssembler(
                                     .orEmpty()
                                     .endsWith("(ritual)"),
                         material = components.orEmpty().split(", ").contains("M"),
+                        // A spell the character also has from a class is cast as that class's.
+                        grantedBy =
+                            grantedCasting
+                                .filter { casting -> origins.any { it.sourceId == casting.source.id } }
+                                .takeIf { origins.none { rules.classOf(it.sourceId) != null } }
+                                ?.maxByOrNull { it.attackBonus.value },
                     )
                 (facts.spellLevels[id] ?: 0) to spell
             }.groupBy({ it.first }, { it.second })
@@ -456,14 +477,6 @@ internal class SheetAssembler(
             .filterNot { it.value in shownInClasses }
             .map { SheetFeature(labelOf(it), EntryId(it.value)) }
 
-    private fun Header.field(key: String): String? =
-        fields
-            .firstOrNull { it.key == key }
-            ?.value
-            ?.plainText()
-            ?.trim()
-            ?.ifEmpty { null }
-
     private companion object {
         const val FEAT = "feat:"
         const val OPTION = "optfeature:"
@@ -477,6 +490,15 @@ internal class SheetAssembler(
             setOf("age", "alignment", "size", "speed", "language", "languages", "creature type", "darkvision")
     }
 }
+
+/** The fact [key] of an entry in words, if it has it. */
+internal fun Header.field(key: String): String? =
+    fields
+        .firstOrNull { it.key == key }
+        ?.value
+        ?.plainText()
+        ?.trim()
+        ?.ifEmpty { null }
 
 /** Class features that are no feature of their own, recognised by name. */
 internal object FeatureListings {

@@ -1,8 +1,11 @@
 package io.github.edocap2710.fiveeapp.core.data.sheet
 
 import io.github.edocap2710.fiveeapp.core.model.EntryId
+import io.github.edocap2710.fiveeapp.core.rules.ATTUNEMENT_LIMIT
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
+import io.github.edocap2710.fiveeapp.core.rules.AttackText
+import io.github.edocap2710.fiveeapp.core.rules.Coins
 import io.github.edocap2710.fiveeapp.core.rules.HitDie
 import io.github.edocap2710.fiveeapp.core.rules.ProficiencyLevel
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
@@ -48,6 +51,8 @@ data class CharacterSheetModel(
     val proficiencies: SheetProficiencies,
     /** One per spellcasting class. */
     val casting: List<SheetCasting>,
+    /** One per species, background or feat whose spells are cast with numbers of their own. */
+    val grantedCasting: List<SheetCasting> = emptyList(),
     /** Spell slots of the Spellcasting feature, only the levels with slots. */
     val spellSlots: List<SheetSlots>,
     /** Pact Magic slots, which never mix with [spellSlots]. */
@@ -66,7 +71,7 @@ data class CharacterSheetModel(
                 abilities.flatMap { listOf(it.score, it.save.bonus) } +
                 skills.map { it.check.bonus } +
                 passives.map { it.score } +
-                casting.flatMap { listOf(it.saveDc, it.attackBonus) } +
+                (casting + grantedCasting).flatMap { listOf(it.saveDc, it.attackBonus) } +
                 (spellSlots + listOfNotNull(pactSlots)).map { it.count } +
                 listOf(equipment.carryingCapacity, equipment.dragLiftPush)
 
@@ -159,22 +164,43 @@ data class SheetSense(
     val feet: Int,
 )
 
-/** An attack with a weapon the character wields. */
+/** What an attack is made with. */
+enum class AttackKind { Weapon, UnarmedStrike, Cantrip, ByHand }
+
+/** One row of the attack table. */
 data class SheetAttack(
+    /** What a correction by hand is stored under; see [AttackKind.ByHand] for attacks that are wholly by hand. */
+    val key: String,
     val name: String,
-    val entryId: EntryId,
-    val ability: Ability,
+    /** Null for an unarmed strike and for what the player added. */
+    val entryId: EntryId?,
+    val ability: Ability?,
     val proficient: Boolean,
-    /** `+5`. */
+    /** `+5`; the number of the save DC when [save] is set. */
     val attackBonus: String,
     /** Dice and bonus, `1d8+3`; null for a weapon that deals no damage (a net). */
     val damage: String?,
     /** `slashing`, from the data. */
     val damageType: String?,
-    /** The weapon's properties in words: `Finesse, Light, Thrown (20/60 ft.)`. */
+    /** The weapon's properties in words: `Finesse, Light, Thrown (20/60 ft.)`; the range of a cantrip. */
     val properties: String?,
     /** The mastery property (2024), only when the character has mastered this kind of weapon. */
     val mastery: String?,
+    val kind: AttackKind = AttackKind.Weapon,
+    /** The saving throw the target makes instead of an attack roll. */
+    val save: Ability? = null,
+    /** Damage of a versatile weapon in two hands, where that is possible. */
+    val twoHandedDamage: String? = null,
+    /** Damage when thrown, where it differs. */
+    val thrownDamage: String? = null,
+    /** The extra attack of two-weapon fighting. */
+    val offHand: Boolean = false,
+    /** Attack rolls the cantrip makes, each for this damage. */
+    val beams: Int = 1,
+    /** What the player wrote over the computed texts, or the whole attack for one added by hand. */
+    val correction: AttackText? = null,
+    /** The row as the rules give it, when it has a [correction]. */
+    val computed: SheetAttack? = null,
 )
 
 /** What the character is proficient with. */
@@ -204,7 +230,7 @@ data class SheetTool(
     val expertise: Boolean,
 )
 
-/** The spellcasting numbers of one class. */
+/** The spellcasting numbers of one class, or of a species, background or feat that gives spells. */
 data class SheetCasting(
     val source: SheetEntry,
     val ability: Ability,
@@ -213,7 +239,7 @@ data class SheetCasting(
     val saveDc: SheetNumber,
     val attackBonus: SheetNumber,
     /** 2014 classes that prepare spells anew each day: how many. Null when the spells prepared are picks. */
-    val preparedDaily: Int?,
+    val preparedDaily: Int? = null,
 )
 
 data class SheetSlots(
@@ -245,6 +271,8 @@ data class SheetSpell(
     val concentration: Boolean,
     val ritual: Boolean,
     val material: Boolean,
+    /** The numbers it is cast with when they are not those of a class. */
+    val grantedBy: SheetCasting? = null,
 )
 
 /** Where a group of features comes from. */
@@ -270,36 +298,53 @@ data class SheetFeature(
 
 data class SheetEquipment(
     val items: List<SheetItem>,
-    val coins: SheetCoins,
+    val coins: Coins,
     /** In pounds. */
     val carryingCapacity: SheetNumber,
     /** Weight the character can drag, lift or push, in pounds. */
     val dragLiftPush: SheetNumber,
-    /** True if a shield counts in the Armor Class. */
-    val shieldWorn: Boolean = false,
-)
+    /** Weight of everything carried, coins included, in pounds: `32.5`. */
+    val weight: String = "0",
+    /** Magic items attuned to, and how many there can be. */
+    val attuned: Int = 0,
+    val attunementLimit: Int = ATTUNEMENT_LIMIT,
+) {
+    /** True if a shield is in use. */
+    val shieldWorn: Boolean get() = items.any { it.kind == SheetItemKind.Shield && it.inUse }
+}
 
+/** What an item is used as. */
+enum class SheetItemKind { Armor, Shield, Weapon, Other }
+
+/** One line of the inventory. */
 data class SheetItem(
+    /** The key of the line in the inventory. */
+    val key: Int,
     val name: String,
     val entryId: EntryId?,
     val quantity: Int,
-    /** True for the armour and shield that count in the Armor Class. */
-    val worn: Boolean,
+    val kind: SheetItemKind = SheetItemKind.Other,
+    /** Worn, wielded or otherwise in use. */
+    val inUse: Boolean = false,
+    val attuned: Boolean = false,
+    val requiresAttunement: Boolean = false,
+    /** Held in the other hand. */
+    val offHand: Boolean = false,
+    /** It can be held in the other hand. */
+    val oneHanded: Boolean = false,
+    val notes: String = "",
+    /** Pounds of one piece, if known. */
+    val weight: String? = null,
 )
 
-data class SheetCoins(
-    val gold: Int,
-    val silver: Int,
-    val copper: Int,
-) {
-    val isEmpty: Boolean get() = gold == 0 && silver == 0 && copper == 0
-
-    companion object {
-        private const val CP_PER_GP = 100
-        private const val CP_PER_SP = 10
-
-        /** [copper] pieces as the fewest coins. */
-        fun of(copper: Int): SheetCoins =
-            SheetCoins(copper / CP_PER_GP, copper % CP_PER_GP / CP_PER_SP, copper % CP_PER_SP)
+/** Pounds as written: `3`, `0.5`. */
+internal fun pounds(weight: Double): String {
+    val hundredths = Math.round(weight * HUNDRED)
+    return if (hundredths % HUNDRED == 0L) {
+        (hundredths / HUNDRED).toString()
+    } else {
+        (hundredths / HUNDRED.toDouble()).toString()
     }
 }
+
+private const val HUNDRED = 100

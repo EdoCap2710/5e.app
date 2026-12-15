@@ -153,6 +153,9 @@ class SheetTemplate(
     /** Number of rows of the attack table. */
     val attackRows: Int = texts.keys.filterIsInstance<AttackCell>().maxOfOrNull { it.row + 1 } ?: 0
 
+    /** Boxes for magic items the character is attuned to; 0 on the 2014 sheet. */
+    val attunementSlots: Int = texts.keys.count { it is AttunedItem }
+
     /** 2014: spell rows per level (0 = cantrips); empty for sheets with a single spell list. */
     val spellRowsByLevel: Map<Int, Int> =
         texts.keys

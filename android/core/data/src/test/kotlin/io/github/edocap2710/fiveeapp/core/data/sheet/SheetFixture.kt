@@ -1,7 +1,9 @@
 package io.github.edocap2710.fiveeapp.core.data.sheet
 
 import io.github.edocap2710.fiveeapp.core.data.character.CharacterDocument
+import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRules
 import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRulesLoader
+import io.github.edocap2710.fiveeapp.core.data.rules.ItemFacts
 import io.github.edocap2710.fiveeapp.core.data.rules.RulesEntry
 import io.github.edocap2710.fiveeapp.core.data.rules.RulesSource
 import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
@@ -12,6 +14,7 @@ import io.github.edocap2710.fiveeapp.core.model.FiveeJson
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
 import io.github.edocap2710.fiveeapp.core.model.header.Header
+import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
 import io.github.edocap2710.fiveeapp.core.rules.Evaluation
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
@@ -20,7 +23,8 @@ import kotlinx.serialization.json.JsonObject
 
 /**
  * Whole characters (`sheet/<name>.json`, stored documents written by hand) with the entries they refer to
- * (`sheet/entries.json`, as the pipeline built them at v2.42.0). Pools answer with every entry of their
+ * (`sheet/entries.json`, as the pipeline built them at v2.42.0) and the magic items, item facts and damage cantrips
+ * of `sheet/inventory.json`, from the same database. Pools answer with every entry of their
  * kind in the fixture: which options a choice offers is tested with the rules loader.
  */
 internal class SheetFixture :
@@ -45,13 +49,39 @@ internal class SheetFixture :
         val sections: List<String> = emptyList(),
     )
 
+    @Serializable
+    private data class Items(
+        val entries: List<FixtureEntry>,
+        val facts: List<FixtureFacts>,
+        val cantrips: List<FixtureCantrip>,
+    )
+
+    @Serializable
+    private data class FixtureFacts(
+        val id: String,
+        val weight: Double,
+        val attunement: Boolean,
+        val type: String? = null,
+    )
+
+    @Serializable
+    private data class FixtureCantrip(
+        val id: String,
+        val text: String,
+        val damage: List<String>,
+        val attack: Boolean,
+        val save: String? = null,
+    )
+
+    private val items = FiveeJson.decodeFromString(Items.serializer(), resource("inventory.json"))
     private val byId =
         FiveeJson
             .decodeFromString(Entries.serializer(), resource("entries.json"))
             .entries
+            .plus(items.entries)
             .associateBy { EntryId(it.id) }
 
-    private fun resource(name: String): String =
+    fun resource(name: String): String =
         checkNotNull(javaClass.getResourceAsStream("/sheet/$name")) { "missing fixture $name" }
             .bufferedReader()
             .use { it.readText() }
@@ -61,6 +91,7 @@ internal class SheetFixture :
     class Loaded(
         val evaluation: Evaluation,
         val model: CharacterSheetModel,
+        val rules: CharacterRules,
     )
 
     suspend fun load(
@@ -73,6 +104,7 @@ internal class SheetFixture :
         return Loaded(
             evaluation,
             CharacterSheetLoader(this).load("Test", log, rules, evaluation.sheet, names),
+            rules,
         )
     }
 
@@ -113,4 +145,18 @@ internal class SheetFixture :
 
     override suspend fun headers(ids: Collection<EntryId>): Map<EntryId, Header> =
         ids.mapNotNull { id -> byId[id]?.header?.let { id to it } }.toMap()
+
+    override suspend fun itemFacts(ids: Collection<EntryId>): Map<EntryId, ItemFacts> =
+        items.facts
+            .associate { EntryId(it.id) to ItemFacts(it.weight, it.attunement, it.type) }
+            .filterKeys { it in ids }
+
+    val cantripFacts: Map<EntryId, CantripFacts> =
+        items.cantrips.associate { cantrip ->
+            val save = Ability.entries.firstOrNull { it.name.equals(cantrip.save, ignoreCase = true) }
+            EntryId(cantrip.id) to CantripFacts(cantrip.text, cantrip.damage, cantrip.attack, save)
+        }
+
+    override suspend fun cantrips(ids: Collection<EntryId>): Map<EntryId, CantripFacts> =
+        cantripFacts.filterKeys { it in ids }
 }

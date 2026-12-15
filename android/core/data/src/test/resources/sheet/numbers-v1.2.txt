@@ -1,0 +1,237 @@
+# wizard-cleric
+armorClass 11 11
+maxHitPoints 53 53
+initiative 4 4
+speed 30 30
+proficiencyBonus 3 3
+hitDice:d6 5 5
+hitDice:d8 3 3
+abilityScore:str 8 8
+savingThrow:str -1 -1
+abilityScore:dex 12 12
+savingThrow:dex 1 1
+abilityScore:con 14 14
+savingThrow:con 2 2
+abilityScore:int 18 18
+savingThrow:int 7 7
+abilityScore:wis 15 15
+savingThrow:wis 5 5
+abilityScore:cha 10 10
+savingThrow:cha 0 0
+skill:acrobatics 1 1
+skill:animal-handling 2 2
+skill:arcana 10 10
+skill:athletics -1 -1
+skill:deception 0 0
+skill:history 7 7
+skill:insight 5 5
+skill:intimidation 0 0
+skill:investigation 7 7
+skill:medicine 2 2
+skill:nature 4 4
+skill:perception 5 5
+skill:performance 0 0
+skill:persuasion 0 0
+skill:religion 4 4
+skill:sleight-of-hand 1 1
+skill:stealth 1 1
+skill:survival 2 2
+passive:perception 15 15
+passive:investigation 17 17
+passive:insight 15 15
+spellSaveDc:class:wizard|xphb 15 15
+spellAttackBonus:class:wizard|xphb 7 7
+spellSaveDc:class:cleric|xphb 13 13
+spellAttackBonus:class:cleric|xphb 5 5
+spellSlots:1 4 4
+spellSlots:2 3 3
+spellSlots:3 3 3
+spellSlots:4 2 2
+carryingCapacity 120 120
+dragLiftPush 240 240
+attack Dagger | +4 | 1d4+1 | piercing | true
+attack Quarterstaff | +2 | 1d6−1 | bludgeoning | true
+item 2 Dagger | item:dagger|xphb | false
+item 2 Quarterstaff | item:quarterstaff|xphb | false
+item 2 Robe | item:robe|xphb | false
+item 1 Spellbook | null | false
+item 1 Scholar's Pack | item:scholar's pack|xphb | false
+item 1 Calligrapher's Supplies | item:calligrapher's supplies|xphb | false
+item 1 Book | item:book|xphb | false
+item 8 Parchment | item:parchment|xphb | false
+coins 13 0 0
+# paladin-warlock
+armorClass 20 19
+maxHitPoints 48 48
+initiative 0 0
+speed 30 30
+proficiencyBonus 3 3
+hitDice:d8 5 5
+hitDice:d10 2 2
+abilityScore:str 16 16
+savingThrow:str 3 3
+abilityScore:dex 10 10
+savingThrow:dex 0 0
+abilityScore:con 13 13
+savingThrow:con 1 1
+abilityScore:int 8 8
+savingThrow:int -1 -1
+abilityScore:wis 12 12
+savingThrow:wis 4 4
+abilityScore:cha 17 17
+savingThrow:cha 6 6
+skill:acrobatics 0 0
+skill:animal-handling 1 1
+skill:arcana -1 -1
+skill:athletics 6 6
+skill:deception 6 6
+skill:history 2 2
+skill:insight 4 4
+skill:intimidation 3 3
+skill:investigation -1 -1
+skill:medicine 1 1
+skill:nature -1 -1
+skill:perception 4 4
+skill:performance 3 3
+skill:persuasion 6 6
+skill:religion -1 -1
+skill:sleight-of-hand 0 0
+skill:stealth 0 0
+skill:survival 1 1
+passive:perception 14 14
+passive:investigation 9 9
+passive:insight 14 14
+spellSaveDc:class:paladin|xphb 14 14
+spellAttackBonus:class:paladin|xphb 6 6
+spellSaveDc:class:warlock|xphb 14 14
+spellAttackBonus:class:warlock|xphb 6 6
+spellSlots:1 2 2
+pactSlots 2 2
+carryingCapacity 240 240
+dragLiftPush 480 480
+attack Longsword | +6 | 1d8+3 | slashing | true
+attack Javelin | +6 | 1d6+3 | piercing | true
+item 1 Chain Mail | item:chain mail|xphb | true
+item 1 Shield | item:shield|xphb | true
+item 1 Longsword | item:longsword|xphb | false
+item 6 Javelin | item:javelin|xphb | false
+item 1 Holy Symbol | item:holy symbol|xphb | false
+item 1 Priest's Pack | item:priest's pack|xphb | false
+item 1 Dragonchess Set | item:dragonchess set|xphb | false
+item 1 Fine Clothes | item:fine clothes|xphb | false
+item 1 Perfume | item:perfume|xphb | false
+coins 38 0 0
+# cleric-2014
+armorClass 18 18
+maxHitPoints 48 48
+initiative -1 -1
+speed 25 25
+proficiencyBonus 3 3
+hitDice:d8 5 5
+abilityScore:str 14 14
+savingThrow:str 2 2
+abilityScore:dex 8 8
+savingThrow:dex -1 -1
+abilityScore:con 16 16
+savingThrow:con 3 3
+abilityScore:int 10 10
+savingThrow:int 0 0
+abilityScore:wis 18 18
+savingThrow:wis 7 7
+abilityScore:cha 10 10
+savingThrow:cha 3 3
+skill:acrobatics -1 -1
+skill:animal-handling 4 4
+skill:arcana 0 0
+skill:athletics 2 2
+skill:deception 0 0
+skill:history 0 0
+skill:insight 7 7
+skill:intimidation 0 0
+skill:investigation 0 0
+skill:medicine 7 7
+skill:nature 0 0
+skill:perception 4 4
+skill:performance 0 0
+skill:persuasion 3 3
+skill:religion 3 3
+skill:sleight-of-hand -1 -1
+skill:stealth -1 -1
+skill:survival 4 4
+passive:perception 14 14
+passive:investigation 10 10
+passive:insight 17 17
+spellSaveDc:class:cleric|phb 15 15
+spellAttackBonus:class:cleric|phb 7 7
+spellSlots:1 4 4
+spellSlots:2 3 3
+spellSlots:3 2 2
+carryingCapacity 210 210
+dragLiftPush 420 420
+attack Warhammer | +5 | 1d8+2 | bludgeoning | true
+attack Light Crossbow | +2 | 1d8−1 | piercing | true
+item 1 Warhammer | item:warhammer|phb | false
+item 1 Chain Mail | item:chain mail|phb | true
+item 1 Light Crossbow | item:light crossbow|phb | false
+item 1 Crossbow Bolts (20) | item:crossbow bolts (20)|phb | false
+item 1 Priest's Pack | item:priest's pack|phb | false
+item 1 Shield | item:shield|phb | true
+item 1 Amulet | item:amulet|phb | false
+item 1 holy symbol (a gift to you when you entered the priesthood) | item:holy symbol|phb | false
+item 5 sticks of incense | null | false
+item 1 vestments | null | false
+item 1 Common Clothes | item:common clothes|phb | false
+item 1 Pouch | item:pouch|phb | false
+item 1 prayer book | item:book|phb | false
+coins 15 0 0
+# unfinished
+armorClass 16 16
+maxHitPoints 32 32
+initiative 2 2
+speed 30 30
+proficiencyBonus 2 2
+hitDice:d10 4 4
+abilityScore:str 15 15
+savingThrow:str 4 4
+abilityScore:dex 15 15
+savingThrow:dex 2 2
+abilityScore:con 13 13
+savingThrow:con 3 3
+abilityScore:int 8 8
+savingThrow:int -1 -1
+abilityScore:wis 12 12
+savingThrow:wis 1 1
+abilityScore:cha 10 10
+savingThrow:cha 0 0
+skill:acrobatics 2 2
+skill:animal-handling 1 1
+skill:arcana -1 -1
+skill:athletics 4 4
+skill:deception 0 0
+skill:history -1 -1
+skill:insight 1 1
+skill:intimidation 2 2
+skill:investigation -1 -1
+skill:medicine 1 1
+skill:nature -1 -1
+skill:perception 3 3
+skill:performance 0 0
+skill:persuasion 0 0
+skill:religion -1 -1
+skill:sleight-of-hand 2 2
+skill:stealth 2 2
+skill:survival 1 1
+passive:perception 13 13
+passive:investigation 9 9
+passive:insight 11 11
+carryingCapacity 225 225
+dragLiftPush 450 450
+attack Greatsword | +4 | 2d6+2 | slashing | true
+attack Flail | +4 | 1d8+2 | bludgeoning | true
+attack Javelin | +4 | 1d6+2 | piercing | true
+item 1 Chain Mail | item:chain mail|xphb | true
+item 1 Greatsword | item:greatsword|xphb | false
+item 1 Flail | item:flail|xphb | false
+item 8 Javelin | item:javelin|xphb | false
+item 1 Dungeoneer's Pack | item:dungeoneer's pack|xphb | false
+coins 4 0 0

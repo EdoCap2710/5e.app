@@ -6,7 +6,9 @@ import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
 import io.github.edocap2710.fiveeapp.core.data.rules.RulesSource
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.FiveeJson
+import io.github.edocap2710.fiveeapp.core.model.body.plainText
 import io.github.edocap2710.fiveeapp.core.model.header.Header
+import io.github.edocap2710.fiveeapp.core.rules.Ability
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -23,6 +25,9 @@ interface SheetSource {
 
     /** Titles of the top-level sections of the entry's text, such as a species' traits. */
     suspend fun sectionTitles(id: EntryId): List<String>
+
+    /** The cantrips of [ids] that deal damage. */
+    suspend fun cantrips(ids: Collection<EntryId>): Map<EntryId, CantripFacts> = emptyMap()
 }
 
 /** [SheetSource] over the Room content database; without a database every result is empty. */
@@ -51,6 +56,26 @@ internal class RoomSheetSource(
     }
 
     override suspend fun sectionTitles(id: EntryId): List<String> = rulesSource.sectionTitles(id)
+
+    override suspend fun cantrips(ids: Collection<EntryId>): Map<EntryId, CantripFacts> =
+        ids
+            .mapNotNull { entryRepository.getEntry(it) }
+            .filter { it.facets.texts("damage").isNotEmpty() }
+            .associate { entry ->
+                entry.id to
+                    CantripFacts(
+                        text = entry.body.blocks.plainText(),
+                        damageTypes = entry.facets.texts("damage"),
+                        spellAttack = entry.facets.texts("attack").isNotEmpty(),
+                        save =
+                            entry.facets
+                                .texts("saves")
+                                .firstOrNull()
+                                ?.let { save ->
+                                    Ability.entries.firstOrNull { it.name.equals(save, ignoreCase = true) }
+                                },
+                    )
+            }
 
     private companion object {
         /** Below SQLite's oldest limit of 999 bound parameters. */

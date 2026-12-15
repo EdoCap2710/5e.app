@@ -4,6 +4,7 @@ import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
 import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
+import io.github.edocap2710.fiveeapp.core.rules.Coins
 import io.github.edocap2710.fiveeapp.core.rules.Decision
 import io.github.edocap2710.fiveeapp.core.rules.FeatureId
 import io.github.edocap2710.fiveeapp.core.rules.HitDie
@@ -128,7 +129,7 @@ class CharacterSheetLoaderTest {
                     .single { it.name == "Robe" }
                     .quantity,
             )
-            assertEquals(SheetCoins(gold = 13, silver = 0, copper = 0), sheet.equipment.coins)
+            assertEquals(Coins(gold = 13), sheet.equipment.coins)
         }
 
     @Test
@@ -178,7 +179,7 @@ class CharacterSheetLoaderTest {
             assertEquals(
                 listOf("Chain Mail", "Shield"),
                 sheet.equipment.items
-                    .filter { it.worn }
+                    .filter { it.inUse && it.kind != SheetItemKind.Weapon }
                     .map { it.name },
             )
         }
