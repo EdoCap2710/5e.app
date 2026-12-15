@@ -7,7 +7,7 @@ import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
 import io.github.edocap2710.fiveeapp.core.model.facets.FacetOption
 import io.github.edocap2710.fiveeapp.core.model.facets.NumRange
-import io.github.edocap2710.fiveeapp.feature.browse.filter.FacetCatalog
+import io.github.edocap2710.fiveeapp.core.ui.filter.FacetCatalog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher

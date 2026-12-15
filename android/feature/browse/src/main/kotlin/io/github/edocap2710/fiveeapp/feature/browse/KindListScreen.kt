@@ -42,17 +42,18 @@ import io.github.edocap2710.fiveeapp.core.ui.component.EntryListRow
 import io.github.edocap2710.fiveeapp.core.ui.component.RowPosition
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.component.SearchAction
+import io.github.edocap2710.fiveeapp.core.ui.filter.FilterActions
+import io.github.edocap2710.fiveeapp.core.ui.filter.FilterBar
+import io.github.edocap2710.fiveeapp.core.ui.filter.FilterSheet
 import io.github.edocap2710.fiveeapp.core.ui.pluralLabel
 import io.github.edocap2710.fiveeapp.core.ui.sourcesLabel
 import io.github.edocap2710.fiveeapp.core.ui.subtitleLabel
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
-import io.github.edocap2710.fiveeapp.feature.browse.filter.FilterActions
-import io.github.edocap2710.fiveeapp.feature.browse.filter.FilterBar
-import io.github.edocap2710.fiveeapp.feature.browse.filter.FilterSheet
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import io.github.edocap2710.fiveeapp.core.ui.R as CoreUiR
 
 /** Stateful entry point: binds [KindListScreen] to the [KindListViewModel] of [kind]. */
 @Composable
@@ -123,7 +124,7 @@ internal fun KindListScreen(
             val count = state.matchCount
             if (!state.filter.isEmpty && count != null) {
                 Text(
-                    text = pluralStringResource(R.plurals.browse_match_count, count, count),
+                    text = pluralStringResource(CoreUiR.plurals.filter_match_count, count, count),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -142,7 +143,7 @@ internal fun KindListScreen(
                     title = state.kind.pluralLabel(),
                     message =
                         stringResource(
-                            if (state.filter.isEmpty) R.string.browse_kind_empty else R.string.browse_no_match,
+                            if (state.filter.isEmpty) R.string.browse_kind_empty else CoreUiR.string.filter_no_match,
                         ),
                 )
             }

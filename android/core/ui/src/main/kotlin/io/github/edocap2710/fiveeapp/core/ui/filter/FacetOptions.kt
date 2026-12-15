@@ -1,7 +1,14 @@
-package io.github.edocap2710.fiveeapp.feature.browse.filter
+package io.github.edocap2710.fiveeapp.core.ui.filter
 
 import io.github.edocap2710.fiveeapp.core.model.facets.FacetOption
 import io.github.edocap2710.fiveeapp.core.model.facets.NumRange
+
+/** One facet of the kind with the values available under the current filter. */
+data class FacetState(
+    val spec: FacetSpec,
+    /** Values with their entry counts, in display order; empty when the facet has no values. */
+    val options: List<FacetOption> = emptyList(),
+)
 
 /**
  * [this] options in display order for [spec]: values listed in [FacetSpec.order] first, in that

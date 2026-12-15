@@ -1,4 +1,4 @@
-package io.github.edocap2710.fiveeapp.feature.browse.filter
+package io.github.edocap2710.fiveeapp.core.ui.filter
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,11 +25,10 @@ import androidx.compose.ui.unit.dp
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
 import io.github.edocap2710.fiveeapp.core.model.facets.NumRange
-import io.github.edocap2710.fiveeapp.feature.browse.FacetState
-import io.github.edocap2710.fiveeapp.feature.browse.R
+import io.github.edocap2710.fiveeapp.core.ui.R
 
 /** Events of the filter chips and sheet. */
-internal data class FilterActions(
+data class FilterActions(
     /** A value of a facet was selected or unselected (`"true"` for a flag). */
     val onToggle: (key: String, value: String) -> Unit = { _, _ -> },
     /** The range of a facet changed; `null` removes it. */
@@ -44,7 +43,7 @@ internal data class FilterActions(
  * any other quick chip opens the filter sheet for its facet only.
  */
 @Composable
-internal fun FilterBar(
+fun FilterBar(
     kind: Kind,
     filter: EntryFilter,
     quickFacets: List<FacetState>,
@@ -63,7 +62,7 @@ internal fun FilterBar(
             item(key = "clear") {
                 AssistChip(
                     onClick = actions.onClearAll,
-                    label = { Text(stringResource(R.string.browse_clear_all)) },
+                    label = { Text(stringResource(R.string.filter_clear_all)) },
                     leadingIcon = { Icon(Icons.Filled.Clear, contentDescription = null) },
                 )
             }
@@ -83,11 +82,11 @@ private fun FiltersChip(
     onClick: () -> Unit,
 ) {
     val description =
-        if (activeCount > 0) pluralStringResource(R.plurals.browse_active_filters, activeCount, activeCount) else null
+        if (activeCount > 0) pluralStringResource(R.plurals.filter_active_filters, activeCount, activeCount) else null
     FilterChip(
         selected = activeCount > 0,
         onClick = onClick,
-        label = { Text(stringResource(R.string.browse_filters)) },
+        label = { Text(stringResource(R.string.filter_filters)) },
         leadingIcon = {
             BadgedBox(
                 badge = {
@@ -134,7 +133,7 @@ private fun FacetChip(
         when {
             range != null -> {
                 stringResource(
-                    R.string.browse_chip_selection,
+                    R.string.filter_chip_selection,
                     title,
                     rangeLabel(kind, key, range, facet.options.rangeStops()),
                 )
@@ -145,13 +144,13 @@ private fun FacetChip(
             }
 
             selected.size == 1 -> {
-                stringResource(R.string.browse_chip_selection, title, facetValueLabel(kind, key, first))
+                stringResource(R.string.filter_chip_selection, title, facetValueLabel(kind, key, first))
             }
 
             else -> {
                 stringResource(
-                    R.string.browse_chip_more,
-                    stringResource(R.string.browse_chip_selection, title, facetValueLabel(kind, key, first)),
+                    R.string.filter_chip_more,
+                    stringResource(R.string.filter_chip_selection, title, facetValueLabel(kind, key, first)),
                     selected.size - 1,
                 )
             }

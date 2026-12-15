@@ -11,9 +11,9 @@ import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
 import io.github.edocap2710.fiveeapp.core.model.facets.FacetOption
 import io.github.edocap2710.fiveeapp.core.model.facets.NumRange
-import io.github.edocap2710.fiveeapp.feature.browse.filter.FacetCatalog
-import io.github.edocap2710.fiveeapp.feature.browse.filter.FacetSpec
-import io.github.edocap2710.fiveeapp.feature.browse.filter.sortedFor
+import io.github.edocap2710.fiveeapp.core.ui.filter.FacetCatalog
+import io.github.edocap2710.fiveeapp.core.ui.filter.FacetState
+import io.github.edocap2710.fiveeapp.core.ui.filter.sortedFor
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,13 +25,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
-
-/** One facet of the kind with the values available under the current filter. */
-data class FacetState(
-    val spec: FacetSpec,
-    /** Values with their entry counts, in display order; empty when the facet has no values. */
-    val options: List<FacetOption> = emptyList(),
-)
 
 /** The entries of one kind loaded so far, and the filter they match. */
 data class KindListUiState(

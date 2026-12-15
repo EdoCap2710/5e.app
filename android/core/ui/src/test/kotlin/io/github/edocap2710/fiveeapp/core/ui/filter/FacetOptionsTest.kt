@@ -1,4 +1,4 @@
-package io.github.edocap2710.fiveeapp.feature.browse.filter
+package io.github.edocap2710.fiveeapp.core.ui.filter
 
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter

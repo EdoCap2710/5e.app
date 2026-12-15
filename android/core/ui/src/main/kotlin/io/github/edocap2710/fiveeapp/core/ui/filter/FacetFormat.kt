@@ -1,4 +1,4 @@
-package io.github.edocap2710.fiveeapp.feature.browse.filter
+package io.github.edocap2710.fiveeapp.core.ui.filter
 
 import java.util.Locale
 

@@ -1,4 +1,4 @@
-package io.github.edocap2710.fiveeapp.feature.browse.filter
+package io.github.edocap2710.fiveeapp.core.ui.filter
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,9 +37,8 @@ import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
 import io.github.edocap2710.fiveeapp.core.model.facets.FacetOption
 import io.github.edocap2710.fiveeapp.core.model.facets.NumRange
+import io.github.edocap2710.fiveeapp.core.ui.R
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
-import io.github.edocap2710.fiveeapp.feature.browse.FacetState
-import io.github.edocap2710.fiveeapp.feature.browse.R
 import kotlin.math.roundToInt
 
 /**
@@ -49,7 +48,7 @@ import kotlin.math.roundToInt
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun FilterSheet(
+fun FilterSheet(
     kind: Kind,
     filter: EntryFilter,
     facets: List<FacetState>,
@@ -104,17 +103,17 @@ internal fun FilterSheetContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = if (singleKey != null) facetTitle(singleKey) else stringResource(R.string.browse_filters),
+                text = if (singleKey != null) facetTitle(singleKey) else stringResource(R.string.filter_filters),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
             if (singleKey != null) {
                 TextButton(onClick = { actions.onClearFacet(singleKey) }, enabled = singleKey in filter.activeKeys) {
-                    Text(stringResource(R.string.browse_clear_facet))
+                    Text(stringResource(R.string.filter_clear_facet))
                 }
             } else {
                 TextButton(onClick = actions.onClearAll, enabled = !filter.isEmpty) {
-                    Text(stringResource(R.string.browse_clear_all))
+                    Text(stringResource(R.string.filter_clear_all))
                 }
             }
         }
@@ -152,9 +151,9 @@ internal fun FilterSheetContent(
         Button(onClick = onDone, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             Text(
                 if (matchCount == null) {
-                    stringResource(R.string.browse_close_filters)
+                    stringResource(R.string.filter_close_filters)
                 } else {
-                    pluralStringResource(R.plurals.browse_show_results, matchCount, matchCount)
+                    pluralStringResource(R.plurals.filter_show_results, matchCount, matchCount)
                 },
             )
         }
@@ -206,14 +205,14 @@ private fun FlagSection(
     onToggle: (String, String) -> Unit,
 ) {
     Column {
-        SectionTitle(stringResource(R.string.browse_filter_properties))
+        SectionTitle(stringResource(R.string.filter_filter_properties))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             flags.forEach { facet ->
                 val count = facet.options.firstOrNull()?.count ?: 0
                 FilterChip(
                     selected = FLAG_TRUE in filter.values[facet.spec.key].orEmpty(),
                     onClick = { onToggle(facet.spec.key, FLAG_TRUE) },
-                    label = { Text(stringResource(R.string.browse_option_count, facetTitle(facet.spec.key), count)) },
+                    label = { Text(stringResource(R.string.filter_option_count, facetTitle(facet.spec.key), count)) },
                 )
             }
         }
@@ -235,7 +234,7 @@ private fun ValueChips(
                 selected = option.value in selected,
                 onClick = { onToggle(key, option.value) },
                 label = {
-                    Text(stringResource(R.string.browse_option_count, facetValueLabel(kind, key, option), option.count))
+                    Text(stringResource(R.string.filter_option_count, facetValueLabel(kind, key, option), option.count))
                 },
             )
         }

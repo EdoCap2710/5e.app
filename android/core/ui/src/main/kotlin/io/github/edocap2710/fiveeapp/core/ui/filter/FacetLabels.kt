@@ -1,11 +1,11 @@
-package io.github.edocap2710.fiveeapp.feature.browse.filter
+package io.github.edocap2710.fiveeapp.core.ui.filter
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.facets.FacetOption
 import io.github.edocap2710.fiveeapp.core.model.facets.NumRange
-import io.github.edocap2710.fiveeapp.feature.browse.R
+import io.github.edocap2710.fiveeapp.core.ui.R
 
 /** Localised title of the facet [key]. */
 @Composable
@@ -28,7 +28,7 @@ internal fun facetValueLabel(
 
         name != null && option.entrySource != null -> {
             stringResource(
-                R.string.browse_entry_source,
+                R.string.filter_entry_source,
                 name,
                 option.entrySource.orEmpty(),
             )
@@ -60,7 +60,7 @@ internal fun numberLabel(
             if (kind == Kind.Spell &&
                 value == 0.0
             ) {
-                stringResource(R.string.browse_value_cantrip)
+                stringResource(R.string.filter_value_cantrip)
             } else {
                 formatNumber(value)
             }
@@ -73,27 +73,27 @@ internal fun numberLabel(
         "rangeFeet" -> {
             // Spell ranges in whole miles ("1 mile", "500 miles") are written in miles in the books too.
             if (value >= FEET_PER_MILE && value % FEET_PER_MILE == 0.0) {
-                stringResource(R.string.browse_unit_miles, formatNumber(value / FEET_PER_MILE))
+                stringResource(R.string.filter_unit_miles, formatNumber(value / FEET_PER_MILE))
             } else {
-                stringResource(R.string.browse_unit_feet, formatNumber(value))
+                stringResource(R.string.filter_unit_feet, formatNumber(value))
             }
         }
 
         "speed", "darkvision" -> {
-            stringResource(R.string.browse_unit_feet, formatNumber(value))
+            stringResource(R.string.filter_unit_feet, formatNumber(value))
         }
 
         "weightLb" -> {
-            stringResource(R.string.browse_unit_pounds, formatNumber(value))
+            stringResource(R.string.filter_unit_pounds, formatNumber(value))
         }
 
         "valueCp" -> {
             val (amount, coin) = coinsOf(value)
             val res =
                 when (coin) {
-                    Coin.Gold -> R.string.browse_unit_gold
-                    Coin.Silver -> R.string.browse_unit_silver
-                    Coin.Copper -> R.string.browse_unit_copper
+                    Coin.Gold -> R.string.filter_unit_gold
+                    Coin.Silver -> R.string.filter_unit_silver
+                    Coin.Copper -> R.string.filter_unit_copper
                 }
             stringResource(res, amount)
         }
@@ -120,8 +120,8 @@ internal fun rangeLabel(
     val min = range.min ?: stops.firstOrNull()
     val max = range.max ?: stops.lastOrNull()
     return when {
-        min == null || max == null -> stringResource(R.string.browse_range_any)
+        min == null || max == null -> stringResource(R.string.filter_range_any)
         min == max -> numberLabel(kind, key, min)
-        else -> stringResource(R.string.browse_range, numberLabel(kind, key, min), numberLabel(kind, key, max))
+        else -> stringResource(R.string.filter_range, numberLabel(kind, key, min), numberLabel(kind, key, max))
     }
 }
