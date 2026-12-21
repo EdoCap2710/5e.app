@@ -51,6 +51,7 @@ import io.github.edocap2710.fiveeapp.navigation.backToRoot
 import io.github.edocap2710.fiveeapp.navigation.openBuilder
 import io.github.edocap2710.fiveeapp.navigation.openCharacter
 import io.github.edocap2710.fiveeapp.navigation.openCollection
+import io.github.edocap2710.fiveeapp.navigation.openDetails
 import io.github.edocap2710.fiveeapp.navigation.openFromList
 import io.github.edocap2710.fiveeapp.navigation.openItemPicker
 import io.github.edocap2710.fiveeapp.navigation.openKind
@@ -169,6 +170,7 @@ internal fun FiveeApp(
                             onEditCharacter = { id, start -> backStack.openBuilder(id, start = start) },
                             onLevelUp = { backStack.openBuilder(it, levelUp = true) },
                             onAddItem = { backStack.openItemPicker(it) },
+                            onEditDetails = { id, start -> backStack.openDetails(id, start) },
                             onOpenEntry = { backStack.openFromList(it) },
                             onBack = { backStack.back() },
                             detailPlaceholder = { CharactersPanePlaceholder() },

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Roleplay details and portrait of a character -->
+    <string name="details_title">Interpretazione</string>
+    <string name="details_optional">Qui è tutto facoltativo. Puoi scrivere o cambiare ogni cosa quando vuoi dalla scheda del personaggio.</string>
+    <!-- Opens the roleplay details of a character. -->
+    <string name="details_edit">Modifica i dettagli di interpretazione</string>
+    <!-- At the end of the sheet of a character without details. -->
+    <string name="details_add">Aggiungi dettagli di interpretazione</string>
+    <!-- Edits the fields of a card, e.g. "Edit: Personality". -->
+    <string name="details_edit_group">Modifica: %1$s</string>
+    <string name="details_personality">Personalità</string>
+    <string name="details_looks">Aspetto</string>
+    <string name="details_story">Storia</string>
+    <!-- Player, experience, treasure and notes. -->
+    <string name="details_table">Al tavolo</string>
+    <!-- The fields, named as on the official character sheet of each language. -->
+    <string name="details_alignment">Allineamento</string>
+    <string name="details_player_name">Nome del giocatore</string>
+    <string name="details_experience">Punti esperienza</string>
+    <string name="details_traits">Tratti caratteriali</string>
+    <string name="details_ideals">Ideali</string>
+    <string name="details_bonds">Legami</string>
+    <string name="details_flaws">Difetti</string>
+    <string name="details_age">Età</string>
+    <string name="details_height">Altezza</string>
+    <string name="details_weight">Peso</string>
+    <string name="details_eyes">Occhi</string>
+    <string name="details_skin">Carnagione</string>
+    <string name="details_hair">Capelli</string>
+    <string name="details_appearance">Aspetto del personaggio</string>
+    <string name="details_backstory">Storia del personaggio</string>
+    <string name="details_allies">Alleati e organizzazioni</string>
+    <!-- The name beside the symbol of the faction. -->
+    <string name="details_faction">Nome della fazione</string>
+    <string name="details_treasure">Tesoro</string>
+    <string name="details_notes">Note</string>
+    <!-- In an empty field that opens the text editor. -->
+    <string name="details_write">Tocca per scrivere</string>
+    <!-- Characters written and the most there is room for. -->
+    <string name="details_length">Caratteri: %1$,d / %2$,d</string>
+    <string name="details_read_all">Leggi tutto</string>
+    <string name="details_done">Fine</string>
+    <!-- Opens the suggestions of the background. -->
+    <string name="details_choose">Scegli</string>
+    <!-- Read aloud, e.g. "Choose a suggestion: Ideals". -->
+    <string name="details_choose_for">Scegli un suggerimento: %1$s</string>
+    <!-- Takes a suggestion of the background at random. -->
+    <string name="details_roll">Tira</string>
+    <string name="details_roll_for">Tira un suggerimento: %1$s</string>
+    <!-- Under the name of the field. -->
+    <string name="details_suggestions">Suggerimenti del tuo background. Quello che scegli si può modificare dopo.</string>
+    <!-- For the personality traits. -->
+    <string name="details_suggestions_two">Suggerimenti del tuo background: scegline due. Quello che scegli si può modificare dopo.</string>
+    <string name="portrait_title">Ritratto</string>
+    <!-- Describes the picture, e.g. "Portrait of Nim". -->
+    <string name="portrait_of">Ritratto di %1$s</string>
+    <string name="portrait_add">Scegli un\'immagine</string>
+    <string name="portrait_replace">Sostituisci</string>
+    <string name="portrait_remove">Rimuovi</string>
+    <string name="portrait_crop">Ritaglia il ritratto</string>
+    <string name="portrait_crop_hint">Trascina l\'immagine per spostarla. Pizzica o usa la barra per ingrandirla.</string>
+    <string name="portrait_zoom">Zoom</string>
+    <!-- Takes the part of the picture in the square. -->
+    <string name="portrait_use">Usa</string>
+    <string name="portrait_unreadable">Impossibile aprire questa immagine.</string>
+</resources>

@@ -12,6 +12,7 @@ import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
 import com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException
 import com.tom_roush.pdfbox.pdmodel.font.PDFont
 import com.tom_roush.pdfbox.pdmodel.font.PDType1Font
+import com.tom_roush.pdfbox.pdmodel.graphics.image.JPEGFactory
 import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAnnotationWidget
 import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAppearanceDictionary
 import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAppearanceStream
@@ -32,6 +33,7 @@ import io.github.edocap2710.fiveeapp.core.sheet.FormFieldInfo
 import io.github.edocap2710.fiveeapp.core.sheet.FormFieldKind
 import io.github.edocap2710.fiveeapp.core.sheet.PagePaint
 import io.github.edocap2710.fiveeapp.core.sheet.PdfRect
+import io.github.edocap2710.fiveeapp.core.sheet.PicturePaint
 import io.github.edocap2710.fiveeapp.core.sheet.PrintedCircle
 import io.github.edocap2710.fiveeapp.core.sheet.SheetComposer
 import io.github.edocap2710.fiveeapp.core.sheet.SheetDetection
@@ -119,6 +121,7 @@ class PdfSheetFiller(
                 ).compose(values(detection.template))
             composed.fields.forEach { paint -> writeText(document, form, formFont, paint) }
             composed.checks.forEach { paint -> writeCheck(document, form, paint) }
+            composed.pictures.forEach { paint -> writePicture(document, form, paint) }
             writePageTexts(document, composed.pageTexts)
             acroForm.needAppearances = false
             document.documentInformation.setCustomMetadataValue(FILLED_KEY, "true")
@@ -328,6 +331,30 @@ class PdfSheetFiller(
         return PDAppearanceDictionary(COSDictionary().apply { setItem(COSName.N, states) })
     }
 
+    /**
+     * The picture in the middle of its box, as large as it fits with its own proportions. The 2014 sheet has three
+     * identical widgets for it, one over the other: the first is enough.
+     */
+    private fun writePicture(
+        document: PDDocument,
+        form: Form,
+        paint: PicturePaint,
+    ) {
+        val widget = (form.fields[paint.field] as? PDPushButton)?.widgets?.firstOrNull() ?: return
+        val image = JPEGFactory.createFromByteArray(document, paint.jpeg)
+        val box = PDRectangle(widget.rectangle.width, widget.rectangle.height)
+        val area = PdfRect(0f, 0f, box.width, box.height).fit(image.width, image.height, PICTURE_MARGIN)
+        val stream = PDAppearanceStream(document)
+        stream.bBox = box
+        val resources = PDResources()
+        val name = resources.add(image).name
+        stream.resources = resources
+        val operators =
+            "q ${number(area.width)} 0 0 ${number(area.height)} ${number(area.x0)} ${number(area.y0)} cm /$name Do Q"
+        stream.contentStream.createOutputStream().use { it.write(operators.toByteArray(Charsets.US_ASCII)) }
+        widget.appearance = PDAppearanceDictionary().apply { setNormalAppearance(stream) }
+    }
+
     private fun curve(vararg points: Float): String = points.joinToString(" ", postfix = " c") { number(it) }
 
     private fun writePageTexts(
@@ -397,6 +424,9 @@ class PdfSheetFiller(
 
     private companion object {
         const val OFF = "Off"
+
+        /** Keeps a picture clear of the frame printed around its box, in points. */
+        const val PICTURE_MARGIN = 6f
 
         /** Control point distance of the Bezier curves that draw a circle, for a radius of 1. */
         const val CIRCLE_CURVE = 0.5523f

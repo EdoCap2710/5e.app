@@ -82,6 +82,11 @@ class SheetTemplateTest(
     }
 
     @Test
+    fun picturesGoInButtons() {
+        template.pictures.values.forEach { assertEquals(it, "button", inventory.getValue(it).type) }
+    }
+
+    @Test
     fun ignoredFieldsAreNotFillable() {
         template.ignoredFields.keys.forEach { assertEquals(it, "button", inventory.getValue(it).type) }
     }

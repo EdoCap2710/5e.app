@@ -26,6 +26,12 @@ data class CheckPaint(
     val circle: PrintedCircle? = null,
 )
 
+/** The picture [jpeg] shown by the image button [field]. */
+class PicturePaint(
+    val field: String,
+    val jpeg: ByteArray,
+)
+
 /** Text drawn on [page] at [rect], where the sheet has no form field. */
 data class PagePaint(
     val page: Int,
@@ -49,6 +55,7 @@ data class ComposedSheet(
     val checks: List<CheckPaint>,
     val pageTexts: List<PagePaint>,
     val report: FillReport,
+    val pictures: List<PicturePaint> = emptyList(),
 )
 
 /**
@@ -76,6 +83,7 @@ class SheetComposer(
         val fields = mutableListOf<FieldPaint>()
         val checks = mutableListOf<CheckPaint>()
         val pageTexts = mutableListOf<PagePaint>()
+        val pictures = mutableListOf<PicturePaint>()
         val missing = linkedSetOf<String>()
         val overflowing = linkedSetOf<SheetField>()
         val unprintable = linkedSetOf<SheetField>()
@@ -89,7 +97,20 @@ class SheetComposer(
             }
             columns.forEach { (box, parts) -> columnField(box, parts) }
             template.marks.forEach { (field, target) -> mark(target, field in values.marks) }
-            return ComposedSheet(fields, checks, pageTexts, FillReport(missing, overflowing, unprintable))
+            template.pictures.forEach { (field, name) -> picture(name, values.pictures[field]) }
+            return ComposedSheet(fields, checks, pageTexts, FillReport(missing, overflowing, unprintable), pictures)
+        }
+
+        private fun picture(
+            name: String,
+            jpeg: ByteArray?,
+        ) {
+            val box = resolve(name)?.takeIf { it.kind == FormFieldKind.Button }
+            if (box == null) {
+                missing += name
+            } else if (jpeg != null) {
+                pictures += PicturePaint(box.name, jpeg)
+            }
         }
 
         private fun textBox(name: String): FormBox? =

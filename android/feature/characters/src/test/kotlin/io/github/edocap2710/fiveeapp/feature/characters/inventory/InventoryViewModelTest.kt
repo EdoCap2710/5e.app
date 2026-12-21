@@ -21,6 +21,7 @@ import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.RulesProblem
 import io.github.edocap2710.fiveeapp.core.rules.inventory
 import io.github.edocap2710.fiveeapp.feature.characters.FakeCharacterRepository
+import io.github.edocap2710.fiveeapp.feature.characters.FakeDetails
 import io.github.edocap2710.fiveeapp.feature.characters.FakePreferences
 import io.github.edocap2710.fiveeapp.feature.characters.FakeRulesSource
 import io.github.edocap2710.fiveeapp.feature.characters.LevelActionsViewModel
@@ -267,6 +268,7 @@ class InventoryViewModelTest {
             loader = CharacterRulesLoader(source),
             source = source,
             savedState = SavedStateHandle(),
+            detailsSources = FakeDetails.sources,
         )
     }
 

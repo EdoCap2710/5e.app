@@ -95,13 +95,13 @@ internal object Sheet2014 {
         return spells.zip(checks) { spell, box -> "$spell" to box }
     }
 
-    val template: SheetTemplate by lazy { SheetTemplate(SheetLayout.Sheet2014, texts(), marks(), ignored) }
+    val template: SheetTemplate by lazy {
+        SheetTemplate(SheetLayout.Sheet2014, texts(), marks(), ignored, pictures)
+    }
 
-    private val ignored =
-        mapOf(
-            "CHARACTER IMAGE" to "image button: the app does not place pictures",
-            "Faction Symbol Image" to "image button: the app does not place pictures",
-        )
+    private val pictures: Map<SheetField.Picture, String> = mapOf(SheetPicture.Portrait to "CHARACTER IMAGE")
+
+    private val ignored = mapOf("Faction Symbol Image" to "image button: the app has no pictures of factions")
 
     private fun texts(): Map<SheetField.Text, List<TextTarget>> =
         buildMap {

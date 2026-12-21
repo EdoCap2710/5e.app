@@ -3,6 +3,7 @@ package io.github.edocap2710.fiveeapp.feature.characters
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.edocap2710.fiveeapp.core.data.character.CharacterRepository
+import io.github.edocap2710.fiveeapp.core.data.character.PortraitRef
 import io.github.edocap2710.fiveeapp.core.data.character.SavedCharacter
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Decision
@@ -25,6 +26,7 @@ data class CharacterRow(
     val classes: List<Pair<String, Int>>,
     /** Null when the character was saved by a newer app version and cannot be read. */
     val edition: RulesEdition?,
+    val portrait: PortraitRef? = null,
 ) {
     companion object {
         fun of(character: SavedCharacter): CharacterRow {
@@ -48,6 +50,7 @@ data class CharacterRow(
                 species = species?.let { names[it] ?: EntryId(it).fallbackName() },
                 classes = classes,
                 edition = log?.edition,
+                portrait = character.portrait,
             )
         }
     }

@@ -1,6 +1,8 @@
 package io.github.edocap2710.fiveeapp.feature.characters.builder
 
 import androidx.lifecycle.SavedStateHandle
+import io.github.edocap2710.fiveeapp.core.data.character.CharacterProfile
+import io.github.edocap2710.fiveeapp.core.data.character.Portrait
 import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRulesLoader
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
 import io.github.edocap2710.fiveeapp.core.model.Edition
@@ -17,6 +19,7 @@ import io.github.edocap2710.fiveeapp.core.rules.Improvement
 import io.github.edocap2710.fiveeapp.core.rules.PendingDecision
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.feature.characters.FakeCharacterRepository
+import io.github.edocap2710.fiveeapp.feature.characters.FakeDetails
 import io.github.edocap2710.fiveeapp.feature.characters.FakePreferences
 import io.github.edocap2710.fiveeapp.feature.characters.FakeRulesSource
 import io.github.edocap2710.fiveeapp.feature.characters.LevelActionsViewModel
@@ -65,6 +68,7 @@ class LevelUpViewModelTest {
             loader,
             FakeRulesSource(),
             savedState,
+            FakeDetails.sources,
         ) { 4 }
     }
 
@@ -129,6 +133,20 @@ class LevelUpViewModelTest {
                     ?.single()
                     ?.weaponIds,
             )
+        }
+
+    @Test
+    fun aLevelLeavesTheRoleplayDetailsAlone() =
+        runTest {
+            val id = savedWizard()
+            characters.updateProfile(id, CharacterProfile(age = "110"))
+            characters.setPortrait(id, Portrait(byteArrayOf(1)))
+            val model = builder(id, levelUp = true)
+            assertFalse(BuilderStep.Roleplay in model.state.steps)
+            model.onSave()
+
+            assertEquals("110", saved().profile.age)
+            assertEquals(Portrait(byteArrayOf(1)), characters.portraits[id])
         }
 
     @Test

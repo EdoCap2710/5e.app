@@ -1,14 +1,17 @@
 package io.github.edocap2710.fiveeapp.navigation
 
 import androidx.navigation3.runtime.NavKey
+import io.github.edocap2710.fiveeapp.core.data.character.ProfileField
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.feature.browse.BrowseKey
 import io.github.edocap2710.fiveeapp.feature.browse.KindListKey
 import io.github.edocap2710.fiveeapp.feature.characters.BuilderKey
+import io.github.edocap2710.fiveeapp.feature.characters.CharacterDetailsKey
 import io.github.edocap2710.fiveeapp.feature.characters.CharacterKey
 import io.github.edocap2710.fiveeapp.feature.characters.CharactersKey
 import io.github.edocap2710.fiveeapp.feature.characters.ItemPickerKey
+import io.github.edocap2710.fiveeapp.feature.characters.details.DetailsStart
 import io.github.edocap2710.fiveeapp.feature.detail.DetailKey
 import io.github.edocap2710.fiveeapp.feature.favorites.CollectionKey
 import io.github.edocap2710.fiveeapp.feature.favorites.FavoritesKey
@@ -157,5 +160,16 @@ class BackStackActionsTest {
         stack.openItemPicker(1)
 
         assertEquals(listOf(CharactersKey, CharacterKey(1), ItemPickerKey(1)), stack)
+    }
+
+    @Test
+    fun theDetailsOpenAboveTheSheetOnce() {
+        val stack = mutableListOf<NavKey>(CharactersKey, CharacterKey(1))
+        val start = DetailsStart(ProfileField.Backstory, write = true)
+
+        stack.openDetails(1, start)
+        stack.openDetails(1)
+
+        assertEquals(listOf(CharactersKey, CharacterKey(1), CharacterDetailsKey(1, start)), stack)
     }
 }

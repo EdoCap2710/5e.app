@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -85,6 +86,7 @@ data class EntryListRowColors(
  * @param onClick opens the entry, or `null` for a row that cannot be opened.
  * @param supporting extra lines under the subtitle (e.g. a note), in the subtitle's style.
  * @param trailing controls after the source chip, such as an icon button.
+ * @param leading a picture before the texts.
  * @param horizontalMargin space between the row and the edges of its list; a list inside an already padded
  * page (the "Referenced by" rows of a detail page) passes 0 to line the rows up with the page text.
  */
@@ -101,6 +103,7 @@ fun EntryListRow(
     supporting: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
     horizontalMargin: Dp = RowMargin,
+    leading: (@Composable () -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val container = if (selected) scheme.secondaryContainer else scheme.surfaceContainer
@@ -120,6 +123,7 @@ fun EntryListRow(
                 .padding(start = 16.dp, end = if (trailing == null) 16.dp else 4.dp, top = 12.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (leading != null) Box(Modifier.align(Alignment.CenterVertically)) { leading() }
         Column(
             Modifier.weight(1f).align(Alignment.CenterVertically),
             verticalArrangement = Arrangement.spacedBy(2.dp),

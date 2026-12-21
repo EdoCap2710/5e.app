@@ -1,9 +1,12 @@
 package io.github.edocap2710.fiveeapp.core.data.officialsheet
 
+import io.github.edocap2710.fiveeapp.core.data.character.Portrait
+import io.github.edocap2710.fiveeapp.core.data.character.PortraitRef
 import io.github.edocap2710.fiveeapp.core.data.sheet.CharacterSheetModel
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.sheet.SheetDetection
 import io.github.edocap2710.fiveeapp.core.sheet.SheetEdition
+import io.github.edocap2710.fiveeapp.core.sheet.SheetTemplate
 import io.github.edocap2710.fiveeapp.core.sheet.pdf.FillResult
 import io.github.edocap2710.fiveeapp.core.sheet.pdf.SheetPdf
 import kotlinx.coroutines.CoroutineDispatcher
@@ -63,7 +66,7 @@ enum class SheetRejection {
 }
 
 /** Parts of an official sheet, to tell the user where something was lost. */
-enum class SheetSection { Identity, Numbers, Attacks, Spells, Proficiencies, Features, Equipment }
+enum class SheetSection { Identity, Numbers, Attacks, Spells, Proficiencies, Features, Equipment, Roleplay }
 
 /** What the user should know about a filled sheet. */
 data class SheetNotes(
@@ -118,6 +121,7 @@ interface OfficialSheetRepository {
 internal class FileOfficialSheetRepository(
     private val directory: File,
     private val pdf: () -> SheetPdf,
+    private val portraits: suspend (PortraitRef) -> Portrait?,
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) : OfficialSheetRepository {
     private val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -226,9 +230,10 @@ internal class FileOfficialSheetRepository(
             mutex.withLock {
                 val blank = fileOf(sheet.edition)
                 if (!blank.isFile) return@withLock SheetFilling.NoBlankSheet
+                val portrait = sheet.portrait?.let { portraits(it) }
                 val filling =
                     try {
-                        fill(blank, sheet, output)
+                        fill(blank, sheet, portrait, output)
                     } catch (_: IOException) {
                         SheetFilling.Failed
                     } catch (_: RuntimeException) {
@@ -243,13 +248,17 @@ internal class FileOfficialSheetRepository(
     private fun fill(
         blank: File,
         sheet: CharacterSheetModel,
+        portrait: Portrait?,
         output: File,
     ): SheetFilling {
         lateinit var mapped: MappedSheet
+        val values = { template: SheetTemplate ->
+            OfficialSheetMapper(template).map(sheet, portrait).also { mapped = it }.values
+        }
         val result =
             blank.inputStream().use { input ->
                 output.outputStream().use { out ->
-                    pdf().fill(input, { OfficialSheetMapper(it).map(sheet).also { done -> mapped = done }.values }, out)
+                    pdf().fill(input, values, out)
                 }
             }
         val report = (result as? FillResult.Filled)?.report ?: return SheetFilling.Failed

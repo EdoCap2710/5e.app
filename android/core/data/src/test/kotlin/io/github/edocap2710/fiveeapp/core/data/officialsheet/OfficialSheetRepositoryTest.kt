@@ -68,7 +68,7 @@ class OfficialSheetRepositoryTest {
 
     private val pdf = FakePdf()
     private val directory by lazy { File(folder.root, "sheets") }
-    private val repository by lazy { FileOfficialSheetRepository(directory, { pdf }, Dispatchers.Unconfined) }
+    private val repository by lazy { FileOfficialSheetRepository(directory, { pdf }, { null }, Dispatchers.Unconfined) }
 
     private suspend fun import(text: String) = repository.import { (HEADER + text).byteInputStream() }
 

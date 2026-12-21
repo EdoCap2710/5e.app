@@ -10,7 +10,7 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 
 /** Schema version of the user database; bump it together with a [Migration] in [USER_MIGRATIONS]. */
-const val USER_SCHEMA_VERSION = 2
+const val USER_SCHEMA_VERSION = 3
 
 /**
  * The user's own data: favorites, collections and characters. A normal Room database created on first use,
@@ -26,6 +26,7 @@ const val USER_SCHEMA_VERSION = 2
         CollectionEntity::class,
         CollectionItemEntity::class,
         CharacterEntity::class,
+        CharacterPortraitEntity::class,
     ],
     version = USER_SCHEMA_VERSION,
     exportSchema = true,
@@ -48,8 +49,21 @@ internal val MIGRATION_1_2: Migration =
         }
     }
 
+/** Version 3 adds the portraits of the characters. */
+internal val MIGRATION_2_3: Migration =
+    object : Migration(2, 3) {
+        override suspend fun migrate(connection: SQLiteConnection) {
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `character_portrait` (`character_id` INTEGER NOT NULL," +
+                    " `image` BLOB NOT NULL, `changed_at` INTEGER NOT NULL, PRIMARY KEY(`character_id`)," +
+                    " FOREIGN KEY(`character_id`) REFERENCES `character`(`id`)" +
+                    " ON UPDATE NO ACTION ON DELETE CASCADE )",
+            )
+        }
+    }
+
 /** Migrations of the user database, oldest first. */
-internal val USER_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
+internal val USER_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 
 /** Creates the [UserDatabase]. */
 object UserDatabaseFactory {

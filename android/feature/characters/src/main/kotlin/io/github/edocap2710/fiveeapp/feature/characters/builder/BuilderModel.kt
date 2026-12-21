@@ -31,6 +31,9 @@ enum class BuilderStep {
 
     /** The levels after the first, for a character that has some. */
     Levels,
+
+    /** Personality, looks, story and portrait: nothing in it is ever required. */
+    Roleplay,
     Details,
 
     /** The class and the hit points of a level. */
