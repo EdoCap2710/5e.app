@@ -263,6 +263,7 @@ class CuratedItemsTest {
             "amethyst lodestone",
             "boots of speed",
             "crown of whirling comets",
+            "dekella",
             "eagle whistle",
             "medal of the conch",
             "nimbus coronet",
