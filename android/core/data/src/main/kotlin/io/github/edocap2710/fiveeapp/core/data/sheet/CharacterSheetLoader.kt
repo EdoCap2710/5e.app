@@ -516,7 +516,7 @@ internal fun Header.field(key: String): String? =
         ?.ifEmpty { null }
 
 /** Class features that are no feature of their own, recognised by name. */
-internal object FeatureListings {
+object FeatureListings {
     /** The choice a 2014 class calls its subclass. */
     private val subclassChoices =
         setOf(

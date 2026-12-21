@@ -4,6 +4,7 @@ import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRules
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
 import io.github.edocap2710.fiveeapp.core.data.rules.KnownSpell
 import io.github.edocap2710.fiveeapp.core.data.rules.UnmetRequirement
+import io.github.edocap2710.fiveeapp.core.data.sheet.FeatureListings
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
@@ -19,6 +20,7 @@ import io.github.edocap2710.fiveeapp.core.rules.Improvement
 import io.github.edocap2710.fiveeapp.core.rules.PendingDecision
 import io.github.edocap2710.fiveeapp.core.rules.ProficiencyLevel
 import io.github.edocap2710.fiveeapp.core.rules.Skill
+import io.github.edocap2710.fiveeapp.core.rules.SpeedMode
 import io.github.edocap2710.fiveeapp.core.rules.WeaponProficiency
 
 /** A class offered for a level, with what keeps the character from taking it. */
@@ -177,6 +179,7 @@ data class LevelRecap(
     val proficiencyBonus: Change? = null,
     val armorClass: Change? = null,
     val speed: Change? = null,
+    val specialSpeeds: Map<SpeedMode, Change> = emptyMap(),
     val abilities: Map<Ability, Change> = emptyMap(),
     /** By spell level. */
     val spellSlots: Map<Int, Change> = emptyMap(),
@@ -231,6 +234,12 @@ internal fun recapOf(
         proficiencyBonus = change(old.proficiencyBonus.value, new.proficiencyBonus.value),
         armorClass = change(old.armorClass.value, new.armorClass.value),
         speed = change(old.speed.value, new.speed.value),
+        specialSpeeds =
+            SpeedMode.entries
+                .mapNotNull { mode ->
+                    val feet = { sheet: CharacterSheet -> sheet.specialSpeeds[mode]?.value ?: 0 }
+                    change(feet(old), feet(new))?.let { mode to it }
+                }.toMap(),
         abilities =
             Ability.entries
                 .mapNotNull { ability ->
@@ -251,7 +260,7 @@ internal fun recapOf(
                 }.toMap(),
         pactSlots = change(old.pactMagic?.slots?.value ?: 0, new.pactMagic?.slots?.value ?: 0),
         pactSlotLevel = change(old.pactMagic?.slotLevel ?: 0, new.pactMagic?.slotLevel ?: 0),
-        features = new.features - old.features.toSet(),
+        features = gainedFeatures(new.features - old.features.toSet()),
         spells = newSpells,
         spellsLost = (idsBefore - idsAfter).toList(),
         featuresLost = old.features - new.features.toSet(),
@@ -264,6 +273,17 @@ internal fun recapOf(
         languages = new.proficiencies.languages - old.proficiencies.languages,
     )
 }
+
+/** "Barbarian Subclass" only stands for the features of the subclass: they take its place once they are there. */
+private fun gainedFeatures(features: List<FeatureId>): List<FeatureId> =
+    if (features.any { it.value.startsWith(SUBCLASS_FEATURE) }) {
+        features.filterNot { it.value.startsWith(CLASS_FEATURE) && FeatureListings.standsForSubclass(it) }
+    } else {
+        features
+    }
+
+private const val CLASS_FEATURE = "classfeature:"
+private const val SUBCLASS_FEATURE = "subclassfeature:"
 
 private fun change(
     before: Int,

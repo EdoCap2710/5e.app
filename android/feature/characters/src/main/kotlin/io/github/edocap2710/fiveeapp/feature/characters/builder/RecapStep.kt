@@ -138,6 +138,7 @@ private fun recapNumbers(
     }
     recap.armorClass?.let { lines += stringResource(R.string.summary_armor_class) to arrow(it) }
     recap.speed?.let { lines += stringResource(R.string.summary_speed) to arrow(it) }
+    recap.specialSpeeds.forEach { (mode, change) -> lines += stringResource(mode.labelRes) to arrow(change) }
     recap.abilities.forEach { (ability, change) -> lines += stringResource(ability.labelRes) to arrow(change) }
     recap.spellSlots.forEach { (level, change) ->
         lines += stringResource(R.string.level_slots, level) to arrow(change)
