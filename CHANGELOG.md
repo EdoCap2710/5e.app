@@ -4,6 +4,16 @@ What changed in each release of the app, written for the people who use it. The 
 
 Write only what a user notices. Leave out what is expected anyway (for example that an update installs over the previous version) and mention it only when it does not hold.
 
+## 1.2.2
+
+### New
+
+- **Book presets** for the 2014 and the 2024 rules, in Settings → Books: Core, Core+ with the big expansions, Expanded with everything a character can be built from, and Full. The info button tells what each one turns on. A preset also switches the rules edition, and new books follow it when the data updates.
+
+### Fixed
+
+- Characters keep the books they are built from. Turning a book off no longer fills their sheet with rules problems.
+
 ## 1.2.1
 
 ### New
