@@ -54,14 +54,17 @@
 {"id":"classfeature:primal knowledge|barbarian|phb|3|tce","kind":"classfeature","name":"Primal Knowledge","source":"TCE","edition":"2014"},
 {"id":"classfeature:primeval awareness|ranger|phb|3|phb","kind":"classfeature","name":"Primeval Awareness","source":"PHB","edition":"2014"},
 {"id":"classfeature:quickened healing|monk|phb|4|tce","kind":"classfeature","name":"Quickened Healing","source":"TCE","edition":"2014"},
+{"id":"classfeature:replicate magic item|artificer|efa|2|efa","kind":"classfeature","name":"Replicate Magic Item","source":"EFA","edition":"2024"},
 {"id":"classfeature:sorcerous versatility|sorcerer|phb|4|tce","kind":"classfeature","name":"Sorcerous Versatility","source":"TCE","edition":"2014"},
 {"id":"classfeature:spellcasting focus|ranger|phb|2|tce","kind":"classfeature","name":"Spellcasting Focus","source":"TCE","edition":"2014"},
 {"id":"classfeature:steady aim|rogue|phb|3|tce","kind":"classfeature","name":"Steady Aim","source":"TCE","edition":"2014"},
 {"id":"classfeature:wild companion|druid|phb|2|tce","kind":"classfeature","name":"Wild Companion","source":"TCE","edition":"2014"},
+{"id":"classfeature:wild shape|druid|xphb|2|xphb","kind":"classfeature","name":"Wild Shape","source":"XPHB","edition":"2024"},
 {"id":"subclassfeature:blessed strikes|cleric|phb|life|phb|8|tce","kind":"subclassfeature","name":"Blessed Strikes","source":"TCE","edition":"2014"},
 {"id":"subclassfeature:divine strike|cleric|phb|life|phb|8|phb","kind":"subclassfeature","name":"Divine Strike","source":"PHB","edition":"2014"},
 {"id":"subclassfeature:primal companion|ranger|phb|beast master|phb|3|tce","kind":"subclassfeature","name":"Primal Companion","source":"TCE","edition":"2014"},
-{"id":"subclassfeature:ranger's companion|ranger|phb|beast master|phb|3|phb","kind":"subclassfeature","name":"Ranger's Companion","source":"PHB","edition":"2014"}
+{"id":"subclassfeature:ranger's companion|ranger|phb|beast master|phb|3|phb","kind":"subclassfeature","name":"Ranger's Companion","source":"PHB","edition":"2014"},
+{"id":"subclassfeature:way of the kensei|monk|phb|kensei|xge|3|xge","kind":"subclassfeature","name":"Way of the Kensei","source":"XGE","edition":"2014"}
 ],
 "index":[
 {"id":"monster:allosaurus|xmm","name":"Allosaurus","source":"XMM","edition":"2024","facets":{"cr":["2"],"type":["beast"],"speeds":["walk"],"typeTags":["dinosaur"]}},

@@ -85,6 +85,9 @@ enum class ChoiceTopic(
     ;
 
     companion object {
+        /** Topics whose picks say how a feature or feat is set: they are listed beside its name. */
+        val FEATURE_PICKS = setOf(FeatureOption, FeatureWeapons, Plans, KnownForms)
+
         const val EQUIPMENT_ITEMS = "items"
         const val EQUIPMENT_GOLD = "gold"
         const val CUSTOM_ORIGIN = "custom"

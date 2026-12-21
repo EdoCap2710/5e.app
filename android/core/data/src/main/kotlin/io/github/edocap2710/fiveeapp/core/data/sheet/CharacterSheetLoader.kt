@@ -108,7 +108,13 @@ internal class SheetPicks(
     /** What was picked for the feature [id], whose choices are named after it ("<feature id>#terrain"). */
     fun ofFeature(id: String): List<String> =
         rules.choices
-            .filter { it.topic == ChoiceTopic.FeatureOption && it.id.value.startsWith("$id#") }
+            .filter { it.topic in ChoiceTopic.FEATURE_PICKS && it.id.value.startsWith("$id#") }
+            .flatMap { of(it.id) }
+
+    /** What was picked for the feat [id], each time it was taken. */
+    fun ofFeat(id: String): List<String> =
+        rules.choices
+            .filter { it.topic in ChoiceTopic.FEATURE_PICKS && it.sourceId.value == id }
             .flatMap { of(it.id) }
 
     fun of(topic: ChoiceTopic): List<String> = rules.choices.filter { it.topic == topic }.flatMap { of(it.id) }
@@ -490,7 +496,12 @@ internal class SheetAssembler(
         sheet.features
             .filter { it.value.startsWith(FEAT) || it.value.startsWith(OPTION) }
             .filterNot { it.value in shownInClasses }
-            .map { SheetFeature(labelOf(it), EntryId(it.value)) }
+            // One line for a feat taken twice, with what was picked each time.
+            .distinct()
+            .map { id ->
+                val picked = picks.ofFeat(id.value).map(::optionName).distinct()
+                SheetFeature(labelOf(id), EntryId(id.value), detail = picked.joinToString(", ").ifEmpty { null })
+            }
 
     private companion object {
         const val FEAT = "feat:"

@@ -51,9 +51,10 @@ class PlansAndFormsTest {
                 player.choose("$path:out", old)
                 val into = player.spec("$path:in")
                 assertFalse("not the same plan again", into.offers(old))
-                assertEquals(level >= 6, into.offers("item:+1 armor|xdmg"))
-                assertEquals(level >= 10, into.offers("item:elven chain|xdmg"))
-                assertEquals(level >= 14, into.offers("item:flame tongue|xdmg"))
+                val opens = { from: Int, id: String -> assertEquals(id, level >= from && id != old, into.offers(id)) }
+                opens(6, "item:+1 armor|xdmg")
+                opens(10, "item:elven chain|xdmg")
+                opens(14, "item:flame tongue|xdmg")
                 player.complete()
                 assertFalse(old in player.held(ChoiceTopic.Plans))
                 assertEquals(emptyList<Any>(), player.evaluation().problems)
