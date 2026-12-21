@@ -99,6 +99,29 @@ object TextFitter {
         return TextLayout(listOf(BoxLayout(size, listOf(TextRun(line, x, baseline)))), overflow)
     }
 
+    /** Lays out [lines] one above the other in [box], at the largest size at which all of them fit. */
+    fun stacked(
+        lines: List<String>,
+        box: BoxSize,
+        align: TextAlign,
+        font: FontMetrics,
+        maxFontSize: Float = DEFAULT_SINGLE_LINE_MAX,
+    ): TextLayout {
+        val pitch = (box.height - PADDING) / lines.size
+        val row = BoxSize(box.width, pitch + PADDING)
+        val size = lines.minOf { singleLine(it, row, align, font, maxFontSize).boxes.single().fontSize }
+        val rows = lines.map { singleLine(it, row, align, font, size) }
+        val runs =
+            rows.flatMapIndexed { index, layout ->
+                val below = pitch * (lines.size - 1 - index)
+                layout.boxes
+                    .single()
+                    .runs
+                    .map { it.copy(baseline = it.baseline + below) }
+            }
+        return TextLayout(listOf(BoxLayout(size, runs)), overflow = rows.any { it.overflow })
+    }
+
     /** Lays out [text] word-wrapped through [boxes] in order, left-aligned, at the largest size that fits. */
     fun multiLine(
         text: String,

@@ -167,7 +167,9 @@ internal class OfficialSheetMapper(
             put(SheetText.HitPointMaximum, sheet.hitPoints.text)
             put(SheetText.HitDiceTotal, sheet.hitDice.joinToString("+") { it.text })
             put(SheetText.Initiative, sheet.initiative.text)
-            put(SheetText.Speed, "${sheet.speed.text} ft.")
+            // Each speed on a line of its own: the box is narrow.
+            val speeds = sheet.specialSpeeds.map { "${it.mode.name} ${it.feet.text} ft." }
+            put(SheetText.Speed, (listOf("${sheet.speed.text} ft.") + speeds).joinToString("\n"))
             put(SheetText.ProficiencyBonus, sheet.proficiencyBonus.text)
             put(
                 SheetText.PassivePerception,

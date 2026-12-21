@@ -1628,6 +1628,7 @@ internal class RulesMapper(
                 damageType = weapon.damageType?.takeIf { weapon.damage != null },
                 versatileDamage = weapon.versatileDamage,
                 requiresAttunement = facts.requiresAttunement,
+                magic = facts.magic,
             )
         }
     }

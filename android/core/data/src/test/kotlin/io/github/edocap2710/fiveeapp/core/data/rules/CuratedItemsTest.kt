@@ -13,6 +13,7 @@ import io.github.edocap2710.fiveeapp.core.rules.EffectContext
 import io.github.edocap2710.fiveeapp.core.rules.RuleModifier
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.Shield
+import io.github.edocap2710.fiveeapp.core.rules.SpeedMode
 import io.github.edocap2710.fiveeapp.core.rules.SpellScope
 import io.github.edocap2710.fiveeapp.core.rules.WeaponScope
 import kotlinx.serialization.Serializable
@@ -23,7 +24,7 @@ import org.junit.Test
 
 /**
  * The effects of items against real data: `rules/item-bonuses.json` holds one item of every kind of v2.42.0 with a
- * bonus, score or walking speed in its rules (all the "defender" swords count as one kind).
+ * bonus, score or speed in its rules, or a speed only in its text (all the "defender" swords count as one kind).
  */
 class CuratedItemsTest {
     @Serializable
@@ -190,6 +191,38 @@ class CuratedItemsTest {
         assertTrue(formula !in modifiers("robe of the archmagi|dmg", context(armor = armor)))
     }
 
+    @Test
+    fun speedsOfWornItemsCount() {
+        fun speeds(id: String) = modifiers(id).filterIsInstance<RuleModifier.SpecialSpeed>().distinct()
+        assertEquals(listOf(RuleModifier.SpecialSpeed(SpeedMode.Fly)), speeds("winged boots|dmg"))
+        assertEquals(listOf(RuleModifier.SpecialSpeed(SpeedMode.Climb)), speeds("slippers of spider climbing|xdmg"))
+        assertEquals(listOf(RuleModifier.SpecialSpeed(SpeedMode.Swim, 40)), speeds("ring of swimming|dmg"))
+        assertEquals(listOf(RuleModifier.SpecialSpeed(SpeedMode.Burrow, 20)), speeds("claws of the umber hulk|pota"))
+        assertEquals(listOf(RuleModifier.SpecialSpeed(SpeedMode.Swim)), speeds("ruidium weapon|crcotn"))
+        // Only their text says so.
+        assertEquals(listOf(RuleModifier.SpecialSpeed(SpeedMode.Swim)), speeds("mariner's armor|xdmg"))
+        assertEquals(
+            listOf(RuleModifier.SpecialSpeed(SpeedMode.Swim, 60)),
+            speeds("ring of elemental command (water)|xdmg"),
+        )
+        assertEquals(listOf(RuleModifier.SpeedBonus(10)), modifiers("bracers of celerity|pabtso"))
+    }
+
+    @Test
+    fun speedsThatLastForAWhileAreLeftOut() {
+        listOf(
+            "winged boots|xdmg",
+            "wings of flying|dmg",
+            "wings of flying|xdmg",
+            "potion of flying|xdmg",
+            "potion of aqueous form|mot",
+            "boots of speed|dmg",
+            "eagle whistle|tftyp",
+            "ring of air elemental command|dmg",
+            "pennant of the vind rune|skt",
+        ).forEach { assertEquals(it, emptyList<RuleModifier>(), modifiers(it)) }
+    }
+
     /** Every item the data gives a bonus of its own either counts or is left out for a reason named here. */
     @Test
     fun nothingElseIsLeftOut() {
@@ -226,6 +259,18 @@ class CuratedItemsTest {
             // Only once the ruidium is destroyed; only in another form.
             "ruidium",
             "feral guardian",
+            // A speed that has to be called up first, or deserved.
+            "amethyst lodestone",
+            "boots of speed",
+            "crown of whirling comets",
+            "eagle whistle",
+            "medal of the conch",
+            "nimbus coronet",
+            "pennant of the vind rune",
+            "ring of air elemental command",
+            "winged boots",
+            "wings of flying",
+            "wingwear",
             // Part of the armour and shield themselves.
             "shield",
             "armor",

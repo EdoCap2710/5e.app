@@ -51,6 +51,27 @@ class SheetComposerTest {
     }
 
     @Test
+    fun severalSpeedsStandOneAboveTheOther() {
+        val speeds = SheetValues(texts = mapOf(SheetText.Speed to "40 ft.\nClimb 40 ft.\nSwim 40 ft."))
+        SheetLayout.entries.forEach { layout ->
+            val target =
+                SheetTemplates
+                    .of(layout)
+                    .texts
+                    .getValue(SheetText.Speed)
+                    .single() as TextTarget.Box
+            val composed = composer(layout).compose(speeds)
+            val field = composed.fields.single { it.field == target.field }
+            assertEquals("40 ft., Climb 40 ft., Swim 40 ft.", field.value)
+            val runs = field.parts.single().runs
+            assertEquals(listOf("40 ft.", "Climb 40 ft.", "Swim 40 ft."), runs.map { it.text })
+            assertEquals(runs, runs.sortedByDescending { it.baseline })
+            assertTrue("$layout", runs.last().baseline > 0)
+            assertEquals(emptySet<SheetField>(), composed.report.overflowing)
+        }
+    }
+
+    @Test
     fun clearsFieldsWithoutAValue() {
         val composed = composer(SheetLayout.Sheet2014).compose(SheetValues())
         assertTrue(composed.fields.all { it.value.isEmpty() && it.parts.all { part -> part.runs.isEmpty() } })

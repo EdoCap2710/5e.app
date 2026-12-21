@@ -115,7 +115,7 @@ internal object Sheet2014 {
             put(SheetText.ProficiencyBonus, box("ProfBonus", NUMBER))
             put(SheetText.ArmorClass, box("AC", BIG_NUMBER))
             put(SheetText.Initiative, box("Initiative", BIG_NUMBER))
-            put(SheetText.Speed, box("Speed", BIG_NUMBER))
+            put(SheetText.Speed, listOf(TextTarget.Box("Speed", maxFontSize = BIG_NUMBER, stacked = true)))
             put(SheetText.HitPointMaximum, box("HPMax"))
             put(SheetText.HitPointsCurrent, box("HPCurrent", BIG_NUMBER))
             put(SheetText.HitPointsTemporary, box("HPTemp", BIG_NUMBER))

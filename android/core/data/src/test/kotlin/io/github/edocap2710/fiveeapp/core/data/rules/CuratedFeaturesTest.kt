@@ -91,6 +91,37 @@ class CuratedFeaturesTest {
     }
 
     @Test
+    fun attackAbilitiesMapInEveryClassTheSubclassIsFor() {
+        listOf(
+            "subclassfeature:the hexblade|warlock|phb|hexblade|xge|1|xge",
+            "subclassfeature:the hexblade|warlock|xphb|hexblade|xge|3|xge",
+        ).forEach { assertEquals(FeatureIds.WARLOCK_HEX_WARRIOR, effect(it)) }
+        listOf(
+            "subclassfeature:battle smith|artificer|tce|battle smith|tce|3|tce",
+            "subclassfeature:battle smith|artificer|efa|battle smith|efa|3|efa",
+        ).forEach { assertEquals(FeatureIds.ARTIFICER_BATTLE_READY, effect(it)) }
+        assertEquals(FeatureIds.WARLOCK_PACT_OF_THE_BLADE, effect("optfeature:pact of the blade|phb"))
+        assertEquals(FeatureIds.WARLOCK_PACT_OF_THE_BLADE, effect("optfeature:pact of the blade|xphb"))
+    }
+
+    @Test
+    fun speedsMapOnlyWhereTheTextGivesThem() {
+        assertEquals(FeatureIds.RANGER_ROVING, effect("classfeature:roving|ranger|xphb|6|xphb"))
+        assertEquals(
+            FeatureIds.RANGER_DEFT_EXPLORER_ROVING,
+            effect("classfeature:deft explorer improvement|ranger|phb|6|tce"),
+        )
+        // The one of level 10 is Tireless.
+        assertNull(effect("classfeature:deft explorer improvement|ranger|phb|10|tce"))
+        assertEquals(
+            FeatureIds.ROGUE_SECOND_STORY_WORK,
+            effect("subclassfeature:thief|rogue|xphb|thief|xphb|3|xphb"),
+        )
+        // The 2014 thief climbs at no extra cost, without a speed for it.
+        assertNull(effect("subclassfeature:thief|rogue|phb|thief|phb|3|phb"))
+    }
+
+    @Test
     fun speciesTraitsComeFromTheirSectionsAndThe2014DwarfFromItsName() {
         val hill = candidates.species.single { it.id == "race:dwarf (hill)|phb" }
         val effects = CuratedFeatures.speciesEffects(hill.name, Edition.Classic, hill.sectionTitles)

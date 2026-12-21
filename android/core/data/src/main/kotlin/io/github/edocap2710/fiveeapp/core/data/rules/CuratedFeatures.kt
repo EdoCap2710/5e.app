@@ -19,7 +19,7 @@ object CuratedFeatures {
         val parts = rest.split('|')
         val name = parts.first()
         return when (kind) {
-            "classfeature" -> parts.getOrNull(1)?.let { classFeatures[name to it] }
+            "classfeature" -> classFeatureOf(name, parts)
             "subclassfeature" -> subclassFeatureOf(name, parts)
             "feat" -> feats[name]
             "optfeature" -> optionalFeatures[name]
@@ -45,6 +45,18 @@ object CuratedFeatures {
 
     private const val SPEED_TRAIT = "Speed"
 
+    /** `classfeature:<name>|<class>|<class source>|<level>|<source>` */
+    private fun classFeatureOf(
+        name: String,
+        parts: List<String>,
+    ): FeatureId? {
+        // Two improvements of Deft Explorer have the same name: Roving is the one of level 6.
+        if (name == DEFT_EXPLORER_IMPROVEMENT && parts.getOrNull(3) != "6") return null
+        return parts.getOrNull(1)?.let { classFeatures[name to it] }
+    }
+
+    private const val DEFT_EXPLORER_IMPROVEMENT = "deft explorer improvement"
+
     private val classFeatures: Map<Pair<String, String>, FeatureId> =
         mapOf(
             ("unarmored defense" to "barbarian") to FeatureIds.BARBARIAN_UNARMORED_DEFENSE,
@@ -58,6 +70,10 @@ object CuratedFeatures {
             // The 2024 artificer gets the fifth item with another feature.
             ("advanced artifice" to "artificer") to FeatureIds.ATTUNE_TO_FIVE,
             ("magic item master" to "artificer") to FeatureIds.ATTUNE_TO_SIX,
+            ("divine order" to "cleric") to FeatureIds.CLERIC_DIVINE_ORDER,
+            ("primal order" to "druid") to FeatureIds.DRUID_PRIMAL_ORDER,
+            ("roving" to "ranger") to FeatureIds.RANGER_ROVING,
+            (DEFT_EXPLORER_IMPROVEMENT to "ranger") to FeatureIds.RANGER_DEFT_EXPLORER_ROVING,
         )
 
     /** `subclassfeature:<name>|<class>|<class source>|<subclass>|…` */
@@ -100,6 +116,31 @@ object CuratedFeatures {
             SubclassFeatureRule("draconic resilience", "sorcerer", "draconic", FeatureIds.SORCERER_DRACONIC_RESILIENCE),
             SubclassFeatureRule("draconic bloodline", "sorcerer", "draconic", FeatureIds.SORCERER_DRACONIC_RESILIENCE),
             SubclassFeatureRule("draconic sorcery", "sorcerer", "draconic", FeatureIds.SORCERER_DRACONIC_RESILIENCE),
+            SubclassFeatureRule("hex warrior", "warlock", "hexblade", FeatureIds.WARLOCK_HEX_WARRIOR),
+            SubclassFeatureRule("the hexblade", "warlock", "hexblade", FeatureIds.WARLOCK_HEX_WARRIOR),
+            SubclassFeatureRule("battle ready", "artificer", "battle smith", FeatureIds.ARTIFICER_BATTLE_READY),
+            SubclassFeatureRule("battle smith", "artificer", "battle smith", FeatureIds.ARTIFICER_BATTLE_READY),
+            SubclassFeatureRule(
+                "aspect of the wilds",
+                "barbarian",
+                "wild heart",
+                FeatureIds.BARBARIAN_ASPECT_OF_THE_WILDS,
+            ),
+            // The feature with the choice of the environment, which Storm Soul goes by.
+            SubclassFeatureRule(
+                "path of the storm herald",
+                "barbarian",
+                "storm herald",
+                FeatureIds.BARBARIAN_STORM_HERALD,
+            ),
+            SubclassFeatureRule("aquatic affinity", "druid", "sea", FeatureIds.DRUID_AQUATIC_AFFINITY),
+            // 2024 only: the 2014 thief climbs at no extra cost instead.
+            SubclassFeatureRule("second-story work", "rogue", "thief", FeatureIds.ROGUE_SECOND_STORY_WORK, "xphb"),
+            SubclassFeatureRule("thief", "rogue", "thief", FeatureIds.ROGUE_SECOND_STORY_WORK, "xphb"),
+            SubclassFeatureRule("superior mobility", "rogue", "scout", FeatureIds.ROGUE_SUPERIOR_MOBILITY),
+            SubclassFeatureRule("wind soul", "sorcerer", "storm", FeatureIds.SORCERER_WIND_SOUL),
+            SubclassFeatureRule("gift of the sea", "warlock", "fathomless", FeatureIds.WARLOCK_GIFT_OF_THE_SEA),
+            SubclassFeatureRule("the fathomless", "warlock", "fathomless", FeatureIds.WARLOCK_GIFT_OF_THE_SEA),
         )
 
     /** 2024 fighting styles are feats; 2014 ones are optional features. */
@@ -116,6 +157,8 @@ object CuratedFeatures {
     private val feats: Map<String, FeatureId> =
         mapOf(
             "alert" to FeatureIds.FEAT_ALERT,
+            "athlete" to FeatureIds.FEAT_ATHLETE,
+            "child of the sea" to FeatureIds.FEAT_CHILD_OF_THE_SEA,
             "dual wielder" to FeatureIds.FEAT_DUAL_WIELDER,
             "medium armor master" to FeatureIds.FEAT_MEDIUM_ARMOR_MASTER,
             "mobile" to FeatureIds.FEAT_MOBILE,
@@ -125,7 +168,12 @@ object CuratedFeatures {
             "tough" to FeatureIds.FEAT_TOUGH,
         ) + fightingStyles
 
-    private val optionalFeatures: Map<String, FeatureId> get() = fightingStyles
+    private val optionalFeatures: Map<String, FeatureId> =
+        mapOf(
+            "gift of the depths" to FeatureIds.WARLOCK_GIFT_OF_THE_DEPTHS,
+            "improved pact weapon" to FeatureIds.WARLOCK_IMPROVED_PACT_WEAPON,
+            "pact of the blade" to FeatureIds.WARLOCK_PACT_OF_THE_BLADE,
+        ) + fightingStyles
 
     private val speciesTraits: Map<String, FeatureId> =
         mapOf(

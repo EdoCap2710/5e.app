@@ -547,6 +547,7 @@ class CharacterRulesLoader(
                             .ifEmpty { setOf(Size.Medium) },
                     speed = rules.speed["walk"] ?: DEFAULT_SPEED,
                     grants = grants.copy(features = grants.features + traits.keys),
+                    effect = CuratedSpecies.effectOf(entry, rules),
                 )
         }
 

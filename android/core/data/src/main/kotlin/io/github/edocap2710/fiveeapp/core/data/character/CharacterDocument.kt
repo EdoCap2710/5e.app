@@ -14,6 +14,7 @@ import io.github.edocap2710.fiveeapp.core.rules.Improvement
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.Size
 import io.github.edocap2710.fiveeapp.core.rules.Skill
+import io.github.edocap2710.fiveeapp.core.rules.SpeedMode
 import io.github.edocap2710.fiveeapp.core.rules.StatKey
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -341,20 +342,38 @@ sealed interface StoredDecision {
         fun statKeyId(key: StatKey): String =
             when (key) {
                 is StatKey.AbilityScore -> "abilityScore:${key.ability.id}"
+
                 StatKey.ProficiencyBonus -> "proficiencyBonus"
+
                 is StatKey.SavingThrow -> "savingThrow:${key.ability.id}"
+
                 is StatKey.SkillBonus -> "skill:${key.skill.id}"
+
                 is StatKey.Passive -> "passive:${key.skill.id}"
+
                 StatKey.Initiative -> "initiative"
+
                 StatKey.MaxHitPoints -> "maxHitPoints"
+
                 StatKey.ArmorClass -> "armorClass"
+
                 StatKey.Speed -> "speed"
+
+                // Not "speed:fly": versions without these speeds would take it for the walking speed.
+                is StatKey.SpecialSpeed -> "specialSpeed:${key.mode.id}"
+
                 is StatKey.HitDice -> "hitDice:d${key.die.sides}"
+
                 is StatKey.SpellSaveDc -> "spellSaveDc:${key.classId}"
+
                 is StatKey.SpellAttackBonus -> "spellAttackBonus:${key.classId}"
+
                 is StatKey.SpellSlots -> "spellSlots:${key.slotLevel}"
+
                 StatKey.PactSlots -> "pactSlots"
+
                 StatKey.CarryingCapacity -> "carryingCapacity"
+
                 StatKey.DragLiftPush -> "dragLiftPush"
             }
 
@@ -372,6 +391,7 @@ sealed interface StoredDecision {
                 "maxHitPoints" -> StatKey.MaxHitPoints
                 "armorClass" -> StatKey.ArmorClass
                 "speed" -> StatKey.Speed
+                "specialSpeed" -> SpeedMode.fromId(argument)?.let(StatKey::SpecialSpeed)
                 "hitDice" -> HitDie.entries.firstOrNull { "d${it.sides}" == argument }?.let(StatKey::HitDice)
                 "spellSaveDc" -> argument.takeIf { it.isNotEmpty() }?.let(StatKey::SpellSaveDc)
                 "spellAttackBonus" -> argument.takeIf { it.isNotEmpty() }?.let(StatKey::SpellAttackBonus)

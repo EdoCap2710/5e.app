@@ -180,6 +180,10 @@ internal class SheetAssembler(
             hitDice = sheet.hitDice.map { (die, count) -> SheetHitDice(die, number(StatKey.HitDice(die), count)) },
             initiative = number(StatKey.Initiative, sheet.initiative, signed = true),
             speed = number(StatKey.Speed, sheet.speed),
+            specialSpeeds =
+                sheet.specialSpeeds.map { (mode, feet) ->
+                    SheetSpeed(mode, number(StatKey.SpecialSpeed(mode), feet))
+                },
             proficiencyBonus = number(StatKey.ProficiencyBonus, sheet.proficiencyBonus, signed = true),
             abilities = Ability.entries.map(::ability),
             skills =

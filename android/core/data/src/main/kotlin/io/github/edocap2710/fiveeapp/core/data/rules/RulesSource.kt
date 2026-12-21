@@ -36,6 +36,8 @@ data class ItemFacts(
     val requiresAttunement: Boolean = false,
     /** The item type code (contract §6.2): `P` for a potion. */
     val type: String? = null,
+    /** A magic item; a silvered or adamantine weapon is none. */
+    val magic: Boolean = false,
 )
 
 /**
@@ -147,13 +149,17 @@ internal class RoomRulesSource(
             .map { it.value }
             .distinct()
             .chunked(MAX_IDS_PER_QUERY)
-            .flatMap { database.lookupDao().facetsByIds(it, listOf(WEIGHT, ATTUNEMENT, TYPE)) }
+            .flatMap { database.lookupDao().facetsByIds(it, listOf(WEIGHT, ATTUNEMENT, TYPE, MAGIC, RARITY)) }
             .groupBy { EntryId(it.id) }
             .mapValues { (_, facets) ->
                 ItemFacts(
                     weight = facets.firstOrNull { it.facet == WEIGHT }?.num ?: 0.0,
                     requiresAttunement = facets.any { it.facet == ATTUNEMENT },
                     type = facets.firstOrNull { it.facet == TYPE }?.value,
+                    // The facet is also set for every made variant of an item, whatever it is made with.
+                    magic =
+                        facets.any { it.facet == MAGIC } &&
+                            facets.none { it.facet == RARITY && it.value == UNKNOWN_RARITY },
                 )
             }
     }
@@ -164,6 +170,11 @@ internal class RoomRulesSource(
         /** A false boolean has no row (contract §6.1). */
         const val ATTUNEMENT = "attunement"
         const val TYPE = "type"
+        const val MAGIC = "magic"
+        const val RARITY = "rarity"
+
+        /** A magic item of unknown rarity is `unknown (magic)`. */
+        const val UNKNOWN_RARITY = "unknown"
 
         /** Below SQLite's oldest limit of 999 bound parameters. */
         const val MAX_IDS_PER_QUERY = 500

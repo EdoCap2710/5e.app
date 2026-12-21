@@ -18,6 +18,7 @@ import io.github.edocap2710.fiveeapp.core.rules.InventoryLine
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.Size
 import io.github.edocap2710.fiveeapp.core.rules.Skill
+import io.github.edocap2710.fiveeapp.core.rules.SpeedMode
 import io.github.edocap2710.fiveeapp.core.rules.StatKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -109,6 +110,7 @@ class CharacterDocumentTest {
                 StatKey.MaxHitPoints,
                 StatKey.ArmorClass,
                 StatKey.Speed,
+                StatKey.SpecialSpeed(SpeedMode.Fly),
                 StatKey.HitDice(HitDie.D10),
                 StatKey.SpellSaveDc("class:wizard|xphb"),
                 StatKey.SpellAttackBonus("class:wizard|xphb"),
@@ -120,6 +122,8 @@ class CharacterDocumentTest {
 
         keys.forEach { assertEquals(it, StoredDecision.statKeyOf(StoredDecision.statKeyId(it))) }
         assertEquals("skill:animal-handling", StoredDecision.statKeyId(StatKey.SkillBonus(Skill.AnimalHandling)))
+        // Version 1.2 reads any "speed:…" as the walking speed.
+        assertEquals("specialSpeed:fly", StoredDecision.statKeyId(StatKey.SpecialSpeed(SpeedMode.Fly)))
     }
 
     @Test
