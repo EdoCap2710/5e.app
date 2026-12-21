@@ -3,8 +3,11 @@ package io.github.edocap2710.fiveeapp.feature.characters.builder
 import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRules
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
 import io.github.edocap2710.fiveeapp.core.data.rules.KnownSpell
+import io.github.edocap2710.fiveeapp.core.data.rules.RulesEntry
 import io.github.edocap2710.fiveeapp.core.data.rules.UnmetRequirement
 import io.github.edocap2710.fiveeapp.core.model.EntryId
+import io.github.edocap2710.fiveeapp.core.model.rules.ClassRules
+import io.github.edocap2710.fiveeapp.core.model.rules.decodeRules
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
 import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
@@ -28,6 +31,27 @@ data class LevelClassItem(
     val levels: Int = 0,
     val unmet: List<UnmetRequirement> = emptyList(),
 )
+
+/** The hit die of a class and the abilities it lives by, for the list of classes. */
+data class ClassFacts(
+    val hitDie: Int? = null,
+    val abilities: List<Ability> = emptyList(),
+) {
+    companion object {
+        /** The primary abilities of 2024, or those the 2014 class asks of who multiclasses into it. */
+        fun of(entry: RulesEntry): ClassFacts {
+            val rules = entry.rules?.let { decodeRules<ClassRules>(it) } ?: return ClassFacts()
+            val primary =
+                rules.primaryAbility.flatten().ifEmpty {
+                    rules.multiclass
+                        ?.requirements
+                        .orEmpty()
+                        .flatMap { it.keys }
+                }
+            return ClassFacts(rules.hitDie, primary.distinct().mapNotNull(Ability::fromId))
+        }
+    }
+}
 
 /** The use of an Ability Score Improvement: +2, +1 to two abilities, or a feat. */
 enum class ImprovementMode(

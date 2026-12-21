@@ -71,6 +71,9 @@ private val selfExplanatory =
         ChoiceTopic.Proficiencies,
         ChoiceTopic.Weapons,
         ChoiceTopic.WeaponMastery,
+        ChoiceTopic.FeatureWeapons,
+        ChoiceTopic.ProficiencySwap,
+        ChoiceTopic.CustomOrigin,
         ChoiceTopic.SavingThrows,
         ChoiceTopic.Resistances,
         ChoiceTopic.AbilityIncrease,
@@ -205,7 +208,9 @@ internal fun BuilderUiState.explainedIn(step: BuilderStep): List<EntryPart> {
 
 private fun BuilderUiState.explainedChoices(step: BuilderStep): List<EntryPart> =
     choicesOf(step).flatMap { spec ->
-        listOfNotNull(spec.giver?.let { EntryPart(it) }) + optionsOf(spec).mapNotNull(spec::partOf)
+        // Hundreds of plans can be on offer: only the rows on screen are read, and the others as they come up.
+        val rows = optionList(spec, { it.name ?: it.value })?.rows ?: optionsOf(spec)
+        listOfNotNull(spec.giver?.let { EntryPart(it) }) + rows.mapNotNull(spec::partOf)
     }
 
 /** What is read whole as soon as [step] shows it: the feats that come with a species or a background. */

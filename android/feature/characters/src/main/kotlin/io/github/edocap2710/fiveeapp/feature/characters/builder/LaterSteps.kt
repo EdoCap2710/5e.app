@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -119,7 +120,12 @@ internal fun SpellsStep(
     val listState = rememberLazyListState()
     val labelOf = rememberOptionLabels()
     // Before the cards: the casting line and the spells given, with their title.
-    KeepCompletedInView(listState, choices, state, if (granted.isEmpty()) 1 else granted.size + 2, labelOf)
+    val firstCard = if (granted.isEmpty()) 1 else granted.size + 2
+    KeepCompletedInView(listState, choices, state, firstCard, labelOf)
+    LaunchedEffect(state.focus) {
+        val card = state.choiceItems(choices, labelOf).indexOfFirst { it is ChoiceItem.Head && it.group == state.focus }
+        if (card >= 0) listState.scrollToItem(firstCard + card)
+    }
     LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(vertical = 8.dp)) {
         item(key = "casting") { CastingSummary(state) }
         if (granted.isNotEmpty()) {

@@ -52,11 +52,39 @@ enum class BuilderStep {
 data class BuilderStart(
     val level: Int,
     val step: BuilderStep,
+    /** The choice whose list opens at once, by its id. */
+    val choice: String? = null,
 )
 
 /** The step that shows a choice: by [ChoiceSpec.topic], and at a later level by what brings it. */
 internal val ChoiceSpec.step: BuilderStep
-    get() = if (improvement != null) BuilderStep.Improvement else topicStep
+    get() =
+        when {
+            improvement != null -> BuilderStep.Improvement
+
+            // The origin is customized where the species is picked.
+            topic == ChoiceTopic.CustomOrigin || "#origin:" in id.value -> BuilderStep.Species
+
+            else -> topicStep
+        }
+
+/** The path of the choice in its source, without the number of a feat taken again (`feat:…#2:spells:alt`). */
+private val ChoiceSpec.path: String get() = id.value.substringAfter('#').replace(TAKEN_AGAIN, "")
+
+private val TAKEN_AGAIN = Regex("""^\d+:""")
+
+/** The choice of spells copied into a spellbook, which comes on top of those a level gives. */
+internal val ChoiceSpec.isCopiedSpells: Boolean
+    get() = topic == ChoiceTopic.Spellbook && optional
+
+/** Whether the choice comes after the ones that must be made: what may be replaced, then what may be left out. */
+internal val ChoiceSpec.rank: Int
+    get() =
+        when {
+            topic == ChoiceTopic.OptionalClassFeatures || isCopiedSpells -> 2
+            topic == ChoiceTopic.Replaced || isReplacement -> 1
+            else -> 0
+        }
 
 private val ChoiceSpec.topicStep: BuilderStep
     get() =
@@ -79,7 +107,7 @@ private val ChoiceSpec.topicStep: BuilderStep
             }
 
             ChoiceTopic.Alternative -> {
-                if (id.value.substringAfter('#').startsWith("spells")) BuilderStep.Spells else BuilderStep.Choices
+                if (path.startsWith("spells")) BuilderStep.Spells else BuilderStep.Choices
             }
 
             ChoiceTopic.Replaced -> {

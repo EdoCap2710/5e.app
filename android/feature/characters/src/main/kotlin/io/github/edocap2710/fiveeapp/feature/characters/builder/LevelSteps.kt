@@ -237,6 +237,7 @@ private fun ClassRow(
                 }
 
                 else -> {
+                    classLine(item.item, state.classFacts[item.item.id])?.let { Hint(it) }
                     Hint(stringResource(R.string.level_new_class))
                 }
             }

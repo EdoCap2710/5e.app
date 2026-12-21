@@ -143,6 +143,14 @@ internal class FakeRulesSource : RulesSource {
                 """{"hitDie":8,"saves":["wis","cha"],"subclassLevels":[1,2],
                 "spellcasting":{"progression":"full","ability":"wis","cantrips":[1],
                  "preparedFormula":{"ability":"wis","levelDivisor":1},"slots":[[2,0,0,0,0,0,0,0,0]]}}""",
+            "class:monk|phb" to
+                """{"hitDie":8,"saves":["str","dex"],"subclassLevels":[3],"multiclass":{"requirements":[{"dex":13,"wis":13}]},
+                "features":[{"level":1,"id":"classfeature:martial arts|monk|phb|1|phb"},
+                 {"level":2,"id":"classfeature:ki|monk|phb|2|phb"},
+                 {"level":2,"id":"classfeature:dedicated weapon|monk|phb|2|tce","optional":true}]}""",
+            "race:elf (high)|phb" to
+                """{"size":["medium"],"speed":{"walk":30},"abilities":[{"fixed":{"dex":2,"int":1}}],
+                "skills":[{"fixed":["perception"]}]}""",
             "race:orc|xphb" to """{"size":["medium"],"speed":{"walk":30}}""",
             "race:human|xphb" to """{"size":["small","medium"],"speed":{"walk":30}}""",
             "background:soldier|xphb" to

@@ -45,6 +45,8 @@ import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.chooseLabel
 import io.github.edocap2710.fiveeapp.feature.characters.coinsLabel
 import io.github.edocap2710.fiveeapp.feature.characters.fallbackName
+import io.github.edocap2710.fiveeapp.feature.characters.hint
+import io.github.edocap2710.fiveeapp.feature.characters.insteadRes
 import io.github.edocap2710.fiveeapp.feature.characters.label
 import io.github.edocap2710.fiveeapp.feature.characters.qualifier
 import io.github.edocap2710.fiveeapp.feature.characters.readable
@@ -137,6 +139,7 @@ private fun ChoiceHead(
     val options = state.optionsOf(spec)
     CardSegment(first = true) {
         ChoiceHeader(spec, state.remaining(spec.id))
+        spec.hint?.let { Hint(stringResource(it), Modifier.padding(horizontal = 16.dp, vertical = 2.dp)) }
         when {
             item.list != null -> {
                 ListFilters(item.list, actions)
@@ -212,6 +215,7 @@ private fun ChoiceHeader(
                 listOfNotNull(
                     stringResource(R.string.builder_from_source, spec.sourceName.readable()),
                     spec.qualifier,
+                    spec.insteadOf?.let { stringResource(spec.insteadRes, it.label()) },
                     if (spec.optional) stringResource(R.string.level_optional) else chooseLabel(spec.count),
                     amount,
                 ).joinToString(" · "),
@@ -295,11 +299,13 @@ private fun ChoiceOptionRow(
 ) {
     val (spec, list, option) = item
     val part = spec.partOf(option)
+    val replaces = option.replaces
     val detail =
-        if (option.value in list.known && !list.isPicked(option)) {
-            stringResource(R.string.builder_already_known)
-        } else {
-            optionDetails(option) ?: option.detail?.takeIf { option.spellLevel != null }
+        when {
+            option.value in list.known && !list.isPicked(option) -> stringResource(R.string.builder_already_known)
+            replaces != null -> stringResource(R.string.choice_replaces, replaces)
+            spec.raisesKnown && state.becomesExpertise(option) -> stringResource(R.string.choice_becomes_expertise)
+            else -> optionDetails(option) ?: option.detail?.takeIf { option.spellLevel != null }
         }
     OptionRow(
         name = option.label(),

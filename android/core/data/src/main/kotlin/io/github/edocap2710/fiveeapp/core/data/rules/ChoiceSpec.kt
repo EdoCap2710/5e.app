@@ -91,6 +91,9 @@ enum class ChoiceTopic(
         const val EQUIPMENT_ITEMS = "items"
         const val EQUIPMENT_GOLD = "gold"
         const val CUSTOM_ORIGIN = "custom"
+
+        /** The label of the plan of a 2024 Armorer that must be an armour. */
+        const val ARMOR_PLAN = "Armor"
     }
 }
 

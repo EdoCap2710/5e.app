@@ -241,10 +241,17 @@ private fun sheetBlocks(
         if (sheet.hasCastingNumbers) {
             add(SheetBlock("casting", SheetPart.Spells) { SpellcastingCard(sheet, actions) })
         }
+        val copySpell = state.copySpellStart()
+        val firstLevel = sheet.spells.firstOrNull { it.level > 0 }
         sheet.spells.forEach { group ->
             add(
                 SheetBlock("spells-${group.level}", SheetPart.Spells) {
-                    SpellsCard(group, sheet.hasSeveralSpellSources, actions)
+                    SpellsCard(
+                        group,
+                        sheet.hasSeveralSpellSources,
+                        actions,
+                        copySpell = copySpell.takeIf { group === firstLevel },
+                    )
                 },
             )
         }

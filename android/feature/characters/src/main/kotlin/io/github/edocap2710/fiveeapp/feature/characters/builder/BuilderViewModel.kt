@@ -42,6 +42,8 @@ import io.github.edocap2710.fiveeapp.core.rules.ProficiencyLevel
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.RulesProblem
 import io.github.edocap2710.fiveeapp.core.rules.Size
+import io.github.edocap2710.fiveeapp.core.rules.Skill
+import io.github.edocap2710.fiveeapp.core.rules.WeaponProficiency
 import io.github.edocap2710.fiveeapp.core.rules.abilityModifier
 import io.github.edocap2710.fiveeapp.feature.characters.details.DetailsEditor
 import io.github.edocap2710.fiveeapp.feature.characters.details.DetailsSources
@@ -92,6 +94,10 @@ data class BuilderUiState(
     val lists: Map<String, OptionListView> = emptyMap(),
     /** Set once the character is saved: the screen then leaves for it. */
     val savedId: Long? = null,
+    /** The choice the builder was opened for: its step shows it first. */
+    val focus: String? = null,
+    /** What the classes of the list are like, by class. */
+    val classFacts: Map<EntryId, ClassFacts> = emptyMap(),
 ) {
     val classId: String? get() =
         log.decisions
@@ -132,19 +138,37 @@ data class BuilderUiState(
 
     /** Fixed increases of a 2014 species. */
     val speciesIncreases: Map<Ability, Int>
-        get() =
-            speciesId
-                ?.let {
-                    rules.catalog.species[it]
-                        ?.grants
-                        ?.abilityIncreases
-                }.orEmpty()
+        get() {
+            val written =
+                speciesId
+                    ?.let {
+                        rules.catalog.species[it]
+                            ?.grants
+                            ?.abilityIncreases
+                    }.orEmpty()
+            // Those of a customized origin are picks.
+            val moved =
+                rules.choices
+                    .filter { it.topic == ChoiceTopic.AbilityIncrease && it.step == BuilderStep.Species }
+                    .flatMap { spec ->
+                        selections[spec.id].orEmpty().mapNotNull(Ability::fromId).map { it to spec.amount }
+                    }
+            return written + moved
+        }
 
-    /** The choices of [step] that the level being decided brings, or those of level 1; replacements come last. */
+    /** What the player can swap of the species, once they customize the origin (2014, Tasha's). */
+    val originSwaps: List<ChoiceSpec>
+        get() = choicesOf(BuilderStep.Species).filter { it.topic != ChoiceTopic.CustomOrigin }
+
+    /** The switch for customizing the origin, for the species that allow it. */
+    val customOrigin: ChoiceSpec?
+        get() = choicesOf(BuilderStep.Species).firstOrNull { it.topic == ChoiceTopic.CustomOrigin }
+
+    /** The choices of [step] that the level being decided brings, or those of level 1; what is optional comes last. */
     fun choicesOf(step: BuilderStep): List<ChoiceSpec> =
         rules.choices
             .filter { it.step == step && it.level == (level ?: 1) }
-            .sortedBy { it.topic == ChoiceTopic.Replaced || it.isReplacement }
+            .sortedBy { it.rank }
 
     /** Picks still missing for [id]. */
     fun remaining(id: ChoiceId): Int =
@@ -250,14 +274,26 @@ data class BuilderUiState(
         val known =
             when (spec.topic) {
                 ChoiceTopic.Skills -> {
-                    skills
+                    if (spec.raisesKnown) expertiseSkills(sheet) else skills
+                }
+
+                ChoiceTopic.SavingThrows -> {
+                    sheet.savingThrows
+                        .filterValues { it.proficiency in proficient }
+                        .keys
+                        .map { it.id }
+                }
+
+                ChoiceTopic.Weapons -> {
+                    knownWeapons(sheet)
+                }
+
+                ChoiceTopic.ProficiencySwap -> {
+                    knownWeapons(sheet) + sheet.proficiencies.tools
                 }
 
                 ChoiceTopic.Expertise -> {
-                    sheet.skills
-                        .filterValues { it.proficiency == ProficiencyLevel.Expertise }
-                        .keys
-                        .map { it.id }
+                    expertiseSkills(sheet)
                 }
 
                 ChoiceTopic.Tools -> {
@@ -282,7 +318,12 @@ data class BuilderUiState(
                     )
                 }
 
-                ChoiceTopic.FeatureOption, ChoiceTopic.WeaponMastery -> {
+                ChoiceTopic.FeatureOption,
+                ChoiceTopic.WeaponMastery,
+                ChoiceTopic.FeatureWeapons,
+                ChoiceTopic.Plans,
+                ChoiceTopic.KnownForms,
+                -> {
                     pickedElsewhere(spec)
                 }
 
@@ -293,9 +334,33 @@ data class BuilderUiState(
         return known.toSet() - selections[spec.id].orEmpty().toSet()
     }
 
+    private fun expertiseSkills(sheet: CharacterSheet): List<String> =
+        sheet.skills
+            .filterValues { it.proficiency == ProficiencyLevel.Expertise }
+            .keys
+            .map { it.id }
+
+    private fun knownWeapons(sheet: CharacterSheet): List<String> =
+        sheet.proficiencies.weapons
+            .filterIsInstance<WeaponProficiency.Specific>()
+            .map { it.weaponId }
+
     /** Feats and optional features the character has and cannot take again. */
     private fun featuresTaken(sheet: CharacterSheet): List<String> =
         sheet.features.filter { rules.catalog.feats[it]?.repeatable != true }.map { it.value }
+
+    /** True if the character is proficient in the skill [option], or picked it and got expertise for it. */
+    fun becomesExpertise(option: ChoiceOption): Boolean {
+        val skill = Skill.fromId(option.value) ?: return false
+        val level =
+            evaluation
+                ?.sheet
+                ?.skills
+                ?.get(skill)
+                ?.proficiency ?: return false
+        val picked = rules.choices.any { it.raisesKnown && option.value in selections[it.id].orEmpty() }
+        return level == ProficiencyLevel.Expertise || (level == ProficiencyLevel.Proficient && !picked)
+    }
 
     /** Feats the character cannot take again at the improvement [slot]. */
     fun featsTakenElsewhere(slot: ClassLevel): Set<String> {
@@ -323,11 +388,15 @@ data class BuilderUiState(
             .map { it.id.value }
     }
 
-    /** Options picked in the other choices with the name of [spec], such as earlier favored enemies. */
+    /**
+     * Options the character has from the other choices like [spec]: with the same name, as earlier favored enemies, or
+     * for weapons, plans and forms of the same feature.
+     */
     private fun pickedElsewhere(spec: ChoiceSpec): List<String> =
         rules.choices
-            .filter { it.id != spec.id && it.topic == spec.topic && it.label == spec.label }
-            .flatMap { selections[it.id].orEmpty() }
+            .filter { it.id != spec.id && it.topic == spec.topic }
+            .filter { it.label == spec.label || (it.topic in groupedBySource && it.sourceId == spec.sourceId) }
+            .flatMap { rules.heldPicks(it, log) }
 
     /** Other sources of the spells picked in [spec]: having one twice wastes a pick, which the rules allow. */
     fun repeatedSpells(spec: ChoiceSpec): Map<String, List<String>> {
@@ -366,10 +435,17 @@ private fun BuilderUiState.foldingCompleted(before: BuilderUiState): BuilderUiSt
     copy(
         lists =
             lists.mapValues { (id, view) ->
-                val changed = (remaining(ChoiceId(id)) == 0) != (before.remaining(ChoiceId(id)) == 0)
-                if (changed) view.copy(showAll = false) else view
+                val choice = ChoiceId(id)
+                val changed = (remaining(choice) == 0) != (before.remaining(choice) == 0)
+                if (changed || (isFilled(choice) && !before.isFilled(choice))) view.copy(showAll = false) else view
             },
     )
+
+/** True when an optional choice, which is never missing anything, has every pick it can take. */
+private fun BuilderUiState.isFilled(id: ChoiceId): Boolean {
+    val spec = rules.choices.firstOrNull { it.id == id }?.takeIf { it.optional } ?: return false
+    return selections[id].orEmpty().size >= spec.count
+}
 
 /** This state without the texts and lists the player opened: another level has its own. */
 private fun BuilderUiState.withListsClosed(): BuilderUiState =
@@ -389,6 +465,9 @@ private val CHARACTER_STEPS =
         BuilderStep.Roleplay,
         BuilderStep.Details,
     )
+
+/** Topics whose choices of one source are all about the same thing, whatever their names. */
+private val groupedBySource = setOf(ChoiceTopic.FeatureWeapons, ChoiceTopic.Plans, ChoiceTopic.KnownForms)
 
 private val proficient = setOf(ProficiencyLevel.Proficient, ProficiencyLevel.Expertise)
 
@@ -497,6 +576,8 @@ class BuilderViewModel(
                     savedState.get<String>(KEY_STEP)?.let { step -> BuilderStep.valueOf(step) }
                         ?: start?.step
                         ?: it.step,
+                focus = start?.choice,
+                lists = start?.choice?.let { choice -> mapOf(choice to OptionListView(showAll = true)) }.orEmpty(),
                 name = savedState.get<String>(KEY_NAME) ?: saved?.name.orEmpty(),
                 abilities = scores?.let(AbilityDraft::of) ?: it.abilities,
                 increases = increases?.let { decision -> IncreaseDraft.of(decision.increases) } ?: it.increases,
@@ -514,7 +595,10 @@ class BuilderViewModel(
         val classes = source.members(Kind.Class, EntryFilter.None, visibility).map(::pick)
         val species = source.members(Kind.Race, EntryFilter.None, visibility).filter { it.id !in parents }.map(::pick)
         val backgrounds = source.members(Kind.Background, EntryFilter.None, visibility).map(::pick)
-        state.update { it.copy(classes = classes, species = species, backgrounds = backgrounds) }
+        val facts = loader.entries(classes.map { it.id }).mapValues { (_, entry) -> ClassFacts.of(entry) }
+        state.update {
+            it.copy(classes = classes, species = species, backgrounds = backgrounds, classFacts = facts)
+        }
         resolve(log)
     }
 
@@ -959,7 +1043,11 @@ class BuilderViewModel(
     private fun updateList(
         list: String,
         change: (OptionListView) -> OptionListView,
-    ) = state.update { it.copy(lists = it.lists + (list to change(it.lists[list] ?: OptionListView()))) }
+    ) {
+        state.update { it.copy(lists = it.lists + (list to change(it.lists[list] ?: OptionListView()))) }
+        // Other rows may have come up.
+        if (!state.value.loading) explain()
+    }
 
     // Choices
 

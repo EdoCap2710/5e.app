@@ -9,12 +9,14 @@ import androidx.compose.ui.res.stringResource
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceOption
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
+import io.github.edocap2710.fiveeapp.core.data.rules.DAMAGE_TYPES
 import io.github.edocap2710.fiveeapp.core.data.rules.FAVORED_ENEMIES
 import io.github.edocap2710.fiveeapp.core.data.rules.FAVORED_HUMANOIDS
 import io.github.edocap2710.fiveeapp.core.data.rules.FAVORED_TERRAINS
 import io.github.edocap2710.fiveeapp.core.data.rules.ItemLine
 import io.github.edocap2710.fiveeapp.core.data.rules.OPTION_LANGUAGE
 import io.github.edocap2710.fiveeapp.core.data.rules.OPTION_SKILL
+import io.github.edocap2710.fiveeapp.core.data.rules.WeaponLabels
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
@@ -22,6 +24,7 @@ import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.Size
 import io.github.edocap2710.fiveeapp.core.rules.Skill
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderStep
+import io.github.edocap2710.fiveeapp.feature.characters.builder.isCopiedSpells
 import io.github.edocap2710.fiveeapp.feature.characters.builder.isReplacement
 import io.github.edocap2710.fiveeapp.feature.characters.builder.step
 
@@ -173,21 +176,65 @@ internal val ChoiceTopic.labelRes: Int
 internal fun ChoiceSpec.title(): String {
     val path = id.value.substringAfter("#swap:", "")
     val name = label
+    val swapped = swapNames[path.substringBefore(':')]?.let { stringResource(it) }
+    val own = choiceNames[name]
     return when {
+        isCopiedSpells -> stringResource(R.string.choice_copied_spells)
+        topic == ChoiceTopic.Replaced && swapped != null -> stringResource(R.string.level_replace_option, swapped)
         topic == ChoiceTopic.Replaced && path.startsWith("cantrips:") -> stringResource(R.string.level_replace_cantrip)
         topic == ChoiceTopic.Replaced && step == BuilderStep.Spells -> stringResource(R.string.level_replace_spell)
         topic == ChoiceTopic.Replaced -> stringResource(R.string.level_replace_option, name.orEmpty())
         isReplacement -> stringResource(R.string.level_replacement)
+        own != null && topic in namedByApp -> stringResource(own)
         name != null && topic in namedByData -> name
         else -> stringResource(topic.labelRes)
     }
 }
 
 /** Topics whose label is a name of the rules; on the others it only qualifies the title. */
-private val namedByData = setOf(ChoiceTopic.OptionalFeatures, ChoiceTopic.FeatureOption)
+private val namedByData = setOf(ChoiceTopic.OptionalFeatures, ChoiceTopic.FeatureOption, ChoiceTopic.FeatureWeapons)
+
+/** Topics whose labels the app translates ([choiceNames]). */
+private val namedByApp = setOf(ChoiceTopic.FeatureWeapons, ChoiceTopic.Plans)
+
+private val choiceNames: Map<String?, Int> =
+    mapOf(
+        WeaponLabels.KENSEI_MELEE to R.string.choice_kensei_melee,
+        WeaponLabels.KENSEI_RANGED to R.string.choice_kensei_ranged,
+        WeaponLabels.KENSEI to R.string.choice_kensei,
+        WeaponLabels.ONE_HANDED to R.string.choice_one_handed,
+        ChoiceTopic.ARMOR_PLAN to R.string.choice_armor_plan,
+    )
+
+/** What the level replaces, by the path of its choices, when it is no option slot named by the data. */
+private val swapNames =
+    mapOf(
+        "plans" to R.string.choice_plans,
+        "forms" to R.string.choice_forms,
+        "expertise" to R.string.builder_topic_expertise,
+    )
+
+/** What the player should know of an optional choice before making it. */
+@get:StringRes
+internal val ChoiceSpec.hint: Int?
+    get() =
+        when {
+            topic == ChoiceTopic.OptionalClassFeatures -> R.string.choice_optional_hint
+            isCopiedSpells -> R.string.choice_copied_hint
+            else -> null
+        }
+
+/** How [ChoiceSpec.insteadOf] is worded: something already had, or something that may be swapped. */
+@get:StringRes
+internal val ChoiceSpec.insteadRes: Int
+    get() = if (optional) R.string.choice_in_place_of else R.string.choice_already_have
 
 /** What the label adds to the title: an alternative's name, the schools a spell must be of, Mystic Arcanum. */
-internal val ChoiceSpec.qualifier: String? get() = label?.takeIf { topic !in namedByData && !topicNamesItself }
+internal val ChoiceSpec.qualifier: String? get() =
+    label?.takeIf {
+        topic !in namedByData + namedByApp &&
+            !topicNamesItself
+    }
 
 private val ChoiceSpec.topicNamesItself: Boolean
     get() =
@@ -213,11 +260,26 @@ private val ChoiceOption.labelRes: Int?
     get() =
         Skill.fromId(value)?.labelRes ?: Ability.fromId(value)?.labelRes ?: when (value) {
             ChoiceTopic.EQUIPMENT_ITEMS -> R.string.builder_equipment_items
+
             ChoiceTopic.EQUIPMENT_GOLD -> R.string.builder_equipment_gold
+
             OPTION_SKILL -> R.string.builder_topic_skills
+
             OPTION_LANGUAGE -> R.string.builder_topic_languages
+
             FAVORED_HUMANOIDS -> R.string.level_enemy_humanoids
-            in FAVORED_ENEMIES, in FAVORED_TERRAINS -> checkNotNull(keywordLabels[value])
+
+            in FAVORED_ENEMIES, in FAVORED_TERRAINS, in DAMAGE_TYPES -> keywordLabels.getValue(value)
+
+            // Armour training of the species that a customized origin may swap.
+            "light" -> ArmorTraining.Light.labelRes
+
+            "medium" -> ArmorTraining.Medium.labelRes
+
+            "heavy" -> ArmorTraining.Heavy.labelRes
+
+            "shield" -> ArmorTraining.Shield.labelRes
+
             else -> null
         }
 
@@ -227,7 +289,7 @@ internal fun String.readable(): String {
     return if (parts.size == 2 && '(' !in this) "${parts[0]} (${parts[1]})" else this
 }
 
-/** Creature types and terrains a 2014 ranger favors. */
+/** Creature types and terrains a 2014 ranger favors, damage types of an Elemental Adept. */
 private val keywordLabels: Map<String, Int> =
     mapOf(
         "aberration" to R.string.level_enemy_aberration,
@@ -251,6 +313,11 @@ private val keywordLabels: Map<String, Int> =
         "mountain" to R.string.level_terrain_mountain,
         "swamp" to R.string.level_terrain_swamp,
         "underdark" to R.string.level_terrain_underdark,
+        "acid" to R.string.choice_damage_acid,
+        "cold" to R.string.choice_damage_cold,
+        "fire" to R.string.choice_damage_fire,
+        "lightning" to R.string.choice_damage_lightning,
+        "thunder" to R.string.choice_damage_thunder,
     )
 
 /** A modifier or bonus with its sign: `+2`, `−1`. */

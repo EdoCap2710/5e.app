@@ -18,9 +18,11 @@ import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderStart
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderUiState
 import io.github.edocap2710.fiveeapp.feature.characters.builder.equipmentProblem
+import io.github.edocap2710.fiveeapp.feature.characters.builder.isCopiedSpells
 import io.github.edocap2710.fiveeapp.feature.characters.builder.pendingText
 import io.github.edocap2710.fiveeapp.feature.characters.builder.problemText
 import io.github.edocap2710.fiveeapp.feature.characters.builder.startOf
+import io.github.edocap2710.fiveeapp.feature.characters.builder.step
 import io.github.edocap2710.fiveeapp.feature.characters.fallbackName
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
 
@@ -83,6 +85,10 @@ private val WeaponCategory.labelRes: Int
 @Composable
 private fun propertyNames(properties: Set<WeaponProperty>): String =
     properties.sorted().map { stringResource(it.labelRes) }.joinToString(", ")
+
+/** Where the builder adds a spell copied into the spellbook, for a character that has one. */
+internal fun SheetUiState.Ready.copySpellStart(): BuilderStart? =
+    rules.choices.firstOrNull { it.isCopiedSpells }?.let { BuilderStart(it.level, it.step, it.id.value) }
 
 /** "Martial weapons (melee, not Two-Handed, Heavy)". */
 @Composable

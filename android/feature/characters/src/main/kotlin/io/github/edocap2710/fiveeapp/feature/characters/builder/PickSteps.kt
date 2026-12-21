@@ -1,9 +1,11 @@
 package io.github.edocap2710.fiveeapp.feature.characters.builder
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
@@ -20,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,8 +35,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.edocap2710.fiveeapp.core.data.explain.EntryPart
+import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.Kind
@@ -44,6 +50,7 @@ import io.github.edocap2710.fiveeapp.core.ui.sourcesLabel
 import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.fallbackName
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
+import io.github.edocap2710.fiveeapp.feature.characters.rememberOptionLabels
 
 /** Step 1: the first class, and its subclass when the class picks it at level 1. */
 @Composable
@@ -52,12 +59,6 @@ internal fun ClassStep(
     actions: BuilderActions,
 ) {
     val selected = state.classId
-    val hitDie =
-        selected?.let {
-            state.rules.catalog.classes[it]
-                ?.hitDie
-                ?.sides
-        }
     PickList(
         step = BuilderStep.Class,
         items = state.classes,
@@ -65,7 +66,6 @@ internal fun ClassStep(
         onSelect = actions.onSelectClass,
         state = state,
         actions = actions,
-        selectedSubtitle = hitDie?.let { stringResource(R.string.builder_hit_die, it) },
     ) {
         if (state.needsSubclass) {
             item(key = "subclass-header") {
@@ -90,6 +90,7 @@ internal fun SpeciesStep(
     state: BuilderUiState,
     actions: BuilderActions,
 ) {
+    val labelOf = rememberOptionLabels()
     PickList(
         step = BuilderStep.Species,
         items = state.species,
@@ -113,6 +114,36 @@ internal fun SpeciesStep(
                 }
             }
         }
+        state.customOrigin?.let { choice ->
+            item(key = "origin") { CustomOriginSwitch(choice, state, actions) }
+            choiceCards(state.originSwaps, state, actions, labelOf)
+        }
+    }
+}
+
+/** 2014: turns Tasha's custom origin on, which offers the swaps that follow, or off again. */
+@Composable
+private fun CustomOriginSwitch(
+    choice: ChoiceSpec,
+    state: BuilderUiState,
+    actions: BuilderActions,
+) {
+    val on = state.selections[choice.id].orEmpty().isNotEmpty()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
+            .toggleable(on, role = Role.Switch) {
+                actions.onToggleOption(choice, ChoiceTopic.CUSTOM_ORIGIN)
+            }.padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.choice_custom_origin), style = MaterialTheme.typography.titleMedium)
+            Hint(stringResource(R.string.choice_custom_origin_hint))
+        }
+        Switch(checked = on, onCheckedChange = null)
     }
 }
 
@@ -174,8 +205,8 @@ internal fun LazyListScope.levelFeatures(
 }
 
 /**
- * A filterable list of entries to pick one from, each with what it gives. The picked row is highlighted, shows
- * [selectedSubtitle] and is followed by [after], its follow-up picks (subclass, size) and what comes with it, so
+ * A filterable list of entries to pick one from, each with what it gives. The picked row is highlighted and
+ * followed by [after], its follow-up picks (subclass, size) and what comes with it, so
  * they appear where the player tapped; coming back to the step scrolls to it.
  */
 @Composable
@@ -186,7 +217,6 @@ internal fun PickList(
     onSelect: (EntryId) -> Unit,
     state: BuilderUiState,
     actions: BuilderActions,
-    selectedSubtitle: String? = null,
     after: LazyListScope.() -> Unit = {},
 ) {
     // Keyed by the step: the steps share this composable at the same place, and each has its own filter.
@@ -198,7 +228,7 @@ internal fun PickList(
         // The filter field comes first.
         if (index >= 0) listState.scrollToItem(index + 1)
     }
-    val rows = PickRows(shown, selected, onSelect, "all", selectedSubtitle)
+    val rows = PickRows(shown, selected, onSelect, "all")
     LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
         item(key = "filter") {
             OutlinedTextField(
@@ -226,7 +256,6 @@ private class PickRows(
     val selected: String?,
     val onSelect: (EntryId) -> Unit,
     val keyPrefix: String,
-    val selectedSubtitle: String? = null,
 )
 
 /** The [range] of [rows]: what follows the picked one parts them. */
@@ -250,7 +279,7 @@ private fun PickRow(
 ) {
     val item = rows.items[index]
     val picked = item.id.value == rows.selected
-    // A class is its features, level by level: they are shown once it is picked, and all of them on its page.
+    // The text of a class is its features, level by level: they are shown once it is picked, all on its page.
     val explanation =
         if (item.id.kind == Kind.Class) {
             null
@@ -269,13 +298,49 @@ private fun PickRow(
             entryId = item.id,
             explanation = explanation,
             edition = state.edition,
-            detail = rows.selectedSubtitle?.takeIf { picked },
+            detail = if (item.id.kind == Kind.Class) classLine(item, state.classFacts[item.id]) else null,
             source = sourcesLabel(item.sources),
             control = OptionControl.Highlight,
             picked = picked,
         )
     }
 }
+
+/** What a class is about, for the ones of the core books, and its hit die and main abilities. */
+@Composable
+internal fun classLine(
+    item: PickItem,
+    facts: ClassFacts?,
+): String? {
+    val numbers =
+        listOfNotNull(
+            facts?.hitDie?.let { stringResource(R.string.builder_hit_die, it) },
+            facts
+                ?.abilities
+                ?.map { stringResource(it.labelRes) }
+                ?.joinToString(", ")
+                ?.ifEmpty { null },
+        )
+    val about = classAbout[item.name.lowercase()]?.let { stringResource(it) }
+    return listOfNotNull(about, numbers.joinToString(" · ").ifEmpty { null }).joinToString("\n").ifEmpty { null }
+}
+
+private val classAbout =
+    mapOf(
+        "artificer" to R.string.choice_class_artificer,
+        "barbarian" to R.string.choice_class_barbarian,
+        "bard" to R.string.choice_class_bard,
+        "cleric" to R.string.choice_class_cleric,
+        "druid" to R.string.choice_class_druid,
+        "fighter" to R.string.choice_class_fighter,
+        "monk" to R.string.choice_class_monk,
+        "paladin" to R.string.choice_class_paladin,
+        "ranger" to R.string.choice_class_ranger,
+        "rogue" to R.string.choice_class_rogue,
+        "sorcerer" to R.string.choice_class_sorcerer,
+        "warlock" to R.string.choice_class_warlock,
+        "wizard" to R.string.choice_class_wizard,
+    )
 
 /** Opens the compendium entry of an option. */
 @Composable

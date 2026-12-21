@@ -1,10 +1,12 @@
 package io.github.edocap2710.fiveeapp.core.data.explain
 
+import io.github.edocap2710.fiveeapp.core.data.sheet.field
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.body.Block
 import io.github.edocap2710.fiveeapp.core.model.body.Inline
 import io.github.edocap2710.fiveeapp.core.model.body.plainText
+import io.github.edocap2710.fiveeapp.core.model.header.Header
 import io.github.edocap2710.fiveeapp.core.model.rules.AbilityGrant
 import io.github.edocap2710.fiveeapp.core.model.rules.BackgroundRules
 import io.github.edocap2710.fiveeapp.core.model.rules.GrantRules
@@ -40,6 +42,23 @@ internal object DigestWriter {
             Kind.Feat -> benefits(readText(blocks), wholeLead = true).copy(increases = increases(rules))
             else -> benefits(readText(blocks), wholeLead = false)
         }
+
+    /**
+     * What tells a creature from another when a druid picks a form: "CR 1/4 · AC 12 · HP 11 · Speed 40 ft.". The
+     * [header] has these numbers, the text only its traits and actions.
+     */
+    fun creature(header: Header): EntryDigest {
+        val number = { key: String -> header.field(key)?.substringBefore(" (") }
+        val parts =
+            listOf(
+                "CR" to number("cr"),
+                "AC" to number("ac"),
+                "HP" to number("hp"),
+                "Speed" to header.field("speed"),
+            )
+        val summary = parts.mapNotNull { (label, value) -> value?.let { "$label $it" } }.joinToString(" · ")
+        return EntryDigest(summary = summary)
+    }
 
     /** The entries a digest names that its text does not: the feats of backgrounds that only list them as data. */
     fun referenced(

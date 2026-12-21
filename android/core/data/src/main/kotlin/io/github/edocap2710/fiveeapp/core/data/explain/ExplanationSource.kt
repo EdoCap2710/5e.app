@@ -56,7 +56,10 @@ internal class RoomExplanationSource(
                 .mapNotNull { part ->
                     val entry = entries[part.id] ?: return@mapNotNull null
                     val title = part.title
-                    if (title == null) {
+                    if (title == null && entry.kind == Kind.Monster) {
+                        val header = FiveeJson.decodeFromString(Header.serializer(), entry.header)
+                        part to DigestWriter.creature(header)
+                    } else if (title == null) {
                         part to DigestWriter.write(entry.kind, entry.body.blocks, entry.rules, names)
                     } else {
                         // An option of a feature reads like an optional feature: it says what it does at once.

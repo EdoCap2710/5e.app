@@ -5,6 +5,7 @@ import io.github.edocap2710.fiveeapp.core.model.FiveeJson
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.body.Block
 import io.github.edocap2710.fiveeapp.core.model.body.plainText
+import io.github.edocap2710.fiveeapp.core.model.header.Header
 import io.github.edocap2710.fiveeapp.core.model.rules.RulesHeader
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.Skill
@@ -201,5 +202,18 @@ class DigestWriterTest {
         val dwarf = digest("race:dwarf (hill)|phb")
         assertEquals(mapOf("con" to 2, "wis" to 1), dwarf.increases?.fixed)
         assertTrue(dwarf.more.toString(), "Dwarven Resilience" in dwarf.more && "Age" !in dwarf.more)
+    }
+
+    @Test
+    fun aCreatureIsItsNumbers() {
+        // Wolf (Monster Manual 2024), as the pipeline writes its header.
+        val wolf =
+            """{"subtitle":["Medium Beast, Unaligned"],"fields":[{"k":"ac","v":["12"]},
+            {"k":"hp","v":["11 (",{"t":"dice","c":["2d8 + 2"],"e":"2d8+2"},")"]},{"k":"speed","v":["40 ft."]},
+            {"k":"cr","v":["1/4 (XP 50; PB +2)"]}]}"""
+        assertEquals(
+            "CR 1/4 · AC 12 · HP 11 · Speed 40 ft.",
+            DigestWriter.creature(FiveeJson.decodeFromString(Header.serializer(), wolf)).summary,
+        )
     }
 }

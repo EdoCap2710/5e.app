@@ -1280,7 +1280,7 @@ internal class RulesMapper(
             val feature = Scope(subclass.id.let(::EntryId), subclass.name, "${replication.id}#")
             val spec =
                 choice(feature, feature.id("plan"), ChoiceTopic.Plans, 1, open().filter(::isArmorPlan))
-                    .copy(label = ARMOR_PLAN)
+                    .copy(label = ChoiceTopic.ARMOR_PLAN)
             specs += spec
             val picks = chosen[spec.id].orEmpty().take(1)
             ledger.add(group, picks.map { PickLedger.Pick(spec.id, it, armorOnly = true) })
@@ -2300,8 +2300,6 @@ internal class RulesMapper(
         /** More than there are: a wizard can copy every spell it finds. */
         private const val MAX_COPIED = 1000
 
-        /** The label of the plan that must be an armour. */
-        const val ARMOR_PLAN = "Armor"
         private const val IMPROVED_ARMORER = "subclassfeature:improved armorer|artificer|efa|"
         private val ARMOR_NAME = Regex("""\b(armor|shield|mail|plate|chain)\b""")
         private const val WILD_SHAPE = "classfeature:wild shape|"

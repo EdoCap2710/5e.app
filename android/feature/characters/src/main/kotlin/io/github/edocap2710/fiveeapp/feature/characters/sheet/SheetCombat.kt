@@ -33,6 +33,7 @@ import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSpell
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSpellLevel
 import io.github.edocap2710.fiveeapp.core.rules.StatKey
 import io.github.edocap2710.fiveeapp.feature.characters.R
+import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderStart
 import io.github.edocap2710.fiveeapp.feature.characters.inventory.AddButton
 import io.github.edocap2710.fiveeapp.feature.characters.inventory.InventoryDialog
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
@@ -293,15 +294,24 @@ private fun slotDescription(
         slot.count.key.label(sheet)
     }
 
-/** The spells of one level; each opens its entry. */
+/**
+ * The spells of one level; each opens its entry. With [copySpell], where the builder adds a spell found in play to
+ * the spellbook, the card has a button for it.
+ */
 @Composable
 internal fun SpellsCard(
     group: SheetSpellLevel,
     showSources: Boolean,
     actions: SheetActions,
     modifier: Modifier = Modifier,
+    copySpell: BuilderStart? = null,
 ) {
-    SheetCard(spellLevelTitle(group.level), modifier) {
+    val copyLabel = stringResource(R.string.choice_copy_spell)
+    SheetCard(
+        spellLevelTitle(group.level),
+        modifier,
+        trailing = { copySpell?.let { start -> AddButton(copyLabel) { actions.onDecide(start) } } },
+    ) {
         group.spells.forEachIndexed { index, spell ->
             if (index > 0) RowDivider()
             EntryRow(
