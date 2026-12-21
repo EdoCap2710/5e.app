@@ -131,6 +131,22 @@ class SpeedsTest {
     }
 
     @Test
+    fun bonusesToSpeedAreForEverySpeedUnlessTheTextSaysWalking() {
+        fun speeds(
+            feature: FeatureId,
+            edition: RulesEdition,
+        ) = evaluate(feature, edition = edition, species = listOf(SpecialSpeed(Fly, 50))).let {
+            it.speed.value to it.speeds.getValue(Fly)
+        }
+        assertEquals(40 to 50, speeds(FeatureIds.PALADIN_AURA_OF_ALACRITY, Edition2014))
+        assertEquals(40 to 60, speeds(FeatureIds.PALADIN_AURA_OF_ALACRITY, Edition2024))
+        assertEquals(60 to 80, speeds(FeatureIds.FEAT_BOON_OF_SPEED, Edition2024))
+        assertEquals(35 to 55, speeds(FeatureIds.FEAT_MARK_OF_PASSAGE, Edition2024))
+        assertEquals(35 to 55, speeds(FeatureIds.FEAT_TRANSMUTED_ANATOMY, Edition2024))
+        assertEquals(35 to 50, speeds(FeatureIds.FEAT_SQUAT_NIMBLENESS, Edition2014))
+    }
+
+    @Test
     fun superiorMobilityHelpsClimbingAndSwimmingButNotFlying() {
         val species = listOf(SpecialSpeed(Climb, 20), SpecialSpeed(Fly, 30), SpecialSpeed(Burrow, 20))
         val scout = evaluate(FeatureIds.ROGUE_SUPERIOR_MOBILITY, species = species, edition = Edition2014)

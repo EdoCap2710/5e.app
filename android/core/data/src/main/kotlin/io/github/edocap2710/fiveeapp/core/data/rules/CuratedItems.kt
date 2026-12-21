@@ -277,6 +277,8 @@ internal object CuratedItems {
             put("orb of damara", moving(SpeedMode.Fly, 60))
             // "All your speeds increase by 10 feet."
             put("bracers of celerity", Curated(extra = { listOf(RuleModifier.SpeedBonus(10)) }))
+            // "Your walking speed increases by 10 feet."
+            put("wayfarer's boots", Curated(extra = { listOf(RuleModifier.SpeedBonus(10, modes = emptySet())) }))
 
             listOf(
                 "banner of the krig rune",

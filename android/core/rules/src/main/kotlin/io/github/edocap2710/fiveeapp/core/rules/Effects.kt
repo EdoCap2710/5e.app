@@ -253,14 +253,18 @@ object FeatureIds {
     val BARD_JACK_OF_ALL_TRADES = FeatureId("bard:jack-of-all-trades")
     val ARTIFICER_BATTLE_READY = FeatureId("artificer:battle-ready")
     val BARBARIAN_ASPECT_OF_THE_WILDS = FeatureId("barbarian:aspect-of-the-wilds")
+    val BARBARIAN_PRIMAL_CHAMPION = FeatureId("barbarian:primal-champion")
     val BARBARIAN_STORM_HERALD = FeatureId("barbarian:storm-herald")
+    val BARD_DANCE_UNARMORED_DEFENSE = FeatureId("bard:dance-unarmored-defense")
     val CLERIC_DIVINE_ORDER = FeatureId("cleric:divine-order")
     val DRUID_AQUATIC_AFFINITY = FeatureId("druid:aquatic-affinity")
     val DRUID_PRIMAL_ORDER = FeatureId("druid:primal-order")
     val FIGHTER_REMARKABLE_ATHLETE = FeatureId("fighter:remarkable-athlete")
+    val MONK_BODY_AND_MIND = FeatureId("monk:body-and-mind")
     val MONK_MARTIAL_ARTS = FeatureId("monk:martial-arts")
     val MONK_UNARMORED_DEFENSE = FeatureId("monk:unarmored-defense")
     val MONK_UNARMORED_MOVEMENT = FeatureId("monk:unarmored-movement")
+    val PALADIN_AURA_OF_ALACRITY = FeatureId("paladin:aura-of-alacrity")
     val RANGER_DEFT_EXPLORER_ROVING = FeatureId("ranger:deft-explorer-roving")
     val RANGER_ROVING = FeatureId("ranger:roving")
     val ROGUE_SECOND_STORY_WORK = FeatureId("rogue:second-story-work")
@@ -280,14 +284,18 @@ object FeatureIds {
     val FIGHTING_STYLE_UNARMED = FeatureId("fighting-style:unarmed-fighting")
     val FEAT_ALERT = FeatureId("feat:alert")
     val FEAT_ATHLETE = FeatureId("feat:athlete")
+    val FEAT_BOON_OF_SPEED = FeatureId("feat:boon-of-speed")
     val FEAT_CHILD_OF_THE_SEA = FeatureId("feat:child-of-the-sea")
     val FEAT_DUAL_WIELDER = FeatureId("feat:dual-wielder")
+    val FEAT_MARK_OF_PASSAGE = FeatureId("feat:mark-of-passage")
     val FEAT_MEDIUM_ARMOR_MASTER = FeatureId("feat:medium-armor-master")
     val FEAT_MOBILE = FeatureId("feat:mobile")
     val FEAT_OBSERVANT = FeatureId("feat:observant")
     val FEAT_SPEEDY = FeatureId("feat:speedy")
+    val FEAT_SQUAT_NIMBLENESS = FeatureId("feat:squat-nimbleness")
     val FEAT_TAVERN_BRAWLER = FeatureId("feat:tavern-brawler")
     val FEAT_TOUGH = FeatureId("feat:tough")
+    val FEAT_TRANSMUTED_ANATOMY = FeatureId("feat:transmuted-anatomy")
     val ATTUNE_TO_FOUR = FeatureId("attunement:4")
     val ATTUNE_TO_FIVE = FeatureId("attunement:5")
     val ATTUNE_TO_SIX = FeatureId("attunement:6")
@@ -347,6 +355,18 @@ object CuratedEffects {
             // Both editions: 10 + Dex + Wis with neither armour nor shield.
             FeatureIds.MONK_UNARMORED_DEFENSE to
                 FeatureEffect { listOf(RuleModifier.UnarmoredDefense(Ability.Wisdom, allowsShield = false)) },
+            // 2024 College of Dance: 10 + Dex + Cha with neither armour nor shield.
+            FeatureIds.BARD_DANCE_UNARMORED_DEFENSE to
+                FeatureEffect { listOf(RuleModifier.UnarmoredDefense(Ability.Charisma, allowsShield = false)) },
+            // Level 20: "Your maximum for those scores is now 24" in 2014, "to a maximum of 25" in 2024.
+            FeatureIds.BARBARIAN_PRIMAL_CHAMPION to
+                FeatureEffect { context ->
+                    val maximum = if (context.edition == RulesEdition.Edition2014) 24 else 25
+                    increasesOfFour(maximum, Ability.Strength, Ability.Constitution)
+                },
+            // 2024, level 20.
+            FeatureIds.MONK_BODY_AND_MIND to
+                FeatureEffect { increasesOfFour(maximum = 25, Ability.Dexterity, Ability.Wisdom) },
             // Both editions: +10 ft at monk level 2, rising by 5 ft at 6, 10, 14 and 18, with neither armour nor shield.
             FeatureIds.MONK_UNARMORED_MOVEMENT to
                 FeatureEffect { context ->
@@ -469,6 +489,11 @@ object CuratedEffects {
             // Both editions: counts as one size larger for carrying capacity.
             FeatureIds.SPECIES_POWERFUL_BUILD to FeatureEffect { listOf(RuleModifier.CountsAsLargerForCarrying) },
         ) + CuratedSkills.registry + CuratedSpeeds.registry + CuratedWeaponAbilities.registry
+
+    private fun increasesOfFour(
+        maximum: Int,
+        vararg abilities: Ability,
+    ) = abilities.map { RuleModifier.AbilityScoreBonus(it, 4, maximum) }
 }
 
 /** 2024: the Wisdom modifier (at least +1) on two Intelligence skills, for one of the roles of each order. */
@@ -492,7 +517,7 @@ private object CuratedSkills {
 }
 
 /**
- * The lasting climbing, flying and swimming speeds of features. Those that hold only while something is active
+ * The lasting climbing, flying and swimming speeds of features, and the bonuses to speed that come with nothing else. Those that hold only while something is active
  * (Dragon Wings, Stormborn of the 2024 Circle of the Sea), out of doors (the 2014 Tempest Domain's Stormborn) or
  * until the next rest (Bestial Soul) change no number.
  */
@@ -507,8 +532,25 @@ private object CuratedSpeeds {
                 },
             FeatureIds.RANGER_DEFT_EXPLORER_ROVING to
                 FeatureEffect {
-                    listOf(RuleModifier.SpeedBonus(5, modes = emptySet())) + asWalking(SpeedMode.Climb, SpeedMode.Swim)
+                    listOf(walking(5)) + asWalking(SpeedMode.Climb, SpeedMode.Swim)
                 },
+            // The paladin's own part of the aura. 2014 says "walking speed".
+            FeatureIds.PALADIN_AURA_OF_ALACRITY to
+                FeatureEffect { context ->
+                    listOf(
+                        if (context.edition ==
+                            RulesEdition.Edition2014
+                        ) {
+                            walking(10)
+                        } else {
+                            RuleModifier.SpeedBonus(10)
+                        },
+                    )
+                },
+            FeatureIds.FEAT_BOON_OF_SPEED to FeatureEffect { listOf(RuleModifier.SpeedBonus(30)) },
+            FeatureIds.FEAT_MARK_OF_PASSAGE to FeatureEffect { listOf(RuleModifier.SpeedBonus(5)) },
+            FeatureIds.FEAT_SQUAT_NIMBLENESS to FeatureEffect { listOf(walking(5)) },
+            FeatureIds.FEAT_TRANSMUTED_ANATOMY to FeatureEffect { listOf(RuleModifier.SpeedBonus(5)) },
             FeatureIds.ROGUE_SECOND_STORY_WORK to FeatureEffect { asWalking(SpeedMode.Climb) },
             // "If you have a climbing or swimming speed, this increase applies to that speed as well."
             FeatureIds.ROGUE_SUPERIOR_MOBILITY to
@@ -545,6 +587,8 @@ private object CuratedSpeeds {
                 },
             FeatureIds.FEAT_CHILD_OF_THE_SEA to FeatureEffect { asWalking(SpeedMode.Swim) },
         )
+
+    private fun walking(feet: Int) = RuleModifier.SpeedBonus(feet, modes = emptySet())
 
     private fun asWalking(vararg modes: SpeedMode) = modes.map { RuleModifier.SpecialSpeed(it) }
 }

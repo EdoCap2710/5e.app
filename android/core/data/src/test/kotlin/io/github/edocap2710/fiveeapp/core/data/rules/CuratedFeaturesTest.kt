@@ -71,8 +71,11 @@ class CuratedFeaturesTest {
             effect("classfeature:unarmored defense|barbarian|xphb|1|xphb"),
         )
         assertEquals(FeatureIds.MONK_UNARMORED_DEFENSE, effect("classfeature:unarmored defense|monk|phb|1|phb"))
-        // The College of Dance's Unarmored Defense (10 + Dex + Cha) is another formula.
-        assertNull(effect("subclassfeature:unarmored defense|bard|xphb|dance|xphb|3|xphb"))
+        // The College of Dance's (10 + Dex + Cha) is part of its first feature.
+        listOf("unarmored defense", "college of dance").forEach { name ->
+            val dance = effect("subclassfeature:$name|bard|xphb|dance|xphb|3|xphb")
+            assertEquals(FeatureIds.BARD_DANCE_UNARMORED_DEFENSE, dance)
+        }
         assertNull(effect("classfeature:unarmored movement improvement|monk|phb|9|phb"))
     }
 
@@ -105,7 +108,26 @@ class CuratedFeaturesTest {
     }
 
     @Test
+    fun levelTwentyScoreIncreasesMap() {
+        listOf("phb", "xphb").forEach { book ->
+            val champion = effect("classfeature:primal champion|barbarian|$book|20|$book")
+            assertEquals(FeatureIds.BARBARIAN_PRIMAL_CHAMPION, champion)
+        }
+        assertEquals(FeatureIds.MONK_BODY_AND_MIND, effect("classfeature:body and mind|monk|xphb|20|xphb"))
+        // The 2014 monk regains ki instead.
+        assertNull(effect("classfeature:perfect self|monk|phb|20|phb"))
+    }
+
+    @Test
     fun speedsMapOnlyWhereTheTextGivesThem() {
+        listOf(
+            "subclassfeature:aura of alacrity|paladin|phb|glory|tce|7|tce",
+            "subclassfeature:aura of alacrity|paladin|xphb|glory|xphb|7|xphb",
+        ).forEach { assertEquals(FeatureIds.PALADIN_AURA_OF_ALACRITY, effect(it)) }
+        assertEquals(FeatureIds.FEAT_BOON_OF_SPEED, effect("feat:boon of speed|xphb"))
+        assertEquals(FeatureIds.FEAT_SQUAT_NIMBLENESS, effect("feat:squat nimbleness|xge"))
+        assertEquals(FeatureIds.FEAT_MARK_OF_PASSAGE, effect("feat:mark of passage|efa"))
+        assertEquals(FeatureIds.FEAT_TRANSMUTED_ANATOMY, effect("feat:transmuted anatomy|au"))
         assertEquals(FeatureIds.RANGER_ROVING, effect("classfeature:roving|ranger|xphb|6|xphb"))
         assertEquals(
             FeatureIds.RANGER_DEFT_EXPLORER_ROVING,

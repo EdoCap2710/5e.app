@@ -33,7 +33,7 @@ private class SheetCalculator(
     private val level = resolution.characterLevel
     private val baseProficiency = proficiencyBonus(level.coerceIn(1, MAX_CHARACTER_LEVEL))
 
-    /** What the items in use do. Nothing they look at depends on a score, so they come before the scores. */
+    /** What the items in use do. Nothing an effect looks at depends on a score, so effects come before the scores. */
     private val itemModifiers: List<RuleModifier> =
         resolution.activeItems.flatMap { it.effect?.modifiers(contextOf(null, baseProficiency)).orEmpty() }
     private val proficiency =
@@ -43,20 +43,20 @@ private class SheetCalculator(
             overrides[StatKey.ProficiencyBonus],
         )
     private val pb = proficiency.value
-    private val equippedScores = withItems(resolution.scores)
+    private val ownModifiers: List<RuleModifier> =
+        resolution.species
+            ?.effect
+            ?.modifiers(contextOf(null, pb))
+            .orEmpty() +
+            resolution.features.flatMap { feature ->
+                effects[feature.id]?.modifiers(contextOf(feature, pb)).orEmpty()
+            }
+    private val modifiers: List<RuleModifier> = itemModifiers + ownModifiers
+    private val equippedScores = withIncreases(resolution.scores)
     private val scores =
         Ability.entries.fold(equippedScores) { scores, ability ->
             overrides[StatKey.AbilityScore(ability)]?.let { scores.with(ability, it) } ?: scores
         }
-    private val modifiers: List<RuleModifier> =
-        itemModifiers +
-            resolution.species
-                ?.effect
-                ?.modifiers(contextOf(null, pb))
-                .orEmpty() +
-            resolution.features.flatMap { feature ->
-                effects[feature.id]?.modifiers(contextOf(feature, pb)).orEmpty()
-            }
     private val halfProficiencies = modifiers.filterIsInstance<RuleModifier.HalfProficiency>()
 
     private fun contextOf(
@@ -81,16 +81,20 @@ private class SheetCalculator(
             .flatten()
             .toSet()
 
-    /** Increases first, then the scores an item sets: those change nothing for who is stronger without them. */
-    private fun withItems(base: AbilityScores): AbilityScores {
+    /**
+     * The increases of features (Primal Champion), which are the character's own, then those of items, then the scores
+     * an item sets: those change nothing for who is stronger without them.
+     */
+    private fun withIncreases(base: AbilityScores): AbilityScores {
+        val increases = (ownModifiers + itemModifiers).filterIsInstance<RuleModifier.AbilityScoreBonus>()
         val raised =
-            itemModifiers.filterIsInstance<RuleModifier.AbilityScoreBonus>().fold(base) { scores, bonus ->
+            increases.fold(base) { scores, bonus ->
                 val before = scores[bonus.ability]
                 val after = before + bonus.amount
                 val capped = bonus.maximum?.let { maxOf(before, minOf(after, it)) } ?: after
                 scores.with(bonus.ability, capped)
             }
-        return itemModifiers.filterIsInstance<RuleModifier.AbilityScoreSet>().fold(raised) { scores, set ->
+        return modifiers.filterIsInstance<RuleModifier.AbilityScoreSet>().fold(raised) { scores, set ->
             scores.with(set.ability, maxOf(scores[set.ability], set.score))
         }
     }

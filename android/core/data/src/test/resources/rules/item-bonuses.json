@@ -326,6 +326,7 @@
   {"id": "item:winged boots|xdmg", "parentId": null, "type": null, "attunement": true, "rules": {"speed": {"static": {"fly": 30}}}},
   {"id": "item:wings of flying|dmg", "parentId": null, "type": null, "attunement": true, "rules": {"speed": {"static": {"fly": 60}}}},
   {"id": "item:wings of flying|xdmg", "parentId": null, "type": null, "attunement": true, "rules": {"speed": {"static": {"fly": 60}}}},
-  {"id": "item:wingwear|pota", "parentId": null, "type": null, "attunement": true, "rules": {"speed": {"static": {"fly": 30}}}}
+  {"id": "item:wingwear|pota", "parentId": null, "type": null, "attunement": true, "rules": {"speed": {"static": {"fly": 30}}}},
+  {"id": "item:wayfarer's boots|bgg", "parentId": null, "type": null, "attunement": true, "rules": {}}
  ]
 }
