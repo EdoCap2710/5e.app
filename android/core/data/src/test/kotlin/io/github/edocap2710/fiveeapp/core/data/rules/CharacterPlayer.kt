@@ -176,6 +176,9 @@ internal class CharacterPlayer(
                 setOf(ChoiceTopic.Tools),
                 setOf(ChoiceTopic.Languages),
                 setOf(ChoiceTopic.WeaponMastery),
+                setOf(ChoiceTopic.FeatureWeapons),
+                setOf(ChoiceTopic.Plans),
+                setOf(ChoiceTopic.KnownForms),
             )
         val featurePicks =
             one.topic == ChoiceTopic.FeatureOption && one.topic == other.topic && one.label == other.label

@@ -22,7 +22,8 @@ internal fun rulesFixture(name: String): String =
  * test characters use, as the pipeline built them at v2.42.0 (2024 pools list XPHB entries, 2014 pools
  * PHB entries). `rules/levels.json` adds the classes, subclasses, feats and optional features the level-up
  * tests need, and an index of every PHB and XPHB spell, feat, optional feature, language, tool and weapon
- * with the facets pools filter on; a pool that the first file does not list is filtered from it. A pool of
+ * with the facets pools filter on; a pool that the first file does not list is filtered from it. `rules/choices.json`
+ * adds in the same way what the choices of Tasha, plans, beast forms and weapons need (2024 beasts, magic items). A pool of
  * another kind or facet fails the test, so new ones are noticed.
  */
 internal class FixtureRulesSource : RulesSource {
@@ -77,14 +78,17 @@ internal class FixtureRulesSource : RulesSource {
 
     private val fixture = FiveeJson.decodeFromString(Fixture.serializer(), rulesFixture("catalog.json"))
     private val levels = FiveeJson.decodeFromString(Levels.serializer(), rulesFixture("levels.json"))
+    private val choices = FiveeJson.decodeFromString(Levels.serializer(), rulesFixture("choices.json"))
+    private val index = levels.index + choices.index
     private val byId =
-        levels.index
+        index
             .map { FixtureEntry(it.id, it.kind, it.name, it.source, it.edition) }
             .plus(levels.entries)
             .plus(fixture.entries)
+            .plus(choices.entries)
             .associateBy { EntryId(it.id) }
     private val facetsByKind =
-        levels.index.groupBy({ it.kind }, { it.facets.keys }).mapValues { (_, keys) -> keys.flatten().toSet() }
+        index.groupBy({ it.kind }, { it.facets.keys }).mapValues { (_, keys) -> keys.flatten().toSet() }
 
     /** Entry ids read through [entries], to check that loading stays lazy. */
     val requested = mutableListOf<EntryId>()
@@ -131,7 +135,7 @@ internal class FixtureRulesSource : RulesSource {
         check(facetsByKind[kind.id].orEmpty().containsAll(filter.values.keys)) {
             "Pool not in the fixture: $kind $filter ${visibility.edition}"
         }
-        return levels.index
+        return index
             .filter { it.kind == kind.id && it.edition == visibility.edition.id }
             .filter { entry ->
                 filter.values.all { (key, values) ->

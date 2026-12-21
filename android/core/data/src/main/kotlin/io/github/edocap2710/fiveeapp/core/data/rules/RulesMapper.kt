@@ -1310,7 +1310,11 @@ internal class RulesMapper(
         val feature = rules.features.firstOrNull { it.id.startsWith(WILD_SHAPE) }?.id ?: return
         val own = Scope(scope.sourceId, scope.sourceName, "$feature#")
         val group = "${scope.sourceId.value}|forms"
-        val forms = suspend { formPool(rules, classLevel, subclass)?.let { resolve(it) }.orEmpty() }
+        // The pool leaves swarms out by a tag that the monsters of the database do not have.
+        val forms =
+            suspend {
+                formPool(rules, classLevel, subclass)?.let { resolve(it) }.orEmpty().filterNot(::isSwarm)
+            }
         replaceOne(own, group, "swap:forms:$level", ChoiceTopic.KnownForms) { forms() }
         val gained = known(level) - known(level - 1)
         if (gained <= 0) return
@@ -1318,6 +1322,9 @@ internal class RulesMapper(
         specs += spec
         ledger.add(group, chosen[spec.id].orEmpty().take(gained).map { PickLedger.Pick(spec.id, it) })
     }
+
+    private fun isSwarm(option: ChoiceOption) =
+        option.detail.orEmpty().contains("swarm of", ignoreCase = true) || option.value.startsWith("monster:swarm of")
 
     /** The creatures allowed at [classLevel]; the 2024 Circle of the Moon goes up to a third of the level. */
     private fun formPool(
