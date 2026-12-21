@@ -224,10 +224,8 @@ internal val ChoiceSpec.hint: Int?
             else -> null
         }
 
-/** How [ChoiceSpec.insteadOf] is worded: something already had, or something that may be swapped. */
-@get:StringRes
-internal val ChoiceSpec.insteadRes: Int
-    get() = if (optional) R.string.choice_in_place_of else R.string.choice_already_have
+/** What this optional choice swaps for something else: a language, a weapon of a customized origin. */
+internal val ChoiceSpec.swapped: ChoiceOption? get() = insteadOf?.takeIf { optional }
 
 /** What the label adds to the title: an alternative's name, the schools a spell must be of, Mystic Arcanum. */
 internal val ChoiceSpec.qualifier: String? get() =

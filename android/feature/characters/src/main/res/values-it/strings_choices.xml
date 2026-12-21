@@ -7,7 +7,7 @@
     <string name="choice_replaces">Sostituisce %1$s</string>
     <!-- What a pick stands in place of -->
     <string name="choice_already_have">hai già %1$s</string>
-    <string name="choice_in_place_of">al posto di %1$s</string>
+    <string name="choice_in_place_of">Al posto di: %1$s</string>
     <string name="choice_becomes_expertise">Hai già competenza: diventa Maestria</string>
     <!-- Customizing an origin -->
     <string name="choice_custom_origin">Personalizza l\'origine</string>

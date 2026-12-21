@@ -46,10 +46,10 @@ import io.github.edocap2710.fiveeapp.feature.characters.chooseLabel
 import io.github.edocap2710.fiveeapp.feature.characters.coinsLabel
 import io.github.edocap2710.fiveeapp.feature.characters.fallbackName
 import io.github.edocap2710.fiveeapp.feature.characters.hint
-import io.github.edocap2710.fiveeapp.feature.characters.insteadRes
 import io.github.edocap2710.fiveeapp.feature.characters.label
 import io.github.edocap2710.fiveeapp.feature.characters.qualifier
 import io.github.edocap2710.fiveeapp.feature.characters.readable
+import io.github.edocap2710.fiveeapp.feature.characters.swapped
 import io.github.edocap2710.fiveeapp.feature.characters.title
 
 /**
@@ -202,7 +202,9 @@ private fun ChoiceHeader(
 ) {
     Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(spec.title(), style = MaterialTheme.typography.titleMedium)
+            val swapped = spec.swapped
+            val title = swapped?.let { stringResource(R.string.choice_in_place_of, it.label()) } ?: spec.title()
+            Text(title, style = MaterialTheme.typography.titleMedium)
             val amount =
                 if (spec.topic ==
                     ChoiceTopic.AbilityIncrease
@@ -213,9 +215,13 @@ private fun ChoiceHeader(
                 }
             Text(
                 listOfNotNull(
+                    // The title says what goes: here is what comes.
+                    swapped?.let { spec.title() },
                     stringResource(R.string.builder_from_source, spec.sourceName.readable()),
                     spec.qualifier,
-                    spec.insteadOf?.let { stringResource(spec.insteadRes, it.label()) },
+                    spec.insteadOf?.takeIf { !spec.optional }?.let {
+                        stringResource(R.string.choice_already_have, it.label())
+                    },
                     if (spec.optional) stringResource(R.string.level_optional) else chooseLabel(spec.count),
                     amount,
                 ).joinToString(" · "),
