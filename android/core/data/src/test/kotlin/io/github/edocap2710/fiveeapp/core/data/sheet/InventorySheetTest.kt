@@ -326,6 +326,27 @@ class InventorySheetTest {
         }
 
     @Test
+    fun potentSpellcastingAddsWisdomToTheCantripsOfItsClass() =
+        runTest {
+            val cleric = "class:cleric|xphb"
+            val base = fixture.log("wizard-cleric")
+            val seven = base.copy(decisions = base.decisions + List(4) { Decision.GainClassLevel(cleric) })
+            val strikes = ChoiceId("classfeature:blessed strikes|cleric|xphb|7|xphb#option")
+
+            fun damage(loaded: SheetFixture.Loaded) =
+                listOf("Sacred Flame", "Fire Bolt").map { loaded.attack(it).damage }
+            assertEquals(
+                listOf("3d8", "3d10"),
+                damage(fixture.load(seven + Decision.MakeChoice(strikes, listOf("Divine Strike")))),
+            )
+            // Wisdom 15; the wizard's cantrip gains nothing.
+            assertEquals(
+                listOf("3d8+2", "3d10"),
+                damage(fixture.load(seven + Decision.MakeChoice(strikes, listOf("Potent Spellcasting")))),
+            )
+        }
+
+    @Test
     fun featSpellsHaveTheirOwnNumbers() =
         runTest {
             val sheet = load("wizard-cleric").model
