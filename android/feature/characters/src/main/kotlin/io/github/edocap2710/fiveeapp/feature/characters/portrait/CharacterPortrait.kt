@@ -104,10 +104,13 @@ internal fun CharacterPortrait(
 
 private const val LETTER_SIZE = 0.45f
 
-/** The first letter or digit of [name], as a capital; a name without any shows its first character. */
+/** The first letter or digit of [name], as a capital, or else its first character; empty while it has no name. */
 internal fun initialOf(name: String): String {
     val codePoints = name.codePoints().toArray()
-    val first = codePoints.firstOrNull(Character::isLetterOrDigit) ?: codePoints.firstOrNull() ?: return ""
+    val first =
+        codePoints.firstOrNull(Character::isLetterOrDigit)
+            ?: codePoints.firstOrNull { !Character.isWhitespace(it) }
+            ?: return ""
     return String(Character.toChars(first)).uppercase(Locale.ROOT)
 }
 
