@@ -50,6 +50,10 @@ private class SheetCalculator(
         }
     private val modifiers: List<RuleModifier> =
         itemModifiers +
+            resolution.species
+                ?.effect
+                ?.modifiers(contextOf(null, pb))
+                .orEmpty() +
             resolution.features.flatMap { feature ->
                 effects[feature.id]?.modifiers(contextOf(feature, pb)).orEmpty()
             }
@@ -66,7 +70,16 @@ private class SheetCalculator(
         armor = resolution.armor,
         shield = resolution.shield,
         offHandMelee = resolution.weapons.any { it.line?.offHand == true && !it.weapon.ranged },
+        picks = feature?.let { picksOf(it.id) }.orEmpty(),
     )
+
+    /** What was picked for a feature: its choices are named `<feature id>#<path>`. */
+    private fun picksOf(feature: FeatureId): Set<String> =
+        resolution.otherChoices
+            .filterKeys { it.value.startsWith("${feature.value}#") }
+            .values
+            .flatten()
+            .toSet()
 
     /** Increases first, then the scores an item sets: those change nothing for who is stronger without them. */
     private fun withItems(base: AbilityScores): AbilityScores {
@@ -121,7 +134,8 @@ private class SheetCalculator(
                     .toSortedMap()
                     .mapValues { (die, count) -> stat(StatKey.HitDice(die), count) },
             armorClass = stat(StatKey.ArmorClass, armorClass()),
-            speed = stat(StatKey.Speed, speed()),
+            speed = walkingSpeed,
+            specialSpeeds = specialSpeeds(),
             spellcasting = spellcasting(),
             spellSlots =
                 SpellSlots
@@ -205,7 +219,11 @@ private class SheetCalculator(
                     else -> ProficiencyLevel.None
                 }
             val bonus = level.bonus(pb, roundHalfUp = half.any { it.roundUp })
-            CheckLine(level, stat(StatKey.SkillBonus(skill), mod(skill.ability) + bonus + checkBonus))
+            val fromAbilities =
+                sumOf<RuleModifier.AbilityToSkills> {
+                    if (skill in it.skills) maxOf(it.minimum, mod(it.ability)) else 0
+                }
+            CheckLine(level, stat(StatKey.SkillBonus(skill), mod(skill.ability) + bonus + fromAbilities + checkBonus))
         }
 
     private fun passive(
@@ -256,14 +274,26 @@ private class SheetCalculator(
     private fun armorClass(): Int {
         val armorBased = armorBase() + shieldBonus
         val formulas =
-            modifiers.filterIsInstance<RuleModifier.ArmorClassFormula>().map { formula ->
+            (modifiers.filterIsInstance<RuleModifier.ArmorClassFormula>() + unarmoredDefenses()).map { formula ->
                 formula.base + formula.abilities.sumOf(::mod) + if (formula.allowsShield) shieldBonus else 0
             }
         return (formulas + armorBased).max() + sumOf<RuleModifier.ArmorClassBonus> { it.amount }
     }
 
+    /** 2014: "If you already have the Unarmored Defense feature, you can't gain it again from another class." */
+    private fun unarmoredDefenses(): List<RuleModifier.ArmorClassFormula> {
+        val all = modifiers.filterIsInstance<RuleModifier.UnarmoredDefense>()
+        // The features are in the order in which the classes were taken.
+        val gained = if (resolution.edition == RulesEdition.Edition2014) all.take(1) else all
+        return gained
+            .filter { resolution.armor == null && (it.allowsShield || resolution.shield == null) }
+            .map { RuleModifier.ArmorClassFormula(10, listOf(Ability.Dexterity, it.ability), it.allowsShield) }
+    }
+
     private fun armorBase(): Int {
-        val armor = resolution.armor ?: return 10 + mod(Ability.Dexterity)
+        val armor =
+            resolution.armor?.takeUnless { RuleModifier.NoArmorBenefit in modifiers }
+                ?: return 10 + mod(Ability.Dexterity)
         val dexterity = mod(Ability.Dexterity)
         val dexterityPart =
             when (armor.category) {
@@ -287,17 +317,40 @@ private class SheetCalculator(
         return armor.baseArmorClass + armor.magicBonus + dexterityPart
     }
 
-    /** Species speed (30 feet until a species is chosen), bonuses, and heavy armour worn without the Strength. */
-    private fun speed(): Int {
+    /** What heavy armour worn without the Strength for it takes from every speed. */
+    private val armorPenalty: Int
+        get() {
+            val armor = resolution.armor
+            val tooWeak =
+                armor?.category == ArmorCategory.Heavy &&
+                    armor.strengthRequirement?.let { scores.strength < it } == true &&
+                    modifiers.none { it == RuleModifier.IgnoreHeavyArmorSpeedPenalty }
+            return if (tooWeak) 10 else 0
+        }
+
+    /** Species speed (30 feet until a species is chosen), bonuses and [armorPenalty]. */
+    private val walkingSpeed: StatValue<Int> by lazy {
         val base = resolution.species?.speed ?: 30
-        val armor = resolution.armor
-        val tooWeak =
-            armor?.category == ArmorCategory.Heavy &&
-                armor.strengthRequirement?.let { scores.strength < it } == true &&
-                modifiers.none { it == RuleModifier.IgnoreHeavyArmorSpeedPenalty }
         val set = modifiers.filterIsInstance<RuleModifier.SpeedSet>().maxOfOrNull { it.feet } ?: 0
-        return maxOf(set, base + sumOf<RuleModifier.SpeedBonus> { it.amount } - if (tooWeak) 10 else 0)
+        stat(StatKey.Speed, maxOf(set, base + sumOf<RuleModifier.SpeedBonus> { it.amount } - armorPenalty))
     }
+
+    /**
+     * The best of the speeds given for each mode. One equal to the walking speed already has what changes that, a
+     * correction by hand included; one with feet of its own takes the bonuses and the penalty itself.
+     */
+    private fun specialSpeeds(): Map<SpeedMode, StatValue<Int>> =
+        buildMap {
+            SpeedMode.entries.forEach { mode ->
+                val key = StatKey.SpecialSpeed(mode)
+                val bonus = sumOf<RuleModifier.SpeedBonus> { if (mode in it.modes) it.amount else 0 }
+                val best =
+                    modifiers.filterIsInstance<RuleModifier.SpecialSpeed>().filter { it.mode == mode }.maxOfOrNull {
+                        it.feet?.let { feet -> feet + bonus - armorPenalty } ?: walkingSpeed.value
+                    }
+                if (best != null || key in overrides) put(mode, stat(key, best ?: 0))
+            }
+        }
 
     private fun casters(): List<CasterClassLevel> =
         resolution.classes.mapNotNull { resolved ->

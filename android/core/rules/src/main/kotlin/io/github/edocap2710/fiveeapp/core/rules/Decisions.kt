@@ -167,7 +167,12 @@ sealed interface StatKey {
 
     data object ArmorClass : StatKey
 
+    /** Walking speed; a speed equal to it changes with it. */
     data object Speed : StatKey
+
+    data class SpecialSpeed(
+        val mode: SpeedMode,
+    ) : StatKey
 
     data class HitDice(
         val die: HitDie,

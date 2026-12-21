@@ -72,6 +72,8 @@ data class Weapon(
     val versatileDamage: String? = null,
     /** Its magic bonuses count only while attuned. */
     val requiresAttunement: Boolean = false,
+    /** A magic weapon, whether or not it has a bonus. */
+    val magic: Boolean = false,
 ) {
     /** The kind of weapon it is: the same for a magic longsword and for the longswords of both editions. */
     val kind: String get() = kindOf(baseId ?: id)
