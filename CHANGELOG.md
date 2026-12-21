@@ -4,6 +4,14 @@ What changed in each release of the app, written for the people who use it. The 
 
 Write only what a user notices. Leave out what is expected anyway (for example that an update installs over the previous version) and mention it only when it does not hold.
 
+## 1.2.3
+
+### New
+
+- **Choose the books anywhere:** a filter at the top of the home screen, every list, the search and the entry pages shows the books in use and changes them on the spot, one by one or with a preset.
+- **New characters start from the edition.** Pick the 2014 or the 2024 rules first: from there on you only see books and presets of that edition.
+- **Every character has its own books.** Changing them does not touch the lists of the app, and the other way round.
+
 ## 1.2.2
 
 ### New
