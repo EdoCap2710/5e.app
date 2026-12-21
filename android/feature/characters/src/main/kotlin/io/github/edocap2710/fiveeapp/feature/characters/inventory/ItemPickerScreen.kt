@@ -1,7 +1,9 @@
 package io.github.edocap2710.fiveeapp.feature.characters.inventory
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -13,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -24,6 +27,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -94,6 +98,7 @@ internal fun ItemPickerRoute(
         actions =
             ItemPickerActions(
                 onQuery = viewModel::onQuery,
+                onAmount = viewModel::onAmount,
                 onAdd = viewModel::onAdd,
                 onAddByHand = viewModel::onAddByHand,
                 onUndo = viewModel::onUndo,
@@ -115,6 +120,7 @@ internal fun ItemPickerRoute(
 
 internal data class ItemPickerActions(
     val onQuery: (String) -> Unit = {},
+    val onAmount: (Int) -> Unit = {},
     val onAdd: (EntrySummary) -> Unit = {},
     val onAddByHand: (ItemText) -> Unit = {},
     val onUndo: () -> Unit = {},
@@ -126,8 +132,9 @@ internal data class ItemPickerActions(
 )
 
 /**
- * The items of the compendium under a search field and the filters of the item category. A tap adds one to the
- * character and stays here, so several can be added in a row; what is not there can be written by hand.
+ * The items of the compendium under a search field and the filters of the item category. A tap adds the chosen
+ * amount to the character and stays here, so several can be added in a row; what is not there can be written by
+ * hand.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -144,7 +151,13 @@ internal fun ItemPickerScreen(
     key(state.added?.count) {
         UndoSnackbarEffect(
             hostState = snackbar,
-            message = state.added?.let { stringResource(R.string.inventory_added, it.name) },
+            message =
+                state.added?.let {
+                    stringResource(
+                        R.string.inventory_added,
+                        quantityLabel(it.quantity, it.name),
+                    )
+                },
             onUndo = actions.onUndo,
             onDismissed = actions.onAddSeen,
         )
@@ -198,6 +211,7 @@ internal fun ItemPickerScreen(
                 )
                 TextButton(onClick = { writing = true }) { Text(stringResource(R.string.inventory_by_hand)) }
             }
+            AmountRow(state.amount, actions.onAmount, Modifier.padding(horizontal = 16.dp))
             Items(state, actions, onWrite = { writing = true })
         }
     }
@@ -229,6 +243,36 @@ internal fun ItemPickerScreen(
 }
 
 private const val ALL_FACETS = ""
+
+/** "20 × Arrow", or just the name of a single item. */
+@Composable
+private fun quantityLabel(
+    quantity: Int,
+    name: String,
+): String = if (quantity == 1) name else stringResource(R.string.characters_item_quantity, quantity, name)
+
+/** How many a tap on an item adds. */
+@Composable
+private fun AmountRow(
+    amount: Int,
+    onAmount: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FlowRow(
+        modifier = modifier.fillMaxWidth().selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.inventory_each_tap), style = MaterialTheme.typography.labelLarge)
+        ItemPickerUiState.AMOUNTS.forEach { option ->
+            FilterChip(
+                selected = option == amount,
+                onClick = { onAmount(option) },
+                label = { Text(stringResource(R.string.inventory_amount, option)) },
+            )
+        }
+    }
+}
 
 @Composable
 private fun NameField(
@@ -296,7 +340,7 @@ private fun Items(
     LoadMoreEffect(listState, actions.onLoadMore)
     LazyColumn(Modifier.fillMaxSize(), listState, contentPadding = PaddingValues(top = 4.dp, bottom = 72.dp)) {
         itemsIndexed(state.items, key = { _, item -> item.id.value }) { index, item ->
-            val label = stringResource(R.string.inventory_add_named, item.name)
+            val label = stringResource(R.string.inventory_add_named, quantityLabel(state.amount, item.name))
             val carried = state.carried[item.id] ?: 0
             EntryListRow(
                 title = item.name,

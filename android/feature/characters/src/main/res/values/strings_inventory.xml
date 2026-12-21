@@ -46,6 +46,9 @@
     <string name="inventory_by_hand">Write an item by hand</string>
     <string name="inventory_add_named">Add %1$s</string>
     <string name="inventory_added">%1$s added</string>
+    <!-- Before the choices "+1", "+5" and "+10". -->
+    <string name="inventory_each_tap">Each tap adds</string>
+    <string name="inventory_amount" translatable="false">+%1$d</string>
     <!-- How many of an item of the list the character already has. -->
     <string name="inventory_have">In the inventory: %1$d</string>
     <!-- Builder: the inventory was changed on the sheet. -->

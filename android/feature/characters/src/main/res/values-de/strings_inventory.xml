@@ -46,6 +46,7 @@
     <string name="inventory_by_hand">Gegenstand selbst eintragen</string>
     <string name="inventory_add_named">%1$s hinzufügen</string>
     <string name="inventory_added">%1$s hinzugefügt</string>
+    <string name="inventory_each_tap">Je Tippen</string>
     <!-- How many of an item of the list the character already has. -->
     <string name="inventory_have">Im Inventar: %1$d</string>
     <!-- Builder: the inventory was changed on the sheet. -->

@@ -43,15 +43,22 @@ data class ItemPickerUiState(
     val endReached: Boolean = false,
     val facets: List<FacetState> = emptyList(),
     val matchCount: Int? = null,
+    /** How many of an item a tap adds, one of [AMOUNTS]. */
+    val amount: Int = AMOUNTS.first(),
     /** The last thing added, while that can be undone. */
     val added: AddedItem? = null,
 ) {
     val quickFacets: List<FacetState> get() = facets.filter { it.spec.quick && it.options.isNotEmpty() }
+
+    companion object {
+        val AMOUNTS = listOf(1, 5, 10)
+    }
 }
 
-/** An item just added; [count] tells two of the same apart. */
+/** An item just added, [quantity] times; [count] tells two of the same apart. */
 data class AddedItem(
     val name: String,
+    val quantity: Int,
     val count: Int,
 )
 
@@ -77,6 +84,7 @@ class ItemPickerViewModel(
                 query = conditions.value.name,
                 filter = conditions.value.copy(name = ""),
                 facets = specs.map { FacetState(it) },
+                amount = savedState[KEY_AMOUNT] ?: ItemPickerUiState.AMOUNTS.first(),
             ),
         )
     val uiState: StateFlow<ItemPickerUiState> = state.asStateFlow()
@@ -202,7 +210,14 @@ class ItemPickerViewModel(
 
     // Adding
 
-    fun onAdd(item: EntrySummary) = add(InventoryLine(key = 0, itemId = item.id.value), item.name)
+    fun onAmount(amount: Int) {
+        savedState[KEY_AMOUNT] = amount
+        state.update { it.copy(amount = amount) }
+    }
+
+    /** Adds the chosen amount of [item]. */
+    fun onAdd(item: EntrySummary) =
+        add(InventoryLine(key = 0, itemId = item.id.value, quantity = state.value.amount), item.name)
 
     /** Adds something the compendium does not have. */
     fun onAddByHand(text: ItemText) {
@@ -218,7 +233,7 @@ class ItemPickerViewModel(
                 before = inventory
                 inventory.add(line)
             }
-            state.update { it.copy(added = AddedItem(name, ++additions)) }
+            state.update { it.copy(added = AddedItem(name, line.quantity, ++additions)) }
         }
     }
 
@@ -235,6 +250,7 @@ class ItemPickerViewModel(
 
     private companion object {
         const val KEY_CONDITIONS = "conditions"
+        const val KEY_AMOUNT = "amount"
         const val ORIGIN = "origin"
         val REAL_ORIGINS = setOf("base", "item", "group", "variant")
         val json = Json { ignoreUnknownKeys = true }

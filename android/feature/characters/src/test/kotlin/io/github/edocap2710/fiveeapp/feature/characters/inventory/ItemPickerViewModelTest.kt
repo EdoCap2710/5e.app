@@ -115,6 +115,23 @@ class ItemPickerViewModelTest {
         }
 
     @Test
+    fun aTapAddsTheChosenAmount() =
+        runTest {
+            val model = model()
+            val shield = model.state.items.first()
+
+            model.onAmount(10)
+            model.onAdd(shield)
+            model.onAdd(shield)
+            assertEquals(mapOf(shield.id to 20), model.state.carried)
+            assertEquals(10, model.state.added?.quantity)
+
+            model.onUndo()
+            assertEquals(mapOf(shield.id to 10), model.state.carried)
+            assertEquals("the amount survives the process", 10, model().state.amount)
+        }
+
+    @Test
     fun somethingWrittenByHandIsAddedToo() =
         runTest {
             val model = model()

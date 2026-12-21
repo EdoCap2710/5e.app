@@ -45,7 +45,8 @@
     <string name="inventory_clear_search">Effacer la recherche</string>
     <string name="inventory_by_hand">Écrire un objet à la main</string>
     <string name="inventory_add_named">Ajouter %1$s</string>
-    <string name="inventory_added">%1$s ajouté</string>
+    <string name="inventory_added">Ajouté : %1$s</string>
+    <string name="inventory_each_tap">Chaque appui ajoute</string>
     <!-- How many of an item of the list the character already has. -->
     <string name="inventory_have">Dans l\'inventaire : %1$d</string>
     <!-- Builder: the inventory was changed on the sheet. -->

@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -231,6 +232,11 @@ private fun QuantityField(
         )
         FilledTonalIconButton(onClick = { step(1) }) {
             Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.builder_increase, label))
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ItemPickerUiState.AMOUNTS.drop(1).forEach { amount ->
+            AssistChip(onClick = { step(amount) }, label = { Text(stringResource(R.string.inventory_amount, amount)) })
         }
     }
 }
