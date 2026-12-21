@@ -186,7 +186,7 @@
     <string name="builder_pending_scores">Imposta i punteggi di caratteristica</string>
     <string name="builder_pending_background_increases">Scegli gli aumenti di caratteristica del background</string>
     <!-- A choice still open: its title, where it comes from, how many picks are missing. -->
-    <string name="builder_pending_choice">%1$s da %2$s: %3$s</string>
+    <string name="builder_pending_choice">%1$s di %2$s: %3$s</string>
     <string name="builder_problem_unknown">%1$s non è nei tuoi manuali</string>
     <string name="builder_problem_standard_array">I punteggi non sono la serie standard</string>
     <string name="builder_problem_point_buy">Costo dell\'acquisto a punti: %1$d, budget %2$d</string>
