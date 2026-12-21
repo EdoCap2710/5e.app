@@ -252,7 +252,11 @@ internal object DigestWriter {
     ): String = if (text.length <= length) text else text.take(length).substringBeforeLast(' ').trimEnd(',', ';') + "…"
 
     private fun sentences(text: String): List<String> =
-        text.trim().split(SENTENCE_END).filter { it.isNotBlank() && !it.startsWith("See ") }
+        text
+            .trim()
+            .split(
+                SENTENCE_END,
+            ).filterNot { it.isBlank() || it.startsWith("See ") || it.startsWith(VARIANT_NOTE) }
 
     private fun cleanTitle(title: List<Inline>): String =
         title
@@ -347,6 +351,9 @@ internal object DigestWriter {
             "ability score increases",
             "ability scores",
         )
+
+    /** A list of the items a generic one ("+1 Weapon") can be follows it. */
+    private const val VARIANT_NOTE = "This item variant can be applied to"
 
     /** Below this a digest takes one more sentence, however long. */
     private const val SHORT_LENGTH = 90

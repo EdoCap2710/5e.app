@@ -4,12 +4,19 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -294,24 +301,29 @@ private fun slotDescription(
         slot.count.key.label(sheet)
     }
 
-/**
- * The spells of one level; each opens its entry. With [copySpell], where the builder adds a spell found in play to
- * the spellbook, the card has a button for it.
- */
+/** Opens the spellbook in the builder at [start], to add a spell found on a scroll or in another book. */
+@Composable
+internal fun CopySpell(
+    start: BuilderStart,
+    actions: SheetActions,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedButton(onClick = { actions.onDecide(start) }, modifier = modifier.fillMaxWidth()) {
+        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+        Text(stringResource(R.string.choice_copy_spell))
+    }
+}
+
+/** The spells of one level; each opens its entry. */
 @Composable
 internal fun SpellsCard(
     group: SheetSpellLevel,
     showSources: Boolean,
     actions: SheetActions,
     modifier: Modifier = Modifier,
-    copySpell: BuilderStart? = null,
 ) {
-    val copyLabel = stringResource(R.string.choice_copy_spell)
-    SheetCard(
-        spellLevelTitle(group.level),
-        modifier,
-        trailing = { copySpell?.let { start -> AddButton(copyLabel) { actions.onDecide(start) } } },
-    ) {
+    SheetCard(spellLevelTitle(group.level), modifier) {
         group.spells.forEachIndexed { index, spell ->
             if (index > 0) RowDivider()
             EntryRow(
