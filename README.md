@@ -28,9 +28,11 @@ The home screen and a character sheet in the plain theme and in three decorated 
 
 ### Character builder
 
-Create a 2014 or 2024 character step by step and level it up to 20, multiclassing included. At each level the app asks only for what that level brings, such as spells, a subclass or a feat.
+Create a 2014 or 2024 character step by step and level it up to 20, multiclassing included. At each level the app asks only for what that level brings, such as spells, a subclass or a feat, and every option says what it does before you pick it.
 
-The app calculates the sheet, and you can correct its numbers by hand. You can also export it to the official character sheet: download the blank PDF from Wizards of the Coast once, and the app fills it in.
+The app calculates the sheet from your choices and from the items you wear, wield and are attuned to, and you can correct its numbers by hand. There is room for a portrait, personality and backstory, with suggestions from the backgrounds that have them.
+
+You can also export the character to the official sheet: download the blank PDF from Wizards of the Coast once, and the app fills it in.
 
 ### What is left out
 

@@ -4,6 +4,33 @@ What changed in each release of the app, written for the people who use it. The 
 
 Write only what a user notices. Leave out what is expected anyway (for example that an update installs over the previous version) and mention it only when it does not hold.
 
+## 1.2.1
+
+### New
+
+- **Every option is explained while you choose.** Feats, subclasses, invocations, fighting styles and the rest say what they do under their name, and an arrow opens the full text in place. Backgrounds list what they give, and show the feat you get with its text.
+- **Inventory:** add any item, or write your own, with quantity, notes and coins. Mark what you wear, wield and are attuned to, and Armor Class, attacks and saves follow, magic items included.
+- **Roleplay:** write traits, ideals, bonds, flaws, appearance, backstory and more, or pick and roll them when your background has its own tables. All optional.
+- **Portrait:** choose a picture for your character. It appears in the list, on the sheet and on the official 2014 sheet.
+- **Tasha's options for 2014 characters:** optional class features and customized origins.
+- Artificer plans and the druid's known forms (2024), Kensei and Bladesinging weapons, and spells copied into a wizard's spellbook.
+- When you would gain a proficiency you already have, the builder lets you pick another where the rules allow it.
+
+### Improved
+
+- Attacks can be corrected or added by hand. Damage cantrips and unarmed strikes are listed too.
+- The sheet shows fly, swim, climb and burrow speeds, and counts the natural armor of species such as the tortle.
+- Hexblades, Pact of the Blade warlocks and Battle Smiths attack with the right ability.
+
+### Fixed
+
+Some numbers may change on the characters you already have, because they were wrong:
+
+- damage with the Dueling style, and monk weapons;
+- the skill bonuses of the 2024 Thaumaturge and Magician;
+- the ability scores of level 20 barbarians, and of 2024 monks;
+- Armor Class for characters with two kinds of Unarmored Defense under the 2014 rules.
+
 ## 1.2
 
 ### New
