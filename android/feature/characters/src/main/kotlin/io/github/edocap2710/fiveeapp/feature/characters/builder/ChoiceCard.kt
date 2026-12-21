@@ -1,5 +1,6 @@
 package io.github.edocap2710.fiveeapp.feature.characters.builder
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -26,10 +27,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -103,30 +106,24 @@ internal fun CardSegment(
     val corners = MaterialTheme.shapes.medium
     val square = CornerSize(0.dp)
     val shape =
-        corners.copy(
-            topStart = if (first) corners.topStart else square,
-            topEnd = if (first) corners.topEnd else square,
-            bottomStart = if (last) corners.bottomStart else square,
-            bottomEnd = if (last) corners.bottomEnd else square,
-        )
-    Surface(
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(
-                    start = 12.dp,
-                    end = 12.dp,
-                    top = if (first) 6.dp else 0.dp,
-                    bottom = if (last) 6.dp else 0.dp,
-                ),
-    ) {
-        Column(
-            Modifier.padding(top = if (first) 12.dp else 0.dp, bottom = if (last) 12.dp else 0.dp),
-            content = content,
-        )
-    }
+        remember(corners, first, last) {
+            corners.copy(
+                topStart = if (first) corners.topStart else square,
+                topEnd = if (first) corners.topEnd else square,
+                bottomStart = if (last) corners.bottomStart else square,
+                bottomEnd = if (last) corners.bottomEnd else square,
+            )
+        }
+    // Not a Surface: a long list draws dozens of these while it scrolls.
+    Column(
+        modifier
+            .fillMaxWidth()
+            .padding(start = 12.dp, end = 12.dp, top = if (first) 6.dp else 0.dp, bottom = if (last) 6.dp else 0.dp)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .padding(top = if (first) 12.dp else 0.dp, bottom = if (last) 12.dp else 0.dp),
+        content = content,
+    )
 }
 
 /** The top of the card: the title and what narrows the list, or the whole choice when it is not a list of rows. */
