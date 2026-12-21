@@ -262,7 +262,7 @@ class CharacterRulesLoader(
     private val prerequisiteCache = mutableMapOf<EntryId, OptionRules>()
     private val factsCache = mutableMapOf<EntryId, ItemFacts>()
 
-    /** The rules of [log], with pools listed under [visibility]. */
+    /** The rules of [log], with pools listed under [visibility] and the books the character already uses. */
     suspend fun load(
         log: CharacterLog,
         visibility: ContentVisibility,
@@ -403,11 +403,14 @@ class CharacterRulesLoader(
 
     private inner class Loading(
         private val log: CharacterLog,
-        private val visibility: ContentVisibility,
+        settings: ContentVisibility,
     ) {
+        /** What pools list: a pick stays among its options when its book is turned off. */
+        private val visibility = settings.withBooksOf(log)
+
         private val classic = log.edition == RulesEdition.Edition2014
         private val chosen: Map<ChoiceId, List<String>> = log.picks
-        private val disabledBooks = visibility.disabledSources.map { it.lowercase() }.toSet()
+        private val disabledBooks = settings.disabledSources.map { it.lowercase() }.toSet()
         private val mapper =
             RulesMapper(chosen, log.edition, usesBook = { it !in disabledBooks }) { pool -> members(pool, visibility) }
         private val classes = mutableListOf<ClassDefinition>()

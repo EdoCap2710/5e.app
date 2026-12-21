@@ -16,6 +16,7 @@ import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
 import io.github.edocap2710.fiveeapp.core.data.rules.GrantedSpell
 import io.github.edocap2710.fiveeapp.core.data.rules.RulesSource
+import io.github.edocap2710.fiveeapp.core.data.rules.withBooksOf
 import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.EntryId
@@ -588,10 +589,12 @@ class BuilderViewModel(
                 )
             }
         }
-        val parents = source.parents(Kind.Race, visibility)
-        val classes = source.members(Kind.Class, EntryFilter.None, visibility).map(::pick)
-        val species = source.members(Kind.Race, EntryFilter.None, visibility).filter { it.id !in parents }.map(::pick)
-        val backgrounds = source.members(Kind.Background, EntryFilter.None, visibility).map(::pick)
+        // What the character is built from stays in the lists when its book is turned off.
+        val books = visibility.withBooksOf(log)
+        val parents = source.parents(Kind.Race, books)
+        val classes = source.members(Kind.Class, EntryFilter.None, books).map(::pick)
+        val species = source.members(Kind.Race, EntryFilter.None, books).filter { it.id !in parents }.map(::pick)
+        val backgrounds = source.members(Kind.Background, EntryFilter.None, books).map(::pick)
         val facts = loader.entries(classes.map { it.id }).mapValues { (_, entry) -> ClassFacts.of(entry) }
         state.update {
             it.copy(classes = classes, species = species, backgrounds = backgrounds, classFacts = facts)
@@ -719,9 +722,10 @@ class BuilderViewModel(
 
     private suspend fun subclassesFor(classId: String?): List<PickItem> {
         if (classId == null) return emptyList()
+        val books = visibility.withBooksOf(state.value.log)
         return subclassesByClass[classId]
             ?: source
-                .members(Kind.Subclass, EntryFilter(values = mapOf("class" to setOf(classId))), visibility)
+                .members(Kind.Subclass, EntryFilter(values = mapOf("class" to setOf(classId))), books)
                 .map(::pick)
                 .also { subclassesByClass[classId] = it }
     }
