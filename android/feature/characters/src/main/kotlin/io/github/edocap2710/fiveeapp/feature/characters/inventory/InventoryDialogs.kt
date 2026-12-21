@@ -44,6 +44,7 @@ import io.github.edocap2710.fiveeapp.core.rules.AttackText
 import io.github.edocap2710.fiveeapp.core.rules.Coins
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import io.github.edocap2710.fiveeapp.feature.characters.R
+import io.github.edocap2710.fiveeapp.feature.characters.sheet.label
 
 /** A dialog of the inventory or the attacks, kept across a rotation by its [id]. */
 internal sealed interface InventoryDialog {
@@ -128,7 +129,8 @@ internal fun InventoryDialogs(
         }
 
         is InventoryDialog.Attack -> {
-            val attack = sheet.attacks.firstOrNull { it.key == dialog.key } ?: return
+            // Under the name the sheet shows: the app itself names an unarmed strike.
+            val attack = sheet.attacks.firstOrNull { it.key == dialog.key }?.named() ?: return
             AttackDialog(attack, { actions.onWriteAttack(attack, it) }, onDismiss)
         }
 
@@ -356,6 +358,16 @@ private val attackLabels =
         R.string.attack_damage,
         R.string.attack_damage_type,
         R.string.inventory_notes,
+    )
+
+@Composable
+private fun SheetAttack.named(): SheetAttack =
+    copy(
+        name = label(),
+        computed =
+            computed?.let {
+                it.copy(name = it.label())
+            },
     )
 
 /** The texts of the dialog for an attack, in the order of its fields. */
