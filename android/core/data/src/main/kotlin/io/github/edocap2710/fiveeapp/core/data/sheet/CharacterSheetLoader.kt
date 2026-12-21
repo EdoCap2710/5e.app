@@ -186,6 +186,10 @@ internal class SheetAssembler(
             hitDice = sheet.hitDice.map { (die, count) -> SheetHitDice(die, number(StatKey.HitDice(die), count)) },
             initiative = number(StatKey.Initiative, sheet.initiative, signed = true),
             speed = number(StatKey.Speed, sheet.speed),
+            specialSpeeds =
+                sheet.specialSpeeds.map { (mode, feet) ->
+                    SheetSpeed(mode, number(StatKey.SpecialSpeed(mode), feet))
+                },
             proficiencyBonus = number(StatKey.ProficiencyBonus, sheet.proficiencyBonus, signed = true),
             abilities = Ability.entries.map(::ability),
             skills =
@@ -527,7 +531,7 @@ internal fun Header.field(key: String): String? =
         ?.ifEmpty { null }
 
 /** Class features that are no feature of their own, recognised by name. */
-internal object FeatureListings {
+object FeatureListings {
     /** The choice a 2014 class calls its subclass. */
     private val subclassChoices =
         setOf(

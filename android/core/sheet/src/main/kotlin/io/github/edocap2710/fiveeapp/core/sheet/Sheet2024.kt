@@ -137,7 +137,7 @@ internal object Sheet2024 {
             put(SheetText.HitDiceSpent, number(18))
             put(SheetText.ProficiencyBonus, number(19, BIG_NUMBER))
             put(SheetText.Initiative, number(26, BIG_NUMBER))
-            put(SheetText.Speed, number(27, BIG_NUMBER))
+            put(SheetText.Speed, listOf(TextTarget.Box("Text27", TextAlign.Center, BIG_NUMBER, stacked = true)))
             put(SheetText.Size, number(28, BIG_NUMBER))
             put(SheetText.PassivePerception, number(29, BIG_NUMBER))
             abilityFields.forEach { (ability, ids) ->

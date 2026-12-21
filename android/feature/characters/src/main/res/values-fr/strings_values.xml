@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Speeds other than walking: the name of the number, then the number in feet as written under the walking speed, which shows the unit. -->
+    <string name="speed_burrow">Vitesse de fouissement</string>
+    <string name="speed_burrow_feet">Fouissement %1$d</string>
+    <string name="speed_climb">Vitesse d’escalade</string>
+    <string name="speed_climb_feet">Escalade %1$d</string>
+    <string name="speed_fly">Vitesse de vol</string>
+    <string name="speed_fly_feet">Vol %1$d</string>
+    <string name="speed_swim">Vitesse de nage</string>
+    <string name="speed_swim_feet">Nage %1$d</string>
+</resources>

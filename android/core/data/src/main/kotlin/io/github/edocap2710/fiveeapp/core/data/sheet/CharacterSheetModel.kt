@@ -13,6 +13,7 @@ import io.github.edocap2710.fiveeapp.core.rules.ProficiencyLevel
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.Size
 import io.github.edocap2710.fiveeapp.core.rules.Skill
+import io.github.edocap2710.fiveeapp.core.rules.SpeedMode
 import io.github.edocap2710.fiveeapp.core.rules.StatKey
 import io.github.edocap2710.fiveeapp.core.rules.WeaponCategory
 import io.github.edocap2710.fiveeapp.core.rules.WeaponProperty
@@ -41,6 +42,8 @@ data class CharacterSheetModel(
     val initiative: SheetNumber,
     /** Walking speed in feet. */
     val speed: SheetNumber,
+    /** The other speeds the character has, in feet. */
+    val specialSpeeds: List<SheetSpeed> = emptyList(),
     val proficiencyBonus: SheetNumber,
     /** The six abilities in their usual order. */
     val abilities: List<SheetAbility>,
@@ -72,6 +75,7 @@ data class CharacterSheetModel(
     val numbers: List<SheetNumber>
         get() =
             listOf(armorClass, hitPoints, initiative, speed, proficiencyBonus) +
+                specialSpeeds.map { it.feet } +
                 hitDice.map { it.count } +
                 abilities.flatMap { listOf(it.score, it.save.bonus) } +
                 skills.map { it.check.bonus } +
@@ -142,6 +146,12 @@ data class SheetHitDice(
 
     val computedText: String get() = "${count.computedText}d${die.sides}"
 }
+
+/** A speed other than walking. */
+data class SheetSpeed(
+    val mode: SpeedMode,
+    val feet: SheetNumber,
+)
 
 data class SheetAbility(
     val ability: Ability,

@@ -11,6 +11,8 @@ data class EffectContext(
     val shield: Shield?,
     /** A melee weapon is held in the other hand. */
     val offHandMelee: Boolean = false,
+    /** What the player picked for the feature itself ("Thaumaturge"). */
+    val picks: Set<String> = emptySet(),
 )
 
 /** Which weapons a bonus is for. */
@@ -25,6 +27,15 @@ sealed interface WeaponScope {
     data class Kinds(
         val kinds: Set<String>,
     ) : WeaponScope
+}
+
+/** The weapons a character can bond with, one at a time. */
+enum class BondableWeapons {
+    /** Any weapon the character is proficient with, without the two-handed property (Hex Warrior). */
+    OneHanded,
+
+    /** A melee weapon, which may stand for a conjured one, or a magic weapon (Pact of the Blade). */
+    Pact,
 }
 
 /** Which spells a bonus is for; nothing given means all of them. */
@@ -47,6 +58,19 @@ sealed interface RuleModifier {
         val allowsShield: Boolean,
     ) : RuleModifier
 
+    /**
+     * Unarmored Defense: without armour, 10 + Dexterity + [ability]. In 2014 a character that has it cannot gain it
+     * again from another class.
+     */
+    data class UnarmoredDefense(
+        val ability: Ability,
+        /** False if it is lost with a shield in hand. */
+        val allowsShield: Boolean,
+    ) : RuleModifier
+
+    /** Armour gives this body nothing. */
+    data object NoArmorBenefit : RuleModifier
+
     data class ArmorClassBonus(
         val amount: Int,
     ) : RuleModifier
@@ -59,13 +83,28 @@ sealed interface RuleModifier {
         val amount: Int,
     ) : RuleModifier
 
+    /** A bonus to the walking speed and, as far as the character has them, to the speeds of [modes]. */
     data class SpeedBonus(
         val amount: Int,
+        val modes: Set<SpeedMode> = SpeedMode.entries.toSet(),
+    ) : RuleModifier
+
+    /** A speed of [feet], or one equal to the walking speed if null; the best of several counts. */
+    data class SpecialSpeed(
+        val mode: SpeedMode,
+        val feet: Int? = null,
     ) : RuleModifier
 
     data class PassiveBonus(
         val skill: Skill,
         val amount: Int,
+    ) : RuleModifier
+
+    /** Adds the modifier of [ability], at least [minimum], to checks with [skills]. */
+    data class AbilityToSkills(
+        val skills: Set<Skill>,
+        val ability: Ability,
+        val minimum: Int,
     ) : RuleModifier
 
     /** Half the proficiency bonus on checks of [abilities] that do not already add it. */
@@ -94,6 +133,28 @@ sealed interface RuleModifier {
     /** Proficiency with the weapons of [kinds] ([Weapon.kind]). */
     data class WeaponTraining(
         val kinds: Set<String>,
+    ) : RuleModifier
+
+    /** Attacks with magic weapons can use [ability] instead of Strength or Dexterity. */
+    data class MagicWeaponAbility(
+        val ability: Ability,
+    ) : RuleModifier
+
+    /** The attacks with one weapon of [weapons] can use [ability], if given, instead of Strength or Dexterity. */
+    data class WeaponBond(
+        val weapons: BondableWeapons,
+        val ability: Ability? = null,
+    ) : RuleModifier
+
+    /** The pact weapon can use [ability] too. */
+    data class PactWeaponAbility(
+        val ability: Ability,
+    ) : RuleModifier
+
+    /** The pact weapon can be of the ranged [kinds] too and, without a bonus of its own, has one of [bonus]. */
+    data class PactWeaponImprovement(
+        val kinds: Set<String>,
+        val bonus: Int,
     ) : RuleModifier
 
     /** A bonus to damage with a melee weapon held in one hand and no weapon in the other. */
@@ -195,10 +256,26 @@ object FeatureIds {
     val BARBARIAN_UNARMORED_DEFENSE = FeatureId("barbarian:unarmored-defense")
     val BARBARIAN_FAST_MOVEMENT = FeatureId("barbarian:fast-movement")
     val BARD_JACK_OF_ALL_TRADES = FeatureId("bard:jack-of-all-trades")
+    val ARTIFICER_BATTLE_READY = FeatureId("artificer:battle-ready")
+    val BARBARIAN_ASPECT_OF_THE_WILDS = FeatureId("barbarian:aspect-of-the-wilds")
+    val BARBARIAN_STORM_HERALD = FeatureId("barbarian:storm-herald")
+    val CLERIC_DIVINE_ORDER = FeatureId("cleric:divine-order")
+    val DRUID_AQUATIC_AFFINITY = FeatureId("druid:aquatic-affinity")
+    val DRUID_PRIMAL_ORDER = FeatureId("druid:primal-order")
     val FIGHTER_REMARKABLE_ATHLETE = FeatureId("fighter:remarkable-athlete")
     val MONK_MARTIAL_ARTS = FeatureId("monk:martial-arts")
     val MONK_UNARMORED_DEFENSE = FeatureId("monk:unarmored-defense")
     val MONK_UNARMORED_MOVEMENT = FeatureId("monk:unarmored-movement")
+    val RANGER_DEFT_EXPLORER_ROVING = FeatureId("ranger:deft-explorer-roving")
+    val RANGER_ROVING = FeatureId("ranger:roving")
+    val ROGUE_SECOND_STORY_WORK = FeatureId("rogue:second-story-work")
+    val ROGUE_SUPERIOR_MOBILITY = FeatureId("rogue:superior-mobility")
+    val SORCERER_WIND_SOUL = FeatureId("sorcerer:wind-soul")
+    val WARLOCK_GIFT_OF_THE_DEPTHS = FeatureId("warlock:gift-of-the-depths")
+    val WARLOCK_GIFT_OF_THE_SEA = FeatureId("warlock:gift-of-the-sea")
+    val WARLOCK_HEX_WARRIOR = FeatureId("warlock:hex-warrior")
+    val WARLOCK_IMPROVED_PACT_WEAPON = FeatureId("warlock:improved-pact-weapon")
+    val WARLOCK_PACT_OF_THE_BLADE = FeatureId("warlock:pact-of-the-blade")
     val SORCERER_DRACONIC_RESILIENCE = FeatureId("sorcerer:draconic-resilience")
     val FIGHTING_STYLE_ARCHERY = FeatureId("fighting-style:archery")
     val FIGHTING_STYLE_DEFENSE = FeatureId("fighting-style:defense")
@@ -207,6 +284,8 @@ object FeatureIds {
     val FIGHTING_STYLE_TWO_WEAPONS = FeatureId("fighting-style:two-weapon-fighting")
     val FIGHTING_STYLE_UNARMED = FeatureId("fighting-style:unarmed-fighting")
     val FEAT_ALERT = FeatureId("feat:alert")
+    val FEAT_ATHLETE = FeatureId("feat:athlete")
+    val FEAT_CHILD_OF_THE_SEA = FeatureId("feat:child-of-the-sea")
     val FEAT_DUAL_WIELDER = FeatureId("feat:dual-wielder")
     val FEAT_MEDIUM_ARMOR_MASTER = FeatureId("feat:medium-armor-master")
     val FEAT_MOBILE = FeatureId("feat:mobile")
@@ -228,11 +307,7 @@ object CuratedEffects {
         mapOf(
             // Both editions: 10 + Dex + Con without armour; a shield still counts.
             FeatureIds.BARBARIAN_UNARMORED_DEFENSE to
-                FeatureEffect { context ->
-                    listOfNotNull(
-                        unarmoredFormula(context, Ability.Constitution, allowsShield = true),
-                    )
-                },
+                FeatureEffect { listOf(RuleModifier.UnarmoredDefense(Ability.Constitution, allowsShield = true)) },
             // Both editions: +10 ft (gained at barbarian level 5) unless in heavy armour.
             FeatureIds.BARBARIAN_FAST_MOVEMENT to
                 FeatureEffect { context ->
@@ -276,13 +351,7 @@ object CuratedEffects {
                 },
             // Both editions: 10 + Dex + Wis with neither armour nor shield.
             FeatureIds.MONK_UNARMORED_DEFENSE to
-                FeatureEffect { context ->
-                    if (context.shield != null) {
-                        emptyList()
-                    } else {
-                        listOfNotNull(unarmoredFormula(context, Ability.Wisdom, allowsShield = false))
-                    }
-                },
+                FeatureEffect { listOf(RuleModifier.UnarmoredDefense(Ability.Wisdom, allowsShield = false)) },
             // Both editions: +10 ft at monk level 2, rising by 5 ft at 6, 10, 14 and 18, with neither armour nor shield.
             FeatureIds.MONK_UNARMORED_MOVEMENT to
                 FeatureEffect { context ->
@@ -404,16 +473,112 @@ object CuratedEffects {
                 FeatureEffect { listOf(RuleModifier.IgnoreHeavyArmorSpeedPenalty) },
             // Both editions: counts as one size larger for carrying capacity.
             FeatureIds.SPECIES_POWERFUL_BUILD to FeatureEffect { listOf(RuleModifier.CountsAsLargerForCarrying) },
+        ) + CuratedSkills.registry + CuratedSpeeds.registry + CuratedWeaponAbilities.registry
+}
+
+/** 2024: the Wisdom modifier (at least +1) on two Intelligence skills, for one of the roles of each order. */
+private object CuratedSkills {
+    val registry: Map<FeatureId, FeatureEffect> =
+        mapOf(
+            FeatureIds.CLERIC_DIVINE_ORDER to wisdomIn("Thaumaturge", Skill.Arcana, Skill.Religion),
+            FeatureIds.DRUID_PRIMAL_ORDER to wisdomIn("Magician", Skill.Arcana, Skill.Nature),
         )
 
-    private fun unarmoredFormula(
-        context: EffectContext,
-        secondAbility: Ability,
-        allowsShield: Boolean,
-    ): RuleModifier.ArmorClassFormula? =
-        if (context.armor != null) {
-            null
+    private fun wisdomIn(
+        role: String,
+        vararg skills: Skill,
+    ) = FeatureEffect { context ->
+        if (role in context.picks) {
+            listOf(RuleModifier.AbilityToSkills(skills.toSet(), Ability.Wisdom, minimum = 1))
         } else {
-            RuleModifier.ArmorClassFormula(10, listOf(Ability.Dexterity, secondAbility), allowsShield)
+            emptyList()
         }
+    }
+}
+
+/**
+ * The lasting climbing, flying and swimming speeds of features. Those that hold only while something is active
+ * (Dragon Wings, Stormborn of the 2024 Circle of the Sea), out of doors (the 2014 Tempest Domain's Stormborn) or
+ * until the next rest (Bestial Soul) change no number.
+ */
+private object CuratedSpeeds {
+    val registry: Map<FeatureId, FeatureEffect> =
+        mapOf(
+            // "While you aren't wearing Heavy armor" is about the +10 ft. only.
+            FeatureIds.RANGER_ROVING to
+                FeatureEffect { context ->
+                    val bonus = RuleModifier.SpeedBonus(10).takeIf { context.armor?.category != ArmorCategory.Heavy }
+                    listOfNotNull(bonus) + asWalking(SpeedMode.Climb, SpeedMode.Swim)
+                },
+            FeatureIds.RANGER_DEFT_EXPLORER_ROVING to
+                FeatureEffect {
+                    listOf(RuleModifier.SpeedBonus(5, modes = emptySet())) + asWalking(SpeedMode.Climb, SpeedMode.Swim)
+                },
+            FeatureIds.ROGUE_SECOND_STORY_WORK to FeatureEffect { asWalking(SpeedMode.Climb) },
+            // "If you have a climbing or swimming speed, this increase applies to that speed as well."
+            FeatureIds.ROGUE_SUPERIOR_MOBILITY to
+                FeatureEffect { listOf(RuleModifier.SpeedBonus(10, setOf(SpeedMode.Climb, SpeedMode.Swim))) },
+            FeatureIds.BARBARIAN_ASPECT_OF_THE_WILDS to
+                FeatureEffect { context ->
+                    context.picks.flatMap { animal ->
+                        when (animal) {
+                            "Panther" -> asWalking(SpeedMode.Climb)
+                            "Salmon" -> asWalking(SpeedMode.Swim)
+                            else -> emptyList()
+                        }
+                    }
+                },
+            // Storm Soul, at level 6, goes by the environment chosen for the Storm Aura.
+            FeatureIds.BARBARIAN_STORM_HERALD to
+                FeatureEffect { context ->
+                    if (context.sourceClassLevel >= 6 && "Sea" in context.picks) {
+                        listOf(RuleModifier.SpecialSpeed(SpeedMode.Swim, 30))
+                    } else {
+                        emptyList()
+                    }
+                },
+            FeatureIds.DRUID_AQUATIC_AFFINITY to FeatureEffect { asWalking(SpeedMode.Swim) },
+            FeatureIds.SORCERER_WIND_SOUL to
+                FeatureEffect { listOf(RuleModifier.SpecialSpeed(SpeedMode.Fly, 60)) },
+            FeatureIds.WARLOCK_GIFT_OF_THE_DEPTHS to FeatureEffect { asWalking(SpeedMode.Swim) },
+            FeatureIds.WARLOCK_GIFT_OF_THE_SEA to
+                FeatureEffect { listOf(RuleModifier.SpecialSpeed(SpeedMode.Swim, 40)) },
+            // The 2014 feat makes climbing cheaper instead.
+            FeatureIds.FEAT_ATHLETE to
+                FeatureEffect { context ->
+                    if (context.edition == RulesEdition.Edition2024) asWalking(SpeedMode.Climb) else emptyList()
+                },
+            FeatureIds.FEAT_CHILD_OF_THE_SEA to FeatureEffect { asWalking(SpeedMode.Swim) },
+        )
+
+    private fun asWalking(vararg modes: SpeedMode) = modes.map { RuleModifier.SpecialSpeed(it) }
+}
+
+/** Features that let some weapons use another ability than Strength or Dexterity. */
+private object CuratedWeaponAbilities {
+    val registry: Map<FeatureId, FeatureEffect> =
+        mapOf(
+            // Both editions of the Battle Smith: Intelligence with magic weapons.
+            FeatureIds.ARTIFICER_BATTLE_READY to
+                FeatureEffect { listOf(RuleModifier.MagicWeaponAbility(Ability.Intelligence)) },
+            // One weapon touched after a long rest and, with Pact of the Blade, the pact weapon as well.
+            FeatureIds.WARLOCK_HEX_WARRIOR to
+                FeatureEffect {
+                    listOf(
+                        RuleModifier.WeaponBond(BondableWeapons.OneHanded, Ability.Charisma),
+                        RuleModifier.PactWeaponAbility(Ability.Charisma),
+                    )
+                },
+            // Both editions: proficiency with the weapon. Only the 2024 one lets it use Charisma.
+            FeatureIds.WARLOCK_PACT_OF_THE_BLADE to
+                FeatureEffect { context ->
+                    val ability = Ability.Charisma.takeIf { context.edition == RulesEdition.Edition2024 }
+                    listOf(RuleModifier.WeaponBond(BondableWeapons.Pact, ability))
+                },
+            FeatureIds.WARLOCK_IMPROVED_PACT_WEAPON to
+                FeatureEffect {
+                    val bows = setOf("shortbow", "longbow", "light crossbow", "heavy crossbow")
+                    listOf(RuleModifier.PactWeaponImprovement(bows, bonus = 1))
+                },
+        )
 }

@@ -11,5 +11,6 @@ class InitialTest {
         assertEquals("7", initialOf("7 of Nine"))
         assertEquals("🐉", initialOf("🐉"))
         assertEquals("", initialOf(""))
+        assertEquals("a name of spaces is none yet", "", initialOf("  "))
     }
 }

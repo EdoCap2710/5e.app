@@ -7,6 +7,7 @@ import io.github.edocap2710.fiveeapp.core.rules.EffectContext
 import io.github.edocap2710.fiveeapp.core.rules.FeatureEffect
 import io.github.edocap2710.fiveeapp.core.rules.ItemDefinition
 import io.github.edocap2710.fiveeapp.core.rules.RuleModifier
+import io.github.edocap2710.fiveeapp.core.rules.SpeedMode
 import io.github.edocap2710.fiveeapp.core.rules.SpellScope
 import io.github.edocap2710.fiveeapp.core.rules.Weapon
 import io.github.edocap2710.fiveeapp.core.rules.WeaponScope
@@ -48,7 +49,7 @@ internal object CuratedItems {
 
     private fun curatedOf(entry: RulesEntry): Curated {
         val ownName = Weapon.kindOf(entry.id.value)
-        return byName[ownName.replace(plusPrefix, "")] ?: byName[nameOf(entry)] ?: Curated.None
+        return byId[entry.id.value] ?: byName[ownName.replace(plusPrefix, "")] ?: byName[nameOf(entry)] ?: Curated.None
     }
 
     private fun modifiersOf(
@@ -82,7 +83,7 @@ internal object CuratedItems {
                     }
                 }
             }
-            rules.speed.static["walk"]?.let { add(RuleModifier.SpeedSet(it)) }
+            if (SPEED !in curated.ignored) addAll(speedsOf(rules))
             curated.weaponBonus?.let { scope ->
                 // On a weapon or armour these are the item's own, or of another form.
                 val attack = if (rules.weapon == null) rules.bonuses["weaponAttack"] ?: 0 else 0
@@ -91,6 +92,21 @@ internal object CuratedItems {
             }
         }
     }
+
+    /** The speeds the item gives. Its bonuses and factors to speed all come from something that has to be used first. */
+    private fun speedsOf(rules: ItemRules): List<RuleModifier> =
+        rules.speed.static.mapNotNull { (id, feet) ->
+            if (id == WALK) {
+                RuleModifier.SpeedSet(feet)
+            } else {
+                SpeedMode.fromId(id)?.let { RuleModifier.SpecialSpeed(it, feet) }
+            }
+        } +
+            rules.speed.equal
+                .filterValues { it == WALK }
+                .keys
+                .mapNotNull(SpeedMode::fromId)
+                .map { RuleModifier.SpecialSpeed(it) }
 
     /** What the data does not say about an item. */
     private class Curated(
@@ -120,12 +136,20 @@ internal object CuratedItems {
 
     private const val AC = "ac"
     private const val ABILITIES = "abilities"
+    private const val SPEED = "speed"
+    private const val WALK = "walk"
     private const val POTION = "P"
     private val plusPrefix = Regex("""^\+\d """)
 
     private val bare: (EffectContext) -> Boolean = { it.armor == null && it.shield == null }
 
     private fun ignoring(vararg keys: String) = Curated(ignored = keys.toSet())
+
+    /** A speed the data leaves out; without [feet], one equal to the walking speed. */
+    private fun moving(
+        mode: SpeedMode,
+        feet: Int? = null,
+    ) = Curated(extra = { listOf(RuleModifier.SpecialSpeed(mode, feet)) })
 
     private fun ofClass(name: String) = SpellScope(setOf(name)).let { Curated(spells = it, spellAttacks = it) }
 
@@ -139,6 +163,9 @@ internal object CuratedItems {
         )
 
     private val bows = setOf("longbow", "shortbow")
+
+    /** Versions that differ from the others of their name. The 2024 boots fly for an hour at the cost of a charge. */
+    private val byId: Map<String, Curated> = mapOf("item:winged boots|xdmg" to ignoring(SPEED))
 
     private val byName: Map<String, Curated> =
         buildMap {
@@ -227,6 +254,29 @@ internal object CuratedItems {
             put("shard of xeluan", Curated(maximumScore = 22))
             // Only with a belt of giant strength and gauntlets of ogre power.
             put("hammer of thunderbolts", ignoring(ABILITIES))
+
+            listOf(
+                // For a while: after a charge, an action or a command word, while blown, or in another form.
+                "amethyst lodestone",
+                "crown of whirling comets",
+                "eagle whistle",
+                "medal of the conch",
+                "nimbus coronet",
+                "wings of flying",
+                "wingwear",
+                // Only for a worshiper of Thassa with the piety for it.
+                "dekella, bident of thassa",
+                // Only after helping to slay an elemental.
+                "ring of air elemental command",
+            ).forEach { put(it, ignoring(SPEED)) }
+            put("mariner's armor", moving(SpeedMode.Swim))
+            put("sword of zariel", moving(SpeedMode.Fly, 90))
+            put("ring of elemental command (water)", moving(SpeedMode.Swim, 60))
+            put("life-staff of the web lair", moving(SpeedMode.Climb))
+            put("calimemnon crystal", moving(SpeedMode.Fly, 30))
+            put("orb of damara", moving(SpeedMode.Fly, 60))
+            // "All your speeds increase by 10 feet."
+            put("bracers of celerity", Curated(extra = { listOf(RuleModifier.SpeedBonus(10)) }))
 
             listOf(
                 "banner of the krig rune",

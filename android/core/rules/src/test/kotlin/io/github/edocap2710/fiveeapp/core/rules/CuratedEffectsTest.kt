@@ -66,6 +66,80 @@ class CuratedEffectsTest {
     }
 
     @Test
+    fun unarmoredDefenseIsGainedOnceIn2014() {
+        val scores = scores(13, 14, 12, 10, 18, 10)
+        val barbarianFirst = arrayOf(scores, GainClassLevel("barbarian"), GainClassLevel("monk"))
+        val monkFirst = arrayOf(scores, GainClassLevel("monk"), GainClassLevel("barbarian"))
+
+        // 10 + Dex + Con: the monk level does not bring Wisdom.
+        assertEquals(13, sheet(Edition2014, *barbarianFirst).armorClass.value)
+        assertEquals(16, sheet(Edition2014, *monkFirst).armorClass.value)
+        // With a shield the monk's gives nothing, and the barbarian's was never gained.
+        assertEquals(14, sheet(Edition2014, *monkFirst, Equip(shieldId = "shield")).armorClass.value)
+        // 2024: both, and the player uses the better one.
+        assertEquals(16, sheet(Edition2024, *barbarianFirst).armorClass.value)
+    }
+
+    @Test
+    fun naturalArmorCountsUnderWornArmorUnlessArmorIsUseless() {
+        fun armorClass(
+            species: List<RuleModifier>,
+            equip: Equip,
+        ): Int {
+            val catalog =
+                RulesCatalog(
+                    classes = listOf(Fixtures.fighter),
+                    species = listOf(SpeciesDefinition("scaly", effect = { species })),
+                    armor = listOf(Fixtures.leather, Fixtures.plate),
+                    shields = listOf(Fixtures.shield),
+                )
+            val decisions =
+                listOf(scores(15, 14, 10, 10, 10, 10), ChooseSpecies("scaly"), GainClassLevel("fighter"), equip)
+            return RulesEngine(catalog).sheet(log(Edition2014, decisions)).armorClass.value
+        }
+        val scales = listOf(RuleModifier.ArmorClassFormula(13, listOf(Ability.Dexterity), allowsShield = true))
+        assertEquals(15, armorClass(scales, Equip()))
+        assertEquals(17, armorClass(scales, Equip("leather", "shield")))
+        assertEquals(18, armorClass(scales, Equip("plate")))
+        val shell =
+            listOf(RuleModifier.ArmorClassFormula(17, emptyList(), allowsShield = true), RuleModifier.NoArmorBenefit)
+        assertEquals(19, armorClass(shell, Equip("plate", "shield")))
+    }
+
+    @Test
+    fun thaumaturgeAndMagicianAddWisdomToTwoSkills() {
+        fun skills(
+            feature: FeatureId,
+            role: String,
+            wisdom: Int,
+        ): Map<Skill, Int> {
+            val choice = ChoiceId("${feature.value}#option")
+            val grants =
+                Grants(features = listOf(feature), choices = listOf(ChoiceDefinition(choice, ChoiceKind.Other)))
+            val catalog = RulesCatalog(classes = listOf(ClassDefinition("class", HitDie.D8, grants)))
+            val decisions =
+                listOf(
+                    scores(10, 10, 10, 12, wisdom, 10),
+                    GainClassLevel("class"),
+                    MakeChoice(choice, listOf(role)),
+                )
+            return RulesEngine(catalog)
+                .sheet(log(Edition2024, decisions))
+                .skills
+                .mapValues { it.value.bonus.value }
+                .filterKeys { it.ability == Ability.Intelligence }
+                .filterValues { it != 1 }
+        }
+        val order = FeatureIds.CLERIC_DIVINE_ORDER
+        assertEquals(mapOf(Skill.Arcana to 4, Skill.Religion to 4), skills(order, "Thaumaturge", wisdom = 16))
+        // At least +1, however low Wisdom is.
+        assertEquals(mapOf(Skill.Arcana to 2, Skill.Religion to 2), skills(order, "Thaumaturge", wisdom = 8))
+        assertEquals(emptyMap<Skill, Int>(), skills(order, "Protector", wisdom = 16))
+        val magician = skills(FeatureIds.DRUID_PRIMAL_ORDER, "Magician", wisdom = 16)
+        assertEquals(mapOf(Skill.Arcana to 4, Skill.Nature to 4), magician)
+    }
+
+    @Test
     fun draconicResilienceDiffersBetweenEditions() {
         val classic =
             sheet(

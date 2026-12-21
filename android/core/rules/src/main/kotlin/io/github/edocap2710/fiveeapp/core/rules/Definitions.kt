@@ -162,6 +162,8 @@ data class SpeciesDefinition(
     val sizes: Set<Size> = setOf(Size.Medium),
     val speed: Int = 30,
     val grants: Grants = Grants(),
+    /** What its body does to the numbers: wings, scales, a shell. */
+    val effect: FeatureEffect? = null,
 )
 
 /** A background; [abilityOptions] are the three abilities a 2024 background can increase (empty in 2014). */

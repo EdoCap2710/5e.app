@@ -63,7 +63,9 @@ internal val StatKey.allowed: IntRange
                 0..99_999
             }
 
-            is StatKey.Passive, StatKey.MaxHitPoints, StatKey.ArmorClass, StatKey.Speed, is StatKey.SpellSaveDc -> {
+            is StatKey.Passive, StatKey.MaxHitPoints, StatKey.ArmorClass, StatKey.Speed, is StatKey.SpecialSpeed,
+            is StatKey.SpellSaveDc,
+            -> {
                 0..999
             }
         }

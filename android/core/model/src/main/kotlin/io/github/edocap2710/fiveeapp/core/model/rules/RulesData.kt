@@ -456,6 +456,8 @@ data class ItemRules(
 data class ItemSpeed(
     /** Mode → feet: the creature has that speed, unless its own is higher. */
     val static: Map<String, Int> = emptyMap(),
+    /** Mode → mode: a speed equal to the other one. */
+    val equal: Map<String, String> = emptyMap(),
 )
 
 @Serializable

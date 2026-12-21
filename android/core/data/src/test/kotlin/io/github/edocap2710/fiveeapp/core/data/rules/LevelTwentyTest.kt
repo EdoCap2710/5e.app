@@ -49,10 +49,13 @@ class LevelTwentyTest(
         fun classes(): List<Array<Any?>> =
             listOf(
                 arrayOf("class:barbarian|xphb", null, 0, 0),
+                arrayOf("class:barbarian|phb", "subclass:totem warrior|barbarian|phb|phb", 0, 0),
                 arrayOf("class:bard|xphb", "subclass:lore|bard|xphb|xphb", 4, 22 + 2),
                 arrayOf("class:bard|phb", "subclass:lore|bard|phb|phb", 4, 22 + 2),
                 arrayOf("class:cleric|xphb", "subclass:life|cleric|xphb|phb", 5, 22),
                 arrayOf("class:cleric|phb", "subclass:life|cleric|phb|phb", 5, 0),
+                // The Circle of the Land adds a cantrip.
+                arrayOf("class:druid|phb", "subclass:land|druid|phb|phb", 4 + 1, 0),
                 // Its Primal Order, Magician, adds a cantrip.
                 arrayOf("class:druid|xphb", "subclass:land|druid|xphb|xphb", 4 + 1, 22),
                 arrayOf("class:fighter|xphb", "subclass:eldritch knight|fighter|xphb|xphb", 3, 13),

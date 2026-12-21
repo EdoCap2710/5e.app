@@ -129,6 +129,8 @@ data class CharacterSheet(
     /** The numbers of spells that come from no class: [SpellcastingLine.classId] is what gives them. */
     val grantedSpellcasting: List<SpellcastingLine> = emptyList(),
     val load: LoadSummary = LoadSummary(),
+    /** Speeds other than walking, in feet: only those the character has or that were set by hand. */
+    val specialSpeeds: Map<SpeedMode, StatValue<Int>> = emptyMap(),
 )
 
 /** The result of evaluating a log: the sheet, what breaks the rules, and what is still to decide. */

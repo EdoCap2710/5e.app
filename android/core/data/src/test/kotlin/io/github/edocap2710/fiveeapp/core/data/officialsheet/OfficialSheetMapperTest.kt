@@ -5,6 +5,8 @@ import io.github.edocap2710.fiveeapp.core.data.sheet.SheetEntry
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetFixture
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetItem
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetItemKind
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetNumber
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSpeed
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSpellLevel
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
@@ -14,6 +16,7 @@ import io.github.edocap2710.fiveeapp.core.rules.Coins
 import io.github.edocap2710.fiveeapp.core.rules.Decision
 import io.github.edocap2710.fiveeapp.core.rules.HitDie
 import io.github.edocap2710.fiveeapp.core.rules.Skill
+import io.github.edocap2710.fiveeapp.core.rules.SpeedMode
 import io.github.edocap2710.fiveeapp.core.rules.StatKey
 import io.github.edocap2710.fiveeapp.core.sheet.AbilityModifier
 import io.github.edocap2710.fiveeapp.core.sheet.AbilityScore
@@ -93,6 +96,17 @@ class OfficialSheetMapperTest {
             assertEquals("+7", sheet[SkillBonus(Skill.Medicine)])
             assertTrue(SkillProficiency(Skill.Medicine) in sheet.values.marks)
             assertFalse(SkillProficiency(Skill.Stealth) in sheet.values.marks)
+        }
+
+    @Test
+    fun otherSpeedsGoUnderTheWalkingSpeedWithTheirCorrections() =
+        runTest {
+            val swim = SheetNumber(StatKey.SpecialSpeed(SpeedMode.Swim), 40, 30, isOverridden = true, signed = false)
+            val model = model("cleric-2014").copy(specialSpeeds = listOf(SheetSpeed(SpeedMode.Swim, swim)))
+
+            SheetLayout.entries.forEach { layout ->
+                assertEquals("25 ft.\nSwim 40 ft.", map(model, layout)[SheetText.Speed])
+            }
         }
 
     @Test

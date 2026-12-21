@@ -65,6 +65,13 @@ class InventorySheetTest {
             } +
             sheet.equipment.coins.run { "coins $gold $silver $copper" }
 
+    /** The cleric is a Thaumaturge, who adds the Wisdom modifier (+2) to these skills: version 1.2 left it out. */
+    private val correctedSinceV12 =
+        mapOf(
+            ("wizard-cleric" to "skill:arcana 10 10") to "skill:arcana 12 12",
+            ("wizard-cleric" to "skill:religion 4 4") to "skill:religion 6 6",
+        )
+
     @Test
     fun charactersOfVersion12OpenWithTheirEquipmentAndTheSameNumbers() =
         runTest {
@@ -74,7 +81,8 @@ class InventorySheetTest {
                 // Spells of a feat or species had no numbers of their own.
                 val granted = sheet.grantedCasting.flatMap { listOf(it.saveDc.key, it.attackBonus.key) }
                 val added = granted.map { StoredDecision.statKeyId(it) + " " }
-                assertEquals(name, expected, numbers(sheet).filterNot { line -> added.any(line::startsWith) })
+                val now = expected.map { correctedSinceV12[name to it] ?: it }
+                assertEquals(name, now, numbers(sheet).filterNot { line -> added.any(line::startsWith) })
             }
         }
 

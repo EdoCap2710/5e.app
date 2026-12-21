@@ -136,9 +136,18 @@ class SheetComposer(
             when (target) {
                 is TextTarget.Box -> {
                     val box = textBox(target.field) ?: return
-                    val clean = clean(field, text, box.multiLine, fieldFont)
+                    val stacked = target.stacked && !box.multiLine && '\n' in text
+                    val clean = clean(field, text, box.multiLine || stacked, fieldFont)
                     val layout =
-                        if (box.multiLine) {
+                        if (stacked) {
+                            TextFitter.stacked(
+                                clean.split('\n'),
+                                box.size(),
+                                target.align ?: box.align,
+                                fieldFont,
+                                target.maxFontSize ?: TextFitter.DEFAULT_SINGLE_LINE_MAX,
+                            )
+                        } else if (box.multiLine) {
                             TextFitter.multiLine(
                                 clean,
                                 listOf(box.size()),
@@ -155,7 +164,8 @@ class SheetComposer(
                             )
                         }
                     if (layout.overflow) overflowing += field
-                    fields += FieldPaint(box.name, clean, layout.boxes)
+                    // The value of a field for one line has no line breaks.
+                    fields += FieldPaint(box.name, if (stacked) clean.replace("\n", ", ") else clean, layout.boxes)
                 }
 
                 is TextTarget.Flow -> {

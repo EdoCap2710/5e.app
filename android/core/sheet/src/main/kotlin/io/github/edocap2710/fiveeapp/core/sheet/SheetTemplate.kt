@@ -67,12 +67,14 @@ data class PdfRect(
 sealed interface TextTarget {
     /**
      * The whole AcroForm text field [field]. [align] overrides the field's own alignment and [maxFontSize] the
-     * default cap, for boxes that are meant to hold one big number.
+     * default cap, for boxes that are meant to hold one big number. A [stacked] box shows several lines of text one
+     * above the other even if the form means it for one.
      */
     data class Box(
         val field: String,
         val align: TextAlign? = null,
         val maxFontSize: Float? = null,
+        val stacked: Boolean = false,
     ) : TextTarget
 
     /** One text running through several multi-line fields in order, at a single font size. */
