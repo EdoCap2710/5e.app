@@ -214,6 +214,7 @@ val charactersModule =
                 source = get(),
                 savedState = get(),
                 detailsSources = DetailsSources(suggestions = get(), cropper = get(), drafts = get()),
+                explanations = get(),
             )
         }
     }

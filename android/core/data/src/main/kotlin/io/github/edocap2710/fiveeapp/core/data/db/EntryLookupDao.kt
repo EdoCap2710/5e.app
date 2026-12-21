@@ -26,6 +26,10 @@ interface EntryLookupDao {
         ids: List<String>,
         keys: List<String>,
     ): List<EntryFacetRow>
+
+    /** The compressed header and body of each entry of [ids], for lists that say what their entries do. */
+    @Query("SELECT id, kind, header, body FROM entry WHERE id IN (:ids)")
+    suspend fun textsByIds(ids: List<String>): List<EntryTextRow>
 }
 
 /** One facet value of an entry. */
@@ -46,4 +50,12 @@ class EntryHeaderRow(
     val edition: String,
     val parentId: String?,
     val header: ByteArray,
+)
+
+/** An entry's compressed header and body JSON. Not a data class: byte arrays have no value equality. */
+class EntryTextRow(
+    val id: String,
+    val kind: String,
+    val header: ByteArray,
+    val body: ByteArray,
 )

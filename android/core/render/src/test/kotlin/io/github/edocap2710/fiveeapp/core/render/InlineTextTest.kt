@@ -162,4 +162,13 @@ class InlineTextTest {
     fun formatStyledDropsUnknownPlaceholders() {
         assertEquals("a b", formatStyled("a %3\$" + "sb").text)
     }
+
+    @Test
+    fun diceArePlainTextWhereNothingCanRollThem() {
+        val callbacks = RenderCallbacks(rollableDice = false)
+        val dice = Inline.Dice(listOf(text("2d6 fire")), expression = "2d6")
+        val result = build(text("Take "), dice, text(" or "), Inline.Dice(emptyList(), "1d4"), callbacks = callbacks)
+        assertEquals("Take 2d6 fire or 1d4", result.text)
+        assertTrue(result.getLinkAnnotations(0, result.length).isEmpty())
+    }
 }

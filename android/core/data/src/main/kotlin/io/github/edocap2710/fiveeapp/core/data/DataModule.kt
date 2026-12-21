@@ -18,6 +18,8 @@ import io.github.edocap2710.fiveeapp.core.data.character.RulesCharacteristicSour
 import io.github.edocap2710.fiveeapp.core.data.db.ContentDatabase
 import io.github.edocap2710.fiveeapp.core.data.db.FiveeDatabaseFactory
 import io.github.edocap2710.fiveeapp.core.data.db.inspectDatabaseFile
+import io.github.edocap2710.fiveeapp.core.data.explain.ExplanationSource
+import io.github.edocap2710.fiveeapp.core.data.explain.RoomExplanationSource
 import io.github.edocap2710.fiveeapp.core.data.files.AndroidUserFiles
 import io.github.edocap2710.fiveeapp.core.data.files.UserFiles
 import io.github.edocap2710.fiveeapp.core.data.image.DataStoreImageSettingsRepository
@@ -89,6 +91,7 @@ val dataModule =
             RoomEntryRepository { database.entryDao() }
         }
         single<RulesSource> { RoomRulesSource(get(), get()) }
+        single<ExplanationSource> { RoomExplanationSource(get()) }
         // One loader per builder screen: it caches what it read for that character.
         factory { CharacterRulesLoader(get()) }
         single<SheetSource> { RoomSheetSource(get(), get(), get()) }

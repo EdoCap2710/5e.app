@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the options of the builder do -->
+    <string name="option_read">Lire %1$s ici</string>
+    <string name="option_close">Fermer le texte de %1$s</string>
+    <string name="option_less">Afficher moins</string>
+    <string name="option_no_text">Cette entrée n\'a pas de texte.</string>
+    <string name="option_abilities">Caractéristiques</string>
+    <string name="option_origin_feat">un don d\'origine de votre choix</string>
+    <string name="option_any_ability">%1$s à une caractéristique de votre choix</string>
+    <string name="option_feat_received">Don que vous obtenez</string>
+    <string name="option_feat_hint">Vous obtenez aussi un don d\'origine de votre choix : choisissez-le dans « %1$s ».</string>
+    <string name="option_level_features">Ce que vous obtenez au niveau %1$d</string>
+</resources>

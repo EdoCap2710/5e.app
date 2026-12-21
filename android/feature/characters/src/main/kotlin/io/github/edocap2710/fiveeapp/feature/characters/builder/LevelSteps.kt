@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -44,6 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import io.github.edocap2710.fiveeapp.core.data.explain.EntryPart
 import io.github.edocap2710.fiveeapp.core.data.rules.ImprovementSpec
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.ABILITY_SCORE_CAP
@@ -60,6 +63,8 @@ import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.fallbackName
 import io.github.edocap2710.fiveeapp.feature.characters.label
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
+import io.github.edocap2710.fiveeapp.feature.characters.readable
+import io.github.edocap2710.fiveeapp.feature.characters.rememberOptionLabels
 import io.github.edocap2710.fiveeapp.feature.characters.signed
 
 /** The levels after the first, each opening its own decisions, and the ways to add one or take the last back. */
@@ -188,6 +193,7 @@ internal fun LevelClassStep(
         if (showUnmet) {
             items(unavailable, key = { it.item.id.value }) { item -> ClassRow(item, false, state, actions) }
         }
+        levelFeatures(state, actions)
     }
 }
 
@@ -351,7 +357,8 @@ internal fun SubclassStep(
         items = state.subclasses,
         selected = state.subclassId,
         onSelect = actions.onSelectSubclass,
-        onOpenEntry = actions.onOpenEntry,
+        state = state,
+        actions = actions,
     )
 }
 
@@ -364,7 +371,13 @@ internal fun ImprovementStep(
 ) {
     val slot = state.rules.improvements.firstOrNull { it.level == state.level } ?: return
     val draft = state.improvement
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
+    val labelOf = rememberOptionLabels()
+    val feats = state.featList(labelOf)
+    val choices = state.choicesOf(BuilderStep.Improvement)
+    val listState = rememberLazyListState()
+    // The feats follow the modes.
+    KeepHeadInView(listState, if (draft.featId == null) emptySet() else setOf(OptionList.FEATS_KEY)) { 1 }
+    LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(vertical = 8.dp)) {
         item(key = "modes") {
             FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ImprovementMode.entries.forEach { mode ->
@@ -379,8 +392,8 @@ internal fun ImprovementStep(
         if (draft.mode != ImprovementMode.Feat) {
             items(Ability.entries, key = { it.id }) { AbilityIncreaseRow(it, state, actions) }
         } else {
-            item(key = "feats") { FeatList(slot, state, actions) }
-            choiceCards(state.choicesOf(BuilderStep.Improvement), state, actions)
+            feats?.let { featRows(it, state, actions) }
+            choiceCards(choices, state, actions, labelOf)
         }
         items(state.problemsOf(slot.slot)) { ProblemLine(it, state, Modifier.padding(horizontal = 16.dp)) }
     }
@@ -438,81 +451,52 @@ private fun AbilityIncreaseRow(
 }
 
 /** The feats the character qualifies for; once one is picked, only it, until the player asks for the rest. */
-@Composable
-private fun FeatList(
-    slot: ImprovementSpec,
+private fun LazyListScope.featRows(
+    list: OptionList,
     state: BuilderUiState,
     actions: BuilderActions,
 ) {
-    val picked = state.improvement.featId
-    var open by rememberSaveable(picked) { mutableStateOf(picked == null) }
-    var filter by rememberSaveable { mutableStateOf("") }
-    val taken = state.featsTakenElsewhere(slot.slot)
-    val gone = picked != null && slot.feats.none { it.value == picked }
-    Column {
-        if (open) {
-            OutlinedTextField(
-                value = filter,
-                onValueChange = { filter = it },
-                label = { Text(stringResource(R.string.builder_filter)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-            )
-        }
-        if (gone) {
+    item(key = "${list.key}/head") {
+        ListFilters(list, actions)
+        val gone = list.selected.filter { picked -> list.options.none { it.value == picked } }
+        gone.forEach { picked ->
             Text(
-                stringResource(R.string.builder_problem_not_allowed, entryName(picked.orEmpty(), state)),
+                stringResource(R.string.builder_problem_not_allowed, entryName(picked, state)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
         }
-        slot.feats
-            .filter { it.value == picked || (open && it.name.orEmpty().contains(filter.trim(), ignoreCase = true)) }
-            .forEach { feat ->
-                val enabled = feat.value == picked || feat.value !in taken
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .selectable(feat.value == picked, enabled = enabled, role = Role.RadioButton) {
-                            actions.onSelectFeat(feat.value)
-                        }.heightIn(min = 48.dp)
-                        .padding(horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(
-                        feat.value == picked,
-                        onClick = null,
-                        enabled = enabled,
-                        modifier = Modifier.padding(12.dp),
-                    )
-                    Column(Modifier.weight(1f)) {
-                        Text(feat.label(), style = MaterialTheme.typography.bodyLarge)
-                        if (!enabled) Hint(stringResource(R.string.builder_already_known))
-                    }
-                    feat.source?.let {
-                        Text(
-                            it,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    feat.entryId?.let { id -> InfoButton(feat.label(), { actions.onOpenEntry(id) }) }
-                }
-            }
-        if (!open) {
-            TextButton(onClick = { open = true }, modifier = Modifier.padding(horizontal = 4.dp)) {
-                Text(stringResource(R.string.builder_show_all))
-            }
-        }
     }
+    items(list.rows, key = { "${list.key}/option/${it.value}" }, contentType = { "feat" }) { feat ->
+        val known = feat.value in list.known && !list.isPicked(feat)
+        val id = feat.entryId
+        OptionRow(
+            name = feat.label(),
+            actions =
+                OptionRowActions(
+                    onPick = { actions.onSelectFeat(feat.value) },
+                    onOpenEntry = actions.onOpenEntry,
+                    onToggleText = actions.onToggleText,
+                ),
+            entryId = id,
+            explanation = id?.let { state.explanation("${list.key}/${feat.value}", EntryPart(it)) },
+            edition = state.edition,
+            detail = if (known) stringResource(R.string.builder_already_known) else null,
+            source = feat.source,
+            control = OptionControl.Radio,
+            picked = list.isPicked(feat),
+            enabled = list.isEnabled(feat),
+        )
+    }
+    item(key = "${list.key}/foot") { ListFoot(list.key, list.hasMore, actions) }
 }
 
 /** The name of an entry of the rules, from the content or readable from its id. */
 internal fun entryName(
     id: String,
     state: BuilderUiState,
-): String = state.rules.entries[EntryId(id)]?.name ?: EntryId(id).fallbackName()
+): String = (state.rules.entries[EntryId(id)]?.name ?: EntryId(id).fallbackName()).readable()
 
 /** "+2 Intelligence", "+1 Strength, +1 Constitution". */
 @Composable

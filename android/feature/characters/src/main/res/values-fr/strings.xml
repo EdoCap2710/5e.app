@@ -186,7 +186,7 @@
     <string name="builder_pending_scores">Définissez les valeurs de caractéristique</string>
     <string name="builder_pending_background_increases">Choisissez les augmentations de caractéristique de l\'historique</string>
     <!-- A choice still open: its title, where it comes from, how many picks are missing. -->
-    <string name="builder_pending_choice">%1$s (%2$s) : %3$s</string>
+    <string name="builder_pending_choice">%1$s de %2$s : %3$s</string>
     <string name="builder_problem_unknown">%1$s n\'est pas dans vos livres</string>
     <string name="builder_problem_standard_array">Les valeurs ne sont pas la série standard</string>
     <string name="builder_problem_point_buy">Coût de l\'achat de points : %1$d, budget %2$d</string>

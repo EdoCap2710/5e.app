@@ -1,15 +1,20 @@
 package io.github.edocap2710.fiveeapp.feature.characters.builder
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
@@ -22,10 +27,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -40,87 +47,148 @@ import io.github.edocap2710.fiveeapp.feature.characters.coinsLabel
 import io.github.edocap2710.fiveeapp.feature.characters.fallbackName
 import io.github.edocap2710.fiveeapp.feature.characters.label
 import io.github.edocap2710.fiveeapp.feature.characters.qualifier
+import io.github.edocap2710.fiveeapp.feature.characters.readable
 import io.github.edocap2710.fiveeapp.feature.characters.title
 
 /**
- * One choice: its title, where it comes from and how many to pick, its options (chips for short lists of
- * words, rows with a link to the compendium entry for entries), what is still missing and the rules
- * problems of its picks.
+ * The choices of a step. Each is a card: its title, where it comes from and how many to pick, its options
+ * (chips for short lists of words, rows with what they do for entries), what is still missing and the rules
+ * problems of its picks. The rows are lazy items of their own, and a feat that opens choices is explained
+ * before the first of them.
  */
-@Composable
-internal fun ChoiceCard(
-    spec: ChoiceSpec,
+internal fun LazyListScope.choiceCards(
+    choices: List<ChoiceSpec>,
     state: BuilderUiState,
     actions: BuilderActions,
-    modifier: Modifier = Modifier,
+    labelOf: (ChoiceOption) -> String = { it.name ?: it.value },
 ) {
-    val selected = state.selections[spec.id].orEmpty()
-    val remaining = state.remaining(spec.id)
-    val repeated = state.repeatedSpells(spec)
-    val options = state.optionsOf(spec)
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(vertical = 12.dp)) {
-            ChoiceHeader(spec, remaining)
-            when {
-                spec.topic == ChoiceTopic.Gold -> {
-                    GoldPicker(spec, selected.firstOrNull(), actions.onRollGold)
-                }
-
-                options.isEmpty() && state.waitsForSpellbook(spec) -> {
-                    Hint(stringResource(R.string.builder_spellbook_first), Modifier.padding(horizontal = 16.dp))
-                }
-
-                // A fighter who becomes a wizard may have none of the skills a Scholar can be an expert in.
-                options.isEmpty() && spec.topic == ChoiceTopic.Expertise && spec.options.isNotEmpty() -> {
-                    val skills = spec.options.map { it.label() }.joinToString(", ")
-                    Hint(
-                        stringResource(R.string.builder_problem_expertise, skills),
-                        Modifier.padding(horizontal = 16.dp),
-                    )
-                }
-
-                options.isEmpty() -> {
-                    Hint(
-                        stringResource(R.string.builder_no_options),
-                        Modifier.padding(horizontal = 16.dp),
-                    )
-                }
-
-                options.all { it.entryId == null && it.items.isEmpty() } -> {
-                    OptionChips(
-                        spec,
-                        options,
-                        selected,
-                        actions,
-                    )
-                }
-
-                else -> {
-                    OptionRows(spec, options, selected, actions, state.alreadyKnown(spec), complete = remaining == 0)
-                }
+    items(state.choiceItems(choices, labelOf), key = { it.key }, contentType = { it::class }) { item ->
+        when (item) {
+            is ChoiceItem.Giver -> {
+                val name = state.rules.entries[item.id]?.name ?: item.id.fallbackName()
+                val source =
+                    state
+                        .sourceOf(
+                            item.id,
+                        )?.let { stringResource(R.string.builder_from_source, it.readable()) }
+                EntryRow(name.readable(), item.id, item.key, state, actions, Modifier.padding(top = 8.dp), source)
             }
-            repeated.forEach { (id, sources) ->
-                val name = options.firstOrNull { it.value == id }?.label() ?: EntryId(id).fallbackName()
-                Text(
-                    stringResource(R.string.level_spell_twice, name, sources.joinToString(", ")),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
-                )
+
+            is ChoiceItem.Head -> {
+                ChoiceHead(item, state, actions)
             }
-            state.problemsOf(spec.id).forEach { problem ->
-                Text(
-                    problemText(problem, state),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
-                )
+
+            is ChoiceItem.Option -> {
+                CardSegment { ChoiceOptionRow(item, state, actions) }
+            }
+
+            is ChoiceItem.Foot -> {
+                CardSegment(last = true) {
+                    ListFoot(item.group, item.hasMore, actions)
+                    ChoiceNotes(item.spec, state)
+                }
             }
         }
+    }
+}
+
+/**
+ * A piece of a card whose rows are separate lazy items: the first and the last one have the card's corners and
+ * the space around it.
+ */
+@Composable
+internal fun CardSegment(
+    modifier: Modifier = Modifier,
+    first: Boolean = false,
+    last: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val corners = MaterialTheme.shapes.medium
+    val square = CornerSize(0.dp)
+    val shape =
+        remember(corners, first, last) {
+            corners.copy(
+                topStart = if (first) corners.topStart else square,
+                topEnd = if (first) corners.topEnd else square,
+                bottomStart = if (last) corners.bottomStart else square,
+                bottomEnd = if (last) corners.bottomEnd else square,
+            )
+        }
+    // Not a Surface: a long list draws dozens of these while it scrolls.
+    Column(
+        modifier
+            .fillMaxWidth()
+            .padding(start = 12.dp, end = 12.dp, top = if (first) 6.dp else 0.dp, bottom = if (last) 6.dp else 0.dp)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .padding(top = if (first) 12.dp else 0.dp, bottom = if (last) 12.dp else 0.dp),
+        content = content,
+    )
+}
+
+/** The top of the card: the title and what narrows the list, or the whole choice when it is not a list of rows. */
+@Composable
+private fun ChoiceHead(
+    item: ChoiceItem.Head,
+    state: BuilderUiState,
+    actions: BuilderActions,
+) {
+    val spec = item.spec
+    val options = state.optionsOf(spec)
+    CardSegment(first = true) {
+        ChoiceHeader(spec, state.remaining(spec.id))
+        when {
+            item.list != null -> {
+                ListFilters(item.list, actions)
+            }
+
+            spec.topic == ChoiceTopic.Gold -> {
+                GoldPicker(spec, state.selections[spec.id]?.firstOrNull(), actions.onRollGold)
+            }
+
+            options.isEmpty() && state.waitsForSpellbook(spec) -> {
+                Hint(stringResource(R.string.builder_spellbook_first), Modifier.padding(horizontal = 16.dp))
+            }
+
+            // A fighter who becomes a wizard may have none of the skills a Scholar can be an expert in.
+            options.isEmpty() && spec.topic == ChoiceTopic.Expertise && spec.options.isNotEmpty() -> {
+                val skills = spec.options.map { it.label() }.joinToString(", ")
+                Hint(stringResource(R.string.builder_problem_expertise, skills), Modifier.padding(horizontal = 16.dp))
+            }
+
+            options.isEmpty() -> {
+                Hint(stringResource(R.string.builder_no_options), Modifier.padding(horizontal = 16.dp))
+            }
+
+            else -> {
+                OptionChips(spec, options, state.selections[spec.id].orEmpty(), actions)
+            }
+        }
+    }
+}
+
+/** The spells the picks of [spec] repeat and the rules they break. */
+@Composable
+private fun ChoiceNotes(
+    spec: ChoiceSpec,
+    state: BuilderUiState,
+) {
+    state.repeatedSpells(spec).forEach { (id, sources) ->
+        val name = state.optionsOf(spec).firstOrNull { it.value == id }?.label() ?: EntryId(id).fallbackName()
+        Text(
+            stringResource(R.string.level_spell_twice, name, sources.joinToString(", ") { it.readable() }),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.tertiary,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+        )
+    }
+    state.problemsOf(spec.id).forEach { problem ->
+        Text(
+            problemText(problem, state),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+        )
     }
 }
 
@@ -142,7 +210,7 @@ private fun ChoiceHeader(
                 }
             Text(
                 listOfNotNull(
-                    stringResource(R.string.builder_from_source, spec.sourceName),
+                    stringResource(R.string.builder_from_source, spec.sourceName.readable()),
                     spec.qualifier,
                     if (spec.optional) stringResource(R.string.level_optional) else chooseLabel(spec.count),
                     amount,
@@ -185,111 +253,71 @@ private fun OptionChips(
     }
 }
 
-/**
- * Rows with a check box (several picks) or a radio button (one), the source book and a link to the entry. A
- * long list whose picks are all made shows only them, until the player asks for the rest or takes one
- * back: a step can hold several lists of dozens of options.
- */
+/** The fields that narrow a long list of options: the level of spells, then their name. */
 @Composable
-private fun OptionRows(
-    spec: ChoiceSpec,
-    options: List<ChoiceOption>,
-    selected: List<String>,
+internal fun ListFilters(
+    list: OptionList,
     actions: BuilderActions,
-    known: Set<String>,
-    complete: Boolean,
 ) {
-    var showAll by rememberSaveable(spec.id.value, complete) { mutableStateOf(false) }
-    val collapsed = complete && !showAll && options.size > FILTER_THRESHOLD
-    var filter by rememberSaveable(spec.id.value) { mutableStateOf("") }
-    var spellLevel by rememberSaveable(spec.id.value) { mutableStateOf<Int?>(null) }
-    val spellLevels = options.mapNotNull { it.spellLevel }.distinct().sorted()
-    if (spellLevels.size > 1 && !collapsed) {
-        SpellLevelChips(spellLevels, spellLevel, { spellLevel = it })
+    if (list.spellLevels.isNotEmpty()) {
+        SpellLevelChips(list.spellLevels, list.view.spellLevel) { actions.onFilterSpellLevel(list.key, it) }
     }
-    if (options.size > FILTER_THRESHOLD && !collapsed) {
+    if (list.hasFilter) {
         OutlinedTextField(
-            value = filter,
-            onValueChange = { filter = it },
+            value = list.view.filter,
+            onValueChange = { actions.onFilterOptions(list.key, it) },
             label = { Text(stringResource(R.string.builder_filter)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         )
     }
-    val labelled = options.map { it to it.label() }
-    val matching =
-        labelled.filter { (option, label) ->
-            val matches = label.contains(filter.trim(), ignoreCase = true)
-            option.value in selected || (!collapsed && matches && spellLevel in setOf(null, option.spellLevel))
-        }
-    // A caster of high level has hundreds of spells to pick from: the rest comes when asked for.
-    val shown = if (showAll) matching else matching.take(maxOf(FIRST_ROWS, selected.size))
-    shown.forEach { (option, label) ->
-        val picked = option.value in selected
-        val alreadyKnown = option.value in known
-        val enabled = picked || (!alreadyKnown && (spec.count == 1 || selected.size < spec.count))
-        val rowModifier =
-            if (spec.count == 1) {
-                Modifier.selectable(
-                    picked,
-                    enabled = enabled,
-                    role = Role.RadioButton,
-                ) { actions.onToggleOption(spec, option.value) }
-            } else {
-                Modifier.toggleable(
-                    picked,
-                    enabled = enabled,
-                    role = Role.Checkbox,
-                ) { actions.onToggleOption(spec, option.value) }
-            }
-        Row(
-            rowModifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 4.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (spec.count == 1) {
-                RadioButton(selected = picked, onClick = null, enabled = enabled, modifier = Modifier.padding(12.dp))
-            } else {
-                Checkbox(
-                    checked = picked,
-                    onCheckedChange = null,
-                    enabled = enabled,
-                    modifier = Modifier.padding(12.dp),
-                )
-            }
-            Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
-                Text(label, style = MaterialTheme.typography.bodyLarge)
-                val details =
-                    if (alreadyKnown) {
-                        stringResource(
-                            R.string.builder_already_known,
-                        )
-                    } else {
-                        optionDetails(option) ?: option.detail?.takeIf { option.spellLevel != null }
-                    }
-                details?.let {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            option.source?.let {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 8.dp),
-                )
-            }
-            option.entryId?.let { id -> InfoButton(label, { actions.onOpenEntry(id) }) }
-        }
+}
+
+/** Asks for the rest of the list [key] when it shows only a part. */
+@Composable
+internal fun ListFoot(
+    key: String,
+    hasMore: Boolean,
+    actions: BuilderActions,
+) {
+    if (!hasMore) return
+    TextButton(onClick = { actions.onShowAllOptions(key) }, modifier = Modifier.padding(horizontal = 4.dp)) {
+        Text(stringResource(R.string.builder_show_all))
     }
-    if (collapsed || shown.size < matching.size) {
-        TextButton(onClick = { showAll = true }, modifier = Modifier.padding(horizontal = 4.dp)) {
-            Text(stringResource(R.string.builder_show_all))
+}
+
+/** An option of a choice: an entry, a package of equipment or an option of a feature. */
+@Composable
+private fun ChoiceOptionRow(
+    item: ChoiceItem.Option,
+    state: BuilderUiState,
+    actions: BuilderActions,
+) {
+    val (spec, list, option) = item
+    val part = spec.partOf(option)
+    val detail =
+        if (option.value in list.known && !list.isPicked(option)) {
+            stringResource(R.string.builder_already_known)
+        } else {
+            optionDetails(option) ?: option.detail?.takeIf { option.spellLevel != null }
         }
-    }
+    OptionRow(
+        name = option.label(),
+        actions =
+            OptionRowActions(
+                onPick = { actions.onToggleOption(spec, option.value) },
+                onOpenEntry = actions.onOpenEntry,
+                onToggleText = actions.onToggleText,
+            ),
+        entryId = option.entryId ?: part?.id,
+        explanation = part?.let { state.explanation(item.key, it) },
+        edition = state.edition,
+        detail = detail,
+        source = option.source,
+        control = if (spec.count == 1) OptionControl.Radio else OptionControl.Checkbox,
+        picked = list.isPicked(option),
+        enabled = list.isEnabled(option),
+    )
 }
 
 /** Filters a list of spells by spell level; tapping the selected one shows them all. */
@@ -347,9 +375,3 @@ private fun GoldPicker(
         }
     }
 }
-
-/** Option lists longer than this get a filter field. */
-private const val FILTER_THRESHOLD = 12
-
-/** Rows shown of a long list until the player filters it or asks for the rest. */
-private const val FIRST_ROWS = 60

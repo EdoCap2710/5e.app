@@ -57,12 +57,18 @@ private val BoxPadding = 12.dp
 private val BoxShape = RoundedCornerShape(12.dp)
 private val Bullets = listOf("•", "–", "◦")
 
+/** How many sizes smaller the headings of a compact text are. */
+private const val COMPACT_HEADING_STEP = 2
+
 // Contract §4.3: the pipeline caps the section depth at 3.
 @Composable
-private fun headingStyle(level: Int): TextStyle {
+private fun headingStyle(
+    level: Int,
+    compact: Boolean,
+): TextStyle {
     val typography = MaterialTheme.typography
     val base =
-        when (level) {
+        when (if (compact) level + COMPACT_HEADING_STEP else level) {
             0 -> typography.headlineSmall
             1 -> typography.titleLarge
             2 -> typography.titleMedium
@@ -79,7 +85,7 @@ internal fun HeadingText(
     ctx: RenderContext,
     modifier: Modifier = Modifier,
 ) {
-    InlineText(title, ctx, modifier.semantics { heading() }, style = headingStyle(level))
+    InlineText(title, ctx, modifier.semantics { heading() }, style = headingStyle(level, ctx.compact))
 }
 
 @Composable

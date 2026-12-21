@@ -3,6 +3,7 @@ plugins {
 }
 
 dependencies {
+    implementation(project(":core:render"))
     implementation(project(":core:rules"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

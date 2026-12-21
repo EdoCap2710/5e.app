@@ -172,7 +172,7 @@ private fun SubtitleRow(
 }
 
 @Composable
-private fun FieldRow(
+internal fun FieldRow(
     field: HeaderField,
     kind: Kind?,
     ctx: RenderContext,

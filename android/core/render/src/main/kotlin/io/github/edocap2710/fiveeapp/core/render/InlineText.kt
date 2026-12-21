@@ -184,9 +184,13 @@ private class InlineAppender(
         smallCaps: Boolean,
     ) {
         val expression = dice.expression
-        if (expression == null) {
-            // Shown but not rollable (contract §4.7).
-            append(dice.content, smallCaps)
+        if (expression == null || !callbacks.rollableDice) {
+            // Shown but not rollable (contract §4.7), or with nowhere to roll.
+            if (dice.content.isEmpty() && expression != null) {
+                appendText(expression, smallCaps)
+            } else {
+                append(dice.content, smallCaps)
+            }
             return
         }
         val annotation =
