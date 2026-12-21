@@ -38,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.edocap2710.fiveeapp.core.data.explain.EntryPart
+import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceOption
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
 import io.github.edocap2710.fiveeapp.core.model.EntryId
@@ -91,6 +92,9 @@ internal fun SpeciesStep(
     actions: BuilderActions,
 ) {
     val labelOf = rememberOptionLabels()
+    val feats = state.speciesFeats.size
+    // The feats with their title, the sizes, the switch of the origin.
+    val before = (if (feats == 0) 0 else feats + 1) + (if (state.sizes.isEmpty()) 0 else 1) + 1
     PickList(
         step = BuilderStep.Species,
         items = state.species,
@@ -98,6 +102,7 @@ internal fun SpeciesStep(
         onSelect = actions.onSelectSpecies,
         state = state,
         actions = actions,
+        cards = PickCards(state.originSwaps, before, labelOf),
     ) {
         receivedFeats(state.speciesFeats, state, actions)
         if (state.sizes.isNotEmpty()) {
@@ -217,6 +222,7 @@ internal fun PickList(
     onSelect: (EntryId) -> Unit,
     state: BuilderUiState,
     actions: BuilderActions,
+    cards: PickCards = PickCards(),
     after: LazyListScope.() -> Unit = {},
 ) {
     // Keyed by the step: the steps share this composable at the same place, and each has its own filter.
@@ -227,6 +233,10 @@ internal fun PickList(
     LaunchedEffect(step) {
         // The filter field comes first.
         if (index >= 0) listState.scrollToItem(index + 1)
+    }
+    if (index >= 0) {
+        // The filter and the rows up to the picked one come before.
+        KeepCompletedInView(listState, cards.choices, state, firstCard = index + 2 + cards.before, cards.labelOf)
     }
     val rows = PickRows(shown, selected, onSelect, "all")
     LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
@@ -249,6 +259,13 @@ internal fun PickList(
         }
     }
 }
+
+/** The [choices] shown after the picked row, with [before] other lazy items between them and it. */
+internal class PickCards(
+    val choices: List<ChoiceSpec> = emptyList(),
+    val before: Int = 0,
+    val labelOf: (ChoiceOption) -> String = { it.name ?: it.value },
+)
 
 /** The rows of a list of entries to pick one from; [keyPrefix] tells them from those of another list. */
 private class PickRows(

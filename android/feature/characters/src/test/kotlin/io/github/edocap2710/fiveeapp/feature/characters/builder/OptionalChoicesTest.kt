@@ -105,7 +105,14 @@ class OptionalChoicesTest {
             assertEquals(3, model.state.originSwaps.size)
             val dexterity = model.state.originSwaps.first()
             assertEquals("dex", dexterity.insteadOf?.value)
+            model.onShowAllOptions(dexterity.id.value)
             model.onToggleOption(dexterity, "cha")
+            assertFalse(
+                "folds on its pick",
+                model.state.lists
+                    .getValue(dexterity.id.value)
+                    .showAll,
+            )
             assertEquals(mapOf(Ability.Intelligence to 1, Ability.Charisma to 2), model.state.speciesIncreases)
             assertFalse(BuilderStep.Species in model.state.incompleteSteps)
 

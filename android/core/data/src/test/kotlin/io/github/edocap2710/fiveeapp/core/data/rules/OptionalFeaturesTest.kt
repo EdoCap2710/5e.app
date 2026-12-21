@@ -71,6 +71,13 @@ class OptionalFeaturesTest {
             assertEquals(emptyList<String>(), features.filter { it in gone || "improvements" in it })
             assertFalse("favored enemy improvement" in features)
             assertFalse(player.rules().ids().any { it.endsWith("#terrain") || it.endsWith("#enemy") })
+            // Roving: 5 feet more than the 25 of a dwarf.
+            assertEquals(
+                30,
+                player
+                    .evaluation()
+                    .sheet.speed.value,
+            )
             // Canny: expertise and two languages; Primal Awareness: a spell at levels 3, 5, 9, 13 and 17.
             assertEquals(
                 2,

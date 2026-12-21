@@ -170,6 +170,10 @@ data class BuilderUiState(
             .filter { it.step == step && it.level == (level ?: 1) }
             .sortedBy { it.rank }
 
+    /** True when [spec] has every pick it can take; an optional one is not, however little it asks. */
+    fun isFilled(spec: ChoiceSpec): Boolean =
+        if (spec.optional) selections[spec.id].orEmpty().size >= spec.count else remaining(spec.id) == 0
+
     /** Picks still missing for [id]. */
     fun remaining(id: ChoiceId): Int =
         evaluation
@@ -435,17 +439,10 @@ private fun BuilderUiState.foldingCompleted(before: BuilderUiState): BuilderUiSt
     copy(
         lists =
             lists.mapValues { (id, view) ->
-                val choice = ChoiceId(id)
-                val changed = (remaining(choice) == 0) != (before.remaining(choice) == 0)
-                if (changed || (isFilled(choice) && !before.isFilled(choice))) view.copy(showAll = false) else view
+                val changed = (remaining(ChoiceId(id)) == 0) != (before.remaining(ChoiceId(id)) == 0)
+                if (changed) view.copy(showAll = false) else view
             },
     )
-
-/** True when an optional choice, which is never missing anything, has every pick it can take. */
-private fun BuilderUiState.isFilled(id: ChoiceId): Boolean {
-    val spec = rules.choices.firstOrNull { it.id == id }?.takeIf { it.optional } ?: return false
-    return selections[id].orEmpty().size >= spec.count
-}
 
 /** This state without the texts and lists the player opened: another level has its own. */
 private fun BuilderUiState.withListsClosed(): BuilderUiState =
@@ -1057,7 +1054,10 @@ class BuilderViewModel(
         value: String,
     ) {
         val current = state.value.selections[spec.id].orEmpty()
-        edit { it.withChoice(spec, toggled(current, value, spec.count)) }
+        val picks = toggled(current, value, spec.count)
+        // An optional choice never misses a pick, so its list is folded here once it has them all.
+        if (spec.optional && picks.size == spec.count) onShowAllOptions(spec.id.value, all = false)
+        edit { it.withChoice(spec, picks) }
     }
 
     /** Rolls the starting gold of [spec] (`5d4 × 10`) and records it in gold pieces. */

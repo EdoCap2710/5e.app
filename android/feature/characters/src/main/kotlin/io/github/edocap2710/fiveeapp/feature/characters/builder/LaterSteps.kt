@@ -187,14 +187,14 @@ private fun CastingSummary(state: BuilderUiState) {
  * [firstCard] is the number of lazy items before the cards.
  */
 @Composable
-private fun KeepCompletedInView(
+internal fun KeepCompletedInView(
     listState: LazyListState,
     choices: List<ChoiceSpec>,
     state: BuilderUiState,
     firstCard: Int,
     labelOf: (ChoiceOption) -> String = { it.name ?: it.value },
 ) {
-    val complete = choices.map { it.id.value }.filter { state.remaining(ChoiceId(it)) == 0 }.toSet()
+    val complete = choices.filter(state::isFilled).map { it.id.value }.toSet()
     KeepHeadInView(listState, complete) { group ->
         firstCard + state.choiceItems(choices, labelOf).indexOfFirst { it is ChoiceItem.Head && it.group == group }
     }
