@@ -89,7 +89,7 @@ internal val SpeedMode.labelRes: Int
             SpeedMode.Swim -> R.string.speed_swim
         }
 
-/** The speed with its number, as short as it goes under the walking speed. */
+/** The speed with its number in feet, without the unit: it goes under the walking speed, which has it. */
 @get:StringRes
 internal val SpeedMode.feetRes: Int
     get() =

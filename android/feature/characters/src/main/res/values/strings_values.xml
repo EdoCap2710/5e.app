@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Speeds other than walking: the name of the number, and the number as written under the walking speed. -->
+    <!-- Speeds other than walking: the name of the number, then the number in feet as written under the walking speed, which shows the unit. -->
     <string name="speed_burrow">Burrow speed</string>
-    <string name="speed_burrow_feet">Burrow %1$d ft.</string>
+    <string name="speed_burrow_feet">Burrow %1$d</string>
     <string name="speed_climb">Climb speed</string>
-    <string name="speed_climb_feet">Climb %1$d ft.</string>
+    <string name="speed_climb_feet">Climb %1$d</string>
     <string name="speed_fly">Fly speed</string>
-    <string name="speed_fly_feet">Fly %1$d ft.</string>
+    <string name="speed_fly_feet">Fly %1$d</string>
     <string name="speed_swim">Swim speed</string>
-    <string name="speed_swim_feet">Swim %1$d ft.</string>
+    <string name="speed_swim_feet">Swim %1$d</string>
 </resources>
