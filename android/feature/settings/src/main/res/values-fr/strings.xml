@@ -10,7 +10,6 @@
     <string name="settings_books_back">Retour</string>
     <string name="settings_books_select_all">Tous</string>
     <string name="settings_books_select_none">Aucun</string>
-    <string name="settings_books_only_core_2024">Base 2024 seulement</string>
     <string name="settings_books_hint">Les fiches des livres désactivés sont masquées des listes, de la recherche et des totaux. Les liens vers elles restent ouverts.</string>
     <string name="settings_books_section">%1$s · %2$s</string>
     <string name="settings_books_type_core">Livres de base</string>

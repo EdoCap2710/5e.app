@@ -387,6 +387,8 @@ class RoomEntryRepositoryTest {
             return sourceRows
         }
 
+        override suspend fun sourcesWithKinds(kinds: List<String>): List<String> = emptyList()
+
         private fun record(query: RoomRawQuery): Received =
             Received(query.sql, RecordingStatement.bind(query)).also {
                 queries +=

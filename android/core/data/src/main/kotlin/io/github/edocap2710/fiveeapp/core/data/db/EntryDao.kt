@@ -94,6 +94,10 @@ interface EntryDao {
 
     @Query("SELECT * FROM source ORDER BY name COLLATE NOCASE")
     suspend fun sources(): List<SourceEntity>
+
+    /** Ids of the sources with at least one entry of the [kinds]. */
+    @Query("SELECT DISTINCT source FROM entry WHERE kind IN (:kinds)")
+    suspend fun sourcesWithKinds(kinds: List<String>): List<String>
 }
 
 /** `meta` lookups. */

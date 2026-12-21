@@ -1,11 +1,13 @@
 package io.github.edocap2710.fiveeapp.feature.settings
 
 import io.github.edocap2710.fiveeapp.core.data.image.ImageSettingsRepository
+import io.github.edocap2710.fiveeapp.core.data.prefs.BookPresetRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferences
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
 import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateRepository
 import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateState
+import io.github.edocap2710.fiveeapp.core.model.BookPreset
 import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.Entry
@@ -33,6 +35,19 @@ internal class FakePreferences : UserPreferencesRepository {
     override suspend fun updateDisabledSources(transform: (Set<String>) -> Set<String>) {
         current.value = current.value.copy(disabledSources = transform(current.value.disabledSources))
     }
+}
+
+internal class FakeBookPresets : BookPresetRepository {
+    var books: Map<BookPreset, List<SourceBook>> = emptyMap()
+    override val selected = MutableStateFlow<BookPreset?>(null)
+
+    override suspend fun contents(): Map<BookPreset, List<SourceBook>> = books
+
+    override suspend fun apply(preset: BookPreset) {
+        selected.value = preset
+    }
+
+    override suspend fun refresh() = Unit
 }
 
 internal class FakeImageSettings : ImageSettingsRepository {

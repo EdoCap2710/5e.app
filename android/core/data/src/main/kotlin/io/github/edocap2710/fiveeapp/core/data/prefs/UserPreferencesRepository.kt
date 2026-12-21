@@ -29,7 +29,7 @@ interface UserPreferencesRepository {
 
     suspend fun setEdition(edition: Edition)
 
-    /** Replaces the disabled sources with [transform] of the current ones, atomically. */
+    /** Replaces the disabled sources with [transform] of the current ones, atomically, and leaves any book preset. */
     suspend fun updateDisabledSources(transform: (Set<String>) -> Set<String>)
 }
 
@@ -39,21 +39,26 @@ internal class DataStoreUserPreferencesRepository(
     override val preferences: Flow<UserPreferences> =
         dataStore.data.map { prefs ->
             UserPreferences(
-                edition = prefs[EDITION]?.let(Edition::fromId) ?: Edition.Modern,
-                disabledSources = prefs[DISABLED_SOURCES].orEmpty(),
+                edition = prefs[UserPreferenceKeys.EDITION]?.let(Edition::fromId) ?: Edition.Modern,
+                disabledSources = prefs[UserPreferenceKeys.DISABLED_SOURCES].orEmpty(),
             )
         }
 
     override suspend fun setEdition(edition: Edition) {
-        dataStore.edit { it[EDITION] = edition.id }
+        dataStore.edit { it[UserPreferenceKeys.EDITION] = edition.id }
     }
 
     override suspend fun updateDisabledSources(transform: (Set<String>) -> Set<String>) {
-        dataStore.edit { it[DISABLED_SOURCES] = transform(it[DISABLED_SOURCES].orEmpty()) }
+        dataStore.edit {
+            it[UserPreferenceKeys.DISABLED_SOURCES] = transform(it[UserPreferenceKeys.DISABLED_SOURCES].orEmpty())
+            it.remove(UserPreferenceKeys.BOOK_PRESET)
+        }
     }
+}
 
-    private companion object {
-        val EDITION = stringPreferencesKey("edition")
-        val DISABLED_SOURCES = stringSetPreferencesKey("disabled_sources")
-    }
+/** Shared with [DataStoreBookPresetRepository], which changes them together. */
+internal object UserPreferenceKeys {
+    val EDITION = stringPreferencesKey("edition")
+    val DISABLED_SOURCES = stringSetPreferencesKey("disabled_sources")
+    val BOOK_PRESET = stringPreferencesKey("book_preset")
 }

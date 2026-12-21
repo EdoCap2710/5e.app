@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_presets">Preset</string>
+    <string name="settings_preset_info">Cosa attiva %1$s</string>
+    <string name="settings_preset_use">Usa questo</string>
+    <string name="settings_preset_close">Chiudi</string>
+    <string name="settings_preset_effect">Sostituisce i manuali attivi adesso e passa alle regole %1$s. Dopo puoi comunque accendere o spegnere i singoli manuali.</string>
+    <string name="settings_preset_core_2014">I tre classici: Player\'s Handbook, Dungeon Master\'s Guide e Monster Manual. Tutto quello che serve per giocare, senza sorprese a pagina duecento. Perfetto per la prima campagna, o per un DM che la notte vuole dormire.</string>
+    <string name="settings_preset_core_plus_2014">I tre classici più le grandi espansioni che al tavolo citano tutti: Xanathar, Tasha, Fizban e compagnia. Più sottoclassi, più incantesimi, più mostri, e uno zaino che riesci ancora a sollevare.</string>
+    <string name="settings_preset_expanded_2014">Tutti i manuali 2014 con qualcosa per creare un personaggio: classi, sottoclassi, specie, background, talenti e incantesimi. Vuoi una tartaruga guerriera o uno studente di Strixhaven? Si accomodino.</string>
+    <string name="settings_preset_full_2014">Proprio tutto: ambientazioni, avventure, libretti strani e perfino gli schermi del DM. Sullo scaffale non resta niente, spoiler compresi. Giocatori, occhio a dove toccate!</string>
+    <string name="settings_preset_core_2024">Il nuovo trio: Player\'s Handbook, Dungeon Master\'s Guide e Monster Manual, freschi di regole aggiornate. Tavolo pulito, matite appuntite, zero polvere. Parti da qui se il tuo gruppo è appena passato al 2024.</string>
+    <string name="settings_preset_core_plus_2024">Il nuovo trio più le grandi espansioni: l\'artefice monta l\'officina, i Forgotten Realms mandano i loro eroi e Ravenloft porta la nebbia. Più giocattoli, stesse regole.</string>
+    <string name="settings_preset_expanded_2024">Tutti i manuali 2024 con qualcosa per creare un personaggio: classi, sottoclassi, specie, background, talenti e incantesimi. C\'è anche World of Warcraft: se al tavolo si siede un cavaliere della morte, noi ti avevamo avvisato.</string>
+    <string name="settings_preset_full_2024">Tutti i manuali 2024 che esistono, avventure e schermi del DM compresi. È uno scaffale giovane che continua a crescere: i manuali nuovi si aggiungono da soli quando si aggiornano i dati. Gli spoiler pure.</string>
+    <plurals name="settings_preset_books">
+        <item quantity="one">%1$d manuale</item>
+        <item quantity="many">%1$d manuali</item>
+        <item quantity="other">%1$d manuali</item>
+    </plurals>
+</resources>

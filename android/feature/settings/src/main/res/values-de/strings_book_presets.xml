@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_presets">Vorauswahl</string>
+    <string name="settings_preset_info">Was %1$s einschaltet</string>
+    <string name="settings_preset_use">Verwenden</string>
+    <string name="settings_preset_close">Schließen</string>
+    <string name="settings_preset_effect">Ersetzt die jetzt eingeschalteten Bücher und wechselt zu den Regeln von %1$s. Einzelne Bücher kannst du danach weiterhin ein- und ausschalten.</string>
+    <string name="settings_preset_core_2014">Die drei Klassiker: Player\'s Handbook, Dungeon Master\'s Guide und Monster Manual. Alles, was du zum Spielen brauchst, ohne Überraschungen auf Seite zweihundert. Perfekt für die erste Kampagne oder für eine Spielleitung, die nachts gern schläft.</string>
+    <string name="settings_preset_core_plus_2014">Die drei Klassiker und die großen Erweiterungen, die am Tisch alle zitieren: Xanathar, Tasha, Fizban und Kollegen. Mehr Unterklassen, mehr Zauber, mehr Monster, und den Rucksack kannst du noch heben.</string>
+    <string name="settings_preset_expanded_2014">Alle Bücher von 2014, die beim Charakterbau helfen: Klassen, Unterklassen, Spezies, Hintergründe, Talente und Zauber. Eine kämpfende Schildkröte oder jemand aus Strixhaven? Nur herein.</string>
+    <string name="settings_preset_full_2014">Wirklich alles: Kampagnenwelten, Abenteuer, seltsame kleine Hefte und sogar die Spielleiterschirme. Im Regal bleibt nichts zurück, auch keine Spoiler. Also Vorsicht, wohin du tippst!</string>
+    <string name="settings_preset_core_2024">Das neue Trio: Player\'s Handbook, Dungeon Master\'s Guide und Monster Manual mit den frischen Regeln. Sauberer Tisch, spitze Stifte, kein Staub. Fang hier an, wenn deine Gruppe gerade erst auf 2024 umgestiegen ist.</string>
+    <string name="settings_preset_core_plus_2024">Das neue Trio und die großen Erweiterungen: Der Magieschmied richtet seine Werkstatt ein, die Forgotten Realms schicken ihre Helden und Ravenloft bringt den Nebel mit. Mehr Spielzeug, gleiche Regeln.</string>
+    <string name="settings_preset_expanded_2024">Alle Bücher von 2024, die beim Charakterbau helfen: Klassen, Unterklassen, Spezies, Hintergründe, Talente und Zauber. World of Warcraft ist auch dabei: Wenn ein Todesritter am Tisch sitzt, haben wir dich gewarnt.</string>
+    <string name="settings_preset_full_2024">Alle Bücher von 2024, samt Abenteuern und Spielleiterschirmen. Das Regal ist jung und wächst noch: Neue Bücher kommen mit den Datenupdates von selbst dazu. Die Spoiler leider auch.</string>
+    <plurals name="settings_preset_books">
+        <item quantity="one">%1$d Buch</item>
+        <item quantity="other">%1$d Bücher</item>
+    </plurals>
+</resources>

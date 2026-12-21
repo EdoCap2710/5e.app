@@ -32,7 +32,9 @@ import io.github.edocap2710.fiveeapp.core.data.officialsheet.OfficialSheetReposi
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppCompatLanguageRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppLanguageRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppearancePreferencesRepository
+import io.github.edocap2710.fiveeapp.core.data.prefs.BookPresetRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.DataStoreAppearancePreferencesRepository
+import io.github.edocap2710.fiveeapp.core.data.prefs.DataStoreBookPresetRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.DataStoreSubclassChoiceRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.DataStoreUserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.SubclassChoiceRepository
@@ -128,6 +130,14 @@ val dataModule =
             PreferenceDataStoreFactory.create(produceFile = { context.preferencesDataStoreFile(USER_PREFERENCES) })
         }
         single<UserPreferencesRepository> { DataStoreUserPreferencesRepository(get(named(USER_PREFERENCES))) }
+        single<BookPresetRepository> {
+            val database = get<ContentDatabase>()
+            DataStoreBookPresetRepository(
+                dataStore = get(named(USER_PREFERENCES)),
+                books = { get<EntryRepository>().sources() },
+                booksWith = { kinds -> database.entryDao()?.sourcesWithKinds(kinds.map { it.id }).orEmpty() },
+            )
+        }
         single<SubclassChoiceRepository> { DataStoreSubclassChoiceRepository(get(named(USER_PREFERENCES))) }
         single<ImageSettingsRepository> {
             val content = get<ContentDatabase>()

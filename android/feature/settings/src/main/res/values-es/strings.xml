@@ -10,7 +10,6 @@
     <string name="settings_books_back">Atrás</string>
     <string name="settings_books_select_all">Todos</string>
     <string name="settings_books_select_none">Ninguno</string>
-    <string name="settings_books_only_core_2024">Solo básicos 2024</string>
     <string name="settings_books_hint">Las entradas de libros desactivados se ocultan en listas, búsquedas y recuentos. Los enlaces a ellas siguen abriéndose.</string>
     <string name="settings_books_section">%1$s · %2$s</string>
     <string name="settings_books_type_core">Libros básicos</string>

@@ -2,8 +2,10 @@ package io.github.edocap2710.fiveeapp.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.edocap2710.fiveeapp.core.data.prefs.BookPresetRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
+import io.github.edocap2710.fiveeapp.core.model.BookPreset
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.SourceBook
 import io.github.edocap2710.fiveeapp.core.model.SourceType
@@ -35,6 +37,12 @@ sealed interface BooksUiState {
 
     data class Loaded(
         val sections: List<BookSection>,
+        /** What each preset turns on. */
+        val presets: Map<BookPreset, List<SourceBook>> = emptyMap(),
+        /** The preset in use; `null` when the user chose the books one by one. */
+        val preset: BookPreset? = null,
+        /** The rules edition in use. */
+        val edition: Edition = Edition.Modern,
     ) : BooksUiState {
         val enabledCount: Int get() = sections.sumOf { section -> section.books.count { it.enabled } }
         val totalCount: Int get() = sections.sumOf { it.books.size }
@@ -48,20 +56,39 @@ sealed interface BooksUiState {
 class BooksViewModel(
     private val repository: EntryRepository,
     private val preferences: UserPreferencesRepository,
+    private val presets: BookPresetRepository,
 ) : ViewModel() {
-    private val books = MutableStateFlow<List<SourceBook>?>(null)
+    private class Content(
+        val books: List<SourceBook>,
+        val presets: Map<BookPreset, List<SourceBook>>,
+    )
+
+    private val content = MutableStateFlow<Content?>(null)
 
     val uiState: StateFlow<BooksUiState> =
-        combine(books, preferences.preferences) { all, prefs ->
+        combine(content, preferences.preferences, presets.selected) { content, prefs, preset ->
             when {
-                all == null -> BooksUiState.Loading
-                all.isEmpty() -> BooksUiState.ContentUnavailable
-                else -> BooksUiState.Loaded(sections(all, prefs.disabledSources))
+                content == null -> {
+                    BooksUiState.Loading
+                }
+
+                content.books.isEmpty() -> {
+                    BooksUiState.ContentUnavailable
+                }
+
+                else -> {
+                    BooksUiState.Loaded(
+                        sections = sections(content.books, prefs.disabledSources),
+                        presets = content.presets,
+                        preset = preset,
+                        edition = prefs.edition,
+                    )
+                }
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), BooksUiState.Loading)
 
     init {
-        viewModelScope.launch { books.value = repository.sources() }
+        viewModelScope.launch { content.value = Content(repository.sources(), presets.contents()) }
     }
 
     fun onToggle(
@@ -73,17 +100,15 @@ class BooksViewModel(
 
     fun onSelectNone() = update { allIds().toSet() }
 
-    /** Keeps only the 2024 core rulebooks (PHB, DMG and MM of the 2024 rules). */
-    fun onOnlyModernCore() =
-        update {
-            books.value
-                .orEmpty()
-                .filterNot { it.edition == Edition.Modern && it.type == SourceType.Core }
-                .map { it.id }
-                .toSet()
-        }
+    fun onPreset(preset: BookPreset) {
+        viewModelScope.launch { presets.apply(preset) }
+    }
 
-    private fun allIds(): List<String> = books.value.orEmpty().map { it.id }
+    private fun allIds(): List<String> =
+        content.value
+            ?.books
+            .orEmpty()
+            .map { it.id }
 
     private fun update(change: (Set<String>) -> Set<String>) {
         viewModelScope.launch { preferences.updateDisabledSources(change) }

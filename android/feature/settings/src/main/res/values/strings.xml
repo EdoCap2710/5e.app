@@ -10,7 +10,6 @@
     <string name="settings_books_back">Back</string>
     <string name="settings_books_select_all">All</string>
     <string name="settings_books_select_none">None</string>
-    <string name="settings_books_only_core_2024">Only 2024 core</string>
     <string name="settings_books_hint">Entries from turned-off books are hidden from lists, search and counts. Links to them still open.</string>
     <string name="settings_books_section">%1$s · %2$s</string>
     <string name="settings_books_type_core">Core rulebooks</string>

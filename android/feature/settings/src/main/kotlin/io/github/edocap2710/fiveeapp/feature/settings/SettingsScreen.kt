@@ -213,7 +213,7 @@ internal fun SettingLabel(
 }
 
 @Composable
-private fun EditionChips(
+internal fun EditionChips(
     selected: Edition,
     onEditionSelected: (Edition) -> Unit,
     modifier: Modifier = Modifier,

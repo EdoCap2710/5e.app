@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_presets">Presets</string>
+    <!-- Names of the presets, the same in every language, and "Core 2014": name, then edition. -->
+    <string name="settings_preset_name" translatable="false">%1$s %2$s</string>
+    <string name="settings_preset_core" translatable="false">Core</string>
+    <string name="settings_preset_core_plus" translatable="false">Core+</string>
+    <string name="settings_preset_expanded" translatable="false">Expanded</string>
+    <string name="settings_preset_full" translatable="false">Full</string>
+    <string name="settings_preset_info">What %1$s turns on</string>
+    <string name="settings_preset_use">Use it</string>
+    <string name="settings_preset_close">Close</string>
+    <string name="settings_preset_effect">It replaces the books turned on now and switches to the %1$s rules. You can still turn single books on or off afterwards.</string>
+    <string name="settings_preset_core_2014">The three classics: Player\'s Handbook, Dungeon Master\'s Guide and Monster Manual. All you need to play, with no surprises in chapter twelve. Perfect for a first campaign, or for a DM who likes to sleep at night.</string>
+    <string name="settings_preset_core_plus_2014">The three classics plus the big expansions everybody quotes at the table: Xanathar, Tasha, Fizban and company. More subclasses, more spells, more monsters, and a backpack you can still lift.</string>
+    <string name="settings_preset_expanded_2014">Every 2014 book with something to build a character: classes, subclasses, species, backgrounds, feats and spells. A sword-swinging tortle or a student from Strixhaven? Come on in.</string>
+    <string name="settings_preset_full_2014">All of it: settings, adventures, odd little booklets, even the DM screens. Nothing stays on the shelf, spoilers included. Players, be careful where you tap!</string>
+    <string name="settings_preset_core_2024">The new trio: Player\'s Handbook, Dungeon Master\'s Guide and Monster Manual, fresh from the updated rules. Clean table, sharp pencils, zero dust. Start here if your group has just moved to 2024.</string>
+    <string name="settings_preset_core_plus_2024">The new trio plus the big expansions: the artificer sets up the workshop, the Forgotten Realms send their heroes and Ravenloft brings the fog. More toys, same rules.</string>
+    <string name="settings_preset_expanded_2024">Every 2024 book with something to build a character: classes, subclasses, species, backgrounds, feats and spells. World of Warcraft too, so if a death knight sits down at your table, don\'t say we didn\'t warn you.</string>
+    <string name="settings_preset_full_2024">Every 2024 book there is, adventures and DM screens included. It\'s a young shelf that keeps growing: new books join by themselves when the data updates. So do the spoilers.</string>
+    <plurals name="settings_preset_books">
+        <item quantity="one">%1$d book</item>
+        <item quantity="other">%1$d books</item>
+    </plurals>
+</resources>

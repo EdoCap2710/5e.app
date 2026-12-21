@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.edocap2710.fiveeapp.core.model.BookPreset
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.SourceBook
 import io.github.edocap2710.fiveeapp.core.model.SourceType
@@ -50,7 +51,7 @@ internal data class BooksActions(
     val onToggle: (id: String, enabled: Boolean) -> Unit = { _, _ -> },
     val onSelectAll: () -> Unit = {},
     val onSelectNone: () -> Unit = {},
-    val onOnlyModernCore: () -> Unit = {},
+    val onPreset: (BookPreset) -> Unit = {},
 )
 
 /** Stateful entry point: binds [BooksScreen] to its [BooksViewModel]. */
@@ -68,7 +69,7 @@ internal fun BooksRoute(
                 onToggle = viewModel::onToggle,
                 onSelectAll = viewModel::onSelectAll,
                 onSelectNone = viewModel::onSelectNone,
-                onOnlyModernCore = viewModel::onOnlyModernCore,
+                onPreset = viewModel::onPreset,
             ),
         onBack = onBack,
         modifier = modifier,
@@ -157,7 +158,17 @@ private fun LazyListScope.bookListItems(
             )
         }
     }
-    item(key = "presets") { PresetRow(actions = actions) }
+    if (state.presets.isNotEmpty()) {
+        item(key = "presets") {
+            BookPresets(
+                presets = state.presets,
+                selected = state.preset,
+                edition = state.edition,
+                onPreset = actions.onPreset,
+            )
+        }
+    }
+    item(key = "all-or-none") { AllOrNoneRow(actions = actions) }
     state.sections.forEach { section ->
         item(key = "section-${section.edition.id}-${section.type}") {
             Text(
@@ -177,7 +188,7 @@ private fun LazyListScope.bookListItems(
 }
 
 @Composable
-private fun PresetRow(
+private fun AllOrNoneRow(
     actions: BooksActions,
     modifier: Modifier = Modifier,
 ) {
@@ -196,12 +207,6 @@ private fun PresetRow(
             AssistChip(
                 onClick = actions.onSelectNone,
                 label = { Text(stringResource(R.string.settings_books_select_none)) },
-            )
-        }
-        item {
-            AssistChip(
-                onClick = actions.onOnlyModernCore,
-                label = { Text(stringResource(R.string.settings_books_only_core_2024)) },
             )
         }
     }

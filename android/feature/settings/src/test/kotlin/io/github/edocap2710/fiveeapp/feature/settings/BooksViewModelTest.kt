@@ -1,5 +1,7 @@
 package io.github.edocap2710.fiveeapp.feature.settings
 
+import io.github.edocap2710.fiveeapp.core.model.BookPreset
+import io.github.edocap2710.fiveeapp.core.model.BookScope
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.SourceType
 import kotlinx.coroutines.Dispatchers
@@ -18,6 +20,8 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class BooksViewModelTest {
     private val preferences = FakePreferences()
+    private val core = BookPreset(Edition.Modern, BookScope.Core)
+    private val presets = FakeBookPresets()
     private val books =
         listOf(
             book("PHB", Edition.Classic, SourceType.Core, "Player's Handbook (2014)"),
@@ -38,7 +42,7 @@ class BooksViewModelTest {
     }
 
     private fun TestScope.viewModel(): BooksViewModel =
-        BooksViewModel(FakeEntryRepository(books), preferences).also { viewModel ->
+        BooksViewModel(FakeEntryRepository(books), preferences, presets).also { viewModel ->
             backgroundScope.launch { viewModel.uiState.collect {} }
         }
 
@@ -75,24 +79,34 @@ class BooksViewModelTest {
         }
 
     @Test
-    fun presetsSelectAllNoneOrOnlyThe2024Core() =
+    fun allOrNoneOfTheBooksCanBeTurnedOn() =
         runTest(UnconfinedTestDispatcher()) {
             val viewModel = viewModel()
 
             viewModel.onSelectNone()
             assertEquals(books.map { it.id }.toSet(), preferences.current.value.disabledSources)
 
-            viewModel.onOnlyModernCore()
-            assertEquals(setOf("PHB", "XGE", "HotB"), preferences.current.value.disabledSources)
-
             viewModel.onSelectAll()
             assertEquals(emptySet<String>(), preferences.current.value.disabledSources)
         }
 
     @Test
+    fun presetsAreShownAndApplied() =
+        runTest(UnconfinedTestDispatcher()) {
+            presets.books = mapOf(core to books.filter { it.id.startsWith("X") && it.edition == Edition.Modern })
+            val viewModel = viewModel()
+            assertEquals(presets.books, viewModel.loaded().presets)
+            assertEquals(null, viewModel.loaded().preset)
+
+            viewModel.onPreset(core)
+
+            assertEquals(core, viewModel.loaded().preset)
+        }
+
+    @Test
     fun withoutContentThereAreNoBooks() =
         runTest(UnconfinedTestDispatcher()) {
-            val viewModel = BooksViewModel(FakeEntryRepository(), preferences)
+            val viewModel = BooksViewModel(FakeEntryRepository(), preferences, FakeBookPresets())
             backgroundScope.launch { viewModel.uiState.collect {} }
 
             assertEquals(BooksUiState.ContentUnavailable, viewModel.uiState.value)
