@@ -536,7 +536,7 @@ class CharacterRulesLoader(
             val titles = titleCache.getOrPut(id) { source.sectionTitles(id) }
             val traits = CuratedFeatures.speciesEffects(entry.name, entry.edition, titles)
             traits.forEach { (trait, name) -> labels[trait] = FeatureLabel(name, id) }
-            senses = rules.senses
+            senses = CuratedSpecies.sensesOf(entry, rules)
             species +=
                 SpeciesDefinition(
                     id = id.value,

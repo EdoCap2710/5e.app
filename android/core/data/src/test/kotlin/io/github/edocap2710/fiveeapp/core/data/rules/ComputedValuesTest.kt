@@ -125,6 +125,70 @@ class ComputedValuesTest {
         }
 
     @Test
+    fun theLineagesOfferedHaveTheNumbersOfTheirText() =
+        runTest {
+            suspend fun numbers(species: String): Pair<Int, Int?> {
+                val player =
+                    player(RulesEdition.Edition2024)
+                        .decide(Decision.ChooseSpecies(species))
+                        .gain("class:barbarian|xphb")
+                return player
+                    .evaluation()
+                    .sheet.speed.value to player.rules().senses["darkvision"]
+            }
+            assertEquals(35 to 60, numbers("race:elf; wood elf lineage|xphb"))
+            assertEquals(30 to 120, numbers("race:elf; drow lineage|xphb"))
+            assertEquals(30 to 60, numbers("race:elf; high elf lineage|xphb"))
+            // The data says 120: the text and the table of the legacies do not.
+            assertEquals(30 to 60, numbers("race:tiefling; abyssal legacy|xphb"))
+            assertEquals(30 to 60, numbers("race:tiefling; infernal legacy|xphb"))
+        }
+
+    @Test
+    fun aLevelTwentyBarbarianIsAPrimalChampion() =
+        runTest {
+            suspend fun scores(
+                edition: RulesEdition,
+                classId: String,
+                levels: Int,
+            ): List<Int> {
+                val scores = AbilityScores.of(20, 14, 18, 10, 10, 10)
+                val sheet =
+                    player(edition, scores = scores)
+                        .gain(*Array(levels) { classId })
+                        .decide(Decision.SetBackgroundAbilityIncreases(emptyMap()))
+                        .evaluation()
+                        .sheet
+                return listOf(Ability.Strength, Ability.Constitution).map {
+                    sheet.abilities
+                        .getValue(it)
+                        .score.value
+                }
+            }
+            // The hill dwarf adds 2 to Constitution.
+            assertEquals(listOf(20, 20), scores(RulesEdition.Edition2014, "class:barbarian|phb", 19))
+            assertEquals(listOf(24, 24), scores(RulesEdition.Edition2014, "class:barbarian|phb", 20))
+            assertEquals(listOf(24, 22), scores(RulesEdition.Edition2024, "class:barbarian|xphb", 20))
+        }
+
+    @Test
+    fun aDancerDefendsWithCharisma() =
+        runTest {
+            val dance = "class:bard|xphb" to "subclass:dance|bard|xphb|xphb"
+            val bard =
+                player(RulesEdition.Edition2024, dance)
+                    .gain(*Array(3) { "class:bard|xphb" })
+                    .decide(Decision.ChooseSubclass(dance.first, dance.second))
+                    .decide(wearing())
+            assertEquals(
+                16,
+                bard
+                    .evaluation()
+                    .sheet.armorClass.value,
+            )
+        }
+
+    @Test
     fun theSecondUnarmoredDefenseIsNotGainedIn2014() =
         runTest {
             suspend fun armorClass(vararg classes: String): Int =
