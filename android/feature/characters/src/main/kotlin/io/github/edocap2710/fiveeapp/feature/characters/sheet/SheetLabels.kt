@@ -59,21 +59,38 @@ internal fun SheetWeaponTraining.label(): String =
         }
 
         is SheetWeaponTraining.Category -> {
-            val category =
-                stringResource(
-                    when (category) {
-                        WeaponCategory.Simple -> R.string.summary_weapons_simple
-                        WeaponCategory.Martial -> R.string.summary_weapons_martial
-                    },
-                )
+            val category = stringResource(category.labelRes)
             if (properties.isEmpty()) {
                 category
             } else {
-                val names = properties.sorted().map { stringResource(it.labelRes) }
-                stringResource(R.string.sheet_weapons_with, category, names.joinToString(", "))
+                stringResource(R.string.sheet_weapons_with, category, propertyNames(properties))
             }
         }
+
+        is SheetWeaponTraining.MeleeWithout -> {
+            weaponsWithout(category, properties)
+        }
     }
+
+@get:StringRes
+private val WeaponCategory.labelRes: Int
+    get() =
+        when (this) {
+            WeaponCategory.Simple -> R.string.summary_weapons_simple
+            WeaponCategory.Martial -> R.string.summary_weapons_martial
+        }
+
+@Composable
+private fun propertyNames(properties: Set<WeaponProperty>): String =
+    properties.sorted().map { stringResource(it.labelRes) }.joinToString(", ")
+
+/** "Martial weapons (melee, not Two-Handed, Heavy)". */
+@Composable
+internal fun weaponsWithout(
+    category: WeaponCategory,
+    properties: Set<WeaponProperty>,
+): String =
+    stringResource(R.string.choice_weapons_without, stringResource(category.labelRes), propertyNames(properties))
 
 /** The name of a sense of the data; one the app does not know is shown as it is. */
 @Composable

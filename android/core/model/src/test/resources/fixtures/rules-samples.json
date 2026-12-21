@@ -1768,5 +1768,237 @@
     ]
    }
   ]
+ },
+ "class:artificer|efa": {
+  "magicItemPlans": {
+   "id": "classfeature:replicate magic item|artificer|efa|2|efa",
+   "known": [
+    0,
+    4,
+    4,
+    4,
+    4,
+    5,
+    5,
+    5,
+    5,
+    6,
+    6,
+    6,
+    6,
+    7,
+    7,
+    7,
+    7,
+    8,
+    8,
+    8
+   ],
+   "tables": [
+    {
+     "level": 2,
+     "from": [
+      "item:alchemy jug|xdmg",
+      "item:bag of holding|xdmg",
+      "item:cap of water breathing|xdmg",
+      "item:goggles of night|xdmg",
+      "item:manifold tool|efa",
+      "item:repeating shot|efa",
+      "item:returning weapon|efa",
+      "item:rope of climbing|xdmg",
+      "item:sending stones|xdmg",
+      "item:+1 shield|xdmg",
+      "item:wand of magic detection|xdmg",
+      "item:wand of secrets|xdmg",
+      "item:+1 wand of the war mage|xdmg",
+      "item:+1 weapon|xdmg",
+      "item:+1 wraps of unarmed power|xdmg"
+     ],
+     "pools": [
+      {
+       "pool": "item",
+       "origin": [
+        "item",
+        "generic"
+       ],
+       "rarity": [
+        "common"
+       ],
+       "curse": [
+        false
+       ],
+       "not": {
+        "type": [
+         "P",
+         "SC"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "level": 6,
+     "from": [
+      "item:+1 armor|xdmg",
+      "item:boots of elvenkind|xdmg",
+      "item:boots of the winding path|efa",
+      "item:cloak of elvenkind|xdmg",
+      "item:cloak of the manta ray|xdmg",
+      "item:dazzling weapon|efa",
+      "item:eyes of charming|xdmg",
+      "item:eyes of minute seeing|xdmg",
+      "item:gloves of thievery|xdmg",
+      "item:helm of awareness|efa",
+      "item:lantern of revealing|xdmg",
+      "item:mind sharpener|efa",
+      "item:necklace of adaptation|xdmg",
+      "item:pipes of haunting|xdmg",
+      "item:repulsion shield|efa",
+      "item:ring of swimming|xdmg",
+      "item:ring of water walking|xdmg",
+      "item:sentinel shield|xdmg",
+      "item:spell-refueling ring|efa",
+      "item:wand of magic missiles|xdmg",
+      "item:wand of web|xdmg",
+      "item:weapon of warning|xdmg"
+     ]
+    },
+    {
+     "level": 10,
+     "from": [
+      "item:armor of resistance|xdmg",
+      "item:dagger of venom|xdmg",
+      "item:elven chain|xdmg",
+      "item:ring of feather falling|xdmg",
+      "item:ring of jumping|xdmg",
+      "item:ring of mind shielding|xdmg",
+      "item:+2 shield|xdmg",
+      "item:+2 wand of the war mage|xdmg",
+      "item:+2 weapon|xdmg",
+      "item:+2 wraps of unarmed power|xdmg"
+     ],
+     "pools": [
+      {
+       "pool": "item",
+       "origin": [
+        "item",
+        "generic"
+       ],
+       "wondrous": [
+        true
+       ],
+       "rarity": [
+        "uncommon"
+       ],
+       "curse": [
+        false
+       ]
+      }
+     ]
+    },
+    {
+     "level": 14,
+     "from": [
+      "item:+2 armor|xdmg",
+      "item:arrow-catching shield|xdmg",
+      "item:flame tongue|xdmg",
+      "item:ring of free action|xdmg",
+      "item:ring of protection|xdmg",
+      "item:ring of the ram|xdmg"
+     ],
+     "pools": [
+      {
+       "pool": "item",
+       "origin": [
+        "item",
+        "generic"
+       ],
+       "wondrous": [
+        true
+       ],
+       "rarity": [
+        "rare"
+       ],
+       "curse": [
+        false
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "class:druid|xphb": {
+  "wildShape": [
+   {
+    "level": 2,
+    "known": 4,
+    "pool": {
+     "pool": "monster",
+     "cr": [
+      "0",
+      "1/8",
+      "1/4"
+     ],
+     "type": [
+      "beast"
+     ],
+     "not": {
+      "speeds": [
+       "fly"
+      ],
+      "typeTags": [
+       "swarm"
+      ]
+     }
+    }
+   },
+   {
+    "level": 4,
+    "known": 6,
+    "pool": {
+     "pool": "monster",
+     "cr": [
+      "0",
+      "1/8",
+      "1/4",
+      "1/2"
+     ],
+     "type": [
+      "beast"
+     ],
+     "not": {
+      "speeds": [
+       "fly"
+      ],
+      "typeTags": [
+       "swarm"
+      ]
+     }
+    }
+   },
+   {
+    "level": 8,
+    "known": 8,
+    "pool": {
+     "pool": "monster",
+     "cr": [
+      "0",
+      "1/8",
+      "1/4",
+      "1/2",
+      "1"
+     ],
+     "type": [
+      "beast"
+     ],
+     "not": {
+      "typeTags": [
+       "swarm"
+      ]
+     }
+    }
+   }
+  ]
  }
 }

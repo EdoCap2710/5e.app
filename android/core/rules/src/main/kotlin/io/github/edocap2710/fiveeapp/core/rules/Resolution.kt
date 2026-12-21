@@ -100,6 +100,9 @@ internal class Resolution(
 
     private val usedChoiceIds = mutableSetOf<ChoiceId>()
     private val expandedFeats = mutableSetOf<FeatureId>()
+
+    /** How many times each repeatable feat was taken again, outside Ability Score Improvements. */
+    private val takenAgain = mutableMapOf<FeatureId, Int>()
     private val fixedExpertise = mutableSetOf<Skill>()
     private val expertiseRequests = mutableListOf<Pair<ChoiceId, String>>()
     private val increases = mutableListOf<ScoreIncrease>()
@@ -488,7 +491,11 @@ internal class Resolution(
         val feat = catalog.feats[id] ?: return
         if (expandedFeats.add(id)) {
             apply(feat.grants, sourceClassId, embedded = null)
-        } else if (!feat.repeatable) {
+        } else if (feat.repeatable) {
+            val time = takenAgain.getOrDefault(id, 0)
+            takenAgain[id] = time + 1
+            catalog.repeatedFeats[id]?.getOrNull(time)?.let { apply(it.grants, sourceClassId, embedded = null) }
+        } else {
             problems += RulesProblem.DuplicateFeat(id)
         }
     }
@@ -515,7 +522,8 @@ internal class Resolution(
         if (distinct.size > choice.count) {
             problems += RulesProblem.TooManyOptions(choice.id, distinct.size, choice.count)
         }
-        if (distinct.size < choice.count) {
+        // An optional choice may be left half made: taking one of Tasha's features asks for no other.
+        if (distinct.size < choice.count && !choice.optional) {
             pendingChoices += PendingDecision.Choice(choice.id, choice.kind, choice.count - distinct.size)
         }
         distinct.take(choice.count).forEach { option ->

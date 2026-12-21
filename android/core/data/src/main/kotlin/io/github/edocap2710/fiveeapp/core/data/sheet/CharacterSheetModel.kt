@@ -232,6 +232,12 @@ sealed interface SheetWeaponTraining {
         val properties: Set<WeaponProperty> = emptySet(),
     ) : SheetWeaponTraining
 
+    /** Melee weapons of a category with none of [properties]. */
+    data class MeleeWithout(
+        val category: WeaponCategory,
+        val properties: Set<WeaponProperty>,
+    ) : SheetWeaponTraining
+
     data class Kind(
         val weapon: SheetEntry,
     ) : SheetWeaponTraining

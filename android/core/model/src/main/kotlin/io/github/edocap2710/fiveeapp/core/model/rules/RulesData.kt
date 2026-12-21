@@ -44,6 +44,8 @@ inline fun <reified T> decodeRules(rules: JsonObject): T = FiveeJson.decodeFromJ
 data class Pool(
     val pool: String,
     val filters: Map<String, List<String>> = emptyMap(),
+    /** Facet values a member must have none of. */
+    val not: Map<String, List<String>> = emptyMap(),
 )
 
 internal object PoolSerializer : KSerializer<Pool> {
@@ -54,9 +56,10 @@ internal object PoolSerializer : KSerializer<Pool> {
         val pool = requireNotNull(json["pool"]?.jsonPrimitive?.contentOrNull) { "A pool needs a 'pool' key" }
         val filters =
             json
-                .filterKeys { it != "pool" }
-                .mapValues { (_, value) -> (value as? JsonArray).orEmpty().mapNotNull(::facetText) }
-        return Pool(pool, filters)
+                .filterKeys { it != "pool" && it != "not" }
+                .mapValues { (_, value) -> facetTexts(value) }
+        val not = (json["not"] as? JsonObject).orEmpty().mapValues { (_, value) -> facetTexts(value) }
+        return Pool(pool, filters, not)
     }
 
     override fun serialize(
@@ -67,9 +70,14 @@ internal object PoolSerializer : KSerializer<Pool> {
             buildJsonObject {
                 put("pool", value.pool)
                 value.filters.forEach { (key, values) -> put(key, JsonArray(values.map(::JsonPrimitive))) }
+                if (value.not.isNotEmpty()) {
+                    put("not", JsonObject(value.not.mapValues { JsonArray(it.value.map(::JsonPrimitive)) }))
+                }
             }
         (encoder as JsonEncoder).encodeJsonElement(json)
     }
+
+    private fun facetTexts(values: JsonElement): List<String> = (values as? JsonArray).orEmpty().mapNotNull(::facetText)
 
     private fun facetText(element: JsonElement): String? = (element as? JsonPrimitive)?.contentOrNull
 }
@@ -261,7 +269,37 @@ data class ClassRules(
     val optionalFeatures: List<OptionSlot> = emptyList(),
     val featSlots: List<OptionSlot> = emptyList(),
     val weaponMasteries: List<Int> = emptyList(),
+    val magicItemPlans: MagicItemPlans? = null,
+    val wildShape: List<WildShapeStep> = emptyList(),
     val spells: List<SpellAlternative> = emptyList(),
+)
+
+/** The plans a 2024 artificer picks from (contract §11.4): [known] in total at each class level. */
+@Serializable
+data class MagicItemPlans(
+    /** The class feature that gives them. */
+    val id: String,
+    val known: List<Int> = emptyList(),
+    val tables: List<PlanTable> = emptyList(),
+)
+
+/** Plans open from class level [level] on: the items of [from] and the members of [pools]. */
+@Serializable
+data class PlanTable(
+    val level: Int,
+    val from: List<String> = emptyList(),
+    val pools: List<Pool> = emptyList(),
+)
+
+/**
+ * The creatures a druid turns into from class level [level] on (contract §11.4). [known] is absent in 2014, where
+ * the druid knows every beast it has seen, and in the steps of a subclass, which only change the [pool].
+ */
+@Serializable
+data class WildShapeStep(
+    val level: Int,
+    val known: Int? = null,
+    val pool: Pool,
 )
 
 @Serializable
@@ -333,6 +371,7 @@ data class SubclassRules(
     val spellcasting: SpellcastingRules? = null,
     val optionalFeatures: List<OptionSlot> = emptyList(),
     val featSlots: List<OptionSlot> = emptyList(),
+    val wildShape: List<WildShapeStep> = emptyList(),
     val spells: List<SpellAlternative> = emptyList(),
 )
 

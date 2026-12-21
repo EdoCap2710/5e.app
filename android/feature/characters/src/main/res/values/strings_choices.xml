@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A category of weapons (Martial weapons) and the properties they must not have. -->
+    <string name="choice_weapons_without">%1$s (melee, not %2$s)</string>
+    <!-- Optional class features -->
+    <string name="choice_optional_features">Optional class features</string>
+    <string name="choice_optional_hint">Take the ones your table uses, now or later. The class is complete without them.</string>
+    <string name="choice_replaces">Replaces %1$s</string>
+    <!-- What a pick stands in place of -->
+    <string name="choice_already_have">you already have %1$s</string>
+    <string name="choice_in_place_of">in place of %1$s</string>
+    <string name="choice_becomes_expertise">You are already proficient: it becomes Expertise</string>
+    <!-- Customizing an origin -->
+    <string name="choice_custom_origin">Customize the origin</string>
+    <string name="choice_custom_origin_hint">Tasha\'s optional rule: move the ability increases and swap the languages and proficiencies of the species. What you leave alone stays as written.</string>
+    <string name="choice_proficiency_swap">Weapon or tool</string>
+    <!-- Spellbook -->
+    <string name="choice_copied_spells">Copied into the spellbook</string>
+    <string name="choice_copied_hint">Spells found on scrolls or in other books. They don\'t count against those a level gives you.</string>
+    <string name="choice_copy_spell">Copy a spell into the spellbook</string>
+    <!-- Picks of features -->
+    <string name="choice_plans">Magic item plans</string>
+    <string name="choice_armor_plan">Plan of the Armor category</string>
+    <string name="choice_forms">Known beast forms</string>
+    <string name="choice_kensei_melee">Kensei weapon: melee</string>
+    <string name="choice_kensei_ranged">Kensei weapon: ranged</string>
+    <string name="choice_kensei">Another kensei weapon</string>
+    <string name="choice_one_handed">One-handed melee weapon</string>
+    <string name="choice_damage_acid">Acid</string>
+    <string name="choice_damage_cold">Cold</string>
+    <string name="choice_damage_fire">Fire</string>
+    <string name="choice_damage_lightning">Lightning</string>
+    <string name="choice_damage_thunder">Thunder</string>
+    <!-- A line under each class -->
+    <string name="choice_class_artificer">Builds magic items and infuses gear with spells.</string>
+    <string name="choice_class_barbarian">Fights in a rage that hits harder and shrugs off blows.</string>
+    <string name="choice_class_bard">Inspires allies and casts spells through music and words.</string>
+    <string name="choice_class_cleric">Channels the power of a god to heal, protect and punish.</string>
+    <string name="choice_class_druid">Casts the magic of nature and turns into beasts.</string>
+    <string name="choice_class_fighter">Masters weapons and armor, and attacks more than anyone.</string>
+    <string name="choice_class_monk">Fights unarmed and unarmored, fast, with inner energy.</string>
+    <string name="choice_class_paladin">Holds to an oath, smites foes and protects those nearby.</string>
+    <string name="choice_class_ranger">Hunts prey with weapons, nature magic and survival skills.</string>
+    <string name="choice_class_rogue">Strikes where it hurts, avoids blows and excels at skills.</string>
+    <string name="choice_class_sorcerer">Casts innate magic and bends its own spells.</string>
+    <string name="choice_class_warlock">Draws few but strong spells from a pact with a patron.</string>
+    <string name="choice_class_wizard">Studies magic: the widest choice of spells, kept in a book.</string>
+</resources>

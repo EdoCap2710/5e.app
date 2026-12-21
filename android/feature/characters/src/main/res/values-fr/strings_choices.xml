@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="choice_weapons_without">%1$s (corps à corps, sauf : %2$s)</string>
+    <!-- Optional class features -->
+    <string name="choice_optional_features">Aptitudes de classe optionnelles</string>
+    <string name="choice_optional_hint">Prenez celles que votre table utilise, maintenant ou plus tard. La classe est complète sans elles.</string>
+    <string name="choice_replaces">Remplace %1$s</string>
+    <!-- What a pick stands in place of -->
+    <string name="choice_already_have">vous avez déjà %1$s</string>
+    <string name="choice_in_place_of">à la place de %1$s</string>
+    <string name="choice_becomes_expertise">Vous avez déjà la maîtrise : elle devient Expertise</string>
+    <!-- Customizing an origin -->
+    <string name="choice_custom_origin">Personnaliser l\'origine</string>
+    <string name="choice_custom_origin_hint">Règle optionnelle de Tasha : déplacez les augmentations de caractéristiques et échangez les langues et les maîtrises de l\'espèce. Ce que vous ne touchez pas reste tel quel.</string>
+    <string name="choice_proficiency_swap">Arme ou outil</string>
+    <!-- Spellbook -->
+    <string name="choice_copied_spells">Copiés dans le grimoire</string>
+    <string name="choice_copied_hint">Sorts trouvés sur des parchemins ou dans d\'autres grimoires. Ils ne comptent pas parmi ceux qu\'un niveau vous donne.</string>
+    <string name="choice_copy_spell">Copier un sort dans le grimoire</string>
+    <!-- Picks of features -->
+    <string name="choice_plans">Plans d\'objets magiques</string>
+    <string name="choice_armor_plan">Plan de la catégorie Armure</string>
+    <string name="choice_forms">Formes de bête connues</string>
+    <string name="choice_kensei_melee">Arme de kensei : corps à corps</string>
+    <string name="choice_kensei_ranged">Arme de kensei : à distance</string>
+    <string name="choice_kensei">Une autre arme de kensei</string>
+    <string name="choice_one_handed">Arme de corps à corps à une main</string>
+    <string name="choice_damage_acid">Acide</string>
+    <string name="choice_damage_cold">Froid</string>
+    <string name="choice_damage_fire">Feu</string>
+    <string name="choice_damage_lightning">Foudre</string>
+    <string name="choice_damage_thunder">Tonnerre</string>
+    <!-- A line under each class -->
+    <string name="choice_class_artificer">Fabrique des objets magiques et insuffle des sorts dans son matériel.</string>
+    <string name="choice_class_barbarian">Combat dans une rage qui frappe plus fort et encaisse les coups.</string>
+    <string name="choice_class_bard">Inspire ses alliés et lance des sorts par la musique et les mots.</string>
+    <string name="choice_class_cleric">Canalise le pouvoir d\'un dieu pour soigner, protéger et punir.</string>
+    <string name="choice_class_druid">Lance la magie de la nature et se change en bête.</string>
+    <string name="choice_class_fighter">Maîtrise armes et armures, et attaque plus que quiconque.</string>
+    <string name="choice_class_monk">Combat vite, sans arme ni armure, grâce à son énergie intérieure.</string>
+    <string name="choice_class_paladin">Fidèle à un serment, châtie ses ennemis et protège ses proches.</string>
+    <string name="choice_class_ranger">Traque ses proies avec armes, magie de la nature et survie.</string>
+    <string name="choice_class_rogue">Frappe où ça fait mal, esquive les coups et excelle dans les compétences.</string>
+    <string name="choice_class_sorcerer">Lance une magie innée et plie ses sorts à sa volonté.</string>
+    <string name="choice_class_warlock">Tire des sorts rares mais puissants d\'un pacte avec un protecteur.</string>
+    <string name="choice_class_wizard">Étudie la magie : le plus vaste choix de sorts, dans un grimoire.</string>
+</resources>

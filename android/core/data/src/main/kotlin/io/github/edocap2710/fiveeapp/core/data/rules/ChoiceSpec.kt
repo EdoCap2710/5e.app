@@ -39,6 +39,24 @@ enum class ChoiceTopic(
     FeatureOption(ChoiceKind.Other),
     WeaponMastery(ChoiceKind.Other),
 
+    /** Weapons a feature is about (a kensei's, a Dedicated Weapon); [ChoiceSpec.label] is one of [WeaponLabels]. */
+    FeatureWeapons(ChoiceKind.Other),
+
+    /** The magic item plans of a 2024 artificer. */
+    Plans(ChoiceKind.Other),
+
+    /** The beasts a 2024 druid can turn into. */
+    KnownForms(ChoiceKind.Other),
+
+    /** Class features the player may take or not (Tasha's), some in place of a standard one. */
+    OptionalClassFeatures(ChoiceKind.Other),
+
+    /** 2014: whether the origin is customized (Tasha's); its only option is [CUSTOM_ORIGIN]. */
+    CustomOrigin(ChoiceKind.Other),
+
+    /** 2014: a weapon or tool in place of a proficiency of the species. */
+    ProficiencySwap(ChoiceKind.Other),
+
     /** The ability of spells granted by a species, feat or background. */
     SpellAbility(ChoiceKind.Other),
 
@@ -69,6 +87,7 @@ enum class ChoiceTopic(
     companion object {
         const val EQUIPMENT_ITEMS = "items"
         const val EQUIPMENT_GOLD = "gold"
+        const val CUSTOM_ORIGIN = "custom"
     }
 }
 
@@ -87,6 +106,8 @@ data class ChoiceOption(
     val detail: String? = null,
     /** 0 for a cantrip; null when the option is no spell. */
     val spellLevel: Int? = null,
+    /** The standard feature an optional one replaces, by name. */
+    val replaces: String? = null,
 ) {
     companion object {
         /** A skill, linked to its entry in the core book of [edition]. */
@@ -126,6 +147,13 @@ data class ChoiceSpec(
     val replaced: Set<String> = emptySet(),
     /** Set for the choices of a feat taken at an Ability Score Improvement: their picks are stored with it. */
     val improvement: ClassLevel? = null,
+    /**
+     * What the pick stands in place of: a proficiency or cantrip the character already has, or for an [optional]
+     * choice something of the species that may be swapped.
+     */
+    val insteadOf: ChoiceOption? = null,
+    /** A skill the character already has can be picked too: it becomes expertise. */
+    val raisesKnown: Boolean = false,
 ) {
     fun toDefinition(): ChoiceDefinition =
         ChoiceDefinition(

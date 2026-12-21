@@ -16,6 +16,7 @@ internal class AttackCalculator(
     /** The Martial Arts die, or null without its benefits. */
     private val martialArts = modifiers.filterIsInstance<RuleModifier.MartialArts>().mapNotNull { it.die }.maxOrNull()
     private val training = modifiers.filterIsInstance<RuleModifier.WeaponTraining>().flatMap { it.kinds }
+    private val monkWeapons = modifiers.filterIsInstance<RuleModifier.MonkWeapons>().flatMap { it.kinds }.toSet()
     private val fightsWithTwoWeapons = resolution.weapons.any { it.line?.offHand == true }
 
     fun all(): List<WeaponAttack> =
@@ -97,6 +98,7 @@ internal class AttackCalculator(
      * weapons, and martial melee weapons with the light property.
      */
     private fun isMonkWeapon(weapon: Weapon): Boolean {
+        if (weapon.kind in monkWeapons) return true
         if (weapon.ranged) return false
         val simple = weapon.category == WeaponCategory.Simple
         return when (resolution.edition) {

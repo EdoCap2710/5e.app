@@ -41,6 +41,7 @@ import io.github.edocap2710.fiveeapp.core.rules.Inventory
 import io.github.edocap2710.fiveeapp.core.rules.InventoryLine
 import io.github.edocap2710.fiveeapp.core.rules.ItemDefinition
 import io.github.edocap2710.fiveeapp.core.rules.MAX_CHARACTER_LEVEL
+import io.github.edocap2710.fiveeapp.core.rules.RuleModifier
 import io.github.edocap2710.fiveeapp.core.rules.RulesCatalog
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.RulesEngine
@@ -385,11 +386,18 @@ class CharacterRulesLoader(
         pool: Pool,
         visibility: ContentVisibility,
     ): List<ChoiceOption> {
+        val kind = Kind.fromId(pool.pool)
         val sources = pool.filters["source"]?.map { it.lowercase() }?.toSet()
         val filter = EntryFilter(values = pool.filters.filterKeys { it != "source" }.mapValues { it.value.toSet() })
+        // Facets the members must not have (contract §11.2 `not`): the few entries of the pool that have them.
+        val left =
+            pool.not.flatMap { (key, values) ->
+                source.members(kind, filter.copy(values = filter.values + (key to values.toSet())), visibility)
+            }
+        val leftOut = left.map { it.id }.toSet()
         return source
-            .members(Kind.fromId(pool.pool), filter, visibility)
-            .filter { sources == null || it.source.lowercase() in sources }
+            .members(kind, filter, visibility)
+            .filter { (sources == null || it.source.lowercase() in sources) && it.id !in leftOut }
             .map { ChoiceOption(it.id.value, it.name, it.id, it.source, detail = it.subtitle) }
     }
 
@@ -399,13 +407,18 @@ class CharacterRulesLoader(
     ) {
         private val classic = log.edition == RulesEdition.Edition2014
         private val chosen: Map<ChoiceId, List<String>> = log.picks
-        private val mapper = RulesMapper(chosen, log.edition) { pool -> members(pool, visibility) }
+        private val disabledBooks = visibility.disabledSources.map { it.lowercase() }.toSet()
+        private val mapper =
+            RulesMapper(chosen, log.edition, usesBook = { it !in disabledBooks }) { pool -> members(pool, visibility) }
         private val classes = mutableListOf<ClassDefinition>()
         private val subclasses = mutableListOf<SubclassDefinition>()
         private val species = mutableListOf<SpeciesDefinition>()
         private val backgrounds = mutableListOf<BackgroundDefinition>()
         private val feats = mutableMapOf<FeatureId, FeatDefinition>()
         private val improvementFeats = mutableMapOf<ClassLevel, FeatDefinition>()
+
+        /** Repeatable feats taken again outside improvements: the second time, the third and so on. */
+        private val repeatedFeats = mutableMapOf<FeatureId, MutableList<FeatDefinition>>()
         private val labels = mutableMapOf<FeatureId, FeatureLabel>()
         private var senses: Map<String, Int> = emptyMap()
 
@@ -437,13 +450,14 @@ class CharacterRulesLoader(
             fetch((classIds + subclassIds.values + listOfNotNull(speciesId, backgroundId)).map(::EntryId))
 
             classIds.forEach { classId ->
-                mapClass(classId, first = classes.isEmpty())
+                mapClass(classId, first = classes.isEmpty(), subclassIds[classId])
                 subclassIds[classId]?.let { mapSubclass(classId, it) }
             }
             speciesId?.let { mapSpecies(EntryId(it)) }
             backgroundId?.let { mapBackground(EntryId(it)) }
             mapImprovements()
             mapFeats()
+            mapper.replaceRepeated()
             val items = mapItems()
             fetchGrantedNames()
             val offered = mapper.finish(mapper.specs.distinctBy { it.id })
@@ -483,12 +497,17 @@ class CharacterRulesLoader(
                     choices.map(ChoiceSpec::toDefinition)
                 }
             val ofEntry = { id: String -> owned[SpecOwner.Entry(EntryId(id))] }
+            val expertise = { owner: SpecOwner -> mapper.extraExpertise[owner].orEmpty() }
             return RulesCatalog(
                 classes = classes.mapIndexed { index, definition -> definition.withChoices(owned, first = index == 0) },
                 subclasses = subclasses.map { it.withChoices(owned) },
                 species = species.map { it.copy(grants = it.grants.with(ofEntry(it.id))) },
                 backgrounds = backgrounds.map { it.copy(grants = it.grants.with(ofEntry(it.id))) },
-                feats = feats.values.map { it.copy(grants = it.grants.with(ofEntry(it.id.value))) },
+                feats =
+                    feats.values.map {
+                        val more = expertise(SpecOwner.Entry(EntryId(it.id.value)))
+                        it.copy(grants = it.grants.with(ofEntry(it.id.value)).withExpertise(more))
+                    },
                 armor = items.armor,
                 shields = items.shields,
                 weapons = items.weapons,
@@ -496,7 +515,15 @@ class CharacterRulesLoader(
                 spellSources = mapper.spellAbilities(),
                 improvementFeats =
                     improvementFeats.mapValues { (slot, feat) ->
-                        feat.copy(grants = feat.grants.with(owned[SpecOwner.Improvement(slot)]))
+                        val owner = SpecOwner.Improvement(slot)
+                        feat.copy(grants = feat.grants.with(owned[owner]).withExpertise(expertise(owner)))
+                    },
+                repeatedFeats =
+                    repeatedFeats.mapValues { (id, times) ->
+                        times.mapIndexed { index, feat ->
+                            val owner = SpecOwner.Repeated(EntryId(id.value), index + 2)
+                            feat.copy(grants = feat.grants.with(owned[owner]))
+                        }
                     },
             )
         }
@@ -504,14 +531,35 @@ class CharacterRulesLoader(
         private suspend fun mapClass(
             classId: String,
             first: Boolean,
+            subclassId: String?,
         ) {
             val entry = entryCache[EntryId(classId)] ?: return
             val rules = entry.rules?.let { decodeRules<ClassRules>(it) } ?: return
             val weapons = classes.flatMap { it.startingGrants.weapons + it.multiclassGrants.weapons }.toSet()
-            val definition = mapper.mapClass(entry, rules, levelsIn(classId), first, weapons)
+            val definition =
+                mapper.mapClass(
+                    entry,
+                    rules,
+                    levelsIn(classId),
+                    first,
+                    weapons,
+                    chosenSubclass(rules, classId, subclassId),
+                )
             // A choice the class offers but the engine never sees (equipment) is still part of its grants.
             classes += definition
             if (first) rules.equipment?.let { mapper.classEquipment(entry, it) }
+        }
+
+        /** The subclass [subclassId] of [classId], once the class has the level that gives it. */
+        private fun chosenSubclass(
+            rules: ClassRules,
+            classId: String,
+            subclassId: String?,
+        ): ChosenSubclass? {
+            val entry = subclassId?.let { entryCache[EntryId(it)] } ?: return null
+            val startsAt = rules.subclassLevels.firstOrNull() ?: return null
+            if (levelsIn(classId).size < startsAt) return null
+            return ChosenSubclass(entry.id.value, entry.name, entry.rules?.let { decodeRules(it) } ?: SubclassRules())
         }
 
         private suspend fun mapSubclass(
@@ -531,7 +579,13 @@ class CharacterRulesLoader(
             val grantRules = json?.let { decodeRules<GrantRules>(it) } ?: GrantRules()
             // 2024: species give no ability increases, even those of older books; the background does.
             val abilities = if (classic) rules.abilities else emptyList()
-            val own = mapper.mapGrants(entry, grantRules, abilities, rules.spells, characterLevels)
+            val origin =
+                if (classic) {
+                    mapper.customOrigin(entry, grantRules, abilities)
+                } else {
+                    RulesMapper.Origin(grantRules, abilities)
+                }
+            val own = mapper.mapGrants(entry, origin.grants, origin.abilities, rules.spells, characterLevels)
             val grants = if (classic) own else mapper.startingLanguages(entry, own)
             val titles = titleCache.getOrPut(id) { source.sectionTitles(id) }
             val traits = CuratedFeatures.speciesEffects(entry.name, entry.edition, titles)
@@ -608,13 +662,27 @@ class CharacterRulesLoader(
         private suspend fun mapFeats() {
             repeat(MAX_FEAT_DEPTH) {
                 val pending = mapper.featureIds.filterKeys { FeatureId(it) !in feats }
-                if (pending.isEmpty()) return
                 fetch(pending.keys.map(::EntryId))
                 pending.forEach { (value, level) ->
                     val entry = entryCache[EntryId(value)]
                     feats[FeatureId(value)] = entry?.let { mapFeat(it, level) } ?: FeatDefinition(FeatureId(value))
                 }
+                if (!mapRepeatedFeats() && pending.isEmpty()) return
             }
+        }
+
+        /** The further times a repeatable feat was taken, each with choices of its own; false if there is none new. */
+        private suspend fun mapRepeatedFeats(): Boolean {
+            var found = false
+            feats.values.filter { it.repeatable && it.id.value.startsWith("feat:") }.forEach { feat ->
+                val entry = entryCache[EntryId(feat.id.value)] ?: return@forEach
+                val times = repeatedFeats.getOrPut(feat.id, ::mutableListOf)
+                mapper.takenAgain(feat.id.value).drop(times.size).forEach { level ->
+                    times += mapFeat(entry, level, time = times.size + 2)
+                    found = true
+                }
+            }
+            return found
         }
 
         /** A feat or optional feature held since the character level [level], taken at [improvement] if given. */
@@ -622,6 +690,7 @@ class CharacterRulesLoader(
             entry: RulesEntry,
             level: Int,
             improvement: ClassLevel? = null,
+            time: Int = 1,
         ): FeatDefinition {
             val json = entry.rules
             val id = FeatureId(entry.id.value)
@@ -638,9 +707,11 @@ class CharacterRulesLoader(
             // Resilient gives the saving throw of the ability it raises, not one of the player's choice.
             val sameAbility = entry.name.startsWith(RESILIENT)
             val given = if (sameAbility) grantRules.copy(saves = emptyList()) else grantRules
-            val grants = mapper.mapGrants(entry, given, rules.abilities, rules.spells, held, slots, improvement)
+            val grants = mapper.mapGrants(entry, given, rules.abilities, rules.spells, held, slots, improvement, time)
             val saves = if (sameAbility) mapper.raisedAbilities(entry.id, improvement) else emptySet()
-            return FeatDefinition(id, grants.copy(savingThrows = grants.savingThrows + saves), rules.repeatable)
+            mapper.noteSaves(saves, level)
+            val repeatable = rules.repeatable || entry.id.value in CuratedGrants.repeatableFeats
+            return FeatDefinition(id, grants.copy(savingThrows = grants.savingThrows + saves), repeatable)
         }
 
         /** Loads the tools, languages and weapons the definitions grant, so the sheet can name them. */
@@ -762,6 +833,8 @@ class CharacterRulesLoader(
 
             /** An invocation others depend on cannot be replaced while the character has them. */
             private suspend fun withoutNeeded(spec: ChoiceSpec): List<ChoiceOption> {
+                // Tasha's: another pact boon may leave invocations to be replaced too, which are then shown as wrong.
+                if (spec.label == OptionalFeatures.PACT_BOON) return spec.options
                 if (spec.options.none { it.value.startsWith("optfeature:") }) return spec.options
                 val held =
                     offered
@@ -834,18 +907,23 @@ class CharacterRulesLoader(
 
         /** Names of entry options from the database, instead of the ones derived from their ids. */
         private suspend fun withNames(specs: List<ChoiceSpec>): List<ChoiceSpec> {
-            val ids = specs.flatMap { spec -> spec.options.filter { it.source == null }.mapNotNull { it.entryId } }
+            val unnamed =
+                specs.flatMap { spec ->
+                    (spec.options + listOfNotNull(spec.insteadOf)).filter {
+                        it.source ==
+                            null
+                    }
+                }
+            val ids = unnamed.flatMap { listOfNotNull(it.entryId, it.replaces?.let(::EntryId)) }
             if (ids.isEmpty()) return specs
             val entries = fetch(ids)
-            return specs.map { spec ->
-                spec.copy(
-                    options =
-                        spec.options.map { option ->
-                            val entry = option.entryId?.takeIf { option.source == null }?.let { entries[it] }
-                            if (entry == null) option else option.copy(name = entry.name, source = entry.source)
-                        },
-                )
+            val named = { option: ChoiceOption ->
+                val entry = option.entryId?.takeIf { option.source == null }?.let { entries[it] }
+                val replaces = option.replaces?.let { entries[EntryId(it)]?.name ?: Keywords.nameOf(it) }
+                val known = if (entry == null) option else option.copy(name = entry.name, source = entry.source)
+                if (replaces == null) known else known.copy(replaces = replaces)
             }
+            return specs.map { it.copy(options = it.options.map(named), insteadOf = it.insteadOf?.let(named)) }
         }
 
         private suspend fun withItemNames(lines: List<ItemLine>): List<ItemLine> {
@@ -865,9 +943,11 @@ class CharacterRulesLoader(
                         subclasses.flatMap { definition -> definition.progression.values.flatMap { it.features } } +
                         feats.keys + improvementFeats.values.map { it.id }
                 ).filter { ':' in it.value }
-            val entries = fetch(ids.map { EntryId(it.value) })
+            // A feature of which only a part is left goes by the name of that part.
+            val entryOf = { id: FeatureId -> mapper.shownAs[id.value] ?: EntryId(id.value) }
+            val entries = fetch(ids.map(entryOf))
             return ids.associateWith { id ->
-                val entry = entries[EntryId(id.value)]
+                val entry = entries[entryOf(id)]
                 FeatureLabel(entry?.name ?: Keywords.nameOf(id.value), entry?.id)
             }
         }
@@ -879,12 +959,17 @@ class CharacterRulesLoader(
                 classes.flatMap { definition -> definition.progression.values.flatMap { it.features } } +
                     subclasses.flatMap { definition -> definition.progression.values.flatMap { it.features } } +
                     feats.keys + improvementFeats.values.map { it.id }
-            return registry +
+            val curated =
                 ids.mapNotNull { id ->
                     CuratedFeatures.effectIdOf(EntryId(id.value))?.let { curated ->
                         registry[curated]?.let { id to it }
                     }
                 }
+            val monkWeapons =
+                mapper.monkWeapons.map { (id, kinds) ->
+                    FeatureId(id) to FeatureEffect { listOf(RuleModifier.MonkWeapons(kinds)) }
+                }
+            return registry + curated + monkWeapons
         }
     }
 
@@ -901,6 +986,16 @@ class CharacterRulesLoader(
         const val MAX_FEAT_DEPTH = 5
     }
 }
+
+private fun Grants.withExpertise(more: Set<Skill>): Grants =
+    if (more.isEmpty()) {
+        this
+    } else {
+        copy(
+            expertise =
+                expertise + more,
+        )
+    }
 
 private fun Grants.with(choices: List<ChoiceDefinition>?): Grants =
     if (choices.isNullOrEmpty()) this else copy(choices = this.choices + choices)

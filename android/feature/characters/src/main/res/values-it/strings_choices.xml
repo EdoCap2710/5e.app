@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="choice_weapons_without">%1$s (da mischia, non: %2$s)</string>
+    <!-- Optional class features -->
+    <string name="choice_optional_features">Privilegi di classe opzionali</string>
+    <string name="choice_optional_hint">Prendi quelli che usate al tavolo, ora o più avanti. La classe è completa anche senza.</string>
+    <string name="choice_replaces">Sostituisce %1$s</string>
+    <!-- What a pick stands in place of -->
+    <string name="choice_already_have">hai già %1$s</string>
+    <string name="choice_in_place_of">al posto di %1$s</string>
+    <string name="choice_becomes_expertise">Hai già competenza: diventa Maestria</string>
+    <!-- Customizing an origin -->
+    <string name="choice_custom_origin">Personalizza l\'origine</string>
+    <string name="choice_custom_origin_hint">Regola opzionale di Tasha: sposta gli aumenti di caratteristica e scambia i linguaggi e le competenze della specie. Quello che non tocchi resta com\'è scritto.</string>
+    <string name="choice_proficiency_swap">Arma o strumento</string>
+    <!-- Spellbook -->
+    <string name="choice_copied_spells">Copiati nel libro degli incantesimi</string>
+    <string name="choice_copied_hint">Incantesimi trovati su pergamene o in altri libri. Non contano tra quelli che ti dà un livello.</string>
+    <string name="choice_copy_spell">Copia un incantesimo nel libro</string>
+    <!-- Picks of features -->
+    <string name="choice_plans">Progetti di oggetti magici</string>
+    <string name="choice_armor_plan">Progetto della categoria Armatura</string>
+    <string name="choice_forms">Forme di bestia conosciute</string>
+    <string name="choice_kensei_melee">Arma del kensei: da mischia</string>
+    <string name="choice_kensei_ranged">Arma del kensei: a distanza</string>
+    <string name="choice_kensei">Un\'altra arma del kensei</string>
+    <string name="choice_one_handed">Arma da mischia a una mano</string>
+    <string name="choice_damage_acid">Acido</string>
+    <string name="choice_damage_cold">Freddo</string>
+    <string name="choice_damage_fire">Fuoco</string>
+    <string name="choice_damage_lightning">Fulmine</string>
+    <string name="choice_damage_thunder">Tuono</string>
+    <!-- A line under each class -->
+    <string name="choice_class_artificer">Costruisce oggetti magici e infonde incantesimi nell\'equipaggiamento.</string>
+    <string name="choice_class_barbarian">Combatte in preda all\'ira: colpisce più forte e incassa meglio.</string>
+    <string name="choice_class_bard">Ispira gli alleati e lancia incantesimi con la musica e le parole.</string>
+    <string name="choice_class_cleric">Incanala il potere di un dio per curare, proteggere e punire.</string>
+    <string name="choice_class_druid">Lancia la magia della natura e si trasforma in bestia.</string>
+    <string name="choice_class_fighter">Padroneggia armi e armature e attacca più di chiunque altro.</string>
+    <string name="choice_class_monk">Combatte veloce, senz\'armi né armatura, con l\'energia interiore.</string>
+    <string name="choice_class_paladin">Segue un giuramento, punisce i nemici e protegge chi gli sta accanto.</string>
+    <string name="choice_class_ranger">Caccia la preda con armi, magia della natura e sopravvivenza.</string>
+    <string name="choice_class_rogue">Colpisce nei punti deboli, schiva i colpi ed eccelle nelle abilità.</string>
+    <string name="choice_class_sorcerer">Lancia una magia innata e ne modifica gli incantesimi.</string>
+    <string name="choice_class_warlock">Trae pochi ma potenti incantesimi dal patto con un patrono.</string>
+    <string name="choice_class_wizard">Studia la magia: la più ampia scelta di incantesimi, in un libro.</string>
+</resources>

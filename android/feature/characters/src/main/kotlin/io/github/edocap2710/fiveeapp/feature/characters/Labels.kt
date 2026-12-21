@@ -147,6 +147,12 @@ internal val ChoiceTopic.labelRes: Int
             ChoiceTopic.Alternative -> R.string.builder_topic_alternative
             ChoiceTopic.FeatureOption -> R.string.builder_topic_feature_option
             ChoiceTopic.WeaponMastery -> R.string.builder_topic_weapon_mastery
+            ChoiceTopic.FeatureWeapons -> R.string.builder_topic_weapons
+            ChoiceTopic.Plans -> R.string.choice_plans
+            ChoiceTopic.KnownForms -> R.string.choice_forms
+            ChoiceTopic.OptionalClassFeatures -> R.string.choice_optional_features
+            ChoiceTopic.CustomOrigin -> R.string.choice_custom_origin
+            ChoiceTopic.ProficiencySwap -> R.string.choice_proficiency_swap
             ChoiceTopic.SpellAbility -> R.string.builder_topic_spell_ability
             ChoiceTopic.Spells -> R.string.builder_topic_spells
             ChoiceTopic.Cantrips -> R.string.builder_topic_cantrips

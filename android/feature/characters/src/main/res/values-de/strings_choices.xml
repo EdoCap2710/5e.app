@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="choice_weapons_without">%1$s (Nahkampf, nicht: %2$s)</string>
+    <!-- Optional class features -->
+    <string name="choice_optional_features">Optionale Klassenmerkmale</string>
+    <string name="choice_optional_hint">Nimm die, die ihr am Tisch verwendet, jetzt oder später. Die Klasse ist auch ohne sie vollständig.</string>
+    <string name="choice_replaces">Ersetzt %1$s</string>
+    <!-- What a pick stands in place of -->
+    <string name="choice_already_have">%1$s hast du schon</string>
+    <string name="choice_in_place_of">statt %1$s</string>
+    <string name="choice_becomes_expertise">Du bist schon geübt: Es wird zu Expertise</string>
+    <!-- Customizing an origin -->
+    <string name="choice_custom_origin">Herkunft anpassen</string>
+    <string name="choice_custom_origin_hint">Optionale Regel aus Tasha: Verschiebe die Attributserhöhungen und tausche Sprachen und Übungen der Spezies. Was du nicht änderst, bleibt wie geschrieben.</string>
+    <string name="choice_proficiency_swap">Waffe oder Werkzeug</string>
+    <!-- Spellbook -->
+    <string name="choice_copied_spells">Ins Zauberbuch übertragen</string>
+    <string name="choice_copied_hint">Zauber von Schriftrollen oder aus anderen Büchern. Sie zählen nicht zu denen, die du mit einer Stufe erhältst.</string>
+    <string name="choice_copy_spell">Zauber ins Zauberbuch übertragen</string>
+    <!-- Picks of features -->
+    <string name="choice_plans">Baupläne für magische Gegenstände</string>
+    <string name="choice_armor_plan">Bauplan der Kategorie Rüstung</string>
+    <string name="choice_forms">Bekannte Tiergestalten</string>
+    <string name="choice_kensei_melee">Kensei-Waffe: Nahkampf</string>
+    <string name="choice_kensei_ranged">Kensei-Waffe: Fernkampf</string>
+    <string name="choice_kensei">Eine weitere Kensei-Waffe</string>
+    <string name="choice_one_handed">Einhändige Nahkampfwaffe</string>
+    <string name="choice_damage_acid">Säure</string>
+    <string name="choice_damage_cold">Kälte</string>
+    <string name="choice_damage_fire">Feuer</string>
+    <string name="choice_damage_lightning">Blitz</string>
+    <string name="choice_damage_thunder">Schall</string>
+    <!-- A line under each class -->
+    <string name="choice_class_artificer">Baut magische Gegenstände und erfüllt Ausrüstung mit Zaubern.</string>
+    <string name="choice_class_barbarian">Kämpft im Kampfrausch, schlägt härter zu und steckt mehr ein.</string>
+    <string name="choice_class_bard">Inspiriert Verbündete und zaubert mit Musik und Worten.</string>
+    <string name="choice_class_cleric">Lenkt die Macht eines Gottes, um zu heilen, zu schützen und zu strafen.</string>
+    <string name="choice_class_druid">Wirkt die Magie der Natur und verwandelt sich in Tiere.</string>
+    <string name="choice_class_fighter">Beherrscht Waffen und Rüstungen und greift öfter an als alle anderen.</string>
+    <string name="choice_class_monk">Kämpft schnell, ohne Waffen und Rüstung, mit innerer Energie.</string>
+    <string name="choice_class_paladin">Folgt einem Eid, straft Feinde und schützt, wer in der Nähe ist.</string>
+    <string name="choice_class_ranger">Jagt mit Waffen, Naturmagie und Überlebenskunst.</string>
+    <string name="choice_class_rogue">Trifft, wo es wehtut, weicht aus und glänzt bei Fertigkeiten.</string>
+    <string name="choice_class_sorcerer">Wirkt angeborene Magie und formt die eigenen Zauber um.</string>
+    <string name="choice_class_warlock">Zieht wenige, aber starke Zauber aus dem Pakt mit einem Schutzherrn.</string>
+    <string name="choice_class_wizard">Studiert Magie: die größte Auswahl an Zaubern, in einem Buch.</string>
+</resources>

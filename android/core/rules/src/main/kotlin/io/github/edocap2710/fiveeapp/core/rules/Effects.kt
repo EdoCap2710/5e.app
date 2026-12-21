@@ -117,6 +117,11 @@ sealed interface RuleModifier {
         val die: Int?,
     ) : RuleModifier
 
+    /** The weapons of [kinds] ([Weapon.kind]) are monk weapons too: a kensei's, or a Dedicated Weapon. */
+    data class MonkWeapons(
+        val kinds: Set<String>,
+    ) : RuleModifier
+
     /** Unarmed strikes deal a d[die] of [damageType] damage. */
     data class UnarmedStrikeDie(
         val die: Int,

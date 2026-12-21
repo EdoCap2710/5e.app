@@ -296,6 +296,10 @@ internal class SheetAssembler(
                         SheetWeaponTraining.Category(proficiency.category, proficiency.properties)
                     }
 
+                    is WeaponProficiency.MeleeWithout -> {
+                        SheetWeaponTraining.MeleeWithout(proficiency.category, proficiency.properties)
+                    }
+
                     is WeaponProficiency.Specific -> {
                         SheetWeaponTraining.Kind(entry(proficiency.weaponId))
                     }

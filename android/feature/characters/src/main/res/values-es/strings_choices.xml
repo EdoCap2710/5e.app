@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="choice_weapons_without">%1$s (cuerpo a cuerpo, salvo: %2$s)</string>
+    <!-- Optional class features -->
+    <string name="choice_optional_features">Rasgos de clase opcionales</string>
+    <string name="choice_optional_hint">Toma los que use tu mesa, ahora o más adelante. La clase está completa sin ellos.</string>
+    <string name="choice_replaces">Reemplaza %1$s</string>
+    <!-- What a pick stands in place of -->
+    <string name="choice_already_have">ya tienes %1$s</string>
+    <string name="choice_in_place_of">en lugar de %1$s</string>
+    <string name="choice_becomes_expertise">Ya eres competente: se convierte en Pericia</string>
+    <!-- Customizing an origin -->
+    <string name="choice_custom_origin">Personalizar el origen</string>
+    <string name="choice_custom_origin_hint">Regla opcional de Tasha: mueve los aumentos de característica y cambia los idiomas y las competencias de la especie. Lo que no toques se queda como está escrito.</string>
+    <string name="choice_proficiency_swap">Arma o herramienta</string>
+    <!-- Spellbook -->
+    <string name="choice_copied_spells">Copiados en el libro de conjuros</string>
+    <string name="choice_copied_hint">Conjuros encontrados en pergaminos o en otros libros. No cuentan entre los que te da un nivel.</string>
+    <string name="choice_copy_spell">Copiar un conjuro en el libro</string>
+    <!-- Picks of features -->
+    <string name="choice_plans">Planos de objetos mágicos</string>
+    <string name="choice_armor_plan">Plano de la categoría Armadura</string>
+    <string name="choice_forms">Formas de bestia conocidas</string>
+    <string name="choice_kensei_melee">Arma de kensei: cuerpo a cuerpo</string>
+    <string name="choice_kensei_ranged">Arma de kensei: a distancia</string>
+    <string name="choice_kensei">Otra arma de kensei</string>
+    <string name="choice_one_handed">Arma cuerpo a cuerpo a una mano</string>
+    <string name="choice_damage_acid">Ácido</string>
+    <string name="choice_damage_cold">Frío</string>
+    <string name="choice_damage_fire">Fuego</string>
+    <string name="choice_damage_lightning">Relámpago</string>
+    <string name="choice_damage_thunder">Trueno</string>
+    <!-- A line under each class -->
+    <string name="choice_class_artificer">Construye objetos mágicos e infunde conjuros en su equipo.</string>
+    <string name="choice_class_barbarian">Lucha con una furia que golpea más fuerte y aguanta los golpes.</string>
+    <string name="choice_class_bard">Inspira a sus aliados y lanza conjuros con música y palabras.</string>
+    <string name="choice_class_cleric">Canaliza el poder de un dios para curar, proteger y castigar.</string>
+    <string name="choice_class_druid">Lanza la magia de la naturaleza y se transforma en bestia.</string>
+    <string name="choice_class_fighter">Domina armas y armaduras, y ataca más que nadie.</string>
+    <string name="choice_class_monk">Lucha rápido, sin armas ni armadura, con su energía interior.</string>
+    <string name="choice_class_paladin">Fiel a un juramento, castiga a sus enemigos y protege a los cercanos.</string>
+    <string name="choice_class_ranger">Caza a su presa con armas, magia natural y supervivencia.</string>
+    <string name="choice_class_rogue">Golpea donde duele, esquiva y destaca en habilidades.</string>
+    <string name="choice_class_sorcerer">Lanza magia innata y moldea sus propios conjuros.</string>
+    <string name="choice_class_warlock">Obtiene pocos conjuros, pero potentes, del pacto con un patrón.</string>
+    <string name="choice_class_wizard">Estudia la magia: la mayor variedad de conjuros, en un libro.</string>
+</resources>

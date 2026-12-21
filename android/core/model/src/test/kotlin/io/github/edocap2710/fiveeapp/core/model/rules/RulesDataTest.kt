@@ -180,4 +180,24 @@ class RulesDataTest {
         assertEquals("martial", sword.weapon?.category)
         assertEquals(2, shield.shield?.ac)
     }
+
+    @Test
+    fun plansAndFormsHavePoolsThatLeaveSomethingOut() {
+        val plans = checkNotNull(decodeRules<ClassRules>(rules("class:artificer|efa")).magicItemPlans)
+        assertEquals(listOf(0, 4), plans.known.take(2))
+        assertEquals(listOf(2, 6, 10, 14), plans.tables.map { it.level })
+        val common =
+            plans.tables
+                .first()
+                .pools
+                .single()
+        assertEquals(mapOf("type" to listOf("P", "SC")), common.not)
+        assertEquals(listOf("false"), common.filters["curse"])
+        assertEquals(common, FiveeJson.decodeFromString<Pool>(FiveeJson.encodeToString(common)))
+
+        val forms = decodeRules<ClassRules>(rules("class:druid|xphb")).wildShape
+        assertEquals(listOf(4, 6, 8), forms.map { it.known })
+        assertEquals(listOf("fly"), forms.first().pool.not["speeds"])
+        assertEquals(null, forms.last().pool.not["speeds"])
+    }
 }

@@ -78,7 +78,9 @@ class LevelUpViewModelTest {
         topic: ChoiceTopic,
         vararg values: String,
     ) = values.forEach { value ->
-        val spec = state.rules.choices.last { it.topic == topic && it.level == (state.level ?: 1) }
+        val offered = state.rules.choices.filter { it.topic == topic && it.level == (state.level ?: 1) }
+        // Spells copied into the book come after those of the level.
+        val spec = offered.lastOrNull { !it.optional } ?: offered.last()
         onToggleOption(spec, value)
     }
 
@@ -112,7 +114,8 @@ class LevelUpViewModelTest {
             assertEquals(listOf(BuilderStep.LevelClass, BuilderStep.Spells, BuilderStep.Recap), model.state.steps)
             assertEquals(BuilderStep.LevelClass, model.state.step)
             assertEquals(
-                listOf("$wizard#spellbook:2"),
+                "the spells of the level, then any copied into the book",
+                listOf("$wizard#spellbook:2", "$wizard#spellbook:copied"),
                 model.state.choicesOf(BuilderStep.Spells).map { it.id.value },
             )
 
@@ -329,7 +332,11 @@ class LevelUpViewModelTest {
         model.pick(ChoiceTopic.Spellbook, "spell:misty step|xphb")
 
         assertEquals(4, model.state.characterLevel)
-        val spec = model.state.choicesOf(BuilderStep.Spells).single { it.topic == ChoiceTopic.Spellbook }
+        val spec =
+            model.state
+                .choicesOf(
+                    BuilderStep.Spells,
+                ).single { it.topic == ChoiceTopic.Spellbook && !it.optional }
         assertEquals(listOf("spell:misty step|xphb"), model.state.selections[spec.id])
         model.onNextLevel()
         assertEquals("the next level there is, not a new one", 4, model.state.level)

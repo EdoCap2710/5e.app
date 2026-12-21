@@ -562,6 +562,11 @@ internal class OfficialSheetMapper(
                     weapon.name
                 }
 
+                is SheetWeaponTraining.MeleeWithout -> {
+                    val without = properties.sorted().joinToString(" or ") { it.label }
+                    "${category.name} melee weapons (not $without)"
+                }
+
                 is SheetWeaponTraining.Category -> {
                     val name = if (category == WeaponCategory.Simple) "Simple weapons" else "Martial weapons"
                     val with = properties.sorted().joinToString { it.label }

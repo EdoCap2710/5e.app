@@ -1,6 +1,7 @@
 package io.github.edocap2710.fiveeapp.core.data.rules
 
 import io.github.edocap2710.fiveeapp.core.model.EntryId
+import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.rules.AbilityGrant
 import io.github.edocap2710.fiveeapp.core.model.rules.ClassEquipment
 import io.github.edocap2710.fiveeapp.core.model.rules.ClassRules
@@ -10,6 +11,7 @@ import io.github.edocap2710.fiveeapp.core.model.rules.FeatureRef
 import io.github.edocap2710.fiveeapp.core.model.rules.GrantRules
 import io.github.edocap2710.fiveeapp.core.model.rules.GrantSet
 import io.github.edocap2710.fiveeapp.core.model.rules.ItemRules
+import io.github.edocap2710.fiveeapp.core.model.rules.MagicItemPlans
 import io.github.edocap2710.fiveeapp.core.model.rules.OptionSlot
 import io.github.edocap2710.fiveeapp.core.model.rules.Pool
 import io.github.edocap2710.fiveeapp.core.model.rules.RulesChoice
@@ -134,6 +136,13 @@ data class ItemLine(
 
 private const val NO_COINS = 0
 
+/** The subclass picked for a class, for the choices of the class it changes. */
+internal class ChosenSubclass(
+    val id: String,
+    val name: String,
+    val rules: SubclassRules,
+)
+
 /** The definition whose grants carry a choice. */
 internal sealed interface SpecOwner {
     /** The starting (first class) or multiclass grants of a class, and its starting equipment. */
@@ -160,6 +169,12 @@ internal sealed interface SpecOwner {
     data class Improvement(
         val slot: ClassLevel,
     ) : SpecOwner
+
+    /** A repeatable feat taken for the [time]th time, the second or later, outside improvements. */
+    data class Repeated(
+        val id: EntryId,
+        val time: Int,
+    ) : SpecOwner
 }
 
 /**
@@ -174,6 +189,8 @@ internal sealed interface SpecOwner {
 internal class RulesMapper(
     private val chosen: Map<ChoiceId, List<String>>,
     private val edition: RulesEdition,
+    /** Whether the player uses the book of this id, in lower case as entry ids have it. */
+    private val usesBook: (String) -> Boolean = { true },
     private val resolve: suspend (Pool) -> List<ChoiceOption>,
 ) {
     /** Which definition's grants carry each choice, so the engine knows it. */
@@ -195,6 +212,35 @@ internal class RulesMapper(
 
     /** Feats and optional features whose own definitions the catalog needs, with the level that gives them. */
     val featureIds = linkedMapOf<String, Int>()
+
+    /** Each time a feat is gained outside improvements: what gives it (a choice, an entry) and its level. */
+    private val takings = mutableMapOf<String, LinkedHashMap<String, Int>>()
+
+    /** The levels of the second, third… time the feat [id] is gained outside improvements. */
+    fun takenAgain(id: String): List<Int> =
+        takings[id]
+            ?.values
+            ?.sorted()
+            ?.drop(1)
+            .orEmpty()
+
+    /** Names of features that keep only a part of what their entry says, by id. */
+    val shownAs = mutableMapOf<String, EntryId>()
+
+    /** The kinds of weapons each feature makes monk weapons, by its id. */
+    val monkWeapons = mutableMapOf<String, Set<String>>()
+
+    /** What the character is given and what it picks, to find what it gets twice. */
+    private val held = HeldProficiencies()
+
+    /** Expertise from skills picked although already known (Keen Mind), by what gives it. */
+    val extraExpertise = mutableMapOf<SpecOwner, Set<Skill>>()
+
+    /** The weapons the character is trained with, whatever trains it. */
+    private val trainedWeapons = linkedSetOf<WeaponProficiency>()
+
+    /** Choices among the weapons the character is proficient with, known only at the end. */
+    private val trainedOnly = mutableSetOf<ChoiceId>()
     val grantedSpells = mutableListOf<GrantedSpell>()
 
     /** What gives spells that belong to no class, with how the ability they are cast with is decided. */
@@ -227,8 +273,9 @@ internal class RulesMapper(
         val sourceId: EntryId,
         val sourceName: String,
         private val idPrefix: String = "${sourceId.value}#",
+        private val idSuffix: String = "",
     ) {
-        fun id(path: String): ChoiceId = ChoiceId("$idPrefix$path")
+        fun id(path: String): ChoiceId = ChoiceId("$idPrefix$path$idSuffix")
     }
 
     /** Accumulates grant values of one source. */
@@ -242,6 +289,19 @@ internal class RulesMapper(
         val languages = linkedSetOf<String>()
         val increases = mutableMapOf<Ability, Int>()
         val features = mutableListOf<FeatureId>()
+
+        fun give(
+            kind: HeldKind,
+            value: String,
+        ) {
+            when (kind) {
+                HeldKind.Skill -> Keywords.skill(value)?.let { skills += it }
+                HeldKind.Tool -> tools += value
+                HeldKind.SavingThrow -> Keywords.ability(value)?.let { saves += it }
+                HeldKind.Language -> languages += value
+                HeldKind.Cantrip -> Unit
+            }
+        }
 
         fun build(): Grants =
             Grants(
@@ -262,7 +322,8 @@ internal class RulesMapper(
     /**
      * A class whose levels are the character levels [levels]. Proficiencies and their choices are those of a
      * [first] class or of a multiclass; features are listed for every level, choices only up to the class's
-     * level. [weaponsHeld] are the weapons the character's earlier classes train it in.
+     * level. [weaponsHeld] are the weapons the character's earlier classes train it in; [subclass] changes some of
+     * the class's own choices.
      */
     suspend fun mapClass(
         entry: RulesEntry,
@@ -270,6 +331,7 @@ internal class RulesMapper(
         levels: List<Int>,
         first: Boolean,
         weaponsHeld: Set<WeaponProficiency> = emptySet(),
+        subclass: ChosenSubclass? = null,
     ): ClassDefinition {
         val scope = Scope(entry.id, entry.name)
         val starting = GrantsBuilder()
@@ -278,10 +340,12 @@ internal class RulesMapper(
         characterLevel = levels.first()
         if (first) {
             rules.saves.mapNotNullTo(starting.saves, Keywords::ability)
+            rules.saves.forEach { give(HeldKind.SavingThrow, it, starting) }
             applyGrants(scope, "proficiencies", rules.proficiencies, starting)
         } else {
             rules.multiclass?.let { applyGrants(scope, "multiclass", it.proficiencies, multiclass) }
         }
+        trainedWeapons += starting.weapons + multiclass.weapons
         val caster =
             casterOf(scope, entry, rules.spellcasting, entry.id.value, levels.size, listOf(entry.name.lowercase()))
         val progression =
@@ -291,12 +355,18 @@ internal class RulesMapper(
                 startsAt = 1,
                 rules.features,
                 { SpecOwner.GainedInClass(entry.id.value, it) },
+                subclass?.id,
             ) { at ->
+                noteVersatility(entry, rules, at)
                 optionSlots(scope, entry, rules.optionalFeatures + rules.featSlots, at.classLevel, at.builder)
                 weaponMasteries(scope, rules.weaponMasteries, at.classLevel, weaponsHeld + starting.weapons)
                 caster?.let { classSpells(it, at.classLevel, secretsLearned(rules.spells, at.classLevel)) }
                 // Not "spells:<n>", which are the spells the class learns at level n.
                 spells(scope, "grantedSpells", rules.spells, at.grants(entry.id.value))
+                expertiseSwap(scope, at.classLevel)
+                rules.magicItemPlans?.let { plans(scope, it, at.classLevel, subclass) }
+                knownForms(scope, rules, at.classLevel, levels.size, subclass)
+                caster?.let { copiedSpells(it, at.classLevel) }
             }
         return ClassDefinition(
             id = entry.id.value,
@@ -333,13 +403,15 @@ internal class RulesMapper(
             }
         val caster = casterOf(scope, entry, rules.spellcasting, classId, levels.size, lists.distinct())
         val owners = { level: Int -> SpecOwner.GainedInSubclass(entry.id.value, level) }
+        val features = rules.features + OptionalFeatures.nestedIn(entry.id.value)
         val progression =
-            mapLevels(scope, levels, startsAt, rules.features, owners) { at ->
+            mapLevels(scope, levels, startsAt, features, owners, entry.id.value) { at ->
                 optionSlots(scope, entry, rules.optionalFeatures + rules.featSlots, at.classLevel, at.builder)
                 caster?.let { classSpells(it, at.classLevel, secrets = 0) }
                 replaceDiscoveries(scope, entry, classId, at.classLevel)
                 spells(scope, "spells", rules.spells, at.grants(classId), ownList = caster != null)
             }
+        if (CuratedGrants.replacesKnownCantrip(entry.id.value)) knownCantrips(scope, classId)
         return SubclassDefinition(entry.id.value, classId, progression, spellcastingOf(rules.spellcasting))
     }
 
@@ -348,6 +420,8 @@ internal class RulesMapper(
         val classLevel: Int,
         val startsAt: Int,
         val builder: GrantsBuilder,
+        /** Optional features taken so far. */
+        val optional: List<String> = emptyList(),
     ) {
         /** The spell grants of [classId] (or its subclass) that begin at this level. */
         fun grants(classId: String) =
@@ -363,7 +437,7 @@ internal class RulesMapper(
 
     /**
      * What each class level gives: [features] for all twenty, and the choices [choices] adds for those the
-     * character has.
+     * character has. Optional features are given once taken, and then what they replace is not.
      */
     private suspend fun mapLevels(
         scope: Scope,
@@ -371,24 +445,66 @@ internal class RulesMapper(
         startsAt: Int,
         features: List<FeatureRef>,
         ownerOf: (Int) -> SpecOwner,
+        subclassId: String?,
         choices: suspend (AtLevel) -> Unit,
-    ): Map<Int, Grants> =
-        (1..MAX_CHARACTER_LEVEL)
+    ): Map<Int, Grants> {
+        val taken = mutableListOf<String>()
+        // Features held so far that give something more at a later level.
+        val growing = linkedSetOf<String>()
+        return (1..MAX_CHARACTER_LEVEL)
             .associateWith { level ->
                 val builder = GrantsBuilder()
-                val gained = features.filter { maxOf(it.level, startsAt) == level && !it.optional }
-                gained.forEach { builder.features += FeatureId(it.id) }
-                if (level in startsAt..levels.size) {
+                val owned = level in startsAt..levels.size
+                if (owned) {
                     owner = ownerOf(level)
                     characterLevel = levels[level - 1]
-                    gained.forEach { featureGrant(scope, it.id, builder) }
-                    choices(AtLevel(level, startsAt, builder))
-                    // What this level replaces comes after what it adds.
+                }
+                val (optional, standard) =
+                    features
+                        .filter { maxOf(it.level, startsAt) == level }
+                        .partition { it.optional }
+                        .let { (first, second) -> first.map { it.id } to second.map { it.id } }
+                val offered = optional.filter { OptionalFeatures.isOffered(it, scope.sourceId, subclassId) }
+                val choice = if (owned) optionalChoice(scope, level, offered, standard) else null
+                taken += chosen[choice?.id].orEmpty().filter { it in offered }
+                val replaced = taken.flatMap(OptionalFeatures::replacedBy).toSet()
+                val gained =
+                    standard.filterNot { OptionalFeatures.isReplaced(it, replaced) } +
+                        optional.filter { it in taken || OptionalFeatures.comesWith(it, taken) }
+                gained.forEach { builder.features += FeatureId(it) }
+                if (owned) {
+                    val at = AtLevel(level, startsAt, builder, taken)
+                    growing.forEach { featureGrant(scope, it, builder, laterAt = level) }
+                    growing += gained
+                    gained.forEach { featureGrant(scope, it, builder, replaced) }
+                    choices(at)
+                    // What this level replaces comes after what it adds, then what the player may leave out.
                     replacements.forEach { specs += it }
                     replacements.clear()
+                    choice?.let { specs += it }
                 }
+                trainedWeapons += builder.weapons
                 builder.build()
             }.filterValues { it != Grants() }
+    }
+
+    /** The optional features of the class level [level] among [ids]: any of them, or none. */
+    private fun optionalChoice(
+        scope: Scope,
+        level: Int,
+        ids: List<String>,
+        standard: List<String>,
+    ): ChoiceSpec? {
+        val id = scope.id("optional:$level")
+        // One taken before its book was turned off stays there to be given back.
+        val offered = ids.filter { usesBook(it.substringAfterLast('|')) || it in chosen[id].orEmpty() }
+        if (offered.isEmpty()) return null
+        val options =
+            offered.map { feature ->
+                optionOf(feature).copy(replaces = OptionalFeatures.standsFor(feature, standard))
+            }
+        return choice(scope, id, ChoiceTopic.OptionalClassFeatures, offered.size, options).copy(optional = true)
+    }
 
     private fun spellcastingOf(casting: SpellcastingRules?): Spellcasting? {
         val ability = casting?.let { Keywords.ability(it.ability) } ?: return null
@@ -402,15 +518,28 @@ internal class RulesMapper(
         return listOf(bySlots, byPact).filter { it >= 0 }.minOrNull()?.plus(1) ?: 1
     }
 
-    /** What a feature gives only in prose ([CuratedGrants]): values into [builder], picks as choices. */
+    /**
+     * What a feature gives only in prose ([CuratedGrants]): values into [builder], picks as choices. With [laterAt]
+     * only what it adds at that later class level; without the part that the features [replaced] had in it.
+     */
     private suspend fun featureGrant(
         scope: Scope,
         featureId: String,
         builder: GrantsBuilder,
+        replaced: Set<String> = emptySet(),
+        laterAt: Int? = null,
     ) {
-        val grant = CuratedGrants.of(EntryId(featureId)) ?: return
+        val whole = CuratedGrants.of(EntryId(featureId)) ?: return
+        if (laterAt != null) {
+            val later = whole.later[laterAt] ?: return
+            val own = Scope(scope.sourceId, scope.sourceName, "$featureId#", ":$laterAt")
+            curated(own, featureId, later, builder)
+            return
+        }
+        val remainder = OptionalFeatures.remainderOf(featureId, replaced)
+        remainder?.let { shownAs[featureId] = it.shownAs }
         val feature = Scope(scope.sourceId, scope.sourceName, "$featureId#")
-        curated(feature, featureId, grant, builder)
+        curated(feature, featureId, remainder?.grant ?: whole, builder)
     }
 
     private suspend fun curated(
@@ -420,14 +549,21 @@ internal class RulesMapper(
         builder: GrantsBuilder,
     ) {
         val book = CuratedGrants.coreBookOf(featureId)
-        builder.saves += grant.saves
         builder.armor += grant.armor
         builder.weapons += grant.weapons
-        builder.skills += grant.skills
         builder.expertise += grant.expertise
-        grant.tools.forEach { builder.tools += "item:$it|$book" }
         val languages = grant.languages.map { "language:$it|$book" }
-        builder.languages += languages
+        val giveAll = { kind: HeldKind, values: List<String> ->
+            values.forEach { give(kind, it, builder, scope, grant.instead) }
+        }
+        giveAll(HeldKind.SavingThrow, grant.saves.map { it.id })
+        giveAll(HeldKind.Skill, grant.skills.map { it.id })
+        giveAll(HeldKind.Tool, grant.tools.map { "item:$it|$book" })
+        giveAll(HeldKind.Language, languages)
+        grant.spells.forEach {
+            val classId = (owner as? SpecOwner.GainedInClass)?.classId
+            grantedSpells += GrantedSpell(EntryId("spell:$it|$book"), scope.sourceId, "known", characterLevel, classId)
+        }
         extraCantrips += grant.extraCantrips
         val skillOptions = { skills: List<Skill> -> skills.map { ChoiceOption.of(it, edition) } }
         if (grant.skillCount > 0) {
@@ -445,6 +581,8 @@ internal class RulesMapper(
             specs +=
                 choice(scope, scope.id("expertise"), ChoiceTopic.Expertise, grant.expertiseCount, options)
                     .copy(anyOption = grant.expertiseOptions.isEmpty())
+            val picks = chosen[scope.id("expertise")].orEmpty().take(grant.expertiseCount)
+            ledger.add(expertiseGroup(scope.sourceId.value), picks.map { PickLedger.Pick(scope.id("expertise"), it) })
         }
         if (grant.toolCount > 0) {
             val named = grant.toolOptions.map { optionOf("item:$it|$book") }
@@ -461,6 +599,7 @@ internal class RulesMapper(
             pick(scope, featureId, FeaturePick("option", Keywords.nameOf(featureId), grant.options), builder)
         }
         grant.picks.forEach { pick(scope, featureId, it, builder) }
+        grant.weaponPicks.forEach { weapons(scope, featureId, it, book, builder) }
         grant.spellbookPicks.forEach { pick ->
             val spec = choice(scope, scope.id(pick.path), ChoiceTopic.FeatureOption, pick.count, emptyList())
             specs += spec.copy(label = Keywords.nameOf(featureId))
@@ -485,6 +624,47 @@ internal class RulesMapper(
             ).copy(label = pick.label)
         specs += spec
         chosen[spec.id].orEmpty().mapNotNull { pick.options[it] }.forEach { curated(scope, featureId, it, builder) }
+    }
+
+    /** The choice of [pick]; the weapons picked are proficiencies and monk weapons as far as it says so. */
+    private suspend fun weapons(
+        scope: Scope,
+        featureId: String,
+        pick: WeaponPick,
+        book: String,
+        builder: GrantsBuilder,
+    ) {
+        val named = pick.named.map { optionOf("item:$it|$book") }
+        val options = (named + pick.pools.flatMap { resolve(it) }).distinctBy { it.value }
+        val topic =
+            when {
+                pick.mastery -> ChoiceTopic.WeaponMastery
+                pick.label == null -> ChoiceTopic.Weapons
+                else -> ChoiceTopic.FeatureWeapons
+            }
+        val spec =
+            choice(scope, scope.id(pick.path), topic, pick.count, options.sortedBy { it.name })
+                .copy(label = pick.label, optional = pick.optional)
+        specs += spec
+        val picked = picksOf(spec)
+        if (pick.proficientOnly) {
+            trainedOnly += spec.id
+        } else {
+            picked.mapTo(builder.weapons) { WeaponProficiency.Specific(it) }
+        }
+        if (pick.monkWeapon) {
+            monkWeapons[featureId] = monkWeapons[featureId].orEmpty() + picked.map(Weapon::kindOf)
+        }
+    }
+
+    /** The picks of [spec] it offers, as far as they count. */
+    private fun picksOf(spec: ChoiceSpec): List<String> {
+        val offered = spec.options.map { it.value }.toSet()
+        return chosen[spec.id]
+            .orEmpty()
+            .distinct()
+            .take(spec.count)
+            .filter { it in offered }
     }
 
     private fun choice(
@@ -521,11 +701,17 @@ internal class RulesMapper(
         val options = resolve(Pool("feat", mapOf("category" to listOf("O"))))
         val spec = choice(scope, scope.id("feats:origin"), ChoiceTopic.Feats, 1, options)
         specs += spec
-        takeFeatures(chosen[spec.id].orEmpty())
+        takeFeatures(chosen[spec.id].orEmpty(), spec.id.value)
     }
 
-    /** Feats or optional features the character gets at the level being mapped. */
-    private fun takeFeatures(ids: Collection<String>) = ids.forEach { featureIds.putIfAbsent(it, characterLevel) }
+    /** Feats or optional features the character gets at the level being mapped, from [by]: a choice or an entry. */
+    private fun takeFeatures(
+        ids: Collection<String>,
+        by: String,
+    ) = ids.forEach { id ->
+        featureIds.putIfAbsent(id, characterLevel)
+        if (id.startsWith("feat:")) takings.getOrPut(id, ::LinkedHashMap)[by] = characterLevel
+    }
 
     /**
      * The choices with what is only known once everything is mapped: the spells that the species, background,
@@ -554,6 +740,7 @@ internal class RulesMapper(
                         .distinctBy { it.value }
                         .sortedWith(compareBy({ it.spellLevel }, { it.name }))
                 }
+        val trained = if (trainedOnly.isEmpty()) emptySet() else members(trainedWeapons).map { it.value }.toSet()
         return expanded.map { spec ->
             val fromBook = classSpellChoices[spec.id]?.takeIf { it.fromSpellbook }
             val mastery = spellbookFeatures[spec.id]
@@ -569,6 +756,10 @@ internal class RulesMapper(
                                 Pool("spell", mapOf("level" to listOf("$mastery"))),
                             ).map { it.value }.toSet()
                         books[spec.sourceId.value].orEmpty().filter { it.value in ofLevel }
+                    }
+
+                    spec.id in trainedOnly -> {
+                        spec.options.filter { it.value in trained }
                     }
 
                     else -> {
@@ -631,6 +822,7 @@ internal class RulesMapper(
         topic: ChoiceTopic,
         label: String? = null,
         register: (ChoiceId) -> Unit = {},
+        anyOption: Boolean = false,
         options: suspend (PickLedger.Pick) -> List<ChoiceOption>,
     ) {
         val held = ledger.held(group)
@@ -642,13 +834,14 @@ internal class RulesMapper(
         val given = held.firstOrNull { it.option == chosen[out.id]?.firstOrNull() } ?: return
         ledger.replace(group, given)
         featureIds -= given.option
+        takings[given.option]?.remove(given.choiceId.value)
         val others = options(given).filter { it.value != given.option }
-        val into = choice(scope, scope.id("$path:in"), topic, 1, others).copy(label = label)
+        val into = choice(scope, scope.id("$path:in"), topic, 1, others).copy(label = label, anyOption = anyOption)
         replacements += into
         register(into.id)
         val taken = chosen[into.id].orEmpty().take(1)
         ledger.add(group, taken.map { given.copy(choiceId = into.id, option = it) })
-        if (topic == ChoiceTopic.OptionalFeatures) takeFeatures(taken)
+        if (topic == ChoiceTopic.OptionalFeatures) takeFeatures(taken, into.id.value)
     }
 
     /** New picks of option slots at class [level] (the increase of `known`) and what the level may replace. */
@@ -663,13 +856,14 @@ internal class RulesMapper(
             val group = "${scope.sourceId.value}|slot:${slot.name}"
             val gained = slot.known.getOrElse(level - 1) { 0 } - slot.known.getOrElse(level - 2) { 0 }
             val timing = CuratedSwaps.ofSlot(slot.name, entry)
-            if (timing == SwapTiming.EveryLevel || (timing == SwapTiming.WithNewOptions && gained > 0)) {
+            val versatile = isVersatile(scope, slot.name, level)
+            if (timing == SwapTiming.EveryLevel || (timing == SwapTiming.WithNewOptions && gained > 0) || versatile) {
                 val path = "swap:${slot.name}:$level"
                 replaceOne(scope, group, path, ChoiceTopic.OptionalFeatures, slot.name) { slotOptions(slot) }
             }
             if (gained <= 0) return@forEach
             val required = slot.required.filter { it.level == level }.map { it.id }
-            takeFeatures(required)
+            takeFeatures(required, "${scope.sourceId.value}|slot:${slot.name}:$level")
             builder.features += required.map(::FeatureId)
             if (gained > required.size) {
                 val spec = slotSpec(scope, "slot:${slot.name}:$level", slot, gained - required.size)
@@ -694,7 +888,7 @@ internal class RulesMapper(
                 count,
                 slotOptions(slot),
             ).copy(label = slot.name)
-        takeFeatures(chosen[spec.id].orEmpty())
+        takeFeatures(chosen[spec.id].orEmpty(), spec.id.value)
         return spec
     }
 
@@ -717,6 +911,15 @@ internal class RulesMapper(
         val gained = gain(masteries, level)
         if (gained <= 0) return
         val meleeOnly = scope.sourceName.lowercase() in MELEE_MASTERY_CLASSES
+        val options = members(proficiencies, meleeOnly).sortedBy { it.name }
+        specs += choice(scope, scope.id("masteries:$level"), ChoiceTopic.WeaponMastery, gained, options)
+    }
+
+    /** The kinds of weapons [proficiencies] cover, named weapons included. */
+    private suspend fun members(
+        proficiencies: Set<WeaponProficiency>,
+        meleeOnly: Boolean = false,
+    ): List<ChoiceOption> {
         val pools =
             proficiencies.mapNotNull { proficiency ->
                 when (proficiency) {
@@ -728,6 +931,11 @@ internal class RulesMapper(
                         weaponPool(proficiency.category, proficiency.properties, meleeOnly)
                     }
 
+                    is WeaponProficiency.MeleeWithout -> {
+                        weaponPool(proficiency.category, emptySet(), meleeOnly = true)
+                            .copy(not = mapOf("properties" to proficiency.properties.mapNotNull(::propertyCode)))
+                    }
+
                     is WeaponProficiency.Specific -> {
                         null
                     }
@@ -737,8 +945,7 @@ internal class RulesMapper(
             proficiencies.filterIsInstance<WeaponProficiency.Specific>().map {
                 ChoiceOption(it.weaponId, Keywords.nameOf(it.weaponId), EntryId(it.weaponId))
             }
-        val options = (specific + pools.flatMap { resolve(it) }).distinctBy { it.value }.sortedBy { it.name }
-        specs += choice(scope, scope.id("masteries:$level"), ChoiceTopic.WeaponMastery, gained, options)
+        return (specific + pools.flatMap { resolve(it) }).distinctBy { it.value }
     }
 
     private fun weaponPool(
@@ -877,7 +1084,9 @@ internal class RulesMapper(
         val register = { id: ChoiceId ->
             classSpellChoices[id] = ClassSpellChoice(caster.classId, 0..0, level)
         }
-        if (CuratedSwaps.cantrips(caster.entry, caster.casting)) {
+        if (CuratedSwaps.cantrips(caster.entry, caster.casting) ||
+            isVersatile(scope, OptionalFeatures.CANTRIPS, level)
+        ) {
             replaceOne(
                 scope,
                 group,
@@ -901,7 +1110,7 @@ internal class RulesMapper(
         level: Int,
     ) {
         val group = "${caster.classId}|arcanum"
-        if (CuratedSwaps.arcanum(caster.entry)) {
+        if (CuratedSwaps.arcanum(caster.entry) || isVersatile(caster.scope, OptionalFeatures.ARCANUM, level)) {
             replaceOne(
                 caster.scope,
                 group,
@@ -970,7 +1179,494 @@ internal class RulesMapper(
         return if (total) current - values.getOrElse(level - 2) { 0 } else current
     }
 
+    // Picks that Tasha's versatility features change
+
+    /** What a "versatility" feature lets the Ability Score Improvement levels [levels] change. */
+    private class Versatility(
+        val groups: List<String>,
+        val levels: Set<Int>,
+    )
+
+    /** By class id. */
+    private val versatility = mutableMapOf<String, Versatility>()
+
+    private fun noteVersatility(
+        entry: RulesEntry,
+        rules: ClassRules,
+        at: AtLevel,
+    ) {
+        val groups = at.optional.flatMap(OptionalFeatures::versatilityOf)
+        if (groups.isNotEmpty()) versatility[entry.id.value] = Versatility(groups, rules.asiLevels.toSet())
+    }
+
+    /**
+     * True if the class level [level] may change a pick of [group] thanks to a versatility feature: only one of its
+     * groups each time, so not when another one has been changed at that level.
+     */
+    private fun isVersatile(
+        scope: Scope,
+        group: String,
+        level: Int,
+    ): Boolean {
+        // `subclass:<name>|<class>|…` belongs to `class:<class>|…`.
+        val source = scope.sourceId.value
+        val className = if (source.startsWith("subclass:")) source.split('|')[1] else source.substringAfter(':')
+        val classId = versatility.keys.firstOrNull { it.startsWith("class:${className.substringBefore('|')}|") }
+        val feature = versatility[classId] ?: return false
+        if (group !in feature.groups || level !in feature.levels) return false
+        val others = (feature.groups - group).map { "#swap:$it:$level:out" }
+        return chosen.none { (id, picks) ->
+            picks.isNotEmpty() &&
+                others.any(id.value::endsWith) &&
+                (id.value.startsWith("$classId#") || "|${className.substringBefore('|')}|" in id.value)
+        }
+    }
+
+    private fun expertiseGroup(sourceId: String) = "$sourceId|${OptionalFeatures.EXPERTISE}"
+
+    /** 2014 bard with Bardic Versatility: another skill or tool in place of one picked for Expertise. */
+    private suspend fun expertiseSwap(
+        scope: Scope,
+        level: Int,
+    ) {
+        if (!isVersatile(scope, OptionalFeatures.EXPERTISE, level)) return
+        replaceOne(
+            scope,
+            expertiseGroup(scope.sourceId.value),
+            "swap:${OptionalFeatures.EXPERTISE}:$level",
+            ChoiceTopic.Expertise,
+            label = "Expertise",
+            anyOption = true,
+        ) { emptyList() }
+    }
+
+    // Artificers, druids and wizards
+
+    /**
+     * The plans an artificer learns at class level [level] and the one it may replace. The 2024 Armorer has one more
+     * plan from its own feature, which must be an armour.
+     */
+    private suspend fun plans(
+        scope: Scope,
+        plans: MagicItemPlans,
+        level: Int,
+        subclass: ChosenSubclass?,
+    ) {
+        val own = Scope(scope.sourceId, scope.sourceName, "${plans.id}#")
+        val group = "${scope.sourceId.value}|plans"
+        val open =
+            suspend {
+                plans.tables
+                    .filter { it.level <= level }
+                    .flatMap { table -> table.from.map(::optionOf) + table.pools.flatMap { resolve(it) } }
+                    .distinctBy { it.value }
+                    .sortedBy { it.name }
+            }
+        replaceOne(own, group, "swap:plans:$level", ChoiceTopic.Plans) { given ->
+            open().filter { !given.armorOnly || isArmorPlan(it) }
+        }
+        val gained = gain(plans.known, level)
+        if (gained > 0) {
+            val spec = choice(own, own.id("plans:$level"), ChoiceTopic.Plans, gained, open())
+            specs += spec
+            ledger.add(group, chosen[spec.id].orEmpty().take(gained).map { PickLedger.Pick(spec.id, it) })
+        }
+        val replication =
+            subclass?.rules?.features?.firstOrNull {
+                it.level == level &&
+                    it.id.startsWith(IMPROVED_ARMORER)
+            }
+        if (subclass != null && replication != null) {
+            val feature = Scope(subclass.id.let(::EntryId), subclass.name, "${replication.id}#")
+            val spec =
+                choice(feature, feature.id("plan"), ChoiceTopic.Plans, 1, open().filter(::isArmorPlan))
+                    .copy(label = ARMOR_PLAN)
+            specs += spec
+            val picks = chosen[spec.id].orEmpty().take(1)
+            ledger.add(group, picks.map { PickLedger.Pick(spec.id, it, armorOnly = true) })
+        }
+    }
+
+    /**
+     * True for the plans of the Armor category, shields included. The data marks single items, not the generic ones
+     * ("+1 Armor") a table lists: their names tell.
+     */
+    private fun isArmorPlan(option: ChoiceOption): Boolean =
+        ARMOR_NAME.containsMatchIn(option.value.substringAfter(':').substringBefore('|'))
+
+    /**
+     * The beast forms a 2024 druid learns at class level [level], and the one it may replace. A long rest may change
+     * them too, so all of them are of the kinds allowed at [classLevel], the druid's level now.
+     */
+    private suspend fun knownForms(
+        scope: Scope,
+        rules: ClassRules,
+        level: Int,
+        classLevel: Int,
+        subclass: ChosenSubclass?,
+    ) {
+        val known = { at: Int -> rules.wildShape.lastOrNull { it.level <= at }?.known ?: 0 }
+        if (known(level) == 0) return
+        val feature = rules.features.firstOrNull { it.id.startsWith(WILD_SHAPE) }?.id ?: return
+        val own = Scope(scope.sourceId, scope.sourceName, "$feature#")
+        val group = "${scope.sourceId.value}|forms"
+        val forms = suspend { formPool(rules, classLevel, subclass)?.let { resolve(it) }.orEmpty() }
+        replaceOne(own, group, "swap:forms:$level", ChoiceTopic.KnownForms) { forms() }
+        val gained = known(level) - known(level - 1)
+        if (gained <= 0) return
+        val spec = choice(own, own.id("forms:$level"), ChoiceTopic.KnownForms, gained, forms())
+        specs += spec
+        ledger.add(group, chosen[spec.id].orEmpty().take(gained).map { PickLedger.Pick(spec.id, it) })
+    }
+
+    /** The creatures allowed at [classLevel]; the 2024 Circle of the Moon goes up to a third of the level. */
+    private fun formPool(
+        rules: ClassRules,
+        classLevel: Int,
+        subclass: ChosenSubclass?,
+    ): Pool? {
+        val ofSubclass = subclass?.rules?.wildShape?.lastOrNull { it.level <= classLevel }
+        val pool = (ofSubclass ?: rules.wildShape.lastOrNull { it.level <= classLevel })?.pool ?: return null
+        if (ofSubclass != null || subclass?.id?.startsWith(CIRCLE_OF_THE_MOON) != true) return pool
+        val ratings = LOW_RATINGS + (1..classLevel / MOON_DIVISOR).map(Int::toString)
+        return pool.copy(filters = pool.filters + ("cr" to (pool.filters["cr"].orEmpty() + ratings).distinct()))
+    }
+
+    /** Spells copied into the spellbook during play, as many as the player finds: they are on top of each level's. */
+    private suspend fun copiedSpells(
+        caster: Caster,
+        level: Int,
+    ) {
+        val highest = maxSpellLevel(caster.casting, level)
+        if (caster.casting.spellbook.isEmpty() || level != caster.classLevel || highest == 0) return
+        val id = caster.scope.id(COPIED_SPELLS)
+        classSpellChoices[id] = ClassSpellChoice(caster.classId, 1..highest, level)
+        replacements +=
+            choice(caster.scope, id, ChoiceTopic.Spellbook, MAX_COPIED, classList(caster, 1..highest))
+                .copy(optional = true)
+    }
+
+    // What the character gets twice
+
+    /** Gives [value] to [builder] and notes it, with what the text of [scope] gives when it is already known. */
+    private fun give(
+        kind: HeldKind,
+        value: String,
+        builder: GrantsBuilder,
+        scope: Scope? = null,
+        instead: Fallback = Fallback.None,
+    ) {
+        builder.give(kind, value)
+        val owner = owner
+        val level = characterLevel
+        val options = scope?.let { fallback(kind, instead) }
+        val replace =
+            if (scope == null || options == null) {
+                null
+            } else {
+                suspend {
+                    this.owner = owner
+                    characterLevel = level
+                    val own = optionOf(value)
+                    val others = options().filter { it.value.substringBefore('|') != own.value.substringBefore('|') }
+                    val name = own.value.substringAfter(':').substringBefore('|')
+                    specs += choice(scope, scope.id("instead:$name"), topicOf(kind), 1, others).copy(insteadOf = own)
+                }
+            }
+        held.give(HeldProficiencies.Given(kind, optionOf(value).value, sourceOf(owner), level, replace))
+    }
+
+    /**
+     * What can be picked in place of a proficiency the character already has: what the text says, or in 2014 any
+     * other of the same kind ("Proficiencies" in the backgrounds chapter); null when the rules give nothing.
+     */
+    private fun fallback(
+        kind: HeldKind,
+        instead: Fallback,
+    ): (suspend () -> List<ChoiceOption>)? {
+        val general = edition == RulesEdition.Edition2014 && !instead.nothing
+        return when (kind) {
+            HeldKind.Skill -> {
+                val skills = instead.skills.ifEmpty { if (general) Skill.entries else emptyList() }
+                if (skills.isEmpty()) null else suspend { skills.map { ChoiceOption.of(it, edition) } }
+            }
+
+            HeldKind.Tool -> {
+                (instead.tools ?: CuratedGrants.anyTool.takeIf { general })?.let { suspend { resolve(it) } }
+            }
+
+            HeldKind.SavingThrow -> {
+                instead.saves.takeIf { it.isNotEmpty() }?.let { suspend { it.map { save -> ChoiceOption(save.id) } } }
+            }
+
+            HeldKind.Language -> {
+                instead.languages?.let { suspend { resolve(it) } }
+            }
+
+            HeldKind.Cantrip -> {
+                null
+            }
+        }
+    }
+
+    private fun topicOf(kind: HeldKind): ChoiceTopic =
+        when (kind) {
+            HeldKind.Skill -> ChoiceTopic.Skills
+            HeldKind.Tool -> ChoiceTopic.Tools
+            HeldKind.SavingThrow -> ChoiceTopic.SavingThrows
+            HeldKind.Language -> ChoiceTopic.Languages
+            HeldKind.Cantrip -> ChoiceTopic.Cantrips
+        }
+
+    private fun kindOf(value: String): HeldKind =
+        when {
+            Keywords.skill(value) != null -> HeldKind.Skill
+            value.startsWith("language:") -> HeldKind.Language
+            else -> HeldKind.Tool
+        }
+
+    private fun sourceOf(owner: SpecOwner): HeldProficiencies.Source =
+        when (owner) {
+            is SpecOwner.ClassStart, is SpecOwner.GainedInClass, is SpecOwner.GainedInSubclass -> {
+                HeldProficiencies.Source.Class
+            }
+
+            is SpecOwner.Entry -> {
+                when (owner.id.value.substringBefore(':')) {
+                    Kind.Race.id -> HeldProficiencies.Source.Species
+                    Kind.Background.id -> HeldProficiencies.Source.Background
+                    else -> HeldProficiencies.Source.Feat
+                }
+            }
+
+            is SpecOwner.Improvement, is SpecOwner.Repeated -> {
+                HeldProficiencies.Source.Feat
+            }
+        }
+
+    /** Notes the cantrips that [scope], a wizard school, gives: one the character knows becomes another. */
+    private fun knownCantrips(
+        scope: Scope,
+        classId: String,
+    ) {
+        val owner = owner
+        val given =
+            grantedSpells.filter {
+                it.sourceId == scope.sourceId &&
+                    it.spellId.value.startsWith(
+                        MINOR_ILLUSION,
+                    )
+            }
+        given.forEach { spell ->
+            held.give(
+                HeldProficiencies.Given(
+                    HeldKind.Cantrip,
+                    spell.spellId.value,
+                    HeldProficiencies.Source.Class,
+                    spell.level,
+                ) {
+                    this.owner = owner
+                    characterLevel = spell.level
+                    grantedSpells -= spell
+                    val pool = Pool("spell", mapOf("level" to listOf("0"), "classes" to listOf("wizard")))
+                    val others = resolve(pool).filterNot { it.value.startsWith(MINOR_ILLUSION) }
+                    val id = scope.id("instead:${MINOR_ILLUSION.substringAfter(':').removeSuffix("|")}")
+                    specs +=
+                        choice(scope, id, ChoiceTopic.Cantrips, 1, others)
+                            .copy(insteadOf = optionOf(spell.spellId.value))
+                },
+            )
+        }
+    }
+
+    /**
+     * Once everything is mapped: a choice of something else for each proficiency or cantrip that the character is
+     * given but already has, and expertise for the skills that a feat raises when they are known.
+     */
+    suspend fun replaceRepeated() {
+        val made = specs.distinctBy { it.id }
+        made.forEach { spec ->
+            val kind = HELD_TOPICS[spec.topic]
+            val picks = chosen[spec.id].orEmpty().take(spec.count) - ledger.replaced[spec.id].orEmpty()
+            when {
+                spec.topic == ChoiceTopic.Cantrips -> picks.forEach { held.pick(HeldKind.Cantrip, it, spec.level) }
+                kind != null -> picksOf(spec).forEach { held.pick(kind(it), it, spec.level) }
+            }
+        }
+        // Cantrips given by others: the species, a feat.
+        grantedSpells.toList().forEach { spell ->
+            if (!CuratedGrants.replacesKnownCantrip(spell.sourceId.value)) {
+                held.pick(HeldKind.Cantrip, spell.spellId.value, spell.level)
+            }
+        }
+        made.filter { it.raisesKnown }.forEach { spec ->
+            val known =
+                picksOf(spec).filter {
+                    held.isGiven(HeldKind.Skill, it) || held.timesPicked(HeldKind.Skill, it) > 1
+                }
+            val from = owners[spec.id]
+            if (known.isNotEmpty() && from != null) {
+                extraExpertise[from] = extraExpertise[from].orEmpty() + known.mapNotNull(Keywords::skill)
+            }
+        }
+        held.repeated().forEach { it.replace?.invoke() }
+    }
+
+    /** Notes saving throw proficiencies [saves] that the loader works out itself (Resilient). */
+    fun noteSaves(
+        saves: Set<Ability>,
+        level: Int,
+    ) = saves.forEach { held.pick(HeldKind.SavingThrow, it.id, level) }
+
     // Species, backgrounds, feats
+
+    /** The grants of a species as the player customized them, or as they are written. */
+    class Origin(
+        val grants: GrantRules,
+        val abilities: List<AbilityGrant>,
+    )
+
+    /**
+     * 2014: Tasha's "Customizing Your Origin". Once the player asks for it, each increase, language and proficiency
+     * of the species [entry] can be swapped; what is not swapped stays as written.
+     */
+    suspend fun customOrigin(
+        entry: RulesEntry,
+        grants: GrantRules,
+        abilities: List<AbilityGrant>,
+    ): Origin {
+        val written = Origin(grants, abilities)
+        // Species of later books already leave the increases to the player.
+        val increases =
+            abilities.singleOrNull()?.takeIf { grant -> grant.fixed.values.any { it > 0 } } ?: return written
+        owner = SpecOwner.Entry(entry.id)
+        characterLevel = 1
+        val scope = Scope(entry.id, entry.name)
+        val custom =
+            choice(
+                scope,
+                scope.id("origin"),
+                ChoiceTopic.CustomOrigin,
+                1,
+                listOf(ChoiceOption(ChoiceTopic.CUSTOM_ORIGIN)),
+            ).copy(optional = true)
+        if (!usesBook(TASHA) && chosen[custom.id].isNullOrEmpty()) return written
+        specs += custom
+        if (picksOf(custom).isEmpty()) return written
+        val moved = moveIncreases(scope, increases)
+        return Origin(swapProficiencies(scope, swapSkillsAndLanguages(scope, grants)), listOf(moved))
+    }
+
+    /** Offers [spec] in place of something of the species; true when the player picked something. */
+    private fun swap(spec: ChoiceSpec): Boolean {
+        if (spec.options.isEmpty()) return false
+        specs += spec.copy(optional = true)
+        return picksOf(spec).isNotEmpty()
+    }
+
+    /** Each fixed increase can go to another ability, no two of them to the same. */
+    private fun moveIncreases(
+        scope: Scope,
+        increases: AbilityGrant,
+    ): AbilityGrant {
+        val movable = increases.fixed.filterValues { it > 0 }
+        val target = { key: String -> chosen[scope.id("origin:ability:$key")]?.firstOrNull() ?: key }
+        val all = Ability.entries.map { it.id }
+        val picked =
+            increases.choices.flatMapIndexed { index, choice ->
+                choice.amounts.distinct().flatMap { chosen[scope.id("abilities:$index:+$it")].orEmpty() }
+            }
+        val fixed = increases.fixed.toMutableMap()
+        movable.forEach { (key, amount) ->
+            val others = (movable.keys - key).map(target) + picked
+            val options = all.filter { it != key && it !in others }.map { ChoiceOption(it) }
+            val spec =
+                choice(scope, scope.id("origin:ability:$key"), ChoiceTopic.AbilityIncrease, 1, options)
+                    .copy(amount = amount, insteadOf = ChoiceOption(key))
+            if (swap(spec)) fixed -= key
+        }
+        val free = all - movable.keys.map(target).toSet()
+        return increases.copy(fixed = fixed, choices = increases.choices.map { it.copy(from = free) })
+    }
+
+    private suspend fun swapSkillsAndLanguages(
+        scope: Scope,
+        grants: GrantRules,
+    ): GrantRules {
+        val swapped = { path: String, topic: ChoiceTopic, set: GrantSet, options: List<ChoiceOption> ->
+            val id = { value: String -> scope.id("origin:$path:${value.substringAfter(':').substringBefore('|')}") }
+            val target = { value: String -> chosen[id(value)]?.firstOrNull() ?: optionOf(value).value }
+            val kept =
+                set.fixed.filterNot { value ->
+                    val others = set.fixed.map(target) + optionOf(value).value
+                    val free = options.filter { it.value !in others - chosen[id(value)].orEmpty().toSet() }
+                    swap(choice(scope, id(value), topic, 1, free).copy(insteadOf = optionOf(value)))
+                }
+            set.copy(fixed = kept)
+        }
+        val languages = ORIGIN_LANGUAGES.map { optionOf("language:$it|phb") }
+        val skills = Skill.entries.map { ChoiceOption.of(it, edition) }
+        val anySkill = listOf(Pool("skill"))
+        return grants.copy(
+            languages =
+                grants.languages.singleOrNull()?.let {
+                    listOf(swapped("language", ChoiceTopic.Languages, it, languages))
+                } ?: grants.languages,
+            skills =
+                grants.skills.singleOrNull()?.let { set ->
+                    val own = swapped("skill", ChoiceTopic.Skills, set, skills)
+                    listOf(own.copy(choices = own.choices.map { it.copy(from = emptyList(), pools = anySkill) }))
+                } ?: grants.skills,
+        )
+    }
+
+    /** The Proficiency Swaps table: armour, weapons and tools of the species for weapons and tools. */
+    private suspend fun swapProficiencies(
+        scope: Scope,
+        grants: GrantRules,
+    ): GrantRules {
+        val simple = resolve(weaponPool(WeaponCategory.Simple, emptySet(), meleeOnly = false))
+        val martial = resolve(weaponPool(WeaponCategory.Martial, emptySet(), meleeOnly = false))
+        val tools = resolve(CuratedGrants.anyTool)
+        val simpleKinds = simple.map { Weapon.kindOf(it.value) }.toSet()
+        val gained = mutableListOf<String>()
+        val kept = { sets: List<GrantSet>, optionsOf: (String) -> List<ChoiceOption> ->
+            sets.singleOrNull()?.let { set ->
+                val fixed =
+                    set.fixed.filterNot { value ->
+                        val id = scope.id("origin:proficiency:${value.substringAfter(':').substringBefore('|')}")
+                        val options = optionsOf(value).filter { it.value != value }.distinctBy { it.value }
+                        val spec = choice(scope, id, ChoiceTopic.ProficiencySwap, 1, options)
+                        swap(spec.copy(insteadOf = optionOf(value))).also { if (it) gained += picksOf(spec) }
+                    }
+                listOf(set.copy(fixed = fixed))
+            } ?: sets
+        }
+        val armor = kept(grants.armor) { simple + martial + tools }
+        val weapons =
+            kept(grants.weapons) { value ->
+                simple + (if (Weapon.kindOf(value) in simpleKinds) emptyList() else martial) + tools
+            }
+        val ownTools =
+            kept(grants.tools) { tools + simple }.map { set ->
+                set.copy(
+                    choices = set.choices.map { it.copy(from = emptyList(), pools = listOf(CuratedGrants.anyTool)) },
+                )
+            }
+        val (gainedTools, gainedWeapons) = gained.partition { pick -> tools.any { it.value == pick } }
+        return grants.copy(
+            armor = armor,
+            weapons = weapons.adding(gainedWeapons),
+            tools = ownTools.adding(gainedTools),
+        )
+    }
+
+    private fun List<GrantSet>.adding(values: List<String>): List<GrantSet> =
+        when {
+            values.isEmpty() -> this
+            isEmpty() -> listOf(GrantSet(fixed = values))
+            else -> listOf(first().copy(fixed = first().fixed + values))
+        }
 
     /** Grant keys, ability increases and spells of a species, background, feat or optional feature. */
     suspend fun mapGrants(
@@ -981,24 +1677,45 @@ internal class RulesMapper(
         levels: IntRange,
         extraSlots: List<OptionSlot> = emptyList(),
         improvement: ClassLevel? = null,
+        time: Int = 1,
     ): Grants {
-        // A feat taken at an improvement has its own choices each time: their ids name the class level.
+        // A feat taken at an improvement has its own choices each time: their ids name the class level. One taken
+        // again elsewhere, as Skilled from the species and from the background, has the number of the time in them.
         val scope =
-            if (improvement == null) {
-                Scope(entry.id, entry.name)
-            } else {
-                Scope(entry.id, entry.name, "${improvement.classId}#feat:${improvement.level}:")
+            when {
+                improvement != null -> {
+                    Scope(entry.id, entry.name, "${improvement.classId}#feat:${improvement.level}:")
+                }
+
+                time > 1 -> {
+                    Scope(entry.id, "${entry.name} ($time)", "${entry.id.value}#$time:")
+                }
+
+                else -> {
+                    Scope(entry.id, entry.name)
+                }
             }
         val builder = GrantsBuilder()
-        owner = improvement?.let(SpecOwner::Improvement) ?: SpecOwner.Entry(entry.id)
+        owner =
+            when {
+                improvement != null -> SpecOwner.Improvement(improvement)
+                time > 1 -> SpecOwner.Repeated(entry.id, time)
+                else -> SpecOwner.Entry(entry.id)
+            }
         characterLevel = levels.first
         applyGrants(scope, null, grants, builder)
+        CuratedGrants
+            .of(
+                entry.id,
+            )?.takeIf { entry.kind == Kind.Feat }
+            ?.let { curated(scope, entry.id.value, it, builder) }
         abilityIncreases(scope, abilities, builder)
         spells(scope, "spells", spells, entrySpells(levels))
         characterLevel = levels.first
         val copies = if (improvement == null) maxOf(1, copiesOf(entry.id.value)) else 1
         extraSlots.forEach { slot -> specs += slotSpec(scope, "slot:${slot.name}", slot, (slot.count ?: 1) * copies) }
         improvedCantrip(scope, entry, copies)
+        trainedWeapons += builder.weapons
         return builder.build()
     }
 
@@ -1249,12 +1966,10 @@ internal class RulesMapper(
         builder: GrantsBuilder,
     ) {
         val path = { key: String -> if (prefix == null) key else "$prefix:$key" }
-        grantKey(scope, path("saves"), rules.saves, ChoiceTopic.SavingThrows) { value ->
-            Keywords.ability(value)?.let { builder.saves += it }
-        }
-        grantKey(scope, path("skills"), rules.skills, ChoiceTopic.Skills) { value ->
-            Keywords.skill(value)?.let { builder.skills += it }
-        }
+        val instead = if (scope.sourceId.value in CuratedGrants.quietFeats) Fallback(nothing = true) else Fallback.None
+        val giving = { kind: HeldKind -> { value: String -> give(kind, value, builder, scope, instead) } }
+        grantKey(scope, path("saves"), rules.saves, ChoiceTopic.SavingThrows, fixed = giving(HeldKind.SavingThrow))
+        grantKey(scope, path("skills"), rules.skills, ChoiceTopic.Skills, fixed = giving(HeldKind.Skill))
         grantKey(scope, path("expertise"), rules.expertise, ChoiceTopic.Expertise) {}
         grantKey(scope, path("armor"), rules.armor, ChoiceTopic.Proficiencies) { value ->
             Keywords.armorTraining(value)?.let { builder.armor += it }
@@ -1268,19 +1983,14 @@ internal class RulesMapper(
                 ':' in value -> builder.weapons += WeaponProficiency.Specific(value)
             }
         }
-        grantKey(scope, path("tools"), rules.tools, ChoiceTopic.Tools) { builder.tools += it }
-        grantKey(scope, path("languages"), rules.languages, ChoiceTopic.Languages) { builder.languages += it }
+        grantKey(scope, path("tools"), rules.tools, ChoiceTopic.Tools, fixed = giving(HeldKind.Tool))
+        grantKey(scope, path("languages"), rules.languages, ChoiceTopic.Languages, fixed = giving(HeldKind.Language))
         grantKey(scope, path("skillsToolsLanguages"), rules.skillsToolsLanguages, null) { value ->
-            val skill = Keywords.skill(value)
-            when {
-                skill != null -> builder.skills += skill
-                value.startsWith("language:") -> builder.languages += value
-                else -> builder.tools += value
-            }
+            give(kindOf(value), value, builder, scope, instead)
         }
         grantKey(scope, path("feats"), rules.feats, ChoiceTopic.Feats) { value ->
             builder.features += FeatureId(value)
-            takeFeatures(listOf(value))
+            takeFeatures(listOf(value), scope.id("feats").value)
         }
         listOf(
             "resist" to rules.resist,
@@ -1342,8 +2052,11 @@ internal class RulesMapper(
                     sourceName = scope.sourceName,
                     anyOption = expertiseOfProficiencies,
                 )
-            specs += spec
-            if (choiceTopic == ChoiceTopic.Feats) takeFeatures(chosen[spec.id].orEmpty())
+            val raisesKnown =
+                choiceTopic == ChoiceTopic.Skills && scope.sourceId.value in CuratedGrants.expertiseIfProficient
+            specs += if (raisesKnown) spec.copy(raisesKnown = true) else spec
+            if (choiceTopic == ChoiceTopic.Weapons) picksOf(spec).filter { ':' in it }.forEach(fixed)
+            if (choiceTopic == ChoiceTopic.Feats) takeFeatures(chosen[spec.id].orEmpty(), spec.id.value)
         }
     }
 
@@ -1572,6 +2285,58 @@ internal class RulesMapper(
                 "optfeature:agonizing blast|xphb" to mapOf("damage" to damageTypes),
                 "optfeature:eldritch spear|xphb" to mapOf("damage" to damageTypes),
                 "optfeature:repelling blast|xphb" to mapOf("attack" to listOf("melee", "ranged")),
+            )
+
+        /** The path of the choice of spells copied into a spellbook. */
+        const val COPIED_SPELLS = "spellbook:copied"
+
+        /** More than there are: a wizard can copy every spell it finds. */
+        private const val MAX_COPIED = 1000
+
+        /** The label of the plan that must be an armour. */
+        const val ARMOR_PLAN = "Armor"
+        private const val IMPROVED_ARMORER = "subclassfeature:improved armorer|artificer|efa|"
+        private val ARMOR_NAME = Regex("""\b(armor|shield|mail|plate|chain)\b""")
+        private const val WILD_SHAPE = "classfeature:wild shape|"
+        private const val CIRCLE_OF_THE_MOON = "subclass:moon|"
+
+        /** A 2024 Moon druid's maximum Challenge Rating is its level divided by this. */
+        private const val MOON_DIVISOR = 3
+        private val LOW_RATINGS = listOf("0", "1/8", "1/4", "1/2")
+        private const val MINOR_ILLUSION = "spell:minor illusion|"
+
+        /** The book of the optional rules for customizing an origin. */
+        private const val TASHA = "tce"
+
+        /** The languages those rules offer, unless the DM adds others. */
+        private val ORIGIN_LANGUAGES =
+            listOf(
+                "abyssal",
+                "celestial",
+                "common",
+                "deep speech",
+                "draconic",
+                "dwarvish",
+                "elvish",
+                "giant",
+                "gnomish",
+                "goblin",
+                "halfling",
+                "infernal",
+                "orc",
+                "primordial",
+                "sylvan",
+                "undercommon",
+            )
+
+        /** The topics whose picks are proficiencies a later source can repeat, and the kind of each pick. */
+        private val HELD_TOPICS: Map<ChoiceTopic, (String) -> HeldKind> =
+            mapOf(
+                ChoiceTopic.Skills to { _ -> HeldKind.Skill },
+                ChoiceTopic.Tools to { _ -> HeldKind.Tool },
+                ChoiceTopic.SkillsOrTools to { if (Keywords.skill(it) != null) HeldKind.Skill else HeldKind.Tool },
+                ChoiceTopic.Languages to { _ -> HeldKind.Language },
+                ChoiceTopic.SavingThrows to { _ -> HeldKind.SavingThrow },
             )
 
         /** Invocations a warlock can take more than once. */

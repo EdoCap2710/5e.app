@@ -26,6 +26,7 @@ import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.fallbackName
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
 import io.github.edocap2710.fiveeapp.feature.characters.readable
+import io.github.edocap2710.fiveeapp.feature.characters.sheet.weaponsWithout
 
 /** The last step of a level: what is still open, then what it changed. */
 @Composable
@@ -169,6 +170,7 @@ private fun weaponNames(
             when (weapon) {
                 is WeaponProficiency.Category -> weaponCategoryName(weapon.category)
                 is WeaponProficiency.CategoryWithProperty -> weaponCategoryName(weapon.category) + " *"
+                is WeaponProficiency.MeleeWithout -> weaponsWithout(weapon.category, weapon.properties)
                 is WeaponProficiency.Specific -> entryName(weapon.weaponId, state)
             }
         }.joinToString(", ")

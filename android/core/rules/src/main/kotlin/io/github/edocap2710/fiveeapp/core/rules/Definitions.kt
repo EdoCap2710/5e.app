@@ -70,7 +70,7 @@ data class ChoiceDefinition(
     val options: List<String> = emptyList(),
     val amount: Int = 1,
     val maximum: Int = ABILITY_SCORE_CAP,
-    /** The player may leave it empty (replacing a spell at a level up): nothing is pending then. */
+    /** The player may leave it empty or half made (replacing a spell at a level up): nothing is pending then. */
     val optional: Boolean = false,
     /** Picks the player has since replaced: they still fill the choice but no longer count. */
     val replaced: Set<String> = emptySet(),
@@ -196,6 +196,11 @@ class RulesCatalog(
      * feat differ in their choices, so each slot has its own definition; a slot without one uses [feats].
      */
     val improvementFeats: Map<ClassLevel, FeatDefinition> = emptyMap(),
+    /**
+     * What a repeatable feat gives the second time it is taken, the third and so on, each with its own choices: the
+     * species and the background can both give Skilled. The first time is in [feats].
+     */
+    val repeatedFeats: Map<FeatureId, List<FeatDefinition>> = emptyMap(),
 ) {
     val classes: Map<String, ClassDefinition> = classes.associateBy { it.id }
     val subclasses: Map<String, SubclassDefinition> = subclasses.associateBy { it.id }

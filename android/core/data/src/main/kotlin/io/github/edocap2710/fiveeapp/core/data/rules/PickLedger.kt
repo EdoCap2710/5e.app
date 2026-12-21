@@ -15,6 +15,8 @@ internal class PickLedger {
         val anySchool: Boolean = true,
         /** For a Mystic Arcanum: the spell level, which what replaces it must have. */
         val spellLevel: Int? = null,
+        /** An artificer's plan that must be an armour, and so must what replaces it. */
+        val armorOnly: Boolean = false,
     )
 
     private val groups = mutableMapOf<String, MutableList<Pick>>()

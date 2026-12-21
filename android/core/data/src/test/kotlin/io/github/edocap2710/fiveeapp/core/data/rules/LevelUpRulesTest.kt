@@ -215,7 +215,9 @@ class LevelUpRulesTest {
             assertEquals(setOf(1, 2), levelsOf(rules.spec("$wizard2014#spellbook:3")))
             assertEquals(setOf(1), levelsOf(rules.spec("$ranger#spells:3")))
             assertEquals(3, rules.choices.filter { it.topic == ChoiceTopic.ClassSpells }.sumOf { it.count })
-            assertEquals(10, rules.choices.filter { it.topic == ChoiceTopic.Spellbook }.sumOf { it.count })
+            // Those a level gives, without the ones copied into the book.
+            val free = rules.choices.filter { it.topic == ChoiceTopic.Spellbook && !it.optional }
+            assertEquals(10, free.sumOf { it.count })
         }
 
     @Test
@@ -648,7 +650,13 @@ class LevelUpRulesTest {
 
             val after = earlier.rules()
 
-            assertEquals(before.choices.filter { it.level <= 3 }.map { it.id }, after.choices.map { it.id })
+            // Spells copied into the book are always added at the last level.
+            val copied = ChoiceId("$wizard#spellbook:copied")
+            assertEquals(4, before.choices.single { it.id == copied }.level)
+            assertEquals(
+                before.choices.filter { it.level <= 3 }.map { it.id },
+                after.choices.map { it.id } - copied,
+            )
             assertEquals(emptyList<Any>(), after.improvements)
         }
 

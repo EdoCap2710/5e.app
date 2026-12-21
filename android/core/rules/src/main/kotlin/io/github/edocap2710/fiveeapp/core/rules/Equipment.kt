@@ -118,6 +118,18 @@ sealed interface WeaponProficiency {
             weapon.category == category && weapon.properties.any { it in properties }
     }
 
+    /**
+     * Melee weapons of a category with none of [properties], e.g. a 2024 Bladesinger's martial weapons that are
+     * neither two-handed nor heavy.
+     */
+    data class MeleeWithout(
+        val category: WeaponCategory,
+        val properties: Set<WeaponProperty>,
+    ) : WeaponProficiency {
+        override fun covers(weapon: Weapon): Boolean =
+            weapon.category == category && !weapon.ranged && weapon.properties.none { it in properties }
+    }
+
     /** One kind of weapon, e.g. longswords, magic ones included. */
     data class Specific(
         val weaponId: String,
