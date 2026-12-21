@@ -1605,13 +1605,16 @@ internal class RulesMapper(
             val target = { value: String -> chosen[id(value)]?.firstOrNull() ?: optionOf(value).value }
             val kept =
                 set.fixed.filterNot { value ->
-                    val others = set.fixed.map(target) + optionOf(value).value
-                    val free = options.filter { it.value !in others - chosen[id(value)].orEmpty().toSet() }
+                    // A reprint is the same language, whatever version the player's books prefer.
+                    val own = chosen[id(value)].orEmpty()
+                    val others = (set.fixed.map(target) - own.toSet() + value).map(::kindOfEntry).toSet()
+                    val free = options.filter { kindOfEntry(it.value) !in others }
                     swap(choice(scope, id(value), topic, 1, free).copy(insteadOf = optionOf(value)))
                 }
             set.copy(fixed = kept)
         }
-        val languages = ORIGIN_LANGUAGES.map { optionOf("language:$it|phb") }
+        val languages =
+            resolve(Pool("language")).filter { it.value.substringAfter(':').substringBefore('|') in ORIGIN_LANGUAGES }
         val skills = Skill.entries.map { ChoiceOption.of(it, edition) }
         val anySkill = listOf(Pool("skill"))
         return grants.copy(
@@ -1626,6 +1629,9 @@ internal class RulesMapper(
                 } ?: grants.skills,
         )
     }
+
+    /** `language:orc|phb` → `language:orc`; a skill has only its id. */
+    private fun kindOfEntry(value: String): String = optionOf(value).value.substringBefore('|')
 
     /** The Proficiency Swaps table: armour, weapons and tools of the species for weapons and tools. */
     private suspend fun swapProficiencies(
