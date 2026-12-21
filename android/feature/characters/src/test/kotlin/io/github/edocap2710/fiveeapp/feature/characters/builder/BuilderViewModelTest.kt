@@ -1,22 +1,30 @@
 package io.github.edocap2710.fiveeapp.feature.characters.builder
 
 import androidx.lifecycle.SavedStateHandle
+import io.github.edocap2710.fiveeapp.core.data.character.CharacterProfile
+import io.github.edocap2710.fiveeapp.core.data.character.Portrait
+import io.github.edocap2710.fiveeapp.core.data.character.PortraitCrop
+import io.github.edocap2710.fiveeapp.core.data.character.ProfileField
 import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRulesLoader
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.AbilityScoreMethod
+import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
 import io.github.edocap2710.fiveeapp.core.rules.Decision
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.Size
 import io.github.edocap2710.fiveeapp.feature.characters.FakeCharacterRepository
+import io.github.edocap2710.fiveeapp.feature.characters.FakeDetails
 import io.github.edocap2710.fiveeapp.feature.characters.FakePreferences
 import io.github.edocap2710.fiveeapp.feature.characters.FakeRulesSource
+import io.github.edocap2710.fiveeapp.feature.characters.details.DetailsSources
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -30,6 +38,7 @@ import org.junit.Test
 class BuilderViewModelTest {
     private val characters = FakeCharacterRepository()
     private val savedState = SavedStateHandle()
+    private val drafts = FakeDetails.Drafts()
     private val fighter = EntryId("class:fighter|xphb")
     private val wizard = EntryId("class:wizard|xphb")
     private val cleric = EntryId("class:cleric|phb")
@@ -57,6 +66,7 @@ class BuilderViewModelTest {
             CharacterRulesLoader(source),
             source,
             savedState,
+            DetailsSources(FakeDetails.suggestions, FakeDetails.cropper, drafts),
         ) { 4 }
     }
 
@@ -264,5 +274,82 @@ class BuilderViewModelTest {
                 .single()
         val species = saved.log?.decisions?.filterIsInstance<Decision.ChooseSpecies>()
         assertEquals(human.value, species?.single()?.speciesId)
+    }
+
+    // Roleplay details
+
+    @Test
+    fun theDetailsWaitInADraftUntilTheCharacterIsSaved() {
+        val model = viewModel()
+        model.onSelectBackground(soldier)
+        model.details.onText(ProfileField.Flaws, "Hums")
+        model.details.onPicturePicked("face")
+        model.details.onCrop(PortraitCrop())
+        model.onNameChange("Aria")
+
+        // The process ends: a new one finds the draft by the key in the saved state.
+        val restored = viewModel()
+        assertEquals("Hums", restored.details.details.profile.flaws)
+        restored.onSave()
+
+        val saved =
+            characters.saved.value.values
+                .single()
+        assertEquals("Hums", saved.profile.flaws)
+        assertEquals(Portrait("face at 1.0".toByteArray()), characters.portraits[saved.id])
+        assertTrue("the draft has served", drafts.kept.isEmpty())
+    }
+
+    @Test
+    fun theDetailsAreNeverSomethingLeftToDecide() {
+        val model = viewModel()
+
+        assertTrue(BuilderStep.Roleplay in model.state.steps)
+        assertFalse(BuilderStep.Roleplay in model.state.incompleteSteps)
+        assertEquals(BuilderStep.Details, model.state.steps.last())
+    }
+
+    @Test
+    fun editingACharacterChangesItsDetailsOnlyWhenSaved() =
+        runTest {
+            val log = CharacterLog(RulesEdition.Edition2024, listOf(Decision.GainClassLevel(fighter.value)))
+            val id = characters.create("Aria", log, emptyMap(), CharacterProfile(age = "30"), Portrait(byteArrayOf(1)))
+            val model = viewModel(characterId = id)
+            assertEquals("30", model.details.details.profile.age)
+
+            model.details.onText(ProfileField.Age, "31")
+            model.details.onRemovePortrait()
+            assertEquals(
+                "30",
+                characters.saved.value
+                    .getValue(id)
+                    .profile.age,
+            )
+            model.onSave()
+
+            assertEquals(
+                "31",
+                characters.saved.value
+                    .getValue(id)
+                    .profile.age,
+            )
+            assertNull(characters.portraits[id])
+        }
+
+    @Test
+    fun theSuggestionsFollowTheBackground() {
+        val model = viewModel()
+        model.onSelectBackground(FakeDetails.acolyte)
+        assertEquals(
+            3,
+            model.details.uiState.value.suggestions[ProfileField.Ideals]
+                .size,
+        )
+
+        model.onSelectBackground(soldier)
+        assertTrue(
+            model.details.uiState.value.suggestions[ProfileField.Ideals]
+                .isEmpty(),
+        )
     }
 }

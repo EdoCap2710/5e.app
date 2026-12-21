@@ -6,9 +6,15 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.work.WorkManager
+import io.github.edocap2710.fiveeapp.core.data.character.AndroidPortraitCodec
 import io.github.edocap2710.fiveeapp.core.data.character.CharacterRepository
 import io.github.edocap2710.fiveeapp.core.data.character.CharacterTransfer
+import io.github.edocap2710.fiveeapp.core.data.character.CharacteristicSource
+import io.github.edocap2710.fiveeapp.core.data.character.DetailsDrafts
+import io.github.edocap2710.fiveeapp.core.data.character.FileDetailsDrafts
+import io.github.edocap2710.fiveeapp.core.data.character.PortraitCodec
 import io.github.edocap2710.fiveeapp.core.data.character.RoomCharacterRepository
+import io.github.edocap2710.fiveeapp.core.data.character.RulesCharacteristicSource
 import io.github.edocap2710.fiveeapp.core.data.db.ContentDatabase
 import io.github.edocap2710.fiveeapp.core.data.db.FiveeDatabaseFactory
 import io.github.edocap2710.fiveeapp.core.data.db.inspectDatabaseFile
@@ -99,12 +105,22 @@ val dataModule =
             )
         }
         single<CharacterRepository> { RoomCharacterRepository(get<UserDatabase>().characterDao()) }
-        single { CharacterTransfer(get()) }
+        single<CharacteristicSource> { RulesCharacteristicSource(get()) }
+        single<DetailsDrafts> {
+            // Out of backups: the draft of an unsaved character means nothing on another device.
+            FileDetailsDrafts(File(androidContext().noBackupFilesDir, "details-drafts"))
+        }
+        single<PortraitCodec> { AndroidPortraitCodec() }
+        single { CharacterTransfer(get(), get()) }
         single<OfficialSheetRepository> {
             val context = androidContext()
             val pdf by lazy { PdfSheetFiller(context) }
             // Out of backups: the sheets are large, and can be downloaded and imported again.
-            FileOfficialSheetRepository(File(context.noBackupFilesDir, "official-sheets"), pdf = { pdf })
+            FileOfficialSheetRepository(
+                directory = File(context.noBackupFilesDir, "official-sheets"),
+                pdf = { pdf },
+                portraits = { get<CharacterRepository>().portrait(it.characterId) },
+            )
         }
         single<UserFiles> { AndroidUserFiles(androidContext()) }
         single<DataStore<Preferences>>(named(USER_PREFERENCES)) {

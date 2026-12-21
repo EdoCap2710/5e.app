@@ -1,5 +1,7 @@
 package io.github.edocap2710.fiveeapp.core.data.officialsheet
 
+import io.github.edocap2710.fiveeapp.core.data.character.Portrait
+import io.github.edocap2710.fiveeapp.core.data.character.ProfileField
 import io.github.edocap2710.fiveeapp.core.data.sheet.CharacterSheetModel
 import io.github.edocap2710.fiveeapp.core.data.sheet.FeatureSource
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetAttack
@@ -25,6 +27,7 @@ import io.github.edocap2710.fiveeapp.core.sheet.SavingThrowProficiency
 import io.github.edocap2710.fiveeapp.core.sheet.SheetEdition
 import io.github.edocap2710.fiveeapp.core.sheet.SheetField
 import io.github.edocap2710.fiveeapp.core.sheet.SheetMark
+import io.github.edocap2710.fiveeapp.core.sheet.SheetPicture
 import io.github.edocap2710.fiveeapp.core.sheet.SheetTemplate
 import io.github.edocap2710.fiveeapp.core.sheet.SheetText
 import io.github.edocap2710.fiveeapp.core.sheet.SheetValues
@@ -58,10 +61,14 @@ internal class MappedSheet(
 internal class OfficialSheetMapper(
     private val template: SheetTemplate,
 ) {
-    fun map(sheet: CharacterSheetModel): MappedSheet = Mapping(sheet).run()
+    fun map(
+        sheet: CharacterSheetModel,
+        portrait: Portrait? = null,
+    ): MappedSheet = Mapping(sheet, portrait).run()
 
     private inner class Mapping(
         private val sheet: CharacterSheetModel,
+        private val portrait: Portrait?,
     ) {
         private val texts = mutableMapOf<SheetField.Text, String>()
         private val marks = mutableSetOf<SheetField.Mark>()
@@ -79,8 +86,17 @@ internal class OfficialSheetMapper(
             equipment()
             casting()
             if (template.spellListRows > 0) spellList() else spellsByLevel()
+            profile()
             features()
-            return MappedSheet(SheetValues(texts.filterValues(String::isNotBlank), marks), attacksInText, spellsInText)
+            val pictures =
+                portrait
+                    ?.let {
+                        mapOf<SheetField.Picture, ByteArray>(
+                            SheetPicture.Portrait to it.jpeg,
+                        )
+                    }.orEmpty()
+            val values = SheetValues(texts.filterValues(String::isNotBlank), marks, pictures)
+            return MappedSheet(values, attacksInText, spellsInText)
         }
 
         private fun put(
@@ -102,6 +118,45 @@ internal class OfficialSheetMapper(
             put(SheetText.Subclass, sheet.classes.mapNotNull { it.subclass?.name }.joinToString(SEPARATOR))
             // The subclasses of a multiclass character would not fit: they head the lists of features.
             put(SheetText.ClassAndLevel, single?.run { "${entry.name}${subclass.inBrackets()} $level" } ?: levels)
+        }
+
+        /**
+         * The player's words go in as they are. What one edition has no box for joins the closest one, under its name:
+         * the 2024 sheet has a single box for backstory and personality and one for the appearance, the 2014 one shows
+         * the appearance as a picture.
+         */
+        private fun profile() {
+            val profile = sheet.profile
+
+            fun text(field: ProfileField) = profile[field].trim()
+
+            fun labelled(vararg fields: Pair<String, ProfileField>) =
+                fields.map { (label, field) -> text(field).labelled(label) }.filter(String::isNotEmpty)
+            put(SheetText.Alignment, text(ProfileField.Alignment))
+            put(SheetText.PlayerName, text(ProfileField.PlayerName))
+            put(SheetText.ExperiencePoints, text(ProfileField.ExperiencePoints))
+            profileBoxes.forEach { (box, field) -> put(box, text(field)) }
+            val figure = labelled(*figureLabels)
+            val personality = labelled(*personalityLabels)
+            val relations = labelled("Faction" to ProfileField.FactionName, "Allies" to ProfileField.Allies)
+            val backstory = text(ProfileField.Backstory)
+            if (template.supports(SheetText.Appearance)) {
+                put(SheetText.Appearance, lines(figure.joinToString(), text(ProfileField.Appearance)))
+                // The box is small: names tell the parts apart in less room than empty lines.
+                val alone = personality.isEmpty() && relations.isEmpty()
+                val story = if (alone) backstory else backstory.labelled("Backstory")
+                put(SheetText.Backstory, lines(*personality.toTypedArray(), story, *relations.toTypedArray()))
+            } else {
+                put(SheetText.Backstory, lines(backstory, text(ProfileField.Appearance).labelled("Appearance")))
+            }
+            if (!template.supports(SheetText.Treasure)) {
+                val treasure = text(ProfileField.Treasure).labelled("Treasure")
+                put(SheetText.Equipment, lines(texts[SheetText.Equipment].orEmpty(), treasure))
+            }
+            if (!template.supports(SheetText.PlayerName)) {
+                notes += labelled("Player" to ProfileField.PlayerName)
+            }
+            notes += paragraph("Notes", listOf(text(ProfileField.Notes)).filter(String::isNotEmpty))
         }
 
         private fun numbers() {
@@ -401,6 +456,40 @@ internal class OfficialSheetMapper(
     private companion object {
         const val SEPARATOR = " / "
         const val ABBREVIATION_LENGTH = 3
+
+        /** The boxes only the 2014 sheet has; the mapper leaves out those of the other one. */
+        val profileBoxes =
+            mapOf(
+                SheetText.PersonalityTraits to ProfileField.PersonalityTraits,
+                SheetText.Ideals to ProfileField.Ideals,
+                SheetText.Bonds to ProfileField.Bonds,
+                SheetText.Flaws to ProfileField.Flaws,
+                SheetText.Age to ProfileField.Age,
+                SheetText.Height to ProfileField.Height,
+                SheetText.Weight to ProfileField.Weight,
+                SheetText.Eyes to ProfileField.Eyes,
+                SheetText.Skin to ProfileField.Skin,
+                SheetText.Hair to ProfileField.Hair,
+                SheetText.AlliesAndOrganizations to ProfileField.Allies,
+                SheetText.FactionName to ProfileField.FactionName,
+                SheetText.Treasure to ProfileField.Treasure,
+            )
+        val figureLabels =
+            arrayOf(
+                "Age" to ProfileField.Age,
+                "Height" to ProfileField.Height,
+                "Weight" to ProfileField.Weight,
+                "Eyes" to ProfileField.Eyes,
+                "Skin" to ProfileField.Skin,
+                "Hair" to ProfileField.Hair,
+            )
+        val personalityLabels =
+            arrayOf(
+                "Personality traits" to ProfileField.PersonalityTraits,
+                "Ideals" to ProfileField.Ideals,
+                "Bonds" to ProfileField.Bonds,
+                "Flaws" to ProfileField.Flaws,
+            )
 
         /** Already part of the scores, or listed as a feat. */
         const val SCORE_IMPROVEMENT = "Ability Score Improvement"

@@ -353,6 +353,27 @@ data class BackgroundRules(
     val abilities: List<AbilityGrant> = emptyList(),
     val spells: List<SpellAlternative> = emptyList(),
     val equipment: List<EquipmentGroup> = emptyList(),
+    val characteristics: CharacteristicTables? = null,
+)
+
+/**
+ * What a background suggests for the roleplay details (contract §11.6), each list in die order; or, in [tablesOf]
+ * alone, the background whose tables it uses.
+ */
+@Serializable
+data class CharacteristicTables(
+    val personalityTraits: List<String> = emptyList(),
+    val ideals: List<IdealRow> = emptyList(),
+    val bonds: List<String> = emptyList(),
+    val flaws: List<String> = emptyList(),
+    val tablesOf: String? = null,
+)
+
+/** A row of an ideals table; [alignment] (`lawful`, `any`, …) says which characters it suits. */
+@Serializable
+data class IdealRow(
+    val text: String,
+    val alignment: String? = null,
 )
 
 /** `feat` rules (contract §11.7); its grant keys are read with [GrantRules]. */

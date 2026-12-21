@@ -1,6 +1,12 @@
 package io.github.edocap2710.fiveeapp.feature.characters
 
+import android.graphics.Bitmap
+import io.github.edocap2710.fiveeapp.core.data.character.CharacterProfile
 import io.github.edocap2710.fiveeapp.core.data.character.CharacterRepository
+import io.github.edocap2710.fiveeapp.core.data.character.Portrait
+import io.github.edocap2710.fiveeapp.core.data.character.PortraitCodec
+import io.github.edocap2710.fiveeapp.core.data.character.PortraitCrop
+import io.github.edocap2710.fiveeapp.core.data.character.PortraitRef
 import io.github.edocap2710.fiveeapp.core.data.character.SavedCharacter
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferences
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
@@ -31,10 +37,34 @@ internal class FakeCharacterRepository : CharacterRepository {
         name: String,
         log: CharacterLog,
         names: Map<EntryId, String>,
+        profile: CharacterProfile,
+        portrait: Portrait?,
     ): Long {
         val id = nextId++
-        saved.value += id to SavedCharacter(id, name, log, names, createdAt = 1, updatedAt = 1)
+        saved.value += id to SavedCharacter(id, name, log, names, createdAt = 1, updatedAt = 1, profile = profile)
+        setPortrait(id, portrait)
         return id
+    }
+
+    val portraits = mutableMapOf<Long, Portrait>()
+    private var portraitChanges = 0L
+
+    override suspend fun portrait(id: Long): Portrait? = portraits[id]
+
+    override suspend fun setPortrait(
+        id: Long,
+        portrait: Portrait?,
+    ) {
+        if (portrait == null) portraits -= id else portraits[id] = portrait
+        val ref = portrait?.let { PortraitRef(id, ++portraitChanges) }
+        saved.value += id to saved.value.getValue(id).copy(portrait = ref)
+    }
+
+    override suspend fun updateProfile(
+        id: Long,
+        profile: CharacterProfile,
+    ) {
+        saved.value[id]?.let { saved.value += id to it.copy(profile = profile) }
     }
 
     override suspend fun update(
@@ -58,6 +88,16 @@ internal class FakeCharacterRepository : CharacterRepository {
     override suspend fun restore(character: SavedCharacter) {
         saved.value += character.id to character
     }
+}
+
+/** Takes any bytes for a picture. */
+internal object FakePortraitCodec : PortraitCodec {
+    override suspend fun crop(
+        picture: Bitmap,
+        crop: PortraitCrop,
+    ): Portrait = error("pictures need a device")
+
+    override suspend fun read(bytes: ByteArray): Portrait = Portrait(bytes)
 }
 
 internal class FakePreferences(

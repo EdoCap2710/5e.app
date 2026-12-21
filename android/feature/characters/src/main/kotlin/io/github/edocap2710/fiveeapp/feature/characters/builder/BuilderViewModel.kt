@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.edocap2710.fiveeapp.core.data.character.CharacterDocument
 import io.github.edocap2710.fiveeapp.core.data.character.CharacterRepository
+import io.github.edocap2710.fiveeapp.core.data.character.DetailsDraft
 import io.github.edocap2710.fiveeapp.core.data.explain.EntryPart
 import io.github.edocap2710.fiveeapp.core.data.explain.ExplanationSource
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
@@ -42,15 +43,19 @@ import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.RulesProblem
 import io.github.edocap2710.fiveeapp.core.rules.Size
 import io.github.edocap2710.fiveeapp.core.rules.abilityModifier
+import io.github.edocap2710.fiveeapp.feature.characters.details.DetailsEditor
+import io.github.edocap2710.fiveeapp.feature.characters.details.DetailsSources
 import io.github.edocap2710.fiveeapp.feature.characters.fallbackName
 import io.github.edocap2710.fiveeapp.feature.characters.readable
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 /** Everything the builder screen shows. */
 data class BuilderUiState(
@@ -381,6 +386,7 @@ private val CHARACTER_STEPS =
         BuilderStep.Equipment,
         BuilderStep.Spells,
         BuilderStep.Levels,
+        BuilderStep.Roleplay,
         BuilderStep.Details,
     )
 
@@ -417,6 +423,7 @@ class BuilderViewModel(
     private val loader: CharacterRulesLoader,
     private val source: RulesSource,
     private val savedState: SavedStateHandle,
+    private val detailsSources: DetailsSources,
     explanations: ExplanationSource = ExplanationSource.None,
     private val roller: DiceRoller = DiceRoller.from(),
 ) : ViewModel() {
@@ -437,8 +444,28 @@ class BuilderViewModel(
     /** Names stored with the character, for entries the content no longer has. */
     private var storedNames: Map<EntryId, String> = emptyMap()
 
+    private val writtenDetails = MutableStateFlow<DetailsDraft?>(null)
+
+    /** The roleplay details: they stay out of the log, and nothing here depends on them. */
+    val details =
+        DetailsEditor(
+            scope = viewModelScope,
+            source = detailsSources.suggestions,
+            cropper = detailsSources.cropper,
+            savedState = savedState,
+            onChange = { writtenDetails.value = it },
+        )
+
     init {
         viewModelScope.launch { start() }
+        viewModelScope.launch {
+            writtenDetails.filterNotNull().collect { draft ->
+                val key =
+                    savedState.get<String>(KEY_DETAILS)
+                        ?: UUID.randomUUID().toString().also { savedState[KEY_DETAILS] = it }
+                detailsSources.drafts.write(key, draft)
+            }
+        }
     }
 
     private suspend fun start() {
@@ -446,6 +473,11 @@ class BuilderViewModel(
         val draft = savedState.get<String>(KEY_DRAFT)?.let(CharacterDocument::decode)
         val saved = characterId?.let { characters.character(it).first() }
         storedNames = saved?.names.orEmpty()
+        details.open(
+            savedState.get<String>(KEY_DETAILS)?.let { detailsSources.drafts.read(it) }
+                ?: saved?.let { DetailsDraft(it.profile, characters.portrait(it.id)) }
+                ?: DetailsDraft(),
+        )
         val log =
             draft?.toLog()
                 ?: saved?.log?.let { if (levelUp) nextLevelOf(it) else it }
@@ -498,6 +530,7 @@ class BuilderViewModel(
     /** Recomputes the rules and the evaluation of [log], then publishes them; a newer edit cancels this one. */
     private fun resolve(log: CharacterLog) {
         state.update { it.copy(log = log) }
+        details.onBackground(state.value.backgroundId?.let(::EntryId))
         saveDraft()
         resolveJob?.cancel()
         resolveJob =
@@ -966,6 +999,7 @@ class BuilderViewModel(
             resolveJob?.join()
             val id = store()
             savedState.remove<String>(KEY_DRAFT)
+            savedState.remove<String>(KEY_DETAILS)?.let { detailsSources.drafts.delete(it) }
             state.update { it.copy(savedId = id) }
         }
     }
@@ -979,8 +1013,11 @@ class BuilderViewModel(
                 .entryIds()
                 .mapNotNull { id -> (current.rules.entries[id]?.name ?: storedNames[id])?.let { id to it } }
                 .toMap()
-        if (characterId == null) return characters.create(current.name, log, names)
+        val written = details.details
+        if (characterId == null) return characters.create(current.name, log, names, written.profile, written.portrait)
         characters.update(characterId, current.name, log, names)
+        characters.updateProfile(characterId, written.profile)
+        characters.setPortrait(characterId, written.portrait)
         return characterId
     }
 
@@ -994,5 +1031,8 @@ class BuilderViewModel(
         private const val KEY_STEP = "step"
         private const val KEY_NAME = "name"
         private const val KEY_LEVEL = "level"
+
+        /** Names the draft of the roleplay details, once there is one. */
+        private const val KEY_DETAILS = "details"
     }
 }

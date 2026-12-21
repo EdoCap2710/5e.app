@@ -1,5 +1,7 @@
 package io.github.edocap2710.fiveeapp.core.data.sheet
 
+import io.github.edocap2710.fiveeapp.core.data.character.CharacterProfile
+import io.github.edocap2710.fiveeapp.core.data.character.PortraitRef
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
@@ -57,6 +59,9 @@ data class CharacterSheetModel(
     /** Class features per class, then species traits, the background's feature and feats; empty groups are left out. */
     val features: List<SheetFeatureGroup>,
     val equipment: SheetEquipment,
+    /** Who the character is, in the player's words. */
+    val profile: CharacterProfile = CharacterProfile(),
+    val portrait: PortraitRef? = null,
 ) {
     /** Every number the player can correct by hand. */
     val numbers: List<SheetNumber>

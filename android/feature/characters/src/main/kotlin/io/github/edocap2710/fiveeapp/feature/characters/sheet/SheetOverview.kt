@@ -47,6 +47,8 @@ import io.github.edocap2710.fiveeapp.core.ui.theme.OrnamentedCard
 import io.github.edocap2710.fiveeapp.core.ui.theme.cardTexture
 import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
+import io.github.edocap2710.fiveeapp.feature.characters.portrait.CharacterPortrait
+import io.github.edocap2710.fiveeapp.feature.characters.portrait.PortraitPicture
 import io.github.edocap2710.fiveeapp.feature.characters.shortRes
 
 private val FrameWidth = 1.5.dp
@@ -85,6 +87,15 @@ internal fun IdentityCard(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    sheet.portrait?.let { portrait ->
+                        CharacterPortrait(
+                            picture = PortraitPicture.Saved(portrait),
+                            name = sheet.name,
+                            size = 88.dp,
+                            shape = MaterialTheme.shapes.large,
+                            description = stringResource(R.string.portrait_of, sheet.name),
+                        )
+                    }
                     LevelBadge(sheet.characterLevel)
                     Classes(sheet, actions, Modifier.weight(1f))
                 }

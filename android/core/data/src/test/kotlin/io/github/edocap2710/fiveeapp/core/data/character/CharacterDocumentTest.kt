@@ -136,7 +136,7 @@ class CharacterDocumentTest {
 
     @Test
     fun aDocumentOfANewerVersionOrUnreadableIsNotDecoded() {
-        assertNull(CharacterDocument.decode("""{"version":2,"edition":"2024"}"""))
+        assertNull(CharacterDocument.decode("""{"version":3,"edition":"2024"}"""))
         assertNull(CharacterDocument.decode("""{"version":1,"edition":"2024","decisions":[{"type":"teleport"}]}"""))
         assertNull(CharacterDocument.decode("not json"))
     }

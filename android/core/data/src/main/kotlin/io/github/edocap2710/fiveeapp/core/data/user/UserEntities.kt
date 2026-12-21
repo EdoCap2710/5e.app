@@ -68,6 +68,30 @@ data class CharacterEntity(
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
 )
 
+/** The picture of a character, as a JPEG the app made; it goes with the character. */
+@Entity(
+    tableName = "character_portrait",
+    foreignKeys = [
+        ForeignKey(
+            entity = CharacterEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["character_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+class CharacterPortraitEntity(
+    @PrimaryKey @ColumnInfo(name = "character_id") val characterId: Long,
+    val image: ByteArray,
+    @ColumnInfo(name = "changed_at") val changedAt: Long,
+)
+
+/** Which characters have a portrait, without the pictures. */
+data class CharacterPortraitRow(
+    @ColumnInfo(name = "character_id") val characterId: Long,
+    @ColumnInfo(name = "changed_at") val changedAt: Long,
+)
+
 /** A collection with its number of items, for the list of collections. */
 data class CollectionRow(
     val id: Long,

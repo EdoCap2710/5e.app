@@ -69,6 +69,7 @@ private val SheetSection.labelRes: Int
             SheetSection.Proficiencies -> R.string.sheet_proficiencies
             SheetSection.Features -> R.string.summary_features
             SheetSection.Equipment -> R.string.summary_equipment
+            SheetSection.Roleplay -> R.string.details_title
         }
 
 @Composable

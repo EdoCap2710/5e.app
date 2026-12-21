@@ -120,6 +120,7 @@ internal val BuilderStep.labelRes: Int
             BuilderStep.Equipment -> R.string.builder_step_equipment
             BuilderStep.Spells -> R.string.builder_step_spells
             BuilderStep.Levels -> R.string.level_step_levels
+            BuilderStep.Roleplay -> R.string.details_title
             BuilderStep.Details -> R.string.builder_step_details
             BuilderStep.LevelClass -> R.string.level_step_class
             BuilderStep.Subclass -> R.string.builder_subclass

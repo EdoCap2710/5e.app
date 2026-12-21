@@ -167,6 +167,7 @@ internal fun BuilderRoute(
         onSave = viewModel::onSave,
         onClose = onClose,
         modifier = modifier,
+        roleplay = { RoleplayStep(viewModel.details, state.name) },
     )
 }
 
@@ -185,6 +186,7 @@ internal fun BuilderScreen(
     onSave: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    roleplay: @Composable () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -218,7 +220,7 @@ internal fun BuilderScreen(
                 if (state.loading) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 } else {
-                    StepContent(state, actions)
+                    StepContent(state, actions, roleplay)
                 }
             }
         }
@@ -229,6 +231,7 @@ internal fun BuilderScreen(
 private fun StepContent(
     state: BuilderUiState,
     actions: BuilderActions,
+    roleplay: @Composable () -> Unit,
 ) {
     when (state.step) {
         BuilderStep.Class -> ClassStep(state, actions)
@@ -239,6 +242,7 @@ private fun StepContent(
         BuilderStep.Equipment -> EquipmentStep(state, actions)
         BuilderStep.Spells -> SpellsStep(state, actions)
         BuilderStep.Levels -> LevelsStep(state, actions)
+        BuilderStep.Roleplay -> roleplay()
         BuilderStep.Details -> DetailsStep(state, actions)
         BuilderStep.LevelClass -> LevelClassStep(state, actions)
         BuilderStep.Subclass -> SubclassStep(state, actions)

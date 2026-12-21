@@ -19,6 +19,7 @@ import io.github.edocap2710.fiveeapp.core.rules.ChoiceId
 import io.github.edocap2710.fiveeapp.core.rules.Decision
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.feature.characters.FakeCharacterRepository
+import io.github.edocap2710.fiveeapp.feature.characters.FakeDetails
 import io.github.edocap2710.fiveeapp.feature.characters.FakePreferences
 import io.github.edocap2710.fiveeapp.feature.characters.FakeRulesSource
 import io.github.edocap2710.fiveeapp.feature.characters.readable
@@ -80,6 +81,7 @@ class ExplanationsTest {
             CharacterRulesLoader(rules),
             rules,
             SavedStateHandle(),
+            FakeDetails.sources,
             source,
         )
     }

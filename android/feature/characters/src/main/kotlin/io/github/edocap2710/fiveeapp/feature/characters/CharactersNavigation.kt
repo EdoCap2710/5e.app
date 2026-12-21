@@ -12,14 +12,25 @@ import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderRoute
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderStart
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderViewModel
+import io.github.edocap2710.fiveeapp.feature.characters.details.CharacterDetailsRoute
+import io.github.edocap2710.fiveeapp.feature.characters.details.CharacterDetailsViewModel
+import io.github.edocap2710.fiveeapp.feature.characters.details.DetailsSources
+import io.github.edocap2710.fiveeapp.feature.characters.details.DetailsStart
 import io.github.edocap2710.fiveeapp.feature.characters.export.ExportViewModel
 import io.github.edocap2710.fiveeapp.feature.characters.export.ImportViewModel
 import io.github.edocap2710.fiveeapp.feature.characters.export.OfficialSheetsRoute
 import io.github.edocap2710.fiveeapp.feature.characters.export.OfficialSheetsViewModel
+import io.github.edocap2710.fiveeapp.feature.characters.portrait.CoilPictureCropper
+import io.github.edocap2710.fiveeapp.feature.characters.portrait.PictureCropper
 import io.github.edocap2710.fiveeapp.feature.characters.sheet.CharacterSheetRoute
 import io.github.edocap2710.fiveeapp.feature.characters.sheet.CharacterSheetViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.Serializable
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 /** Navigation 3 key of the characters destination: the list of characters. */
@@ -43,6 +54,13 @@ data class BuilderKey(
     val start: BuilderStart? = null,
 ) : NavKey
 
+/** Navigation 3 key of the roleplay details of a saved character, opened at [start]. */
+@Serializable
+data class CharacterDetailsKey(
+    val characterId: Long,
+    val start: DetailsStart? = null,
+) : NavKey
+
 /** Navigation 3 key of the blank official sheets the app fills in; opened from the settings. */
 @Serializable
 data object OfficialSheetsKey : NavKey
@@ -57,6 +75,7 @@ data object OfficialSheetsKey : NavKey
  * @param onOpenCharacter a character was tapped, or the builder saved one.
  * @param onEditCharacter the sheet's edit action was tapped, or with a start something still to decide on it.
  * @param onLevelUp the sheet's level up action was tapped.
+ * @param onEditDetails the sheet asks to write the roleplay details, from a given field if there is a start.
  * @param onOpenEntry an option or feature asks to show its compendium entry.
  * @param onBack the builder or the sheet asks to go back.
  * @param detailPlaceholder shown in the detail pane on wide windows while nothing is open there.
@@ -68,6 +87,7 @@ fun EntryProviderScope<NavKey>.charactersEntries(
     onOpenCharacter: (Long) -> Unit,
     onEditCharacter: (Long, BuilderStart?) -> Unit,
     onLevelUp: (Long) -> Unit,
+    onEditDetails: (Long, DetailsStart?) -> Unit,
     onOpenEntry: (EntryId) -> Unit,
     onBack: () -> Unit,
     detailPlaceholder: @Composable () -> Unit,
@@ -96,9 +116,11 @@ fun EntryProviderScope<NavKey>.charactersEntries(
             onEdit = { start -> onEditCharacter(key.characterId, start) },
             onLevelUp = { onLevelUp(key.characterId) },
             onOpenEntry = onOpenEntry,
+            onEditDetails = { start -> onEditDetails(key.characterId, start) },
             onBack = onBack,
         )
     }
+    entry<CharacterDetailsKey> { key -> CharacterDetailsRoute(key.characterId, key.start, onBack) }
     entry<OfficialSheetsKey> { OfficialSheetsRoute(onBack = onBack) }
 }
 
@@ -136,6 +158,19 @@ val charactersModule =
                 sheetLoader = get(),
             )
         }
+        single<PictureCropper> { CoilPictureCropper(androidContext(), get()) }
+        // One at a time: what is written last is saved last.
+        single(named(DETAILS_SAVING)) { CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1)) }
+        viewModel { params ->
+            CharacterDetailsViewModel(
+                characterId = params.get(),
+                repository = get(),
+                source = get(),
+                cropper = get(),
+                savedState = get(),
+                saving = get(named(DETAILS_SAVING)),
+            )
+        }
         viewModel { params ->
             LevelActionsViewModel(
                 characterId = params.get(),
@@ -154,7 +189,10 @@ val charactersModule =
                 loader = get(),
                 source = get(),
                 savedState = get(),
+                detailsSources = DetailsSources(suggestions = get(), cropper = get(), drafts = get()),
                 explanations = get(),
             )
         }
     }
+
+private const val DETAILS_SAVING = "detailsSaving"

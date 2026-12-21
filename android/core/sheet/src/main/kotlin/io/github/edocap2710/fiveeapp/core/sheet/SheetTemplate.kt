@@ -17,10 +17,14 @@ enum class SheetLayout(
     Sheet2024Book(SheetEdition.Sheet2024),
 }
 
-/** Values to write into a sheet: text per text field and the set of marked fields; anything else is left empty. */
+/**
+ * Values to write into a sheet: text per text field, the set of marked fields and the JPEG of each picture; anything
+ * else is left empty.
+ */
 data class SheetValues(
     val texts: Map<SheetField.Text, String> = emptyMap(),
     val marks: Set<SheetField.Mark> = emptySet(),
+    val pictures: Map<SheetField.Picture, ByteArray> = emptyMap(),
 )
 
 /** Horizontal alignment of text inside its box. */
@@ -39,6 +43,24 @@ data class PdfRect(
 
     val width: Float get() = x1 - x0
     val height: Float get() = y1 - y0
+
+    /**
+     * The largest rectangle with the proportions of [pictureWidth] x [pictureHeight] inside this one, [margin] away
+     * from its edges, in the middle.
+     */
+    fun fit(
+        pictureWidth: Int,
+        pictureHeight: Int,
+        margin: Float,
+    ): PdfRect {
+        require(pictureWidth > 0 && pictureHeight > 0) { "empty picture: $pictureWidth x $pictureHeight" }
+        val scale = minOf((width - 2 * margin) / pictureWidth, (height - 2 * margin) / pictureHeight).coerceAtLeast(0f)
+        val halfWidth = pictureWidth * scale / 2
+        val halfHeight = pictureHeight * scale / 2
+        val x = (x0 + x1) / 2
+        val y = (y0 + y1) / 2
+        return PdfRect(x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight)
+    }
 }
 
 /** Where the text of a [SheetField.Text] goes in the PDF. */
@@ -116,8 +138,8 @@ data class PrintedCircle(
 )
 
 /**
- * How one official blank sheet is filled: the PDF target(s) of every semantic field it has, and the PDF fields it
- * has on purpose no semantic field for ([ignoredFields], name to reason).
+ * How one official blank sheet is filled: the PDF target(s) of every semantic field it has (for a picture the name
+ * of its image button), and the PDF fields it has on purpose no semantic field for ([ignoredFields], name to reason).
  *
  * Every AcroForm field of the blank sheet is either a target or ignored, which the unit tests check against the
  * committed field inventory; [fieldNames] is therefore the sheet's fingerprint for [SheetDetector].
@@ -127,6 +149,7 @@ class SheetTemplate(
     val texts: Map<SheetField.Text, List<TextTarget>>,
     val marks: Map<SheetField.Mark, MarkTarget>,
     val ignoredFields: Map<String, String>,
+    val pictures: Map<SheetField.Picture, String> = emptyMap(),
 ) {
     val edition: SheetEdition get() = layout.edition
 
@@ -147,6 +170,7 @@ class SheetTemplate(
                     is MarkTarget.TextMark -> add(target.field)
                 }
             }
+            addAll(pictures.values)
             addAll(ignoredFields.keys)
         }
 
@@ -173,7 +197,7 @@ class SheetTemplate(
             .toSortedMap()
 
     /** Whether the sheet has [field]. */
-    fun supports(field: SheetField): Boolean = field in texts || field in marks
+    fun supports(field: SheetField): Boolean = field in texts || field in marks || field in pictures
 }
 
 /** The templates of every known sheet. */

@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -85,8 +86,39 @@ class UserDatabaseMigrationTest {
             }
         }
 
+    /** A database of 1.2, with a character: it stays as it was and can take a portrait, which goes with it. */
+    @Test
+    fun migratingFromVersion2KeepsTheCharactersAndAddsPortraits() =
+        runBlocking {
+            BundledSQLiteDriver().open(file.absolutePath).use { connection ->
+                MIGRATION_1_2.migrate(connection)
+                connection.execSQL("UPDATE room_master_table SET identity_hash = '$VERSION_2_IDENTITY_HASH'")
+                connection.execSQL("INSERT INTO character VALUES (7, 'Nim', '{\"edition\":\"2014\"}', 1, 2)")
+                connection.execSQL("PRAGMA user_version = 2")
+            }
+            val database =
+                Room
+                    .databaseBuilder<UserDatabase>(context, file.absolutePath)
+                    .setDriver(BundledSQLiteDriver())
+                    .addMigrations(*USER_MIGRATIONS)
+                    .build()
+            try {
+                val dao = database.characterDao()
+                assertEquals(CharacterEntity(7, "Nim", "{\"edition\":\"2014\"}", 1, 2), dao.get(7))
+                dao.insertPortrait(CharacterPortraitEntity(7, byteArrayOf(1, 2), changedAt = 3))
+                assertEquals(listOf(CharacterPortraitRow(7, 3)), dao.observePortraits().first())
+                dao.delete(7)
+                assertNull(dao.portrait(7))
+            } finally {
+                database.close()
+            }
+        }
+
     private companion object {
         /** `identityHash` of schemas/…UserDatabase/1.json. */
         const val VERSION_1_IDENTITY_HASH = "0d797fd9f4e078d5bed604c45c12a754"
+
+        /** `identityHash` of schemas/…UserDatabase/2.json. */
+        const val VERSION_2_IDENTITY_HASH = "91dbb2b24c9a8dfd0671b24f2a4a7e33"
     }
 }
