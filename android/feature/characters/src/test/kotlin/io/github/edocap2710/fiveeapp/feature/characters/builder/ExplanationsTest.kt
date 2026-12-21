@@ -20,6 +20,7 @@ import io.github.edocap2710.fiveeapp.core.rules.Decision
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.feature.characters.FakeCharacterRepository
 import io.github.edocap2710.fiveeapp.feature.characters.FakeDetails
+import io.github.edocap2710.fiveeapp.feature.characters.FakeLibrary
 import io.github.edocap2710.fiveeapp.feature.characters.FakePreferences
 import io.github.edocap2710.fiveeapp.feature.characters.FakeRulesSource
 import io.github.edocap2710.fiveeapp.feature.characters.readable
@@ -79,6 +80,7 @@ class ExplanationsTest {
             FakeCharacterRepository(),
             FakePreferences(edition),
             CharacterRulesLoader(rules),
+            FakeLibrary(),
             rules,
             SavedStateHandle(),
             FakeDetails.sources,
@@ -91,6 +93,7 @@ class ExplanationsTest {
     @Test
     fun theStepOnScreenIsReadFirstThenTheNextOneAndNoOther() {
         val model = viewModel()
+        model.onStep(BuilderStep.Class)
         assertTrue(orc in model.state.explanations.digests)
         assertFalse(soldier in model.state.explanations.digests)
 
@@ -157,6 +160,7 @@ class ExplanationsTest {
     @Test
     fun whatAnEditBringsUpIsExplainedFromItsFirstFrame() {
         val model = viewModel(Edition.Classic)
+        model.onStep(BuilderStep.Class)
         val gate = CompletableDeferred<Unit>()
         source.gate = gate
         val life = EntryPart(EntryId("subclass:life|cleric|phb|phb"))

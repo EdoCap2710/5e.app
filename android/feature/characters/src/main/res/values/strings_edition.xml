@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="builder_step_edition">Edition</string>
+    <string name="builder_edition_hint">Pick the rules your table plays with. From here on you only see the books of that edition, and you can narrow them with the filter above.</string>
+    <string name="builder_edition_2014">The classic fifth edition, with the longest list of books: Xanathar, Tasha and many more.</string>
+    <string name="builder_edition_2024">The updated rules: revised classes, feats from level 1 and weapon mastery.</string>
+    <string name="builder_edition_change_title">Start over with the other rules?</string>
+    <string name="builder_edition_change_text">Class, species, background and the other choices belong to one edition, so they are cleared. Ability scores, name and roleplay details stay.</string>
+</resources>

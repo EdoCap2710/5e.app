@@ -22,6 +22,7 @@ import io.github.edocap2710.fiveeapp.core.rules.RulesProblem
 import io.github.edocap2710.fiveeapp.core.rules.inventory
 import io.github.edocap2710.fiveeapp.feature.characters.FakeCharacterRepository
 import io.github.edocap2710.fiveeapp.feature.characters.FakeDetails
+import io.github.edocap2710.fiveeapp.feature.characters.FakeLibrary
 import io.github.edocap2710.fiveeapp.feature.characters.FakePreferences
 import io.github.edocap2710.fiveeapp.feature.characters.FakeRulesSource
 import io.github.edocap2710.fiveeapp.feature.characters.LevelActionsViewModel
@@ -91,6 +92,7 @@ class InventoryViewModelTest {
                 repository,
                 FakePreferences(Edition.Modern),
                 CharacterRulesLoader(FakeRulesSource()),
+                FakeLibrary(),
                 CharacterSheetLoader(NoFacts),
             )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.uiState.collect {} }
@@ -104,8 +106,13 @@ class InventoryViewModelTest {
     private suspend fun add(
         line: InventoryLine,
         id: Long = 1,
-    ) = CharacterEditor(id, repository, FakePreferences(Edition.Modern), CharacterRulesLoader(FakeRulesSource()))
-        .editInventory { it.add(line) }
+    ) = CharacterEditor(
+        id,
+        repository,
+        FakePreferences(Edition.Modern),
+        CharacterRulesLoader(FakeRulesSource()),
+        FakeLibrary(),
+    ).editInventory { it.add(line) }
 
     private val saved get() = repository.saved.value.getValue(1)
 
@@ -266,6 +273,7 @@ class InventoryViewModelTest {
             characters = repository,
             preferences = FakePreferences(Edition.Modern),
             loader = CharacterRulesLoader(source),
+            library = FakeLibrary(),
             source = source,
             savedState = SavedStateHandle(),
             detailsSources = FakeDetails.sources,
@@ -326,6 +334,7 @@ class InventoryViewModelTest {
                 repository,
                 FakePreferences(Edition.Modern),
                 CharacterRulesLoader(FakeRulesSource()),
+                FakeLibrary(),
             ).onUndoLevel()
             assertEquals(1, saved.log?.characterLevel)
             assertEquals(kept, saved.log?.inventory)

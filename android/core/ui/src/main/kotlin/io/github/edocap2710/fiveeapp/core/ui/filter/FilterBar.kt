@@ -26,6 +26,7 @@ import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
 import io.github.edocap2710.fiveeapp.core.model.facets.NumRange
 import io.github.edocap2710.fiveeapp.core.ui.R
+import io.github.edocap2710.fiveeapp.core.ui.books.BooksFilter
 
 /** Events of the filter chips and sheet. */
 data class FilterActions(
@@ -38,7 +39,7 @@ data class FilterActions(
 )
 
 /**
- * The row above a kind list: the "Filters" chip with the number of active facets, a clear-all chip
+ * The row above a kind list: the [books] in use (those of the app, unless given), the "Filters" chip with the number of active facets, a clear-all chip
  * when anything is active, and quick chips for the kind's most used facets. A flag chip toggles;
  * any other quick chip opens the filter sheet for its facet only.
  */
@@ -51,12 +52,14 @@ fun FilterBar(
     onOpenSheet: () -> Unit,
     onOpenFacet: (key: String) -> Unit,
     modifier: Modifier = Modifier,
+    books: @Composable () -> Unit = { BooksFilter() },
 ) {
     LazyRow(
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        item(key = "books") { books() }
         item(key = "filters") { FiltersChip(activeCount = filter.activeKeys.size, onClick = onOpenSheet) }
         if (!filter.isEmpty) {
             item(key = "clear") {

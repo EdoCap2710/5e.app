@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.edocap2710.fiveeapp.core.data.character.CharacterRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
+import io.github.edocap2710.fiveeapp.core.data.rules.CharacterLibrary
 import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRulesLoader
 import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.Edition
@@ -17,9 +18,13 @@ import io.github.edocap2710.fiveeapp.core.model.facets.NumRange
 import io.github.edocap2710.fiveeapp.core.rules.Inventory
 import io.github.edocap2710.fiveeapp.core.rules.InventoryLine
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
+import io.github.edocap2710.fiveeapp.core.ui.books.BookChange
+import io.github.edocap2710.fiveeapp.core.ui.books.BookShelf
 import io.github.edocap2710.fiveeapp.core.ui.filter.FacetCatalog
 import io.github.edocap2710.fiveeapp.core.ui.filter.FacetState
 import io.github.edocap2710.fiveeapp.core.ui.filter.sortedFor
+import io.github.edocap2710.fiveeapp.feature.characters.booksAfter
+import io.github.edocap2710.fiveeapp.feature.characters.shelfOf
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -42,6 +47,8 @@ data class ItemPickerUiState(
     /** Every match has been loaded. */
     val endReached: Boolean = false,
     val facets: List<FacetState> = emptyList(),
+    /** The books of the character. */
+    val shelf: BookShelf? = null,
     val matchCount: Int? = null,
     /** How many of an item a tap adds, one of [AMOUNTS]. */
     val amount: Int = AMOUNTS.first(),
@@ -64,7 +71,7 @@ data class AddedItem(
 
 /**
  * State holder of the list of compendium items to add to a character: the same facets as the item category,
- * and words of the name. It lists the books of the settings under the edition of the character.
+ * and words of the name. It lists the books of the character.
  */
 class ItemPickerViewModel(
     characterId: Long,
@@ -72,10 +79,11 @@ class ItemPickerViewModel(
     private val entries: EntryRepository,
     preferences: UserPreferencesRepository,
     rulesLoader: CharacterRulesLoader,
+    private val library: CharacterLibrary,
     private val savedState: SavedStateHandle,
     private val pageSize: Int = EntryRepository.DEFAULT_PAGE_SIZE,
 ) : ViewModel() {
-    private val editor = CharacterEditor(characterId, characters, preferences, rulesLoader)
+    private val editor = CharacterEditor(characterId, characters, preferences, rulesLoader, library)
     private val specs = FacetCatalog.forKind(Kind.Item).filter { it.key != ORIGIN }
     private val conditions = MutableStateFlow(restored())
     private val state =
@@ -99,15 +107,10 @@ class ItemPickerViewModel(
     init {
         viewModelScope.launch {
             combine(characters.character(characterId), preferences.preferences) { character, settings ->
-                val edition =
-                    if (character?.log?.edition ==
-                        RulesEdition.Edition2014
-                    ) {
-                        Edition.Classic
-                    } else {
-                        Edition.Modern
-                    }
-                settings.visibility.copy(edition = edition)
+                val log = character?.log ?: return@combine settings.visibility
+                val books = library.visibility(log, settings.visibility)
+                state.update { it.copy(shelf = library.catalog().shelfOf(log, books)) }
+                books
             }.distinctUntilChanged()
                 .let { visibilities -> combine(visibilities, conditions, ::Pair) }
                 .collectLatest { (books, filter) ->
@@ -141,6 +144,15 @@ class ItemPickerViewModel(
             .fold(0) { total, (_, quantity) -> total + quantity }
 
     // What is listed
+
+    /** Changes the books of the character, here and wherever it is built. */
+    fun onBooks(change: BookChange) {
+        val shelf = state.value.shelf ?: return
+        viewModelScope.launch {
+            val catalog = library.catalog()
+            editor.edit { it.copy(books = catalog.booksAfter(it, shelf, change)) }
+        }
+    }
 
     fun onQuery(query: String) {
         state.update { it.copy(query = query) }

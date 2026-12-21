@@ -23,6 +23,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.edocap2710.fiveeapp.core.data.character.CharacterRepository
 import io.github.edocap2710.fiveeapp.core.data.character.SavedCharacter
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
+import io.github.edocap2710.fiveeapp.core.data.rules.CharacterLibrary
 import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRulesLoader
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.EntryId
@@ -58,6 +59,7 @@ class LevelActionsViewModel(
     private val repository: CharacterRepository,
     private val preferences: UserPreferencesRepository,
     loader: CharacterRulesLoader,
+    private val library: CharacterLibrary,
 ) : ViewModel() {
     private val resolver = LogResolver(loader)
 
@@ -79,12 +81,7 @@ class LevelActionsViewModel(
         viewModelScope.launch {
             val character = repository.character(characterId).first() ?: return@launch
             val log = character.log?.takeIf { it.characterLevel > 1 } ?: return@launch
-            val edition = if (log.edition == RulesEdition.Edition2014) Edition.Classic else Edition.Modern
-            val visibility =
-                preferences.preferences
-                    .first()
-                    .visibility
-                    .copy(edition = edition)
+            val visibility = library.visibility(log, preferences.preferences.first().visibility)
             val shorter = resolver.withoutLastLevel(log, visibility).log
             val names = character.names.filterKeys { it in shorter.entryIds() }
             repository.update(characterId, character.name, shorter, names)

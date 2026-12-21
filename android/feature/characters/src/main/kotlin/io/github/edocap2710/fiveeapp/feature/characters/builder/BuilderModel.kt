@@ -21,6 +21,8 @@ import kotlinx.serialization.Serializable
  * above the first has: a level goes through [LevelClass], what it brings, and [Recap].
  */
 enum class BuilderStep {
+    /** The rules of a new character: its options and books follow them. */
+    Edition,
     Class,
     Species,
     Background,

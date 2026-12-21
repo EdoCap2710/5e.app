@@ -3,22 +3,8 @@
     <string name="settings_title">Réglages</string>
     <string name="settings_section_content">Contenu</string>
     <string name="settings_edition">Édition des règles</string>
-    <string name="settings_edition_2014">Règles 2014</string>
-    <string name="settings_edition_2024">Règles 2024</string>
-    <string name="settings_books">Livres</string>
     <string name="settings_books_summary_all">Tous les livres sont activés</string>
     <string name="settings_books_back">Retour</string>
-    <string name="settings_books_select_all">Tous</string>
-    <string name="settings_books_select_none">Aucun</string>
-    <string name="settings_books_hint">Les fiches des livres désactivés sont masquées des listes, de la recherche et des totaux. Les liens vers elles restent ouverts.</string>
-    <string name="settings_books_section">%1$s · %2$s</string>
-    <string name="settings_books_type_core">Livres de base</string>
-    <string name="settings_books_type_supplement">Suppléments</string>
-    <string name="settings_books_type_setting">Cadres de campagne</string>
-    <string name="settings_books_type_adventure">Aventures</string>
-    <string name="settings_books_type_screen">Écrans du MD</string>
-    <string name="settings_books_type_other">Autres</string>
-    <string name="settings_books_details">%1$s · %2$s</string>
     <string name="settings_books_no_content_title">Aucune donnée de règles</string>
     <string name="settings_books_no_content">Cette version de l\'application n\'inclut pas la base de règles.</string>
     <string name="settings_appearance">Apparence</string>
@@ -71,14 +57,4 @@
     <string name="settings_data_status_failed_verification">Le téléchargement a échoué à la vérification et a été supprimé.</string>
     <string name="settings_about">À propos</string>
     <string name="settings_about_app_version">Version de l\'application</string>
-    <plurals name="settings_books_entries">
-        <item quantity="one">%1$d fiche</item>
-        <item quantity="many">%1$d fiches</item>
-        <item quantity="other">%1$d fiches</item>
-    </plurals>
-    <plurals name="settings_books_summary">
-        <item quantity="one">%1$d livre activé sur %2$d</item>
-        <item quantity="many">%1$d livres activés sur %2$d</item>
-        <item quantity="other">%1$d livres activés sur %2$d</item>
-    </plurals>
 </resources>

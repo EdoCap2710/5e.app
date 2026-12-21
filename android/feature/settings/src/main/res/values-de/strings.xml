@@ -3,22 +3,8 @@
     <string name="settings_title">Einstellungen</string>
     <string name="settings_section_content">Inhalte</string>
     <string name="settings_edition">Regelversion</string>
-    <string name="settings_edition_2014">Regeln von 2014</string>
-    <string name="settings_edition_2024">Regeln von 2024</string>
-    <string name="settings_books">Bücher</string>
     <string name="settings_books_summary_all">Alle Bücher aktiviert</string>
     <string name="settings_books_back">Zurück</string>
-    <string name="settings_books_select_all">Alle</string>
-    <string name="settings_books_select_none">Keine</string>
-    <string name="settings_books_hint">Einträge ausgeschalteter Bücher werden in Listen, Suche und Zählungen ausgeblendet. Links dorthin lassen sich weiterhin öffnen.</string>
-    <string name="settings_books_section">%1$s · %2$s</string>
-    <string name="settings_books_type_core">Grundregelwerke</string>
-    <string name="settings_books_type_supplement">Ergänzungen</string>
-    <string name="settings_books_type_setting">Kampagnenwelten</string>
-    <string name="settings_books_type_adventure">Abenteuer</string>
-    <string name="settings_books_type_screen">Spielleiterschirme</string>
-    <string name="settings_books_type_other">Sonstiges</string>
-    <string name="settings_books_details">%1$s · %2$s</string>
     <string name="settings_books_no_content_title">Keine Regeldaten</string>
     <string name="settings_books_no_content">Diese Version der App enthält die Regeldatenbank nicht.</string>
     <string name="settings_appearance">Darstellung</string>
@@ -71,12 +57,4 @@
     <string name="settings_data_status_failed_verification">Die Überprüfung des Downloads ist fehlgeschlagen, er wurde verworfen.</string>
     <string name="settings_about">Über</string>
     <string name="settings_about_app_version">App-Version</string>
-    <plurals name="settings_books_entries">
-        <item quantity="one">%1$d Eintrag</item>
-        <item quantity="other">%1$d Einträge</item>
-    </plurals>
-    <plurals name="settings_books_summary">
-        <item quantity="one">%1$d von %2$d Buch aktiviert</item>
-        <item quantity="other">%1$d von %2$d Büchern aktiviert</item>
-    </plurals>
 </resources>

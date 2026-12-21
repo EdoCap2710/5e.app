@@ -55,8 +55,11 @@ import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.AbilityScoreMethod
 import io.github.edocap2710.fiveeapp.core.rules.HitPointGain
 import io.github.edocap2710.fiveeapp.core.rules.MAX_CHARACTER_LEVEL
+import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.Size
+import io.github.edocap2710.fiveeapp.core.ui.books.BookChange
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
+import io.github.edocap2710.fiveeapp.feature.characters.CharacterBooksFilter
 import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
 import io.github.edocap2710.fiveeapp.feature.characters.readable
@@ -65,6 +68,8 @@ import org.koin.core.parameter.parametersOf
 
 /** Everything the steps of the builder can ask for; forwarded to [BuilderViewModel]. */
 internal data class BuilderActions(
+    val onEdition: (RulesEdition) -> Unit = {},
+    val onBooks: (BookChange) -> Unit = {},
     val onSelectClass: (EntryId) -> Unit = {},
     val onSelectSubclass: (EntryId) -> Unit = {},
     val onSelectSpecies: (EntryId) -> Unit = {},
@@ -122,6 +127,8 @@ internal fun BuilderRoute(
     LaunchedEffect(state.savedId) { state.savedId?.let(currentOnSaved) }
     val actions =
         BuilderActions(
+            onEdition = viewModel::onEdition,
+            onBooks = viewModel::onBooks,
             onSelectClass = viewModel::onSelectClass,
             onSelectSubclass = viewModel::onSelectSubclass,
             onSelectSpecies = viewModel::onSelectSpecies,
@@ -216,7 +223,7 @@ internal fun BuilderScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Column(Modifier.widthIn(max = MaxContentWidth).fillMaxSize()) {
-                StepHeader(state, actions.onStep)
+                StepHeader(state, actions)
                 if (state.loading) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 } else {
@@ -234,6 +241,7 @@ private fun StepContent(
     roleplay: @Composable () -> Unit,
 ) {
     when (state.step) {
+        BuilderStep.Edition -> EditionStep(state, actions)
         BuilderStep.Class -> ClassStep(state, actions)
         BuilderStep.Species -> SpeciesStep(state, actions)
         BuilderStep.Background -> BackgroundStep(state, actions)
@@ -263,28 +271,32 @@ private fun builderTitle(state: BuilderUiState): String {
     }
 }
 
-/** "Step 3 of 8", a progress bar and the steps as chips that jump to them. */
+/** "Step 3 of 8" and the books of the character, a progress bar and the steps as chips that jump to them. */
 @Composable
 private fun StepHeader(
     state: BuilderUiState,
-    onStep: (BuilderStep) -> Unit,
+    actions: BuilderActions,
 ) {
     val index = state.steps.indexOf(state.step).coerceAtLeast(0)
     val incomplete = state.incompleteSteps
     val listState = rememberLazyListState()
     LaunchedEffect(index) { listState.animateScrollToItem(index) }
     Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-        Text(
-            text = stringResource(R.string.builder_step_progress, index + 1, state.steps.size),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp),
-        )
-        Text(
-            text = stringResource(state.step.labelRes),
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.padding(horizontal = 16.dp),
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.builder_step_progress, index + 1, state.steps.size),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(text = stringResource(state.step.labelRes), style = MaterialTheme.typography.headlineSmall)
+            }
+            CharacterBooksFilter(state.shelf, actions.onBooks)
+        }
         LinearProgressIndicator(
             progress = { (index + 1f) / state.steps.size },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -300,7 +312,7 @@ private fun StepHeader(
                 val pendingDescription = stringResource(R.string.builder_step_incomplete, label)
                 FilterChip(
                     selected = step == state.step,
-                    onClick = { onStep(step) },
+                    onClick = { actions.onStep(step) },
                     label = {
                         if (pending) {
                             BadgedBox(badge = { Badge(Modifier.size(6.dp)) }) { Text(label) }

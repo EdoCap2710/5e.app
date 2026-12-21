@@ -9,6 +9,7 @@ import io.github.edocap2710.fiveeapp.core.data.character.DetailsDraft
 import io.github.edocap2710.fiveeapp.core.data.explain.EntryPart
 import io.github.edocap2710.fiveeapp.core.data.explain.ExplanationSource
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
+import io.github.edocap2710.fiveeapp.core.data.rules.CharacterLibrary
 import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRules
 import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRulesLoader
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceOption
@@ -16,6 +17,7 @@ import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceSpec
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
 import io.github.edocap2710.fiveeapp.core.data.rules.GrantedSpell
 import io.github.edocap2710.fiveeapp.core.data.rules.RulesSource
+import io.github.edocap2710.fiveeapp.core.data.rules.content
 import io.github.edocap2710.fiveeapp.core.data.rules.withBooksOf
 import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.Edition
@@ -46,10 +48,14 @@ import io.github.edocap2710.fiveeapp.core.rules.Size
 import io.github.edocap2710.fiveeapp.core.rules.Skill
 import io.github.edocap2710.fiveeapp.core.rules.WeaponProficiency
 import io.github.edocap2710.fiveeapp.core.rules.abilityModifier
+import io.github.edocap2710.fiveeapp.core.ui.books.BookChange
+import io.github.edocap2710.fiveeapp.core.ui.books.BookShelf
+import io.github.edocap2710.fiveeapp.feature.characters.booksAfter
 import io.github.edocap2710.fiveeapp.feature.characters.details.DetailsEditor
 import io.github.edocap2710.fiveeapp.feature.characters.details.DetailsSources
 import io.github.edocap2710.fiveeapp.feature.characters.fallbackName
 import io.github.edocap2710.fiveeapp.feature.characters.readable
+import io.github.edocap2710.fiveeapp.feature.characters.shelfOf
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -66,6 +72,8 @@ data class BuilderUiState(
     /** True when an existing character is edited. */
     val editing: Boolean = false,
     val edition: RulesEdition = RulesEdition.Edition2024,
+    /** The books of the character, all of its edition; null until they are known. */
+    val shelf: BookShelf? = null,
     val step: BuilderStep = BuilderStep.Class,
     val steps: List<BuilderStep> = CHARACTER_STEPS,
     /** The character level being decided, 2 or more; null while the whole character is edited. */
@@ -452,6 +460,7 @@ private fun BuilderUiState.withListsClosed(): BuilderUiState =
 /** The steps of the whole character; [BuilderStep.Levels] and [BuilderStep.Spells] only when there is something. */
 private val CHARACTER_STEPS =
     listOf(
+        BuilderStep.Edition,
         BuilderStep.Class,
         BuilderStep.Species,
         BuilderStep.Background,
@@ -498,6 +507,7 @@ class BuilderViewModel(
     private val characters: CharacterRepository,
     private val preferences: UserPreferencesRepository,
     private val loader: CharacterRulesLoader,
+    private val library: CharacterLibrary,
     private val source: RulesSource,
     private val savedState: SavedStateHandle,
     private val detailsSources: DetailsSources,
@@ -505,11 +515,19 @@ class BuilderViewModel(
     private val roller: DiceRoller = DiceRoller.from(),
 ) : ViewModel() {
     private val levelOnly = levelUp || (start != null && start.level > 1)
-    private val state = MutableStateFlow(BuilderUiState(editing = characterId != null, levelOnly = levelOnly))
+    private val state =
+        MutableStateFlow(
+            if (characterId == null) {
+                BuilderUiState(step = BuilderStep.Edition)
+            } else {
+                BuilderUiState(editing = true, levelOnly = levelOnly, steps = CHARACTER_STEPS - BuilderStep.Edition)
+            },
+        )
     val uiState: StateFlow<BuilderUiState> = state.asStateFlow()
 
     private var visibility = ContentVisibility()
     private var resolveJob: Job? = null
+    private var relistJob: Job? = null
     private val subclassesByClass = mutableMapOf<String, List<PickItem>>()
     private var saving = false
     private val resolver = LogResolver(loader)
@@ -557,12 +575,16 @@ class BuilderViewModel(
         )
         val log =
             draft?.toLog()
-                ?: saved?.log?.let { if (levelUp) nextLevelOf(it) else it }
-                ?: CharacterLog(
-                    if (settings.edition == Edition.Classic) RulesEdition.Edition2014 else RulesEdition.Edition2024,
+                ?: saved?.log?.let { if (levelUp) nextLevelOf(it) else it }?.withBooks()
+                ?: newLog(
+                    if (settings.edition ==
+                        Edition.Classic
+                    ) {
+                        RulesEdition.Edition2014
+                    } else {
+                        RulesEdition.Edition2024
+                    },
                 )
-        val edition = if (log.edition == RulesEdition.Edition2014) Edition.Classic else Edition.Modern
-        visibility = settings.visibility.copy(edition = edition)
         val scores = log.decisions.filterIsInstance<Decision.SetAbilityScores>().lastOrNull()
         val increases = log.decisions.filterIsInstance<Decision.SetBackgroundAbilityIncreases>().lastOrNull()
         state.update {
@@ -589,6 +611,21 @@ class BuilderViewModel(
                 )
             }
         }
+        list(log)
+        resolve(log)
+    }
+
+    /** A character saved before it could have books of its own gets the nearest ones of its edition. */
+    private suspend fun CharacterLog.withBooks(): CharacterLog =
+        if (books == null) copy(books = library.startingBooks(edition.content)) else this
+
+    private suspend fun newLog(edition: RulesEdition) =
+        CharacterLog(edition, books = library.startingBooks(edition.content))
+
+    /** Lists the classes, species and backgrounds of the books of [log]. */
+    private suspend fun list(log: CharacterLog) {
+        visibility = library.visibility(log, preferences.preferences.first().visibility)
+        subclassesByClass.clear()
         // What the character is built from stays in the lists when its book is turned off.
         val books = visibility.withBooksOf(log)
         val parents = source.parents(Kind.Race, books)
@@ -597,9 +634,26 @@ class BuilderViewModel(
         val backgrounds = source.members(Kind.Background, EntryFilter.None, books).map(::pick)
         val facts = loader.entries(classes.map { it.id }).mapValues { (_, entry) -> ClassFacts.of(entry) }
         state.update {
-            it.copy(classes = classes, species = species, backgrounds = backgrounds, classFacts = facts)
+            it.copy(
+                classes = classes,
+                species = species,
+                backgrounds = backgrounds,
+                classFacts = facts,
+                shelf = library.catalog().shelfOf(log, visibility),
+            )
         }
-        resolve(log)
+    }
+
+    /** Shows [log] with its own edition and books, and its lists read again. */
+    private fun relist(log: CharacterLog) {
+        resolveJob?.cancel()
+        state.update { it.copy(loading = true, log = log, edition = log.edition) }
+        relistJob?.cancel()
+        relistJob =
+            viewModelScope.launch {
+                list(log)
+                resolve(log)
+            }
     }
 
     /** The level the builder was opened for, if any. */
@@ -740,6 +794,7 @@ class BuilderViewModel(
                     .isNotEmpty()
         return CHARACTER_STEPS.filter {
             when (it) {
+                BuilderStep.Edition -> characterId == null
                 BuilderStep.Spells -> casts
                 BuilderStep.Levels -> resolved.log.characterLevel > 1
                 else -> true
@@ -926,6 +981,30 @@ class BuilderViewModel(
     fun onPrevious() {
         val steps = state.value.steps
         steps.getOrNull(steps.indexOf(state.value.step) - 1)?.let(::onStep)
+    }
+
+    // Edition and books
+
+    /**
+     * The rules of the character. Every pick but the ability scores belongs to an edition, so another one starts
+     * the character over.
+     */
+    fun onEdition(edition: RulesEdition) {
+        val current = state.value
+        if (edition == current.edition || current.loading) return
+        val scores = current.log.decisions.filterIsInstance<Decision.SetAbilityScores>()
+        state.update { it.copy(increases = IncreaseDraft(), lists = emptyMap(), loading = true) }
+        viewModelScope.launch { relist(newLog(edition).copy(decisions = scores)) }
+    }
+
+    /** The books of this character only; what it is already built from stays. */
+    fun onBooks(change: BookChange) {
+        val shelf = state.value.shelf ?: return
+        viewModelScope.launch {
+            val catalog = library.catalog()
+            val log = state.value.log
+            relist(log.copy(books = catalog.booksAfter(log, shelf, change)))
+        }
     }
 
     // Class, species, background

@@ -16,6 +16,7 @@ import io.github.edocap2710.fiveeapp.core.rules.Decision
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.feature.characters.FakeCharacterRepository
 import io.github.edocap2710.fiveeapp.feature.characters.FakeDetails
+import io.github.edocap2710.fiveeapp.feature.characters.FakeLibrary
 import io.github.edocap2710.fiveeapp.feature.characters.FakePreferences
 import io.github.edocap2710.fiveeapp.feature.characters.FakeRulesSource
 import kotlinx.coroutines.Dispatchers
@@ -57,6 +58,7 @@ class OptionalChoicesTest {
         characters,
         FakePreferences(edition),
         CharacterRulesLoader(FakeRulesSource()),
+        FakeLibrary(),
         FakeRulesSource(),
         SavedStateHandle(),
         FakeDetails.sources,

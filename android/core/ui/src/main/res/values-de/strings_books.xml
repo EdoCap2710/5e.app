@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="books_title">Bücher</string>
+    <string name="books_all">Alle</string>
+    <string name="books_none">Keine</string>
+    <string name="books_hint">Einträge ausgeschalteter Bücher werden in Listen, Suche und Zählungen ausgeblendet. Links dorthin lassen sich weiterhin öffnen.</string>
+    <string name="books_section">%1$s · %2$s</string>
+    <string name="books_type_core">Grundregelwerke</string>
+    <string name="books_type_supplement">Ergänzungen</string>
+    <string name="books_type_setting">Kampagnenwelten</string>
+    <string name="books_type_adventure">Abenteuer</string>
+    <string name="books_type_screen">Spielleiterschirme</string>
+    <string name="books_type_other">Sonstiges</string>
+    <string name="books_details">%1$s · %2$s</string>
+    <string name="edition_2014">Regeln von 2014</string>
+    <string name="edition_2024">Regeln von 2024</string>
+    <string name="books_chip">Bücher: %1$s</string>
+    <string name="books_every">Alle Bücher</string>
+    <string name="books_of_character">Nur für diesen Charakter: Die Listen der App behalten ihre eigenen Bücher.</string>
+    <string name="books_presets">Vorauswahl</string>
+    <string name="books_preset_info">Was %1$s einschaltet</string>
+    <string name="books_preset_use">Verwenden</string>
+    <string name="books_preset_close">Schließen</string>
+    <string name="books_preset_effect">Ersetzt die jetzt eingeschalteten Bücher und wechselt zu den Regeln von %1$s. Einzelne Bücher kannst du danach weiterhin ein- und ausschalten.</string>
+    <string name="books_preset_core_2014">Die drei Klassiker: Player\'s Handbook, Dungeon Master\'s Guide und Monster Manual. Alles, was du zum Spielen brauchst, ohne Überraschungen auf Seite zweihundert. Perfekt für die erste Kampagne oder für eine Spielleitung, die nachts gern schläft.</string>
+    <string name="books_preset_core_plus_2014">Die drei Klassiker und die großen Erweiterungen, die am Tisch alle zitieren: Xanathar, Tasha, Fizban und Kollegen. Mehr Unterklassen, mehr Zauber, mehr Monster, und den Rucksack kannst du noch heben.</string>
+    <string name="books_preset_expanded_2014">Alle Bücher von 2014, die beim Charakterbau helfen: Klassen, Unterklassen, Spezies, Hintergründe, Talente und Zauber. Eine kämpfende Schildkröte oder jemand aus Strixhaven? Nur herein.</string>
+    <string name="books_preset_full_2014">Wirklich alles: Kampagnenwelten, Abenteuer, seltsame kleine Hefte und sogar die Spielleiterschirme. Im Regal bleibt nichts zurück, auch keine Spoiler. Also Vorsicht, wohin du tippst!</string>
+    <string name="books_preset_core_2024">Das neue Trio: Player\'s Handbook, Dungeon Master\'s Guide und Monster Manual mit den frischen Regeln. Sauberer Tisch, spitze Stifte, kein Staub. Fang hier an, wenn deine Gruppe gerade erst auf 2024 umgestiegen ist.</string>
+    <string name="books_preset_core_plus_2024">Das neue Trio und die großen Erweiterungen: Der Magieschmied richtet seine Werkstatt ein, die Forgotten Realms schicken ihre Helden und Ravenloft bringt den Nebel mit. Mehr Spielzeug, gleiche Regeln.</string>
+    <string name="books_preset_expanded_2024">Alle Bücher von 2024, die beim Charakterbau helfen: Klassen, Unterklassen, Spezies, Hintergründe, Talente und Zauber. World of Warcraft ist auch dabei: Wenn ein Todesritter am Tisch sitzt, haben wir dich gewarnt.</string>
+    <string name="books_preset_full_2024">Alle Bücher von 2024, samt Abenteuern und Spielleiterschirmen. Das Regal ist jung und wächst noch: Neue Bücher kommen mit den Datenupdates von selbst dazu. Die Spoiler leider auch.</string>
+    <plurals name="books_preset_books">
+        <item quantity="one">%1$d Buch</item>
+        <item quantity="other">%1$d Bücher</item>
+    </plurals>
+    <plurals name="books_entries">
+        <item quantity="one">%1$d Eintrag</item>
+        <item quantity="other">%1$d Einträge</item>
+    </plurals>
+    <plurals name="books_summary">
+        <item quantity="one">%1$d von %2$d Buch aktiviert</item>
+        <item quantity="other">%1$d von %2$d Büchern aktiviert</item>
+    </plurals>
+</resources>

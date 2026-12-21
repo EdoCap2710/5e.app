@@ -65,6 +65,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
 import io.github.edocap2710.fiveeapp.core.model.Kind
+import io.github.edocap2710.fiveeapp.core.ui.books.BookChange
 import io.github.edocap2710.fiveeapp.core.ui.component.EntryListRow
 import io.github.edocap2710.fiveeapp.core.ui.component.RowPosition
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
@@ -76,6 +77,7 @@ import io.github.edocap2710.fiveeapp.core.ui.pluralLabel
 import io.github.edocap2710.fiveeapp.core.ui.sourcesLabel
 import io.github.edocap2710.fiveeapp.core.ui.subtitleLabel
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
+import io.github.edocap2710.fiveeapp.feature.characters.CharacterBooksFilter
 import io.github.edocap2710.fiveeapp.feature.characters.R
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -98,6 +100,7 @@ internal fun ItemPickerRoute(
         actions =
             ItemPickerActions(
                 onQuery = viewModel::onQuery,
+                onBooks = viewModel::onBooks,
                 onAmount = viewModel::onAmount,
                 onAdd = viewModel::onAdd,
                 onAddByHand = viewModel::onAddByHand,
@@ -120,6 +123,7 @@ internal fun ItemPickerRoute(
 
 internal data class ItemPickerActions(
     val onQuery: (String) -> Unit = {},
+    val onBooks: (BookChange) -> Unit = {},
     val onAmount: (Int) -> Unit = {},
     val onAdd: (EntrySummary) -> Unit = {},
     val onAddByHand: (ItemText) -> Unit = {},
@@ -191,6 +195,7 @@ internal fun ItemPickerScreen(
                 onOpenSheet = { sheet = ALL_FACETS },
                 onOpenFacet = { sheet = it },
                 modifier = Modifier.padding(vertical = 4.dp),
+                books = { CharacterBooksFilter(state.shelf, actions.onBooks) },
             )
             Row(
                 Modifier.padding(start = 16.dp, end = 4.dp).fillMaxWidth(),

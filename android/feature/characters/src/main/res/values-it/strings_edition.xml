@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="builder_step_edition">Edizione</string>
+    <string name="builder_edition_hint">Scegli le regole con cui gioca il tuo tavolo. Da qui in poi vedi solo i manuali di quell\'edizione, e puoi restringerli con il filtro in alto.</string>
+    <string name="builder_edition_2014">La quinta edizione classica, con l\'elenco di manuali più lungo: Xanathar, Tasha e molti altri.</string>
+    <string name="builder_edition_2024">Le regole aggiornate: classi riviste, talenti dal 1° livello e maestria nelle armi.</string>
+    <string name="builder_edition_change_title">Ricominciare con le altre regole?</string>
+    <string name="builder_edition_change_text">Classe, specie, background e le altre scelte appartengono a un\'edizione, quindi vengono tolte. Restano punteggi di caratteristica, nome e dettagli di interpretazione.</string>
+</resources>

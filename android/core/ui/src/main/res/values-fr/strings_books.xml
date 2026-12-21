@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="books_title">Livres</string>
+    <string name="books_all">Tous</string>
+    <string name="books_none">Aucun</string>
+    <string name="books_hint">Les fiches des livres désactivés sont masquées des listes, de la recherche et des totaux. Les liens vers elles restent ouverts.</string>
+    <string name="books_section">%1$s · %2$s</string>
+    <string name="books_type_core">Livres de base</string>
+    <string name="books_type_supplement">Suppléments</string>
+    <string name="books_type_setting">Cadres de campagne</string>
+    <string name="books_type_adventure">Aventures</string>
+    <string name="books_type_screen">Écrans du MD</string>
+    <string name="books_type_other">Autres</string>
+    <string name="books_details">%1$s · %2$s</string>
+    <string name="edition_2014">Règles 2014</string>
+    <string name="edition_2024">Règles 2024</string>
+    <string name="books_chip">Livres : %1$s</string>
+    <string name="books_every">Tous les livres</string>
+    <string name="books_of_character">Seulement pour ce personnage : les listes de l\'application gardent leurs propres livres.</string>
+    <string name="books_presets">Préréglages</string>
+    <string name="books_preset_info">Ce que %1$s active</string>
+    <string name="books_preset_use">Utiliser</string>
+    <string name="books_preset_close">Fermer</string>
+    <string name="books_preset_effect">Il remplace les livres activés en ce moment et passe aux règles %1$s. Vous pourrez toujours activer ou désactiver des livres un par un.</string>
+    <string name="books_preset_core_2014">Les trois classiques : Player\'s Handbook, Dungeon Master\'s Guide et Monster Manual. Tout ce qu\'il faut pour jouer, sans surprise à la page deux cents. Parfait pour une première campagne, ou pour un MD qui aime dormir la nuit.</string>
+    <string name="books_preset_core_plus_2014">Les trois classiques et les grandes extensions que tout le monde cite à table : Xanathar, Tasha, Fizban et compagnie. Plus de sous-classes, plus de sorts, plus de monstres, et un sac à dos que vous pouvez encore soulever.</string>
+    <string name="books_preset_expanded_2014">Tous les livres 2014 utiles pour créer un personnage : classes, sous-classes, espèces, historiques, dons et sorts. Une tortue guerrière ou un étudiant de Strixhaven ? Qu\'ils entrent.</string>
+    <string name="books_preset_full_2014">Vraiment tout : cadres de campagne, aventures, petits livrets étranges et même les écrans du MD. Rien ne reste sur l\'étagère, révélations comprises. Joueurs, attention où vous touchez !</string>
+    <string name="books_preset_core_2024">Le nouveau trio : Player\'s Handbook, Dungeon Master\'s Guide et Monster Manual, avec les règles toutes fraîches. Table propre, crayons taillés, zéro poussière. Commencez ici si votre groupe vient de passer à 2024.</string>
+    <string name="books_preset_core_plus_2024">Le nouveau trio et les grandes extensions : l\'artificier installe son atelier, les Forgotten Realms envoient leurs héros et Ravenloft apporte le brouillard. Plus de jouets, mêmes règles.</string>
+    <string name="books_preset_expanded_2024">Tous les livres 2024 utiles pour créer un personnage : classes, sous-classes, espèces, historiques, dons et sorts. World of Warcraft aussi : si un chevalier de la mort s\'installe à votre table, vous étiez prévenus.</string>
+    <string name="books_preset_full_2024">Tous les livres 2024, aventures et écrans du MD compris. L\'étagère est jeune et grandit encore : les nouveaux livres s\'ajoutent tout seuls quand les données sont mises à jour. Les révélations aussi.</string>
+    <plurals name="books_preset_books">
+        <item quantity="one">%1$d livre</item>
+        <item quantity="many">%1$d livres</item>
+        <item quantity="other">%1$d livres</item>
+    </plurals>
+    <plurals name="books_entries">
+        <item quantity="one">%1$d fiche</item>
+        <item quantity="many">%1$d fiches</item>
+        <item quantity="other">%1$d fiches</item>
+    </plurals>
+    <plurals name="books_summary">
+        <item quantity="one">%1$d livre activé sur %2$d</item>
+        <item quantity="many">%1$d livres activés sur %2$d</item>
+        <item quantity="other">%1$d livres activés sur %2$d</item>
+    </plurals>
+</resources>

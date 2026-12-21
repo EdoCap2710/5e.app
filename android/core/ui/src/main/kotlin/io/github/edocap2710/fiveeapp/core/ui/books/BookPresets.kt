@@ -1,4 +1,4 @@
-package io.github.edocap2710.fiveeapp.feature.settings
+package io.github.edocap2710.fiveeapp.core.ui.books
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -39,11 +39,12 @@ import io.github.edocap2710.fiveeapp.core.model.BookScope
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.SourceBook
 import io.github.edocap2710.fiveeapp.core.model.SourceType
+import io.github.edocap2710.fiveeapp.core.ui.R
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 
 /**
  * The [presets] of one edition at a time, starting from the one in use: tapping a preset applies it, its
- * info button first tells what it does.
+ * info button first tells what it does. When there are presets of one edition only, that is the one shown.
  */
 @Composable
 internal fun BookPresets(
@@ -55,19 +56,22 @@ internal fun BookPresets(
 ) {
     var shownId by rememberSaveable { mutableStateOf((selected?.edition ?: edition).id) }
     var explainedId by rememberSaveable { mutableStateOf<String?>(null) }
-    val shown = Edition.fromId(shownId)
+    val editions = presets.keys.map { it.edition }.distinct()
+    val shown = editions.singleOrNull() ?: Edition.fromId(shownId)
     Column(modifier = modifier.padding(top = 16.dp)) {
         Text(
-            text = stringResource(R.string.settings_presets),
+            text = stringResource(R.string.books_presets),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() },
         )
-        EditionChips(
-            selected = shown,
-            onEditionSelected = { shownId = it.id },
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-        )
+        if (editions.size > 1) {
+            EditionChips(
+                selected = shown,
+                onEditionSelected = { shownId = it.id },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+        }
         Column(modifier = Modifier.selectableGroup()) {
             presets.filterKeys { it.edition == shown }.forEach { (preset, books) ->
                 PresetRow(
@@ -84,6 +88,7 @@ internal fun BookPresets(
         PresetDialog(
             preset = preset,
             books = presets[preset].orEmpty(),
+            otherEditions = editions.size > 1,
             onUse = {
                 explainedId = null
                 onPreset(preset)
@@ -117,14 +122,14 @@ private fun PresetRow(
             Column {
                 Text(name, style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    pluralStringResource(R.plurals.settings_preset_books, bookCount, bookCount),
+                    pluralStringResource(R.plurals.books_preset_books, bookCount, bookCount),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
         IconButton(onClick = onExplain) {
-            Icon(Icons.Filled.Info, contentDescription = stringResource(R.string.settings_preset_info, name))
+            Icon(Icons.Filled.Info, contentDescription = stringResource(R.string.books_preset_info, name))
         }
     }
 }
@@ -134,6 +139,7 @@ private fun PresetRow(
 private fun PresetDialog(
     preset: BookPreset,
     books: List<SourceBook>,
+    otherEditions: Boolean,
     onUse: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -147,7 +153,7 @@ private fun PresetDialog(
             ) {
                 Text(stringResource(preset.explanationRes), style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    text = pluralStringResource(R.plurals.settings_preset_books, books.size, books.size),
+                    text = pluralStringResource(R.plurals.books_preset_books, books.size, books.size),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -158,14 +164,16 @@ private fun PresetDialog(
                             .forEach { Text(it.name, style = MaterialTheme.typography.bodyMedium) }
                     }
                 }
-                Text(
-                    text = stringResource(R.string.settings_preset_effect, preset.edition.id),
-                    style = MaterialTheme.typography.bodySmall,
-                )
+                if (otherEditions) {
+                    Text(
+                        text = stringResource(R.string.books_preset_effect, preset.edition.id),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
             }
         },
-        confirmButton = { TextButton(onClick = onUse) { Text(stringResource(R.string.settings_preset_use)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_preset_close)) } },
+        confirmButton = { TextButton(onClick = onUse) { Text(stringResource(R.string.books_preset_use)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.books_preset_close)) } },
     )
 }
 
@@ -173,17 +181,17 @@ private fun PresetDialog(
 private const val MAX_LISTED_BOOKS = 12
 
 @Composable
-private fun BookPreset.label(): String =
-    stringResource(R.string.settings_preset_name, stringResource(scope.labelRes), edition.id)
+internal fun BookPreset.label(): String =
+    stringResource(R.string.books_preset_name, stringResource(scope.labelRes), edition.id)
 
 @get:StringRes
 private val BookScope.labelRes: Int
     get() =
         when (this) {
-            BookScope.Core -> R.string.settings_preset_core
-            BookScope.CorePlus -> R.string.settings_preset_core_plus
-            BookScope.Expanded -> R.string.settings_preset_expanded
-            BookScope.Full -> R.string.settings_preset_full
+            BookScope.Core -> R.string.books_preset_core
+            BookScope.CorePlus -> R.string.books_preset_core_plus
+            BookScope.Expanded -> R.string.books_preset_expanded
+            BookScope.Full -> R.string.books_preset_full
         }
 
 @get:StringRes
@@ -192,19 +200,19 @@ private val BookPreset.explanationRes: Int
         when (edition) {
             Edition.Classic -> {
                 when (scope) {
-                    BookScope.Core -> R.string.settings_preset_core_2014
-                    BookScope.CorePlus -> R.string.settings_preset_core_plus_2014
-                    BookScope.Expanded -> R.string.settings_preset_expanded_2014
-                    BookScope.Full -> R.string.settings_preset_full_2014
+                    BookScope.Core -> R.string.books_preset_core_2014
+                    BookScope.CorePlus -> R.string.books_preset_core_plus_2014
+                    BookScope.Expanded -> R.string.books_preset_expanded_2014
+                    BookScope.Full -> R.string.books_preset_full_2014
                 }
             }
 
             Edition.Modern -> {
                 when (scope) {
-                    BookScope.Core -> R.string.settings_preset_core_2024
-                    BookScope.CorePlus -> R.string.settings_preset_core_plus_2024
-                    BookScope.Expanded -> R.string.settings_preset_expanded_2024
-                    BookScope.Full -> R.string.settings_preset_full_2024
+                    BookScope.Core -> R.string.books_preset_core_2024
+                    BookScope.CorePlus -> R.string.books_preset_core_plus_2024
+                    BookScope.Expanded -> R.string.books_preset_expanded_2024
+                    BookScope.Full -> R.string.books_preset_full_2024
                 }
             }
         }
@@ -232,6 +240,12 @@ private fun BookPresetsPreview() {
 private fun PresetDialogPreview() {
     FiveeTheme(dynamicColor = false) {
         val preset = BookPreset(Edition.Classic, BookScope.Core)
-        PresetDialog(preset = preset, books = previewPresets.getValue(preset), onUse = {}, onDismiss = {})
+        PresetDialog(
+            preset = preset,
+            books = previewPresets.getValue(preset),
+            otherEditions = true,
+            onUse = {},
+            onDismiss = {},
+        )
     }
 }

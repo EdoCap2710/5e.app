@@ -169,6 +169,7 @@ val charactersModule =
                 repository = get(),
                 preferences = get(),
                 rulesLoader = get(),
+                library = get(),
                 sheetLoader = get(),
             )
         }
@@ -192,6 +193,7 @@ val charactersModule =
                 entries = get(),
                 preferences = get(),
                 rulesLoader = get(),
+                library = get(),
                 savedState = get(),
             )
         }
@@ -201,6 +203,7 @@ val charactersModule =
                 repository = get(),
                 preferences = get(),
                 loader = get(),
+                library = get(),
             )
         }
         viewModel { params ->
@@ -211,6 +214,7 @@ val charactersModule =
                 characters = get(),
                 preferences = get(),
                 loader = get(),
+                library = get(),
                 source = get(),
                 savedState = get(),
                 detailsSources = DetailsSources(suggestions = get(), cropper = get(), drafts = get()),

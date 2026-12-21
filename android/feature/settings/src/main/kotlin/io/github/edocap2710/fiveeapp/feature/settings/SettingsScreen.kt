@@ -1,22 +1,16 @@
 package io.github.edocap2710.fiveeapp.feature.settings
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -43,11 +37,13 @@ import io.github.edocap2710.fiveeapp.core.data.update.UpdateOutcome
 import io.github.edocap2710.fiveeapp.core.data.update.UpdateProgress
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.image.ImageLoading
+import io.github.edocap2710.fiveeapp.core.ui.books.EditionChips
 import io.github.edocap2710.fiveeapp.core.ui.component.SearchAction
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import io.github.edocap2710.fiveeapp.core.ui.theme.isDynamicColorAvailable
 import org.koin.compose.viewmodel.koinViewModel
 import java.time.Instant
+import io.github.edocap2710.fiveeapp.core.ui.R as CoreUiR
 
 /** Stateful entry point: binds [SettingsScreen] to its [SettingsViewModel]. */
 @Composable
@@ -212,35 +208,6 @@ internal fun SettingLabel(
     )
 }
 
-@Composable
-internal fun EditionChips(
-    selected: Edition,
-    onEditionSelected: (Edition) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Edition.entries.forEach { edition ->
-            FilterChip(
-                selected = selected == edition,
-                onClick = { onEditionSelected(edition) },
-                label = { Text(stringResource(edition.labelRes)) },
-                leadingIcon =
-                    if (selected == edition) {
-                        {
-                            Icon(
-                                Icons.Filled.Check,
-                                contentDescription = null,
-                                modifier = Modifier.size(FilterChipDefaults.IconSize),
-                            )
-                        }
-                    } else {
-                        null
-                    },
-            )
-        }
-    }
-}
-
 /** Events of the appearance section, bundled to keep [SettingsScreen]'s signature short. */
 internal data class AppearanceActions(
     val onLanguageSelected: (AppLanguage) -> Unit = {},
@@ -273,7 +240,7 @@ private fun BooksItem(
                         if (enabled == total) {
                             stringResource(R.string.settings_books_summary_all)
                         } else {
-                            pluralStringResource(R.plurals.settings_books_summary, total, enabled, total)
+                            pluralStringResource(CoreUiR.plurals.books_summary, total, enabled, total)
                         },
                     )
                 }
@@ -282,7 +249,7 @@ private fun BooksItem(
             },
         trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
     ) {
-        Text(stringResource(R.string.settings_books))
+        Text(stringResource(CoreUiR.string.books_title))
     }
 }
 
@@ -297,13 +264,6 @@ private fun OfficialSheetsItem(onClick: () -> Unit) {
         Text(stringResource(R.string.settings_official_sheets))
     }
 }
-
-private val Edition.labelRes: Int
-    get() =
-        when (this) {
-            Edition.Classic -> R.string.settings_edition_2014
-            Edition.Modern -> R.string.settings_edition_2024
-        }
 
 @PreviewLightDark
 @Composable

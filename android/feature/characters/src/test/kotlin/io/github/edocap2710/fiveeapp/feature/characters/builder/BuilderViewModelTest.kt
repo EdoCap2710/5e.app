@@ -7,21 +7,27 @@ import io.github.edocap2710.fiveeapp.core.data.character.PortraitCrop
 import io.github.edocap2710.fiveeapp.core.data.character.ProfileField
 import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRulesLoader
 import io.github.edocap2710.fiveeapp.core.data.rules.ChoiceTopic
+import io.github.edocap2710.fiveeapp.core.model.BookPreset
+import io.github.edocap2710.fiveeapp.core.model.BookScope
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.AbilityScoreMethod
+import io.github.edocap2710.fiveeapp.core.rules.CharacterBooks
 import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
 import io.github.edocap2710.fiveeapp.core.rules.Decision
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.Size
+import io.github.edocap2710.fiveeapp.core.ui.books.BookChange
 import io.github.edocap2710.fiveeapp.feature.characters.FakeCharacterRepository
 import io.github.edocap2710.fiveeapp.feature.characters.FakeDetails
+import io.github.edocap2710.fiveeapp.feature.characters.FakeLibrary
 import io.github.edocap2710.fiveeapp.feature.characters.FakePreferences
 import io.github.edocap2710.fiveeapp.feature.characters.FakeRulesSource
 import io.github.edocap2710.fiveeapp.feature.characters.details.DetailsSources
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -38,6 +44,7 @@ import org.junit.Test
 class BuilderViewModelTest {
     private val characters = FakeCharacterRepository()
     private val savedState = SavedStateHandle()
+    private val library = FakeLibrary(FakeLibrary.books)
     private val drafts = FakeDetails.Drafts()
     private val fighter = EntryId("class:fighter|xphb")
     private val wizard = EntryId("class:wizard|xphb")
@@ -64,6 +71,7 @@ class BuilderViewModelTest {
             characters,
             FakePreferences(edition),
             CharacterRulesLoader(source),
+            library,
             source,
             savedState,
             DetailsSources(FakeDetails.suggestions, FakeDetails.cropper, drafts),
@@ -84,6 +92,77 @@ class BuilderViewModelTest {
         assertEquals(RulesEdition.Edition2014, viewModel(Edition.Classic).state.edition)
         forgetDraft()
         assertEquals(RulesEdition.Edition2024, viewModel(Edition.Modern).state.edition)
+    }
+
+    @Test
+    fun aNewCharacterStartsFromTheEditionAndASavedOneDoesNot() {
+        assertEquals(BuilderStep.Edition, viewModel().state.step)
+        assertEquals(BuilderStep.Edition, viewModel().state.steps.first())
+
+        val id = runBlocking { characters.create("Aria", CharacterLog(RulesEdition.Edition2024), emptyMap()) }
+        forgetDraft()
+        val editing = viewModel(characterId = id)
+        assertEquals(BuilderStep.Class, editing.state.step)
+        assertFalse(BuilderStep.Edition in editing.state.steps)
+    }
+
+    @Test
+    fun theFilterHoldsOnlyTheBooksAndPresetsOfTheEdition() {
+        val shelf = checkNotNull(viewModel().state.shelf)
+
+        assertEquals(
+            setOf("XPHB", "EFA"),
+            shelf.sections
+                .flatMap { it.books }
+                .map { it.book.id }
+                .toSet(),
+        )
+        assertEquals(
+            setOf(Edition.Modern),
+            shelf.presets.keys
+                .map { it.edition }
+                .toSet(),
+        )
+        assertEquals(BookPreset(Edition.Modern, BookScope.Full), shelf.preset)
+    }
+
+    @Test
+    fun anotherEditionStartsOverButKeepsTheScoresAndTheName() {
+        val model = viewModel()
+        model.onNameChange("Aria")
+        model.onSelectClass(fighter)
+        model.onStep(BuilderStep.Abilities)
+        val scores =
+            model.state.log.decisions
+                .filterIsInstance<Decision.SetAbilityScores>()
+
+        model.onEdition(RulesEdition.Edition2014)
+
+        assertEquals(RulesEdition.Edition2014, model.state.edition)
+        assertEquals(scores, model.state.log.decisions)
+        assertEquals("Aria", model.state.name)
+        assertEquals(BookPreset(Edition.Classic, BookScope.Full), model.state.shelf?.preset)
+        model.onSelectClass(cleric)
+        assertEquals(cleric.value, model.state.classId)
+    }
+
+    @Test
+    fun theBooksAreSavedWithTheCharacterAndKeepWhatItHas() {
+        val model = viewModel()
+        model.onSelectClass(fighter)
+        model.onBooks(BookChange.Toggle("XPHB", false))
+        model.onBooks(BookChange.Toggle("EFA", false))
+        assertEquals(CharacterBooks(), model.state.log.books)
+        assertEquals("the class picked before stays", fighter.value, model.state.classId)
+
+        model.onBooks(BookChange.Preset(BookPreset(Edition.Modern, BookScope.Core)))
+        model.onNameChange("Aria")
+        model.onSave()
+
+        val saved =
+            characters.saved.value.values
+                .single()
+        assertEquals(CharacterBooks("2024:core", setOf("XPHB")), saved.log?.books)
     }
 
     @Test
@@ -124,6 +203,7 @@ class BuilderViewModelTest {
     @Test
     fun goingBackAndForwardKeepsThePicks() {
         val model = viewModel()
+        model.onNext()
         model.onSelectClass(fighter)
         model.onNext()
         model.onSelectSpecies(human)

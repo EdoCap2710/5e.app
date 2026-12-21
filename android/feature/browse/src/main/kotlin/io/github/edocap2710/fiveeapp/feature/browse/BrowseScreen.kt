@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.edocap2710.fiveeapp.core.model.HomeGroup
 import io.github.edocap2710.fiveeapp.core.model.Kind
+import io.github.edocap2710.fiveeapp.core.ui.books.BooksFilter
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.component.SearchLauncher
 import io.github.edocap2710.fiveeapp.core.ui.icon
@@ -103,6 +104,8 @@ internal fun BrowseScreen(
                     title = stringResource(R.string.browse_title),
                     message = stringResource(R.string.browse_empty),
                     modifier = modifier,
+                    // Most likely every book is turned off.
+                    action = { BooksFilter() },
                 )
             } else {
                 CategoryHome(groups = state.groups, onOpenKind = onOpenKind, onSearch = onSearch, modifier = modifier)
@@ -179,6 +182,7 @@ private fun HomeHeader(onSearch: () -> Unit) {
             modifier = Modifier.padding(top = 8.dp, bottom = 16.dp).semantics { heading() },
         )
         SearchLauncher(onClick = onSearch)
+        BooksFilter(Modifier.padding(top = 8.dp))
     }
 }
 

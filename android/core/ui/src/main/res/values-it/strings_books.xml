@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="books_title">Manuali</string>
+    <string name="books_all">Tutti</string>
+    <string name="books_none">Nessuno</string>
+    <string name="books_hint">Le voci dei manuali disattivati non compaiono in elenchi, ricerca e conteggi. I collegamenti ad esse si aprono comunque.</string>
+    <string name="books_section">%1$s · %2$s</string>
+    <string name="books_type_core">Manuali base</string>
+    <string name="books_type_supplement">Supplementi</string>
+    <string name="books_type_setting">Ambientazioni</string>
+    <string name="books_type_adventure">Avventure</string>
+    <string name="books_type_screen">Schermi del DM</string>
+    <string name="books_type_other">Altro</string>
+    <string name="books_details">%1$s · %2$s</string>
+    <string name="edition_2014">Regole 2014</string>
+    <string name="edition_2024">Regole 2024</string>
+    <string name="books_chip">Manuali: %1$s</string>
+    <string name="books_every">Tutti i manuali</string>
+    <string name="books_of_character">Solo per questo personaggio: gli elenchi dell\'app tengono i loro manuali.</string>
+    <string name="books_presets">Preset</string>
+    <string name="books_preset_info">Cosa attiva %1$s</string>
+    <string name="books_preset_use">Usa questo</string>
+    <string name="books_preset_close">Chiudi</string>
+    <string name="books_preset_effect">Sostituisce i manuali attivi adesso e passa alle regole %1$s. Dopo puoi comunque accendere o spegnere i singoli manuali.</string>
+    <string name="books_preset_core_2014">I tre classici: Player\'s Handbook, Dungeon Master\'s Guide e Monster Manual. Tutto quello che serve per giocare, senza sorprese a pagina duecento. Perfetto per la prima campagna, o per un DM che la notte vuole dormire.</string>
+    <string name="books_preset_core_plus_2014">I tre classici più le grandi espansioni che al tavolo citano tutti: Xanathar, Tasha, Fizban e compagnia. Più sottoclassi, più incantesimi, più mostri, e uno zaino che riesci ancora a sollevare.</string>
+    <string name="books_preset_expanded_2014">Tutti i manuali 2014 con qualcosa per creare un personaggio: classi, sottoclassi, specie, background, talenti e incantesimi. Vuoi una tartaruga guerriera o uno studente di Strixhaven? Si accomodino.</string>
+    <string name="books_preset_full_2014">Proprio tutto: ambientazioni, avventure, libretti strani e perfino gli schermi del DM. Sullo scaffale non resta niente, spoiler compresi. Giocatori, occhio a dove toccate!</string>
+    <string name="books_preset_core_2024">Il nuovo trio: Player\'s Handbook, Dungeon Master\'s Guide e Monster Manual, freschi di regole aggiornate. Tavolo pulito, matite appuntite, zero polvere. Parti da qui se il tuo gruppo è appena passato al 2024.</string>
+    <string name="books_preset_core_plus_2024">Il nuovo trio più le grandi espansioni: l\'artefice monta l\'officina, i Forgotten Realms mandano i loro eroi e Ravenloft porta la nebbia. Più giocattoli, stesse regole.</string>
+    <string name="books_preset_expanded_2024">Tutti i manuali 2024 con qualcosa per creare un personaggio: classi, sottoclassi, specie, background, talenti e incantesimi. C\'è anche World of Warcraft: se al tavolo si siede un cavaliere della morte, noi ti avevamo avvisato.</string>
+    <string name="books_preset_full_2024">Tutti i manuali 2024 che esistono, avventure e schermi del DM compresi. È uno scaffale giovane che continua a crescere: i manuali nuovi si aggiungono da soli quando si aggiornano i dati. Gli spoiler pure.</string>
+    <plurals name="books_preset_books">
+        <item quantity="one">%1$d manuale</item>
+        <item quantity="many">%1$d manuali</item>
+        <item quantity="other">%1$d manuali</item>
+    </plurals>
+    <plurals name="books_entries">
+        <item quantity="one">%1$d voce</item>
+        <item quantity="many">%1$d voci</item>
+        <item quantity="other">%1$d voci</item>
+    </plurals>
+    <plurals name="books_summary">
+        <item quantity="one">%1$d di %2$d manuale attivo</item>
+        <item quantity="many">%1$d di %2$d manuali attivi</item>
+        <item quantity="other">%1$d di %2$d manuali attivi</item>
+    </plurals>
+</resources>

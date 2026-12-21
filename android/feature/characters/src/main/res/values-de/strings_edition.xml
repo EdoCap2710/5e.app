@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="builder_step_edition">Regelversion</string>
+    <string name="builder_edition_hint">Wähle die Regeln, nach denen deine Runde spielt. Ab hier siehst du nur die Bücher dieser Version, und mit dem Filter oben kannst du sie weiter einschränken.</string>
+    <string name="builder_edition_2014">Die klassische fünfte Edition mit der längsten Bücherliste: Xanathar, Tasha und viele mehr.</string>
+    <string name="builder_edition_2024">Die aktualisierten Regeln: überarbeitete Klassen, Talente ab Stufe 1 und Waffenmeisterung.</string>
+    <string name="builder_edition_change_title">Mit den anderen Regeln neu beginnen?</string>
+    <string name="builder_edition_change_text">Klasse, Spezies, Hintergrund und die übrigen Entscheidungen gehören zu einer Version und werden gelöscht. Attributswerte, Name und Rollenspieldetails bleiben.</string>
+</resources>

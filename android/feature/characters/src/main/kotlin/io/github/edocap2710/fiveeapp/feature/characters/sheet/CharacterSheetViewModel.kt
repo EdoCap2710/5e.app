@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.edocap2710.fiveeapp.core.data.character.CharacterRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
+import io.github.edocap2710.fiveeapp.core.data.rules.CharacterLibrary
 import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRules
 import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRulesLoader
 import io.github.edocap2710.fiveeapp.core.data.sheet.AttackKind
@@ -67,9 +68,10 @@ class CharacterSheetViewModel(
     private val repository: CharacterRepository,
     preferences: UserPreferencesRepository,
     private val rulesLoader: CharacterRulesLoader,
+    private val library: CharacterLibrary,
     private val sheetLoader: CharacterSheetLoader,
 ) : ViewModel() {
-    private val editor = CharacterEditor(characterId, repository, preferences, rulesLoader)
+    private val editor = CharacterEditor(characterId, repository, preferences, rulesLoader, library)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<SheetUiState> =
@@ -77,8 +79,7 @@ class CharacterSheetViewModel(
             character to settings
         }.mapLatest { (character, settings) ->
             val log = character?.log ?: return@mapLatest SheetUiState.Unavailable
-            val edition = if (log.edition == RulesEdition.Edition2014) Edition.Classic else Edition.Modern
-            val rules = rulesLoader.load(log, settings.visibility.copy(edition = edition))
+            val rules = rulesLoader.load(log, library.visibility(log, settings.visibility))
             val evaluation = rules.evaluate(log)
             SheetUiState.Ready(
                 sheet =

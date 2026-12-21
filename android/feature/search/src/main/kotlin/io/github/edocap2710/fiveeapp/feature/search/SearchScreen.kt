@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
 import io.github.edocap2710.fiveeapp.core.model.Kind
+import io.github.edocap2710.fiveeapp.core.ui.books.BooksFilter
 import io.github.edocap2710.fiveeapp.core.ui.component.EntryListRow
 import io.github.edocap2710.fiveeapp.core.ui.component.RowPosition
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
@@ -112,6 +113,7 @@ internal fun SearchScreen(
             }
             SearchField(query = state.query, onQueryChange = onQueryChange, modifier = Modifier.weight(1f))
         }
+        BooksFilter(Modifier.padding(horizontal = 16.dp))
         val searchIcon = rememberVectorPainter(Icons.Filled.Search)
         when (val results = state.results) {
             SearchResults.Idle -> {

@@ -4,11 +4,14 @@ import androidx.lifecycle.SavedStateHandle
 import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRulesLoader
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.EntryId
+import io.github.edocap2710.fiveeapp.core.rules.CharacterBooks
 import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
 import io.github.edocap2710.fiveeapp.core.rules.Inventory
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.inventory
+import io.github.edocap2710.fiveeapp.core.ui.books.BookChange
 import io.github.edocap2710.fiveeapp.feature.characters.FakeCharacterRepository
+import io.github.edocap2710.fiveeapp.feature.characters.FakeLibrary
 import io.github.edocap2710.fiveeapp.feature.characters.FakePreferences
 import io.github.edocap2710.fiveeapp.feature.characters.FakeRulesSource
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +23,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -28,6 +32,7 @@ class ItemPickerViewModelTest {
     private val characters = FakeCharacterRepository()
     private val items = FakeItems(listOf("Shield", "+1 Shield", "Torch", "Rope"))
     private val savedState = SavedStateHandle()
+    private val library = FakeLibrary(FakeLibrary.books)
 
     @Before
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -43,6 +48,7 @@ class ItemPickerViewModelTest {
             entries = items,
             preferences = FakePreferences(Edition.Modern),
             rulesLoader = CharacterRulesLoader(FakeRulesSource()),
+            library = library,
             savedState = savedState,
             pageSize = 3,
         )
@@ -129,6 +135,29 @@ class ItemPickerViewModelTest {
             model.onUndo()
             assertEquals(mapOf(shield.id to 10), model.state.carried)
             assertEquals("the amount survives the process", 10, model().state.amount)
+        }
+
+    @Test
+    fun theBooksAreThoseOfTheCharacter() =
+        runTest {
+            val model = model()
+
+            model.onBooks(BookChange.Toggle("EFA", false))
+
+            assertEquals(
+                CharacterBooks(sources = setOf("XPHB")),
+                characters.saved.value
+                    .getValue(1)
+                    .log
+                    ?.books,
+            )
+            assertEquals(1 to 2, model.state.shelf?.let { it.enabledCount to it.totalCount })
+            assertTrue(
+                "EFA" in
+                    items.requests
+                        .last()
+                        .second.disabledSources,
+            )
         }
 
     @Test

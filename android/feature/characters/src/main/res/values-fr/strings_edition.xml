@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="builder_step_edition">Édition</string>
+    <string name="builder_edition_hint">Choisissez les règles de votre table. Ensuite, vous ne voyez que les livres de cette édition, et le filtre ci-dessus permet d\'en garder moins.</string>
+    <string name="builder_edition_2014">La cinquième édition classique, avec la plus longue liste de livres : Xanathar, Tasha et bien d\'autres.</string>
+    <string name="builder_edition_2024">Les règles mises à jour : classes revues, dons dès le niveau 1 et maîtrise d\'arme.</string>
+    <string name="builder_edition_change_title">Recommencer avec les autres règles ?</string>
+    <string name="builder_edition_change_text">La classe, l\'espèce, l\'historique et les autres choix appartiennent à une édition : ils sont effacés. Les valeurs de caractéristique, le nom et les détails d\'interprétation restent.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="builder_step_edition">Edición</string>
+    <string name="builder_edition_hint">Elige las reglas con las que juega tu mesa. A partir de aquí solo ves los libros de esa edición, y puedes acotarlos con el filtro de arriba.</string>
+    <string name="builder_edition_2014">La quinta edición clásica, con la lista de libros más larga: Xanathar, Tasha y muchos más.</string>
+    <string name="builder_edition_2024">Las reglas actualizadas: clases revisadas, dotes desde el nivel 1 y maestría con armas.</string>
+    <string name="builder_edition_change_title">¿Empezar de nuevo con las otras reglas?</string>
+    <string name="builder_edition_change_text">La clase, la especie, el trasfondo y las demás elecciones pertenecen a una edición, así que se borran. Se conservan las puntuaciones de característica, el nombre y los detalles de interpretación.</string>
+</resources>

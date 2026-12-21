@@ -3,22 +3,8 @@
     <string name="settings_title">Ajustes</string>
     <string name="settings_section_content">Contenido</string>
     <string name="settings_edition">Edición de las reglas</string>
-    <string name="settings_edition_2014">Reglas de 2014</string>
-    <string name="settings_edition_2024">Reglas de 2024</string>
-    <string name="settings_books">Libros</string>
     <string name="settings_books_summary_all">Todos los libros activados</string>
     <string name="settings_books_back">Atrás</string>
-    <string name="settings_books_select_all">Todos</string>
-    <string name="settings_books_select_none">Ninguno</string>
-    <string name="settings_books_hint">Las entradas de libros desactivados se ocultan en listas, búsquedas y recuentos. Los enlaces a ellas siguen abriéndose.</string>
-    <string name="settings_books_section">%1$s · %2$s</string>
-    <string name="settings_books_type_core">Libros básicos</string>
-    <string name="settings_books_type_supplement">Suplementos</string>
-    <string name="settings_books_type_setting">Ambientaciones de campaña</string>
-    <string name="settings_books_type_adventure">Aventuras</string>
-    <string name="settings_books_type_screen">Pantallas del DJ</string>
-    <string name="settings_books_type_other">Otros</string>
-    <string name="settings_books_details">%1$s · %2$s</string>
     <string name="settings_books_no_content_title">Sin datos de reglas</string>
     <string name="settings_books_no_content">Esta versión de la app no incluye la base de datos de reglas.</string>
     <string name="settings_appearance">Apariencia</string>
@@ -71,14 +57,4 @@
     <string name="settings_data_status_failed_verification">La descarga no superó la verificación y se descartó.</string>
     <string name="settings_about">Acerca de</string>
     <string name="settings_about_app_version">Versión de la app</string>
-    <plurals name="settings_books_entries">
-        <item quantity="one">%1$d entrada</item>
-        <item quantity="many">%1$d entradas</item>
-        <item quantity="other">%1$d entradas</item>
-    </plurals>
-    <plurals name="settings_books_summary">
-        <item quantity="one">%1$d de %2$d libro activado</item>
-        <item quantity="many">%1$d de %2$d libros activados</item>
-        <item quantity="other">%1$d de %2$d libros activados</item>
-    </plurals>
 </resources>

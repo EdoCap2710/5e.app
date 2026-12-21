@@ -54,6 +54,7 @@ import io.github.edocap2710.fiveeapp.core.model.image.ImageSettings
 import io.github.edocap2710.fiveeapp.core.render.HeaderCard
 import io.github.edocap2710.fiveeapp.core.render.RenderCallbacks
 import io.github.edocap2710.fiveeapp.core.render.bodyContentItems
+import io.github.edocap2710.fiveeapp.core.ui.books.BooksAction
 import io.github.edocap2710.fiveeapp.core.ui.component.EntryListRow
 import io.github.edocap2710.fiveeapp.core.ui.component.RowPosition
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
@@ -194,7 +195,11 @@ private fun DetailPage(
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.detail_back))
                 }
             },
-            actions = actions,
+            actions = {
+                // The versions, subclasses and references of a page depend on the books.
+                BooksAction()
+                actions()
+            },
             // The app shell already pads the content for the status bar.
             windowInsets = WindowInsets(0.dp),
         )

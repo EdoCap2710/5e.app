@@ -4,6 +4,7 @@ import io.github.edocap2710.fiveeapp.core.model.BookPreset
 import io.github.edocap2710.fiveeapp.core.model.BookScope
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.SourceType
+import io.github.edocap2710.fiveeapp.core.ui.books.BookChange
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -51,7 +52,7 @@ class BooksViewModelTest {
     @Test
     fun sectionsGoByEditionNewestFirstThenByType() =
         runTest(UnconfinedTestDispatcher()) {
-            val sections = viewModel().loaded().sections
+            val sections = viewModel().loaded().shelf.sections
 
             assertEquals(
                 listOf(
@@ -70,12 +71,12 @@ class BooksViewModelTest {
         runTest(UnconfinedTestDispatcher()) {
             val viewModel = viewModel()
 
-            viewModel.onToggle("PHB", false)
-            viewModel.onToggle("XGE", false)
-            viewModel.onToggle("PHB", true)
+            viewModel.onChange(BookChange.Toggle("PHB", false))
+            viewModel.onChange(BookChange.Toggle("XGE", false))
+            viewModel.onChange(BookChange.Toggle("PHB", true))
 
             assertEquals(setOf("XGE"), preferences.current.value.disabledSources)
-            assertEquals(4, viewModel.loaded().enabledCount)
+            assertEquals(4, viewModel.loaded().shelf.enabledCount)
         }
 
     @Test
@@ -83,10 +84,10 @@ class BooksViewModelTest {
         runTest(UnconfinedTestDispatcher()) {
             val viewModel = viewModel()
 
-            viewModel.onSelectNone()
+            viewModel.onChange(BookChange.None)
             assertEquals(books.map { it.id }.toSet(), preferences.current.value.disabledSources)
 
-            viewModel.onSelectAll()
+            viewModel.onChange(BookChange.All)
             assertEquals(emptySet<String>(), preferences.current.value.disabledSources)
         }
 
@@ -95,12 +96,12 @@ class BooksViewModelTest {
         runTest(UnconfinedTestDispatcher()) {
             presets.books = mapOf(core to books.filter { it.id.startsWith("X") && it.edition == Edition.Modern })
             val viewModel = viewModel()
-            assertEquals(presets.books, viewModel.loaded().presets)
-            assertEquals(null, viewModel.loaded().preset)
+            assertEquals(presets.books, viewModel.loaded().shelf.presets)
+            assertEquals(null, viewModel.loaded().shelf.preset)
 
-            viewModel.onPreset(core)
+            viewModel.onChange(BookChange.Preset(core))
 
-            assertEquals(core, viewModel.loaded().preset)
+            assertEquals(core, viewModel.loaded().shelf.preset)
         }
 
     @Test

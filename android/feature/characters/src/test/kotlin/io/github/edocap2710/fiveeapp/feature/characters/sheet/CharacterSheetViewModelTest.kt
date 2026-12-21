@@ -18,6 +18,7 @@ import io.github.edocap2710.fiveeapp.core.rules.RulesProblem
 import io.github.edocap2710.fiveeapp.core.rules.Skill
 import io.github.edocap2710.fiveeapp.core.rules.StatKey
 import io.github.edocap2710.fiveeapp.feature.characters.FakeCharacterRepository
+import io.github.edocap2710.fiveeapp.feature.characters.FakeLibrary
 import io.github.edocap2710.fiveeapp.feature.characters.FakePreferences
 import io.github.edocap2710.fiveeapp.feature.characters.FakeRulesSource
 import kotlinx.coroutines.Dispatchers
@@ -77,6 +78,7 @@ class CharacterSheetViewModelTest {
                 repository,
                 FakePreferences(Edition.Classic),
                 CharacterRulesLoader(FakeRulesSource()),
+                FakeLibrary(),
                 CharacterSheetLoader(NoFacts),
             )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.uiState.collect {} }

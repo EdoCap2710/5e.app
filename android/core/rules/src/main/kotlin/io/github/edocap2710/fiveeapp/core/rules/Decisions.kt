@@ -10,6 +10,8 @@ package io.github.edocap2710.fiveeapp.core.rules
 data class CharacterLog(
     val edition: RulesEdition,
     val decisions: List<Decision> = emptyList(),
+    /** Not a rule but what the player is offered; null for the books of the app's settings. */
+    val books: CharacterBooks? = null,
 ) {
     operator fun plus(decision: Decision): CharacterLog = copy(decisions = decisions + decision)
 
@@ -33,6 +35,15 @@ data class CharacterLog(
         return copy(decisions = decisions.filter { it !is Decision.GainClassLevel || ++taken <= level })
     }
 }
+
+/**
+ * The books a character is built from: those of the ready-made choice [preset], by its id, or [sources] as the
+ * player turned them on. With a preset, [sources] are the books it had when it was chosen.
+ */
+data class CharacterBooks(
+    val preset: String? = null,
+    val sources: Set<String> = emptySet(),
+)
 
 /** The level [level] of the class [classId]: what a level of the character is, and the slot of an improvement. */
 data class ClassLevel(

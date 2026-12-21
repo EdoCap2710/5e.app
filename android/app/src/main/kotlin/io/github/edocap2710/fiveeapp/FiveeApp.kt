@@ -43,6 +43,7 @@ import io.github.edocap2710.fiveeapp.feature.detail.DetailPanePlaceholder
 import io.github.edocap2710.fiveeapp.feature.detail.detailEntry
 import io.github.edocap2710.fiveeapp.feature.favorites.favoritesEntries
 import io.github.edocap2710.fiveeapp.feature.search.searchEntry
+import io.github.edocap2710.fiveeapp.feature.settings.BooksHost
 import io.github.edocap2710.fiveeapp.feature.settings.BooksKey
 import io.github.edocap2710.fiveeapp.feature.settings.settingsEntries
 import io.github.edocap2710.fiveeapp.navigation.TopLevelDestination
@@ -131,67 +132,69 @@ internal fun FiveeApp(
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.End)),
         ) {
-            NavDisplay(
-                backStack = backStack,
-                onBack = { backStack.back() },
-                entryDecorators =
-                    listOf(
-                        rememberSaveableStateHolderNavEntryDecorator(),
-                        rememberViewModelStoreNavEntryDecorator(),
-                    ),
-                sceneStrategies = listOf(listDetailStrategy),
-                entryProvider =
-                    entryProvider<NavKey> {
-                        searchEntry(
-                            onOpenEntry = { backStack.openFromList(it) },
-                            onBack = { backStack.back() },
-                            detailPlaceholder = { DetailPanePlaceholder() },
-                            selectedEntry = selectedEntry,
-                        )
-                        browseEntries(
-                            onOpenKind = { backStack.openKind(it) },
-                            onOpenEntry = { backStack.openFromList(it) },
-                            onSearch = { backStack.openSearch(it) },
-                            onBack = { backStack.back() },
-                            detailPlaceholder = { DetailPanePlaceholder() },
-                            selectedEntry = selectedEntry,
-                        )
-                        favoritesEntries(
-                            onOpenCollection = { backStack.openCollection(it) },
-                            onOpenEntry = { backStack.openFromList(it) },
-                            onSearch = { backStack.openSearch() },
-                            onBack = { backStack.backToRoot() },
-                            detailPlaceholder = { DetailPanePlaceholder() },
-                            selectedEntry = selectedEntry,
-                        )
-                        charactersEntries(
-                            onNewCharacter = { backStack.openBuilder() },
-                            onOpenCharacter = { backStack.openCharacter(it) },
-                            onEditCharacter = { id, start -> backStack.openBuilder(id, start = start) },
-                            onLevelUp = { backStack.openBuilder(it, levelUp = true) },
-                            onAddItem = { backStack.openItemPicker(it) },
-                            onEditDetails = { id, start -> backStack.openDetails(id, start) },
-                            onOpenEntry = { backStack.openFromList(it) },
-                            onBack = { backStack.back() },
-                            detailPlaceholder = { CharactersPanePlaceholder() },
-                            entryOpen = selectedEntry != null,
-                        )
-                        settingsEntries(
-                            onOpenBooks = { if (backStack.lastOrNull() != BooksKey) backStack.add(BooksKey) },
-                            onOpenOfficialSheets = {
-                                if (backStack.lastOrNull() != OfficialSheetsKey) backStack.add(OfficialSheetsKey)
-                            },
-                            onSearch = { backStack.openSearch() },
-                            onBack = { backStack.back() },
-                            onRestartApp = onRestartApp,
-                            appVersion = appVersion,
-                        )
-                        detailEntry(
-                            onOpenEntry = { backStack.openLinked(it) },
-                            onBack = { backStack.back() },
-                        )
-                    },
-            )
+            BooksHost {
+                NavDisplay(
+                    backStack = backStack,
+                    onBack = { backStack.back() },
+                    entryDecorators =
+                        listOf(
+                            rememberSaveableStateHolderNavEntryDecorator(),
+                            rememberViewModelStoreNavEntryDecorator(),
+                        ),
+                    sceneStrategies = listOf(listDetailStrategy),
+                    entryProvider =
+                        entryProvider<NavKey> {
+                            searchEntry(
+                                onOpenEntry = { backStack.openFromList(it) },
+                                onBack = { backStack.back() },
+                                detailPlaceholder = { DetailPanePlaceholder() },
+                                selectedEntry = selectedEntry,
+                            )
+                            browseEntries(
+                                onOpenKind = { backStack.openKind(it) },
+                                onOpenEntry = { backStack.openFromList(it) },
+                                onSearch = { backStack.openSearch(it) },
+                                onBack = { backStack.back() },
+                                detailPlaceholder = { DetailPanePlaceholder() },
+                                selectedEntry = selectedEntry,
+                            )
+                            favoritesEntries(
+                                onOpenCollection = { backStack.openCollection(it) },
+                                onOpenEntry = { backStack.openFromList(it) },
+                                onSearch = { backStack.openSearch() },
+                                onBack = { backStack.backToRoot() },
+                                detailPlaceholder = { DetailPanePlaceholder() },
+                                selectedEntry = selectedEntry,
+                            )
+                            charactersEntries(
+                                onNewCharacter = { backStack.openBuilder() },
+                                onOpenCharacter = { backStack.openCharacter(it) },
+                                onEditCharacter = { id, start -> backStack.openBuilder(id, start = start) },
+                                onLevelUp = { backStack.openBuilder(it, levelUp = true) },
+                                onAddItem = { backStack.openItemPicker(it) },
+                                onEditDetails = { id, start -> backStack.openDetails(id, start) },
+                                onOpenEntry = { backStack.openFromList(it) },
+                                onBack = { backStack.back() },
+                                detailPlaceholder = { CharactersPanePlaceholder() },
+                                entryOpen = selectedEntry != null,
+                            )
+                            settingsEntries(
+                                onOpenBooks = { if (backStack.lastOrNull() != BooksKey) backStack.add(BooksKey) },
+                                onOpenOfficialSheets = {
+                                    if (backStack.lastOrNull() != OfficialSheetsKey) backStack.add(OfficialSheetsKey)
+                                },
+                                onSearch = { backStack.openSearch() },
+                                onBack = { backStack.back() },
+                                onRestartApp = onRestartApp,
+                                appVersion = appVersion,
+                            )
+                            detailEntry(
+                                onOpenEntry = { backStack.openLinked(it) },
+                                onBack = { backStack.back() },
+                            )
+                        },
+                )
+            }
         }
     }
 }

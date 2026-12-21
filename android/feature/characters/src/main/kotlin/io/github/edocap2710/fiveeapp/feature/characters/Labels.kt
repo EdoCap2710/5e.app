@@ -137,6 +137,7 @@ internal val RulesEdition.labelRes: Int
 internal val BuilderStep.labelRes: Int
     get() =
         when (this) {
+            BuilderStep.Edition -> R.string.builder_step_edition
             BuilderStep.Class -> R.string.builder_step_class
             BuilderStep.Species -> R.string.builder_step_species
             BuilderStep.Background -> R.string.builder_step_background

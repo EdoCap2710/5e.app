@@ -4,6 +4,7 @@ import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.AbilityScoreMethod
 import io.github.edocap2710.fiveeapp.core.rules.AbilityScores
+import io.github.edocap2710.fiveeapp.core.rules.CharacterBooks
 import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
 import io.github.edocap2710.fiveeapp.core.rules.ChoiceId
 import io.github.edocap2710.fiveeapp.core.rules.Decision
@@ -43,12 +44,15 @@ data class CharacterDocument(
     val names: Map<String, String> = emptyMap(),
     /** Since version 2. */
     val profile: CharacterProfile = CharacterProfile(),
+    /** The books it is built from; absent for those of the settings. An app that does not know it just ignores it. */
+    val books: StoredBooks? = null,
 ) {
     /** The decision log, as the rules engine takes it. */
     fun toLog(): CharacterLog =
         CharacterLog(
             edition = if (edition == EDITION_2014) RulesEdition.Edition2014 else RulesEdition.Edition2024,
             decisions = decisions.mapNotNull(StoredDecision::toDecision),
+            books = books?.let { CharacterBooks(it.preset, it.sources.toSet()) },
         )
 
     /** [names] by entry. */
@@ -87,6 +91,7 @@ data class CharacterDocument(
                 decisions = log.decisions.map(StoredDecision::of),
                 names = names.mapKeys { it.key.value },
                 profile = profile,
+                books = log.books?.let { StoredBooks(it.preset, it.sources.sorted()) },
             )
 
         /** Parses a stored document; null when it is unreadable or written by a newer format version. */
@@ -105,6 +110,13 @@ data class CharacterDocument(
             }
     }
 }
+
+/** Stored [CharacterBooks]. */
+@Serializable
+data class StoredBooks(
+    val preset: String? = null,
+    val sources: List<String> = emptyList(),
+)
 
 /** One stored [Decision]; `type` names the kind of decision. */
 @Serializable

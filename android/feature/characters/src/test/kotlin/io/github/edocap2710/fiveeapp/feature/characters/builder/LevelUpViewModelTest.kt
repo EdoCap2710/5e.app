@@ -20,6 +20,7 @@ import io.github.edocap2710.fiveeapp.core.rules.PendingDecision
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.feature.characters.FakeCharacterRepository
 import io.github.edocap2710.fiveeapp.feature.characters.FakeDetails
+import io.github.edocap2710.fiveeapp.feature.characters.FakeLibrary
 import io.github.edocap2710.fiveeapp.feature.characters.FakePreferences
 import io.github.edocap2710.fiveeapp.feature.characters.FakeRulesSource
 import io.github.edocap2710.fiveeapp.feature.characters.LevelActionsViewModel
@@ -66,6 +67,7 @@ class LevelUpViewModelTest {
             characters,
             preferences,
             loader,
+            FakeLibrary(),
             FakeRulesSource(),
             savedState,
             FakeDetails.sources,
@@ -384,7 +386,7 @@ class LevelUpViewModelTest {
             model.onLevelDone()
             model.onNameChange("Elminster")
             model.onSave()
-            val actions = LevelActionsViewModel(saved().id, characters, preferences, loader)
+            val actions = LevelActionsViewModel(saved().id, characters, preferences, loader, FakeLibrary())
 
             actions.onUndoLevel()
             assertEquals(3, saved().log?.characterLevel)
