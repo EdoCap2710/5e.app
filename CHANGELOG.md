@@ -9,6 +9,7 @@ Write only what a user notices. Leave out what is expected anyway (for example t
 ### New
 
 - **Book presets** for the 2014 and the 2024 rules, in Settings → Books: Core, Core+ with the big expansions, Expanded with everything a character can be built from, and Full. The info button tells what each one turns on. A preset also switches the rules edition, and new books follow it when the data updates.
+- **Add several items at once:** choose +1, +5 or +10 and every tap adds that many, so 20 arrows take two taps. The same steps are in the item's own window.
 
 ### Fixed
 
