@@ -21,6 +21,7 @@ import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.Size
 import io.github.edocap2710.fiveeapp.core.rules.Skill
+import io.github.edocap2710.fiveeapp.core.rules.SpeedMode
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderStep
 import io.github.edocap2710.fiveeapp.feature.characters.builder.isReplacement
 import io.github.edocap2710.fiveeapp.feature.characters.builder.step
@@ -76,6 +77,27 @@ internal val Skill.labelRes: Int
             Skill.SleightOfHand -> R.string.characters_skill_sleight_of_hand
             Skill.Stealth -> R.string.characters_skill_stealth
             Skill.Survival -> R.string.characters_skill_survival
+        }
+
+@get:StringRes
+internal val SpeedMode.labelRes: Int
+    get() =
+        when (this) {
+            SpeedMode.Burrow -> R.string.speed_burrow
+            SpeedMode.Climb -> R.string.speed_climb
+            SpeedMode.Fly -> R.string.speed_fly
+            SpeedMode.Swim -> R.string.speed_swim
+        }
+
+/** The speed with its number, as short as it goes under the walking speed. */
+@get:StringRes
+internal val SpeedMode.feetRes: Int
+    get() =
+        when (this) {
+            SpeedMode.Burrow -> R.string.speed_burrow_feet
+            SpeedMode.Climb -> R.string.speed_climb_feet
+            SpeedMode.Fly -> R.string.speed_fly_feet
+            SpeedMode.Swim -> R.string.speed_swim_feet
         }
 
 @get:StringRes

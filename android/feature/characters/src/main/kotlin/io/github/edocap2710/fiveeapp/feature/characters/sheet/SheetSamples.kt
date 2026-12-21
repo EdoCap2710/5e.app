@@ -20,6 +20,7 @@ import io.github.edocap2710.fiveeapp.core.data.sheet.SheetProficiencies
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSense
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSkill
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSlots
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSpeed
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSpell
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSpellLevel
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetTool
@@ -34,6 +35,7 @@ import io.github.edocap2710.fiveeapp.core.rules.ProficiencyLevel
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
 import io.github.edocap2710.fiveeapp.core.rules.Size
 import io.github.edocap2710.fiveeapp.core.rules.Skill
+import io.github.edocap2710.fiveeapp.core.rules.SpeedMode
 import io.github.edocap2710.fiveeapp.core.rules.StatKey
 import io.github.edocap2710.fiveeapp.core.rules.WeaponCategory
 import io.github.edocap2710.fiveeapp.core.rules.abilityModifier
@@ -128,6 +130,7 @@ internal object SheetSamples {
                 ),
             initiative = number(StatKey.Initiative, 1, signed = true),
             speed = number(StatKey.Speed, 30),
+            specialSpeeds = listOf(SheetSpeed(SpeedMode.Climb, number(StatKey.SpecialSpeed(SpeedMode.Climb), 30))),
             proficiencyBonus = number(StatKey.ProficiencyBonus, PROFICIENCY, signed = true),
             abilities =
                 Ability.entries.map { ability ->

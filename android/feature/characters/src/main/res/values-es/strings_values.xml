@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Speeds other than walking: the name of the number, and the number as written under the walking speed. -->
+    <string name="speed_burrow">Velocidad excavando</string>
+    <string name="speed_burrow_feet">Excavar %1$d pies</string>
+    <string name="speed_climb">Velocidad trepando</string>
+    <string name="speed_climb_feet">Trepar %1$d pies</string>
+    <string name="speed_fly">Velocidad volando</string>
+    <string name="speed_fly_feet">Volar %1$d pies</string>
+    <string name="speed_swim">Velocidad nadando</string>
+    <string name="speed_swim_feet">Nadar %1$d pies</string>
+</resources>

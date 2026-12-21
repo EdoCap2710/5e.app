@@ -46,6 +46,7 @@ import io.github.edocap2710.fiveeapp.core.ui.theme.LocalFiveeDecor
 import io.github.edocap2710.fiveeapp.core.ui.theme.OrnamentedCard
 import io.github.edocap2710.fiveeapp.core.ui.theme.cardTexture
 import io.github.edocap2710.fiveeapp.feature.characters.R
+import io.github.edocap2710.fiveeapp.feature.characters.feetRes
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
 import io.github.edocap2710.fiveeapp.feature.characters.portrait.CharacterPortrait
 import io.github.edocap2710.fiveeapp.feature.characters.portrait.PortraitPicture
@@ -339,23 +340,13 @@ internal fun Vitals(
     actions: SheetActions,
     modifier: Modifier = Modifier,
 ) {
-    val speed = sheet.speed
     val cells =
         listOf<@Composable (Modifier) -> Unit>(
             { NumberTile(stringResource(R.string.summary_armor_class), sheet.armorClass, actions, it) },
             { NumberTile(stringResource(R.string.summary_hit_points), sheet.hitPoints, actions, it) },
             { HitDiceTile(sheet, actions, it) },
             { NumberTile(stringResource(R.string.summary_initiative), sheet.initiative, actions, it) },
-            {
-                NumberTile(
-                    stringResource(R.string.summary_speed),
-                    speed,
-                    actions,
-                    it,
-                    text = stringResource(R.string.summary_feet, speed.value),
-                    computedText = speed.computedText,
-                )
-            },
+            { SpeedTile(sheet, actions, it) },
             { NumberTile(stringResource(R.string.summary_proficiency_bonus), sheet.proficiencyBonus, actions, it) },
         )
     Column(modifier) {
@@ -392,6 +383,44 @@ private fun HitDiceTile(
                 computedText = dice.computedText.takeIf { dice.count.isOverridden },
                 style =
                     if (several) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall,
+            )
+        }
+    }
+}
+
+/** The walking speed and, under it, the others the character has; all of them are corrected together. */
+@Composable
+private fun SpeedTile(
+    sheet: CharacterSheetModel,
+    actions: SheetActions,
+    modifier: Modifier = Modifier,
+) {
+    val label = stringResource(R.string.summary_speed)
+    val walking = sheet.speed
+    val walkingText = stringResource(R.string.summary_feet, walking.value)
+    val others = sheet.specialSpeeds.map { it to stringResource(it.mode.feetRes, it.feet.value) }
+    val descriptions =
+        listOf(numberDescription(label, walking, walkingText)) +
+            others.map { (speed, _) ->
+                val feet = stringResource(R.string.summary_feet, speed.feet.value)
+                numberDescription(stringResource(speed.mode.labelRes), speed.feet, feet)
+            }
+    ValueTile(
+        label = label,
+        description = descriptions.joinToString(", "),
+        onClick = { actions.onCorrect(listOf(walking.key) + sheet.specialSpeeds.map { it.feet.key }) },
+        modifier = modifier,
+    ) {
+        CorrectedText(
+            text = walkingText,
+            computedText = walking.computedText.takeIf { walking.isOverridden },
+            style = MaterialTheme.typography.headlineSmall,
+        )
+        others.forEach { (speed, text) ->
+            CorrectedText(
+                text = text,
+                computedText = speed.feet.computedText.takeIf { speed.feet.isOverridden },
+                style = MaterialTheme.typography.titleSmall,
             )
         }
     }

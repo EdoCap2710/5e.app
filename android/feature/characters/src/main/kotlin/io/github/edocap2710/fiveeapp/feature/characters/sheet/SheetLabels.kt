@@ -146,6 +146,10 @@ internal fun StatKey.label(sheet: CharacterSheetModel): String =
             stringResource(R.string.summary_speed)
         }
 
+        is StatKey.SpecialSpeed -> {
+            stringResource(mode.labelRes)
+        }
+
         StatKey.PactSlots -> {
             stringResource(R.string.sheet_pact_slots)
         }
