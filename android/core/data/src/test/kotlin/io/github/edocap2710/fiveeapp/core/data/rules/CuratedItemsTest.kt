@@ -206,6 +206,7 @@ class CuratedItemsTest {
             speeds("ring of elemental command (water)|xdmg"),
         )
         assertEquals(listOf(RuleModifier.SpeedBonus(10)), modifiers("bracers of celerity|pabtso"))
+        assertEquals(listOf(RuleModifier.SpeedBonus(10, emptySet())), modifiers("wayfarer's boots|bgg"))
     }
 
     @Test

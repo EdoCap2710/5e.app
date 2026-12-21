@@ -32,6 +32,17 @@ internal object CuratedSpecies {
         }
     }
 
+    /**
+     * The senses of the species [entry], in feet. The data gives the Abyssal tiefling a darkvision of 120 feet; its text,
+     * like the table of the legacies, leaves it at the 60 of every tiefling.
+     */
+    fun sensesOf(
+        entry: RulesEntry,
+        rules: RaceRules,
+    ): Map<String, Int> = if (entry.id.value == ABYSSAL) rules.senses + ("darkvision" to 60) else rules.senses
+
+    private const val ABYSSAL = "race:tiefling; abyssal legacy|xphb"
+
     private fun keyOf(entry: RulesEntry): String {
         val (name, source) =
             entry.id.value.substringAfter(':').let {

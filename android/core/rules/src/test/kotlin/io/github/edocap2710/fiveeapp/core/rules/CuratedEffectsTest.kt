@@ -80,6 +80,82 @@ class CuratedEffectsTest {
         assertEquals(16, sheet(Edition2024, *barbarianFirst).armorClass.value)
     }
 
+    /** The scores of a class with [feature] at its first level, in ability order, wearing [item]. */
+    private fun raised(
+        feature: FeatureId,
+        edition: RulesEdition,
+        vararg base: Int,
+        item: RuleModifier? = null,
+        override: Decision.Override? = null,
+    ): List<Int> {
+        val catalog =
+            RulesCatalog(
+                classes = listOf(ClassDefinition("class", HitDie.D12, Grants(features = listOf(feature)))),
+                items = listOf(ItemDefinition("item:belt", effect = { listOfNotNull(item) })),
+            )
+        val inventory = Decision.SetInventory(Inventory(listOf(InventoryLine(1, "item:belt", inUse = true))))
+        val decisions = listOfNotNull(scores(*base), GainClassLevel("class"), inventory, override)
+        val evaluation = RulesEngine(catalog).evaluate(log(edition, decisions))
+        assertEquals(emptyList<RulesProblem>(), evaluation.problems)
+        return evaluation.sheet.abilities.values
+            .map { it.score.value }
+    }
+
+    @Test
+    fun primalChampionRaisesTwoScoresPastTwenty() {
+        val champion = FeatureIds.BARBARIAN_PRIMAL_CHAMPION
+        assertEquals(listOf(24, 14, 22, 10, 10, 10), raised(champion, Edition2014, 20, 14, 18, 10, 10, 10))
+        assertEquals(listOf(24, 14, 20, 10, 10, 10), raised(champion, Edition2024, 20, 14, 16, 10, 10, 10))
+        // The maximum is the one thing that differs, and a higher score is not lowered.
+        assertEquals(24, raised(champion, Edition2014, 22, 10, 10, 10, 10, 10).first())
+        assertEquals(25, raised(champion, Edition2024, 22, 10, 10, 10, 10, 10).first())
+        assertEquals(26, raised(champion, Edition2024, 26, 10, 10, 10, 10, 10).first())
+    }
+
+    @Test
+    fun primalChampionComesBeforeWhatItemsDo() {
+        val champion = FeatureIds.BARBARIAN_PRIMAL_CHAMPION
+        val belt = RuleModifier.AbilityScoreBonus(Ability.Strength, 2, 20)
+        assertEquals(23, raised(champion, Edition2014, 19, 10, 10, 10, 10, 10, item = belt).first())
+        val giant = RuleModifier.AbilityScoreSet(Ability.Strength, 29)
+        assertEquals(29, raised(champion, Edition2014, 20, 10, 10, 10, 10, 10, item = giant).first())
+        val byHand = Decision.Override(StatKey.AbilityScore(Ability.Strength), 18)
+        assertEquals(18, raised(champion, Edition2014, 20, 10, 10, 10, 10, 10, override = byHand).first())
+    }
+
+    @Test
+    fun bodyAndMindRaisesDexterityAndWisdom() {
+        val monk = raised(FeatureIds.MONK_BODY_AND_MIND, Edition2024, 10, 20, 14, 10, 22, 10)
+        assertEquals(listOf(10, 24, 14, 10, 25, 10), monk)
+    }
+
+    @Test
+    fun aDancerDefendsWithCharismaUnlessAnotherWayIsBetter() {
+        fun armorClass(
+            edition: RulesEdition,
+            equip: Equip = Equip(),
+            wisdom: Int = 10,
+            features: List<FeatureId>,
+        ): Int {
+            val catalog =
+                RulesCatalog(
+                    classes = listOf(ClassDefinition("class", HitDie.D8, Grants(features = features))),
+                    armor = listOf(Fixtures.leather),
+                    shields = listOf(Fixtures.shield),
+                )
+            val decisions = listOf(scores(10, 14, 10, 10, wisdom, 18), GainClassLevel("class"), equip)
+            return RulesEngine(catalog).sheet(log(edition, decisions)).armorClass.value
+        }
+        val dance = FeatureIds.BARD_DANCE_UNARMORED_DEFENSE
+        val monk = FeatureIds.MONK_UNARMORED_DEFENSE
+        assertEquals(16, armorClass(Edition2024, features = listOf(dance)))
+        assertEquals(13, armorClass(Edition2024, Equip("leather"), features = listOf(dance)))
+        assertEquals(12, armorClass(Edition2024, Equip(shieldId = "shield"), features = listOf(dance)))
+        // 2024: the better of two; 2014: only the first.
+        assertEquals(16, armorClass(Edition2024, wisdom = 12, features = listOf(monk, dance)))
+        assertEquals(13, armorClass(Edition2014, wisdom = 12, features = listOf(monk, dance)))
+    }
+
     @Test
     fun naturalArmorCountsUnderWornArmorUnlessArmorIsUseless() {
         fun armorClass(

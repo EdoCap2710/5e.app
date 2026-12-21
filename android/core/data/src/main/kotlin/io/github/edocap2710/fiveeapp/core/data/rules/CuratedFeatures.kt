@@ -70,6 +70,8 @@ object CuratedFeatures {
             // The 2024 artificer gets the fifth item with another feature.
             ("advanced artifice" to "artificer") to FeatureIds.ATTUNE_TO_FIVE,
             ("magic item master" to "artificer") to FeatureIds.ATTUNE_TO_SIX,
+            ("primal champion" to "barbarian") to FeatureIds.BARBARIAN_PRIMAL_CHAMPION,
+            ("body and mind" to "monk") to FeatureIds.MONK_BODY_AND_MIND,
             ("divine order" to "cleric") to FeatureIds.CLERIC_DIVINE_ORDER,
             ("primal order" to "druid") to FeatureIds.DRUID_PRIMAL_ORDER,
             ("roving" to "ranger") to FeatureIds.RANGER_ROVING,
@@ -116,6 +118,9 @@ object CuratedFeatures {
             SubclassFeatureRule("draconic resilience", "sorcerer", "draconic", FeatureIds.SORCERER_DRACONIC_RESILIENCE),
             SubclassFeatureRule("draconic bloodline", "sorcerer", "draconic", FeatureIds.SORCERER_DRACONIC_RESILIENCE),
             SubclassFeatureRule("draconic sorcery", "sorcerer", "draconic", FeatureIds.SORCERER_DRACONIC_RESILIENCE),
+            SubclassFeatureRule("college of dance", "bard", "dance", FeatureIds.BARD_DANCE_UNARMORED_DEFENSE),
+            SubclassFeatureRule("unarmored defense", "bard", "dance", FeatureIds.BARD_DANCE_UNARMORED_DEFENSE),
+            SubclassFeatureRule("aura of alacrity", "paladin", "glory", FeatureIds.PALADIN_AURA_OF_ALACRITY),
             SubclassFeatureRule("hex warrior", "warlock", "hexblade", FeatureIds.WARLOCK_HEX_WARRIOR),
             SubclassFeatureRule("the hexblade", "warlock", "hexblade", FeatureIds.WARLOCK_HEX_WARRIOR),
             SubclassFeatureRule("battle ready", "artificer", "battle smith", FeatureIds.ARTIFICER_BATTLE_READY),
@@ -158,14 +163,18 @@ object CuratedFeatures {
         mapOf(
             "alert" to FeatureIds.FEAT_ALERT,
             "athlete" to FeatureIds.FEAT_ATHLETE,
+            "boon of speed" to FeatureIds.FEAT_BOON_OF_SPEED,
             "child of the sea" to FeatureIds.FEAT_CHILD_OF_THE_SEA,
             "dual wielder" to FeatureIds.FEAT_DUAL_WIELDER,
+            "mark of passage" to FeatureIds.FEAT_MARK_OF_PASSAGE,
             "medium armor master" to FeatureIds.FEAT_MEDIUM_ARMOR_MASTER,
             "mobile" to FeatureIds.FEAT_MOBILE,
             "observant" to FeatureIds.FEAT_OBSERVANT,
             "speedy" to FeatureIds.FEAT_SPEEDY,
+            "squat nimbleness" to FeatureIds.FEAT_SQUAT_NIMBLENESS,
             "tavern brawler" to FeatureIds.FEAT_TAVERN_BRAWLER,
             "tough" to FeatureIds.FEAT_TOUGH,
+            "transmuted anatomy" to FeatureIds.FEAT_TRANSMUTED_ANATOMY,
         ) + fightingStyles
 
     private val optionalFeatures: Map<String, FeatureId> =
