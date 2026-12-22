@@ -9,6 +9,10 @@
 #   scripts/emulator.sh launch
 #   scripts/emulator.sh texts            # what is on screen
 #   scripts/emulator.sh tap "Characters" # exact text or content description; a second number picks the nth match
+#   scripts/emulator.sh wait "Next" 20   # until it is on screen, 10 seconds unless told otherwise; tap waits too (5)
+#   scripts/emulator.sh scroll down 1    # or up; the number picks the pane when several scroll (0 is the first)
+#   scripts/emulator.sh find "Zephyr Strike"      # scrolls until it is on screen; takes "up" and a pane like scroll
+#   scripts/emulator.sh crashes          # the last crash of the app, and fails if there is one
 #   scripts/emulator.sh shot home        # $SHOTS_DIR/home.png
 #   scripts/emulator.sh locale it-IT     # "" follows the system again
 #   scripts/emulator.sh tablet           # phone restores the size
@@ -38,7 +42,8 @@ dump() {
   device shell cat /sdcard/ui.xml
 }
 
-# Reads the dump on stdin. "find TEXT N" prints the centre of the nth node with that text; "list" prints every text.
+# Reads the dump on stdin. "find TEXT N" prints the centre of the nth node with that text; "list" prints every text;
+# "scrollable - N" prints the middle x, the top and the bottom of the nth area that scrolls up and down.
 nodes() {
   python3 -I -c '
 import html, re, sys
@@ -52,11 +57,28 @@ for match in re.finditer("<node [^>]*>", sys.stdin.read()):
     labels = [label for label in (attribute(node, "text"), attribute(node, "content-desc")) if label]
     if mode == "list":
         hits += labels
+        continue
+    x0, y0, x1, y1 = map(int, re.findall(r"\d+", attribute(node, "bounds")))
+    if mode == "scrollable":
+        # A row of chips scrolls too, but sideways: it is low.
+        if attribute(node, "scrollable") == "true" and y1 - y0 > 400:
+            hits.append(f"{(x0 + x1) // 2} {y0} {y1}")
     elif want in labels:
-        x0, y0, x1, y1 = map(int, re.findall(r"\d+", attribute(node, "bounds")))
         hits.append(f"{(x0 + x1) // 2} {(y0 + y1) // 2}")
 print(" | ".join(hits) if mode == "list" else (hits[index] if len(hits) > index else ""))
 ' "$@"
+}
+
+# wait_for TEXT N SECONDS: prints the centre of the nth node that reads TEXT as soon as there is one.
+wait_for() {
+  local centre deadline=$((SECONDS + $3))
+  until centre="$(dump | nodes find "$1" "$2")" && [[ -n "$centre" ]]; do
+    if ((SECONDS >= deadline)); then
+      echo "error: nothing on screen reads '$1' after $3 seconds" >&2
+      return 1
+    fi
+  done
+  printf '%s\n' "$centre"
 }
 
 command="${1:?usage: $0 <command> [arguments], see the header}"
@@ -80,13 +102,25 @@ case "$command" in
     "$0" launch
     ;;
   texts) dump | nodes list "" 0 ;;
+  wait)
+    wait_for "${1:?text}" 0 "${2:-10}" >/dev/null
+    ;;
+  find)
+    before=""
+    until [[ -n "$(dump | nodes find "${1:?text}" 0)" ]]; do
+      # The end of the list: scrolling changes nothing any more.
+      now="$("$0" texts)"
+      if [[ "$now" == "$before" ]]; then
+        echo "error: nothing reads '$1' down to the end of the screen" >&2
+        exit 1
+      fi
+      before="$now"
+      "$0" scroll "${2:-down}" "${3:-0}"
+    done
+    ;;
   tap)
     require_front
-    centre="$(dump | nodes find "${1:?text}" "${2:-0}")"
-    if [[ -z "$centre" ]]; then
-      echo "error: nothing on screen reads '$1'" >&2
-      exit 1
-    fi
+    centre="$(wait_for "${1:?text}" "${2:-0}" 5)"
     read -r x y <<<"$centre"
     device shell input tap "$x" "$y"
     sleep 1
@@ -102,9 +136,14 @@ case "$command" in
     ;;
   scroll)
     require_front
-    size="$(device shell wm size | tail -n 1 | grep -oE '[0-9]+x[0-9]+')"
-    x=$((${size%x*} / 2)) height="${size#*x}"
-    if [[ "${1:-down}" == up ]]; then from=$((height * 3 / 10)) to=$((height * 7 / 10)); else from=$((height * 7 / 10)) to=$((height * 3 / 10)); fi
+    area="$(dump | nodes scrollable "" "${2:-0}")"
+    if [[ -z "$area" ]]; then
+      echo "error: nothing on screen scrolls" >&2
+      exit 1
+    fi
+    read -r x top bottom <<<"$area"
+    from=$((bottom - (bottom - top) / 5)) to=$((top + (bottom - top) / 5))
+    if [[ "${1:-down}" == up ]]; then read -r from to <<<"$to $from"; fi
     device shell input swipe "$x" "$from" "$x" "$to" 400
     sleep 1
     ;;
@@ -117,7 +156,13 @@ case "$command" in
   font) device shell settings put system font_scale "${1:?scale}" ;;
   tablet) device shell wm size 2560x1600 && device shell wm density 320 ;;
   phone) device shell wm size reset && device shell wm density reset ;;
-  crashes) device logcat -d -b crash | tail -n 40 ;;
+  crashes)
+    crash="$(device logcat -d -b crash -v raw | grep -A 40 "Process: $PACKAGE" | tail -n 41 || true)"
+    if [[ -n "$crash" ]]; then
+      printf '%s\n' "$crash"
+      exit 1
+    fi
+    ;;
   adb) device "$@" ;;
   stop)
     device shell wm size reset
