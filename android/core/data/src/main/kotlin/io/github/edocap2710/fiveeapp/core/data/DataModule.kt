@@ -29,6 +29,8 @@ import io.github.edocap2710.fiveeapp.core.data.image.ImageSettingsRepository
 import io.github.edocap2710.fiveeapp.core.data.image.connectionFlow
 import io.github.edocap2710.fiveeapp.core.data.library.LibraryRepository
 import io.github.edocap2710.fiveeapp.core.data.library.RoomLibraryRepository
+import io.github.edocap2710.fiveeapp.core.data.names.AssetNameSource
+import io.github.edocap2710.fiveeapp.core.data.names.NameSource
 import io.github.edocap2710.fiveeapp.core.data.officialsheet.FileOfficialSheetRepository
 import io.github.edocap2710.fiveeapp.core.data.officialsheet.OfficialSheetRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.AppCompatLanguageRepository
@@ -114,6 +116,7 @@ val dataModule =
             )
         }
         single<CharacterRepository> { RoomCharacterRepository(get<UserDatabase>().characterDao()) }
+        single<NameSource> { AssetNameSource(androidContext().assets) }
         single<CharacteristicSource> { RulesCharacteristicSource(get()) }
         // Drafts stay out of backups: an unsaved character means nothing on another device.
         single<DetailsDrafts> {

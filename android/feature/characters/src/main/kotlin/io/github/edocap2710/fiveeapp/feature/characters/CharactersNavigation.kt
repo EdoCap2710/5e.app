@@ -23,6 +23,7 @@ import io.github.edocap2710.fiveeapp.feature.characters.export.OfficialSheetsRou
 import io.github.edocap2710.fiveeapp.feature.characters.export.OfficialSheetsViewModel
 import io.github.edocap2710.fiveeapp.feature.characters.inventory.ItemPickerRoute
 import io.github.edocap2710.fiveeapp.feature.characters.inventory.ItemPickerViewModel
+import io.github.edocap2710.fiveeapp.feature.characters.names.NameGeneratorViewModel
 import io.github.edocap2710.fiveeapp.feature.characters.portrait.CoilPictureCropper
 import io.github.edocap2710.fiveeapp.feature.characters.portrait.PictureCropper
 import io.github.edocap2710.fiveeapp.feature.characters.sheet.CharacterSheetRoute
@@ -159,6 +160,7 @@ fun CharactersPanePlaceholder(modifier: Modifier = Modifier) {
 val charactersModule =
     module {
         viewModel { CharactersViewModel(repository = get(), drafting = get()) }
+        viewModel { params -> NameGeneratorViewModel(speciesId = params[0], source = get()) }
         viewModel { ImportViewModel(transfer = get(), files = get()) }
         viewModel { OfficialSheetsViewModel(repository = get(), files = get()) }
         viewModel { params ->

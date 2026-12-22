@@ -1,0 +1,706 @@
+# Names of the random name generator: invented names beside traditional ones. Read by NameBook (:core:data, package `names`).
+#
+# [Style]            a naming style, as the player sees it; one that starts with "=" only holds lists for others
+# species: a, b      the species that use it; the longest match in the id of a species wins
+# short: / full:     patterns; {list} is a pick from that list, " | " separates alternatives
+# feminine:, masculine:, names:   what {given} picks from; `names` suit anyone
+# any other key      a list a pattern can use. "@Style.list" takes in the list of another style
+#
+# Every list has at least 50 names (NameBookTest).
+
+[=Forge]
+start: Anvil, Amber, Ash, Axe, Basalt, Battle, Black, Boulder, Brass, Bright, Broad, Bronze, Cinder, Coal, Cobalt, Copper, Crag, Deep, Diamond, Dun, Ember, Fire, Flint, Forge, Frost, Garnet, Gem, Gold, Granite, Gravel, Grey, Hammer, High, Iron, Keen, Lode, Marble, Mithral, Molten, Mountain, Oath, Onyx, Ore, Quartz, Red, Rock, Ruby, Rune, Salt, Shale, Silver, Slate, Smoke, Steel, Stone, Stout, Thunder, Tin, True, Under
+end: anvil, arm, axe, back, band, bane, beard, belt, bender, bellows, blade, bluff, borer, bottom, braid, breaker, brow, buckle, carver, cask, chisel, cleaver, crown, cutter, delver, digger, fist, flask, foot, forge, furnace, gate, girdle, grip, guard, hall, hammer, hand, heart, helm, hew, hold, keeper, kettle, mantle, maul, pick, seeker, shaft, shaper, shield, smelter, splitter, striker, tankard, thane, toe, vault, vein, ward
+
+[=Wild]
+start: Autumn, Bear, Bison, Bramble, Briar, Bright, Cliff, Cloud, Crow, Dawn, Deer, Dusk, Dust, Eagle, Earth, Elk, Fern, Field, Fleet, Free, Frost, Grass, Grey, Hawk, High, Hill, Lone, Long, Lynx, Meadow, Mist, Moon, Moss, Night, Oak, Owl, Pine, Plain, Rain, Raven, Red, River, Rock, Sky, Snow, Spirit, Stag, Still, Storm, Summer, Sun, Swift, Tall, Thorn, Thunder, Timber, Wild, Wind, Winter, Wolf
+end: bark, branch, breath, brook, caller, chaser, claw, cloak, crest, dancer, dream, drum, eye, fang, feather, field, foot, grove, hair, heart, hide, hoof, horn, howl, hunter, leaf, leap, mane, mantle, paw, pelt, rider, ridge, ripple, roamer, root, runner, scar, seeker, shade, shadow, singer, song, speaker, spring, stalker, step, stride, tail, thorn, totem, tracker, trail, tooth, walker, watcher, whisper, wind, wing, wood
+
+[=Cosy]
+start: Apple, Barley, Berry, Bramble, Brandy, Bread, Butter, Button, Candle, Cherry, Chestnut, Cider, Clover, Copper, Corn, Cotton, Cricket, Daisy, Dapple, Dumpling, Elder, Fiddle, Flax, Garden, Ginger, Goose, Green, Hay, Hazel, Hearth, Honey, Hop, Kettle, Lantern, Lark, Leaf, Marrow, Meadow, Milk, Mint, Mossy, Mulberry, Mush, Nettle, Nimble, Oat, Onion, Pepper, Pie, Plum, Poppy, Pudding, Puddle, Quill, Quick, Rose, Sunny, Tea, Thimble, Thistle, Turnip, Under, Warm, Wool
+end: barrel, basket, bloom, blossom, bottle, bough, bread, bucket, burrow, cake, cap, cloak, cobble, cup, down, feast, fellow, field, finger, foot, garden, gate, glade, gather, hearth, hill, hollow, hop, jar, kettle, kin, ladle, leaf, lane, mantle, meadow, mill, nose, patch, path, pipe, pocket, pot, press, pudding, root, seed, shire, sip, slipper, spoon, spring, sprout, stew, thatch, thumb, toe, top, topple, wagon, whistle, wick, wood
+
+[=Tide]
+start: Abyss, Anchor, Azure, Blue, Brine, Bright, Calm, Cold, Coral, Cove, Crab, Current, Deep, Drift, Ebb, Eel, Far, Foam, Fog, Glass, Green, Grey, Gull, Heron, Ice, Isle, Jade, Kelp, Lagoon, Marsh, Mist, Moon, Mud, Murk, Pearl, Pike, Pool, Rain, Reed, Reef, Ripple, River, Rush, Salt, Sand, Sea, Shell, Shoal, Silt, Silver, Spray, Star, Still, Storm, Stream, Surf, Swell, Tide, Wave, White
+end: born, breaker, caller, catcher, chaser, claw, crest, current, dancer, dart, depth, diver, drifter, eye, fall, fang, fin, flow, foam, gaze, gill, glide, guard, harbor, hook, horn, keeper, lance, leaper, light, mere, net, pearl, pool, reach, rider, rift, runner, scale, seeker, shell, shield, shimmer, shore, singer, skimmer, song, spear, spine, splash, spray, strand, surge, swell, swimmer, tail, tide, trident, ward, watcher, wave
+
+[=War]
+start: Ash, Battle, Bitter, Black, Bleak, Blood, Bone, Brute, Burn, Chain, Crow, Cruel, Dark, Death, Dire, Doom, Dread, Fell, Fierce, First, Flame, Foe, Ghost, Gore, Grave, Grim, Hard, Hate, Hell, Iron, Jagged, Keen, Last, Night, Oath, Pain, Rage, Raven, Red, Rot, Ruin, Scar, Scorn, Shadow, Sharp, Shatter, Siege, Skull, Smoke, Spear, Spite, Steel, Storm, Strife, Thunder, Venom, War, Wolf, Wound, Wrath
+end: arm, axe, back, bane, banner, bearer, biter, blade, blood, brand, breaker, bringer, brow, chain, chewer, claw, cleaver, crusher, cry, drinker, drum, eater, eye, fang, fist, flayer, gaze, grin, gut, hammer, hand, heart, helm, hewer, hide, horn, howl, hunter, jaw, lash, mane, maul, maw, ravager, reaver, render, ripper, roar, scar, scream, seeker, shield, skin, skull, snarl, spear, spike, splitter, stalker, strike, thirst, tongue, tooth, tusk, wound
+
+[=Star]
+start: Amber, Arrow, Autumn, Bright, Crystal, Dawn, Day, Dew, Dream, Dusk, Ember, Ever, Fair, Far, Feather, Flower, Frost, Gleam, Gold, Halo, High, Holy, Ivory, Lark, Leaf, Light, Lily, Lunar, Mist, Moon, Morning, Night, Opal, Pale, Pearl, Petal, Rain, Rose, Sable, Shadow, Silk, Silver, Sky, Snow, Solar, Song, Spell, Spring, Star, Starling, Summer, Sun, Swan, True, Twilight, Velvet, Whisper, Willow, Wind, Winter, Wish
+end: bloom, blossom, born, bough, bow, breeze, brook, caller, chime, crown, dancer, dew, down, dream, fall, feather, flame, flower, gaze, glade, gleam, glow, grace, grove, hand, harp, haven, heart, keeper, lace, leaf, light, mantle, mere, mirror, mist, path, petal, rain, reed, river, seeker, shade, shine, singer, song, spark, spear, spell, spire, star, step, stream, thorn, thread, tree, vale, veil, wand, ward, weaver, whisper, wind, wing
+
+[Human]
+species: human, custom lineage, simic hybrid, variant
+short: {given}
+full: {given} {family} | {given} {family} | {given} {given} {family}
+feminine: Adela, Agnes, Alda, Alina, Alys, Amara, Anneke, Ariadne, Astrid, Aveline, Beatrix, Berenice, Brigida, Bryn, Calista, Carys, Cecily, Celeste, Clara, Corinna, Dalia, Daria, Delphine, Edith, Elena, Elin, Elspeth, Emmeline, Estrid, Farah, Fenna, Flora, Freya, Gisela, Greta, Gwen, Halima, Hedda, Helena, Hilde, Ida, Ilse, Imogen, Ines, Ingrid, Iris, Isolde, Jocelyn, Johanna, Juno, Kamala, Katarina, Keira, Leila, Leonor, Livia, Lucia, Mabel, Magda, Maren, Margery, Marisol, Matilda, Mei, Mila, Mirela, Nadia, Natalia, Nerys, Noor, Oda, Olena, Oriana, Petra, Philippa, Priya, Ragna, Ramona, Rhea, Roswitha, Rowena, Sabine, Safiya, Salome, Selma, Seren, Sigrid, Simone, Sunniva, Tamsin, Tatiana, Thea, Ursula, Valeria, Vera, Wilhelmina, Winifred, Yasmin, Yrsa, Zahra, Zelda, Zora
+masculine: Adrian, Alaric, Aldo, Ambrose, Anselm, Arjun, Arlen, Arthur, Baldwin, Bastian, Benedict, Bertram, Björn, Bram, Cassius, Cedric, Conrad, Corin, Cyril, Damian, Darius, Desmond, Dietrich, Dorian, Edmund, Edric, Egil, Einar, Elias, Emeric, Emil, Everard, Fabian, Farid, Felix, Florian, Gareth, Gaspar, Gerard, Gideon, Gregor, Gunnar, Hakon, Hamid, Harald, Hector, Hugo, Idris, Igor, Ivo, Jasper, Joram, Jorund, Julian, Kaspar, Kenji, Klaus, Lambert, Laurence, Leif, Leopold, Lorenzo, Lucian, Magnus, Malik, Marek, Matthias, Milo, Nestor, Nikolai, Odo, Olaf, Omar, Orson, Oswald, Otto, Pascal, Percival, Quentin, Rafael, Ragnar, Raymond, Reinhard, Roderick, Roland, Rufus, Samir, Sebastian, Severin, Sigurd, Silas, Stellan, Tancred, Theo, Tiberius, Tomas, Torsten, Ulric, Valentin, Viktor, Walden, Wendell, Yusuf, Zoltan
+family: Abernant, Achterberg, Aldercott, Amsel, Arkwright, Ashdown, Aldane, Barrow, Bauer, Beaumont, Bellamy, Blackwood, Bjornson, Bonaventura, Brandt, Brightwater, Caldwell, Carver, Castellan, Chandler, Colburn, Cooper, Corvino, Crane, Dalgaard, Darkwater, Delacroix, Draper, Drummond, Dunmore, Eastbrook, Eberhart, Fairchild, Falkner, Farrow, Ferreira, Fletcher, Forsythe, Galloway, Garrick, Greaves, Greenhill, Grimaldi, Hale, Halloran, Harrow, Hartmann, Hawthorne, Holloway, Holm, Ironside, Ivanov, Jansen, Karim, Kestrel, Kowal, Lambrecht, Langley, Larkin, Lindqvist, Locke, Marchetti, Marlowe, Marsh, Mercer, Merrick, Moreau, Montrose, Nightingale, Norwood, Novak, Oakes, Ortega, Pemberton, Petrov, Pike, Prescott, Quill, Radcliffe, Rahman, Ravenscroft, Redfern, Rook, Rossi, Rutherford, Sadler, Sato, Sinclair, Sorensen, Steiner, Stormont, Strand, Thackeray, Thatcher, Thorne, Tremaine, Underwood, Valcourt, Vance, Varga, Wainwright, Warwick, Weaver, Westerling, Whitlock, Winterbourne, Wolfe, Yarrow, Zimmer
+
+[Elf]
+species: elf, eladrin, high elf, wood elf, astral elf, haranir
+short: {given}
+full: {given} {family} | {given} {start}{end}
+feminine: Aelindra, Aerith, Ailuin, Alauriel, Althaea, Amrielle, Anwen, Araniel, Arwenna, Caelynna, Calanthe, Celebwen, Cerelia, Daelira, Elanil, Elaria, Eledwen, Elenwe, Ellisar, Elowen, Eressë, Faelwen, Faenya, Galawen, Gwynnestri, Haleth, Ilphelkiira, Ilyana, Imrahila, Inwe, Iriel, Isilme, Itylara, Kaelith, Laurelin, Lethariel, Liluth, Lirael, Lorelei, Luthiel, Maelis, Merilwen, Mirelle, Myriil, Naivara, Nimue, Nienor, Olarae, Phaera, Quillathe, Raelia, Rilynn, Saelihn, Sariel, Seldanna, Shalana, Silaqui, Sylvara, Taenaran, Talindra, Thessalia, Tinuviel, Ulindra, Vaelora, Vanya, Wynna, Ysildea, Yvaine, Zylaria
+masculine: Aelar, Aerendil, Aldaron, Alathar, Amrod, Anarion, Araleth, Arannis, Beiro, Belanor, Caelum, Calarel, Celeborn, Corellan, Daeron, Dorthaer, Edhelin, Elandor, Eldrin, Elrohir, Erevan, Faelar, Faeron, Fenian, Filarion, Galathil, Galinndan, Haldir, Hareth, Ilbryn, Immeral, Ithilion, Ivellar, Kaelor, Kelvhan, Laeroth, Laucian, Lethion, Lindir, Lorandil, Maeglin, Mindartis, Miravar, Naeris, Nelaros, Orophin, Paelias, Peren, Quarion, Raerin, Riardon, Rolen, Saelethil, Silvar, Soveliss, Sylvaran, Taeral, Tathaer, Thalion, Thamior, Therendil, Theren, Uldreyin, Vaeril, Varis, Vesryn, Wyrran, Xaelen, Ylthin, Zaltarish
+family: Aelorothi, Aethelorn, Alenuath, Amarthen, Amastacia, Ancalim, Araneth, Autumnvale, Beluaran, Caersith, Calaudra, Celandine, Craulnober, Dlardrageth, Duskmere, Echorn, Elassidil, Erladden, Eveningfall, Faelivrin, Fenmarel, Galanodel, Galathrin, Haevault, Holimion, Iathrana, Ildacer, Ilphukiir, Isilduin, Ithrenniel, Keryth, Korianthil, Laelithar, Larethian, Liadon, Lorathil, Maerdrym, Meliamne, Melrueth, Mithlorin, Moonglade, Mornedhel, Naerumar, Narlbeth, Nenharma, Nightstar, Olortynnal, Orbryn, Pelanor, Quelthalas, Raedrimn, Rilithar, Selorn, Siannodel, Silverfrond, Sylvaranth, Tarnruth, Telemnar, Teshurr, Tiltathana, Ulondarr, Valathar, Vyshaan, Withrethin, Xiloscient, Yeschant
+start: @Star.start
+end: @Star.end
+
+[Drow]
+species: drow, nightborne
+short: {given}
+full: {given} {family}
+feminine: Akordia, Alystin, Angaste, Ardulace, Baltana, Belarbreena, Brizynna, Burryna, Charinida, Chessintra, Dhaunae, Dilynrae, Drisinil, Eclavdra, Elvanshalee, Faeryl, Felynquiri, Filraen, Greyanna, Haelra, Halavin, Iimtha, Ilharess, Ilivarra, Inidil, Jhaelrna, Jhangara, Jyslin, Kiaran, Larynda, Laele, Lirdnolu, Maya, Micarlin, Minolin, Molvayas, Myrymma, Nedylene, Nizana, Olorae, Pellanistra, Phaere, Qilue, Quave, Rauva, Rilrae, Sabal, Shrisren, Shyntlara, Solenzara, Ssapriina, Talabrina, Thirza, Triel, Ulviirala, Umrae, Vierna, Vlondril, Waerva, Xullae, Yasraena, Zarra, Zesstra
+masculine: Adinirahc, Alak, Antatlab, Arathyrr, Belgos, Berginyon, Bhintel, Bruherd, Chaszmyr, Dhauntel, Drizmar, Duagloth, Elkantar, Filfaere, Firros, Gelroos, Ghaundan, Goraz, Houndaer, Ilmryn, Ilphrin, Istolil, Jarlaen, Jeggred, Jhulae, Kalannar, Kelnozz, Kophyn, Krondorl, Lesaonar, Llaulmyn, Malaggar, Masoj, Merinid, Micarl, Nadal, Nalfein, Nilonim, Nym, Olgoloth, Omareth, Orgolloth, Pharaun, Quevven, Quildor, Ranaghar, Riklaunim, Ryltar, Sabrar, Solaufein, Sorndar, Sszerin, Tathlyn, Tluth, Tsabrak, Urlryn, Uhlzyn, Valas, Vuzlyn, Welverin, Wode, Xarann, Yazston, Zaknar
+family: Abaeir, Abbylan, Argith, Arabani, Auvryndar, Baenmtor, Barriath, Blaerabban, Chaulssin, Claddath, Coloara, Dalael, Despana, Dhuunyl, Dryaalis, Duskryn, Elpragh, Everhate, Faertala, Filifar, Gallaer, Glannath, Godeep, Helviiryn, Hlaund, Hyluan, Illistyn, Ilaleztice, Jaelre, Jusztiirn, Khalazza, Kilanatlar, Lhalabar, Lueltar, Maerret, Masqueri, Maszrym, Mlezziir, Myrlochar, Naerth, Nirinath, Noquar, Olonrae, Orlyth, Pharn, Philliom, Quavein, Rhomduil, Rilynt, Seerear, Shunathyl, Ssambran, Syrdar, Talarin, Tilntarn, Tlabbar, Torvirr, Ulennder, Uloavae, Vandree, Vrammyr, Waeglossz, Xalyth, Xorlarrin, Yauthlo, Zauvirr
+
+[Sea Elf]
+species: sea elf, elf (sea), variant; aquatic elf
+short: {given}
+full: {given} {start}{end}
+names: Aerelle, Alimir, Aluanda, Anadia, Azurien, Beluara, Calyssia, Caerulan, Coralyn, Delmara, Eldurian, Elarrin, Finarel, Finnoril, Gaelira, Halimath, Ilmarea, Imaril, Ioreth, Kaylessa, Kelrin, Lagoriel, Lirien, Loreleth, Maralen, Marellion, Mareth, Merrilor, Morwel, Naiara, Nautiriel, Nerianth, Nimariel, Oceleth, Orielle, Pelagiel, Perlath, Quessira, Rielas, Rilmaren, Saelorn, Saltiriel, Shaelyn, Shoraleth, Sirelle, Talassin, Talyndra, Thalassan, Tidaral, Tolmaren, Ulmarin, Undarel, Vashtiel, Wavelin, Welkiran, Ylmaris, Zephirel
+start: @Tide.start
+end: @Tide.end
+
+[Shadar-kai]
+species: shadar-kai
+short: {given}
+full: {given} {start}{end}
+names: Aelthra, Ashira, Azhriel, Baruun, Belakai, Calethis, Cerys, Dreveth, Drystan, Eiravel, Emberis, Erevos, Falaste, Feyrith, Ghesh, Gloameth, Hethra, Ilvane, Ishakai, Izrael, Jhessa, Kaedra, Kharis, Khemed, Lethe, Lorakh, Maelor, Morana, Morwyth, Nethis, Nihalae, Nyxara, Obrin, Omeris, Orvane, Pallas, Quenthar, Ravenna, Rhuane, Ruvaen, Sehkara, Shaedra, Sorrowen, Sythra, Tenebris, Thanael, Threnody, Tomoril, Ullaste, Umbriel, Vael, Veshra, Voreth, Wraithe, Xanthis, Ysolde, Zhaleth
+start: Ashen, Bitter, Black, Bleak, Bone, Cold, Dim, Dread, Dusk, Ebon, Ember, Fade, Faint, Far, Final, Forlorn, Frost, Ghost, Gloam, Gloom, Grave, Grey, Grief, Hollow, Hush, Iron, Last, Long, Lost, Mist, Moth, Mourn, Mute, Night, Numb, Omen, Pale, Raven, Sable, Scar, Shade, Shadow, Silent, Sleep, Slow, Smoke, Solemn, Sorrow, Still, Tear, Thin, Veil, Void, Wan, Whisper, Winter
+end: @Star.end
+
+[Dwarf]
+species: dwarf, earthen
+short: {given}
+full: {given} {family} | {given} {start}{end} | {given} {start}{end}
+feminine: Agda, Amber, Anbera, Artin, Audhild, Balda, Barra, Berla, Brunna, Bryndis, Dagna, Dagrun, Dalla, Diesa, Disa, Dorrin, Edda, Eldeth, Eydis, Falda, Finellen, Frida, Gerda, Ginna, Grimhild, Gudrun, Gunnloda, Gurdis, Hafdis, Helja, Hildr, Hlin, Hulda, Idunn, Ilde, Jorunn, Kathra, Katla, Kristryd, Liftrasa, Magnhild, Mardred, Moira, Nora, Orla, Ragnhild, Riswynn, Runa, Sannl, Signy, Sigrun, Solveig, Svanhild, Thora, Thordis, Tindra, Torbera, Torgga, Ulfhild, Unn, Vigdis, Vistra, Ylva
+masculine: Adrik, Alberich, Alvis, Baern, Balin, Barend, Berron, Bofrik, Borin, Brokk, Brottor, Bruenor, Dain, Darrak, Delg, Dolgrin, Dorbin, Durgin, Eberk, Eitri, Farin, Fargrim, Flint, Fundrik, Gardain, Garrim, Gimlor, Gorm, Grimnir, Gromnar, Haldor, Harbek, Hlodvir, Hrodgar, Ivaldi, Kildrak, Korgan, Krag, Lofar, Magni, Morgran, Morek, Nain, Nordri, Orsik, Oskar, Rangrim, Regin, Rurik, Skafid, Snorri, Sudri, Taklinn, Thorek, Thorfin, Thorgrim, Thrain, Tordek, Traubon, Ulfgar, Ulfrik, Veit, Vestri, Vondal
+family: Aldurak, Balderk, Barundin, Battelmar, Belgarum, Bofdann, Boldrun, Borgrund, Brawnkar, Brekkur, Dankil, Dargrun, Doldrak, Dorgarn, Drakmoor, Durthane, Dwalgrim, Eldgrund, Falkrunn, Fardelm, Forgrim, Gorunn, Grimgar, Grundin, Haldrun, Hardrak, Holderhek, Hornbek, Hraldun, Ironbek, Jarnskald, Kazgrund, Khelgar, Khundrak, Kolgrim, Krunnar, Lodrim, Loderr, Lutgehr, Magmarr, Margrund, Moradun, Mundrak, Norgrund, Nundrak, Oldrun, Orothiar, Ragnvald, Rakankrak, Rumnaheim, Skaldur, Steinborg, Strakeln, Svardin, Thargrun, Thorbek, Thrunbor, Torunn, Uldrim, Ungart, Urgrund, Valdrak, Varnhold, Volgarr, Wyrgrund
+start: @Forge.start
+end: @Forge.end
+
+[Duergar]
+species: duergar
+short: {given}
+full: {given} {start}{end}
+feminine: Ambrulda, Arnveig, Bersila, Brulka, Dagmira, Deldra, Dorhild, Drekka, Durrva, Eldrith, Errka, Falka, Forrla, Gahlda, Gerdrun, Ghelda, Gorka, Grelda, Grimya, Gulvreig, Gurka, Hadrika, Halgra, Harka, Heldra, Ilgra, Jarna, Karrda, Kelgra, Korva, Kreda, Krimhild, Lokka, Lorgrud, Marrga, Mordrid, Murga, Nerka, Nuldra, Olgra, Orrva, Ragga, Rhelga, Rukka, Sarrga, Skalda, Skorna, Sulgra, Thakka, Thorka, Thulda, Tolgra, Ulgra, Ulkria, Varrda, Volga, Vorka, Wulda, Yldra, Zorgra
+masculine: Aghar, Askar, Barrak, Beldrok, Borgrim, Brakkar, Brolgar, Dargrak, Dhurn, Dolgar, Drukkar, Durrak, Errdegar, Falgrim, Gargosh, Ghrom, Gorlak, Grakk, Grimdor, Grulgar, Gurn, Hargrak, Horgar, Hrakk, Ilgrim, Karrak, Kelgrim, Khardrim, Klarg, Kolgar, Korrun, Krald, Kurgrim, Lorgrim, Lurgan, Malgor, Mordrak, Morrgan, Murgrim, Nargrim, Nuldrak, Olgrim, Orgrak, Ragnok, Rhundor, Rorgrim, Rukkar, Skarn, Skorgrim, Snurrevin, Tharrak, Thulgrim, Torgrak, Ulgrak, Urgrim, Varrgar, Vulgrim, Werrak, Yorrgan, Zurgrak
+start: Ash, Bitter, Black, Bleak, Blind, Bone, Chain, Chill, Cinder, Coal, Cold, Cruel, Dark, Deep, Dim, Doom, Dour, Drear, Drudge, Dun, Dusk, Fell, Gall, Gaunt, Gloom, Grey, Grim, Grit, Grudge, Hard, Harsh, Hollow, Iron, Lead, Mute, Night, Numb, Oath, Ore, Pale, Quiet, Rag, Rust, Scorn, Shackle, Shadow, Shale, Silent, Slag, Slate, Smoke, Soot, Spite, Steel, Stern, Stone, Thrall, Toil, Under, Vault
+end: @Forge.end
+
+[Halfling]
+species: halfling
+short: {given}
+full: {given} {family} | {given} {start}{end}
+feminine: Alba, Amaryllis, Andry, Belba, Bella, Berry, Blossom, Bree, Calla, Callie, Camellia, Celandra, Chenna, Clover, Cora, Daffodil, Dahlia, Daisy, Delly, Eglantine, Eida, Euphemia, Fern, Gilly, Hanna, Hazel, Heather, Hilda, Ivy, Jillian, Juniper, Kithri, Lavinia, Lidda, Lila, Linnet, Marigold, May, Melba, Merla, Merry, Mimsy, Myrtle, Nedda, Nettie, Olive, Paela, Pansy, Patty, Pearl, Peony, Petunia, Poppy, Portia, Posy, Primrose, Rosie, Ruby, Saffron, Seraphina, Shaena, Tansy, Tilly, Vani, Verna, Violet, Willa, Winnie
+masculine: Alton, Ander, Barnaby, Basil, Beau, Bilberry, Bingo, Bo, Bosco, Bramwell, Cade, Chester, Clem, Corby, Corrin, Cotman, Dex, Digby, Dudley, Eldon, Errich, Falco, Ferdie, Finnan, Fosco, Garret, Gil, Hal, Hamfast, Hob, Hugo, Jasper, Jolly, Kit, Largo, Lazlo, Lindal, Lyle, Marcho, Merric, Milo, Mungo, Ned, Nob, Odo, Orrin, Osborn, Osgood, Otto, Paxton, Perrin, Pip, Polo, Porter, Reed, Robin, Rollo, Roscoe, Sam, Sancho, Ted, Toby, Tolman, Tuck, Wellby, Wendel, Wilbur, Willet
+family: Applebury, Barleycorn, Bigbelly, Biggle, Bindle, Bolger, Bracegirdle, Brambleburr, Brockhouse, Brownlock, Bunce, Burrows, Butterworth, Chubb, Cobbleton, Cotton, Crumbwell, Diggle, Dimple, Fallowhide, Farthing, Fennimore, Gamwich, Goodbarrel, Goodbody, Goodenough, Greenbottle, Grubb, Hayward, Heathertoe, Highhill, Hilltopple, Hogpen, Hornblow, Kettlewhistle, Leagallow, Lightfoot, Longbottom, Merrymar, Millbrook, Mugwort, Noakes, Oldbuck, Overhill, Pickering, Plumwick, Proudbottom, Puddifoot, Rumble, Rumbottom, Sandheaver, Sackville, Shortwick, Smallburrow, Stoutfoot, Tealeaf, Thorngage, Tosscobble, Trotter, Tubbs, Tunnelly, Twofoot, Underbough, Underhill, Whitfoot, Wimble
+start: @Cosy.start
+end: @Cosy.end
+
+[Kithkin]
+species: kithkin
+short: {given}
+full: {given} {start}{end} | {given} of {place}
+names: Aldwyn, Ambry, Barrenton, Bardwin, Bess, Brennet, Brigid, Cadby, Calder, Cenn, Clachan, Corrick, Dawnet, Deagle, Donnel, Eadgyth, Edwick, Elsbeth, Ennet, Fennick, Fyfe, Gaddock, Garwin, Gilda, Goldwin, Harl, Hedwick, Hollin, Isbel, Jorry, Kedrick, Kinsa, Laddy, Lorimer, Mabry, Maralda, Merrow, Mistle, Nella, Nolby, Oona, Orland, Osric, Pennan, Perrick, Quillan, Rhoswen, Rosheen, Seldon, Sibley, Taffy, Tamsy, Thurlow, Uldwin, Wenna, Wilmet, Wyndle, Yorick
+start: @Cosy.start
+end: @Cosy.end
+place: Amberfield, Applegarth, Ballyrush, Barrowdown, Beaconhill, Bellmeadow, Boldwyr, Bramblewick, Brightclachan, Burrenton, Cairnbrook, Cloverdown, Cobblestead, Crookhollow, Daisyclough, Dawnhill, Dundoolin, Elderstile, Fallowmere, Fernclachan, Fiddlers Rest, Foxhollow, Gladewick, Goldmeadow, Greenstile, Harrowgate, Hawthorn Lea, Haywick, Heatherdown, Hillclachan, Honeybourne, Kinsbaile, Kithkeeping, Larkrise, Lintel Green, Longstile, Marrowby, Meadowgrain, Millwick, Mistmeadow, Mosswick, Nettlebourne, Oakstile, Oldwall, Plumclachan, Plumstead, Quiet Water, Ryefield, Saltmarsh Lea, Springjack, Stillmeadow, Stonybrook, Sunny Brow, Thistledown, Thornclachan, Wheatwick, Willowstile, Windbrisk
+
+[Kender]
+species: kender
+short: {given}
+full: {given} {start}{end}
+names: Alysia, Athlea, Bilko, Blister, Bounce, Cappie, Catt, Chirp, Dabble, Dizzy, Earwig, Edgar, Emla, Fennel, Fidget, Flit, Gabby, Giggle, Grig, Hop, Inkle, Jackdaw, Jaunty, Jink, Kipper, Kronn, Kyrie, Larky, Lidabit, Magpie, Merrit, Mischa, Moppet, Nick, Noblosha, Paxina, Pepper, Phineas, Pocket, Quip, Rambler, Riffle, Scamper, Skip, Snip, Sparrow, Tangle, Tarli, Tattle, Tumble, Twill, Uglin, Variety, Whimsy, Whisk, Wink, Yarrow, Zip
+start: Barrel, Bent, Bounding, Burr, Button, Catch, Cork, Dimple, Dust, Fast, Finder, Fleet, Flutter, Fox, Free, Fumble, Glad, Happy, Hasty, Hoop, Jingle, Knot, Lark, Light, Lock, Lucky, Map, Merry, Moon, Nimble, Odd, Over, Pack, Pocket, Quick, Rattle, Ribbon, Road, Rolling, Sling, Snap, Spring, Star, String, Sun, Swift, Thistle, Tip, Top, Trail, Trinket, Tumble, Twist, Under, Wander, Whip, Whistle, Wind
+end: berry, bolt, boot, borrow, bounce, buckle, burr, button, case, catcher, chaser, clasp, dance, dare, dart, dash, dew, drum, dust, fellow, find, finger, flip, foot, fur, heel, hoop, hop, jack, jump, key, knot, leap, lock, map, nose, pack, patch, pick, pocket, pouch, reed, roam, sack, skip, sling, song, spin, spring, step, string, tail, tangle, thimble, toe, top, tumble, twist, walker, weed, whistle, wit
+
+[Gnome]
+species: gnome, mechagnome
+short: {given}
+full: {given} "{nickname}" {family} | {given} {family} | {given} {start}{end}
+feminine: Abrielle, Alumina, Anverth, Arizima, Bimpnottin, Bixi, Breena, Brillia, Caramip, Carlin, Celie, Cogwyn, Dimble, Donella, Duvamil, Ella, Ellyjobell, Ellywick, Fenthwick, Fizzwyn, Gizelle, Glimmer, Halla, Iola, Jebeline, Jinx, Kellen, Lilli, Lini, Loopmottin, Lorilla, Mardnab, Merrywink, Minka, Mumpena, Nissa, Nyx, Oda, Opaline, Orla, Panna, Pelka, Pilwick, Quilla, Reddy, Ronilda, Roywyn, Sannli, Shamil, Sprocket, Tana, Tervaround, Tinka, Trilby, Tyli, Ulla, Virra, Waywocket, Wizzy, Yebe, Zanna, Zilli
+masculine: Alston, Alvyn, Bizmo, Boddynock, Boffin, Brocc, Burgell, Cockaby, Crampernap, Dabbledob, Delebean, Dimblewick, Eberdeb, Eldon, Erky, Fibblestib, Filch, Fonkin, Frouse, Frug, Gearlo, Gerbo, Gimble, Glim, Igden, Jabble, Jebeddo, Kellendil, Kipper, Klemp, Leopold, Manzo, Namfoodle, Nackle, Oneshoe, Orryn, Paggen, Pallabar, Pockets, Quibble, Quinch, Qualen, Rimble, Roondar, Sapply, Seebo, Senteq, Sindri, Snibbit, Tock, Umpen, Vorn, Warryn, Wiggens, Wobbles, Wrenn, Yoost, Zaffrab, Zink, Zook
+family: Albaratie, Babblebrook, Bafflestone, Beren, Bimblefizz, Boondiggles, Cogswallop, Daergel, Dabblewump, Dunben, Fabblestabble, Fapplestamp, Fiddlefen, Fizzlebang, Flickerwick, Folkor, Garrick, Gearspindle, Gimlen, Glittergem, Gobblefirn, Gummen, Horcusporcus, Humplebumple, Ironhide, Kadabble, Leffery, Lingenhall, Loofollue, Maekkelferce, Miggledy, Munggen, Murnig, Musgraben, Nackleby, Ningel, Nopenstallen, Nucklestamp, Offund, Oomtrowl, Pilwicken, Pingun, Quillsharpener, Raulnor, Reese, Rofferton, Scheppen, Shadowcloak, Silverthread, Sympony, Tarkelby, Tinkertop, Timbers, Turen, Umbodoben, Uvarkk, Waggletop, Wheelwhistle, Whirligear, Wobblecog, Zobblewhit
+nickname: Aleslosh, Ashhearth, Badger, Bang, Boots, Buttons, Cartwheel, Cloak, Clockwise, Copper, Crackpot, Doublelock, Eyebrows, Filchbatter, Fingers, Fizz, Flicker, Fnipper, Fuse, Gears, Giggles, Gizmo, Glasses, Goggles, Half-Pint, Hiccup, Inkblot, Jitters, Ku, Lefty, Loose-Bolt, Lucky, Mole, Moustache, Nim, Noodle, Oneshoe, Pickle, Pock, Quickfix, Ratchet, Rivets, Rustbucket, Snapdragon, Sneeze, Soot, Sparkle, Spanner, Spectacles, Squint, Stumbleduck, Teacup, Thimble, Ticktock, Trinket, Twice, Uh-Oh, Whiskers, Widget, Wobble
+start: Bright, Buckle, Cog, Copper, Crank, Dapple, Dazzle, Dial, Fiddle, Fizz, Flash, Fuse, Gear, Gem, Giggle, Gimble, Glass, Gleam, Glimmer, Gold, Hinge, Ink, Jingle, Key, Knob, Lamp, Lever, Lock, Mirth, Moss, Nut, Pebble, Pin, Pipe, Prism, Quick, Quill, Ratchet, Rivet, Rune, Scroll, Silver, Spark, Spindle, Spring, Sprocket, Steam, Thimble, Tick, Tinker, Toggle, Trick, Twinkle, Valve, Whirl, Widget, Wind, Wire, Wit, Wonder
+end: bang, bauble, bell, boggle, bolt, bottle, box, brass, buckle, button, cap, clasp, click, coil, crank, dial, fizz, flask, flint, fuse, gadget, gear, gem, gleam, hatch, hinge, hook, key, knack, knob, lamp, latch, lens, lock, nob, nut, pin, pipe, pocket, pot, puff, quill, ring, rod, screw, sizzle, snap, spark, spin, spring, stamp, stone, switch, thread, tock, top, twist, wheel, whistle, wick, winder, wire, wrench
+
+[Deep Gnome]
+species: deep gnome, gnome (deep), svirfneblin
+short: {given}
+full: {given} {start}{end}
+names: Belwar, Beldora, Bodrick, Brickers, Callidon, Carthiv, Daltunk, Dorbulgruf, Durthee, Emvolk, Fargas, Fenthin, Firble, Fricknan, Gaedynn, Gelbin, Grindel, Hafna, Henwen, Ivridda, Jemmek, Judarthi, Kaltrick, Krieger, Kronthud, Lulthiss, Marbled, Morista, Nalvarti, Nenvis, Norbath, Orduth, Pebblin, Perrun, Quarrel, Quiltin, Ratterag, Rubenka, Schneltheck, Schist, Selthin, Shaldrin, Skurrik, Smeldra, Suntunavick, Tamgren, Thulwar, Trogbert, Tuffa, Ulthrun, Umbrick, Veldrin, Vestra, Walschud, Wexla, Yantha, Yarrick, Zelfina
+start: Agate, Basalt, Blind, Boulder, Cave, Chert, Clay, Crystal, Dark, Deep, Dim, Dirt, Dolomite, Dun, Echo, Fault, Feldspar, Flint, Fungus, Geode, Gneiss, Granite, Gravel, Grey, Grit, Gypsum, Hollow, Hush, Jasper, Lichen, Lime, Lode, Marl, Mica, Mole, Moss, Mute, Obsidian, Onyx, Opal, Pebble, Pumice, Quartz, Quiet, Rock, Ruby, Salt, Sand, Schist, Seam, Shale, Slate, Soft, Spore, Stone, Still, Talc, Tunnel, Under, Vein
+end: @Forge.end
+
+[Dragonborn]
+species: dragonborn, dracthyr
+short: {given}
+full: {clan} {given} | {given} of Clan {clan}
+feminine: Akrissa, Aasathra, Alaxandra, Aniki, Arixa, Belaxra, Biri, Burana, Chassath, Cressida, Daar, Daxanna, Dentratha, Doudra, Draxira, Erivash, Farideh, Findex, Furrele, Gesrethe, Gilkass, Harann, Hethress, Hillanot, Irhtos, Jaxi, Jezean, Jheri, Kadana, Kava, Kerrissa, Korinn, Laxira, Megren, Mijira, Mishann, Mozzara, Nala, Nyxathra, Nuthra, Orixa, Perra, Pogranix, Pyxrin, Quespa, Raiann, Rezena, Ruloth, Saphara, Savaran, Sora, Surina, Synthrin, Tatyan, Thava, Uadjit, Vezera, Virixa, Xaraleth, Yrjixtra, Zofrenn, Zykroff
+masculine: Adrex, Andujar, Arjhan, Azzakh, Balasar, Baradad, Bharash, Birras, Corvax, Dadalan, Dazzazn, Direcris, Donaar, Drazkor, Drevax, Fax, Gargax, Garthax, Ghesh, Gorbundus, Greethen, Heskan, Hirrathak, Ildrex, Ildraxas, Kaladan, Kerkad, Kiirith, Kriv, Lorzax, Maagog, Medrash, Mehen, Mozikth, Mreksh, Mugrunden, Nadarr, Nithther, Norkruuth, Nykkan, Orthrax, Pandjed, Patrin, Pijjirik, Quarethon, Rathkran, Rhogar, Rivaan, Sethrekar, Shamash, Shedinn, Srorthen, Tarhun, Torinn, Trynnicus, Valorean, Vrondiss, Wrathax, Xarzith, Zedaar, Zorvax
+clan: Akambherylliax, Argenthrixus, Ashkarithrax, Baharoosh, Beryntolthropal, Bhenkumbyrznaax, Caavylteradyn, Chumbyxirinnish, Clethtinthiallor, Daardendrian, Delmirev, Dhyrktelonis, Drachedandion, Ebynichtomonis, Esstyrlynn, Fenkenkabradon, Fharngnarthnost, Ghaallixirn, Gygazzylyshrift, Grrrmmballhyst, Hashphronyxadyn, Hshhsstoroth, Imbixtellrhyst, Iskarthyrax, Jerynomonis, Jharthraxyn, Kepeshkmolik, Kerrhylon, Kimbatuul, Kobraxithar, Lhamboldennish, Linxakasendalor, Mohradyllion, Myastan, Mystaldrixus, Nemmonis, Norixius, Nyrkdrasthan, Ophinshtalajiir, Orexijandilin, Pfaphnyrennish, Phrahdrandon, Prexijandilin, Pyraxtallinost, Qyxpahrgh, Raghthroknaar, Rhaxothryl, Shestendeliath, Skaarzborroosh, Sumnarghthrysh, Tiammanthyllish, Thraxakalor, Turnuroth, Umbyrphrael, Vangdondalor, Verthisathurgiesh, Vyrthraxion, Wivvyrholdalphiax, Wystongjiir, Xephyrbahnor, Yarjerit, Zzzxaaxthroth
+
+[Tiefling]
+species: tiefling
+short: {given} | {virtue}
+full: {given} {family} | {virtue} {family} | {given}, called {virtue}
+feminine: Abrizel, Akta, Alizabeth, Anakis, Araxxia, Armara, Astaro, Aym, Azza, Beleth, Belzira, Bryseis, Bune, Cataclysma, Crinza, Damaia, Decarabia, Dezmira, Ea, Exzorah, Gadreel, Gomory, Hecat, Ishte, Jezebeth, Kali, Kallista, Kasdeya, Lamia, Lerissa, Lilitu, Makaria, Malphara, Manea, Markosian, Mastema, Mezzara, Naamah, Nemeia, Nija, Nyrissa, Orianna, Osah, Phelaia, Pruflasia, Purah, Pyra, Rieta, Ronobe, Ronwe, Seddit, Seere, Sekhara, Semyaza, Shava, Shax, Sorath, Uzza, Vapula, Vepar, Verin, Xezbeth, Zaelle, Zepara
+masculine: Abad, Ahrim, Akmen, Amnon, Andram, Astar, Azrakul, Balam, Barakas, Bathin, Caim, Chem, Cimer, Cressel, Damakos, Dantalion, Ekemon, Euron, Fenriz, Forcas, Gharran, Habor, Iados, Ifrin, Jhozor, Kairon, Leucis, Levistyr, Malakai, Malthus, Mamnen, Mantus, Marbas, Melech, Merihim, Modean, Mordai, Mormo, Morthos, Nicor, Nirgel, Oriax, Orzon, Paymon, Pelaios, Purson, Qemuel, Raam, Rimmon, Sammal, Skamos, Tethren, Thamuz, Therai, Valafar, Vassago, Vexar, Xaphan, Xarthus, Zagan, Zepar, Zhurron
+virtue: Ambition, Anguish, Art, Ashes, Atonement, Bliss, Candor, Carrion, Chant, Charity, Contempt, Courage, Creed, Death, Debauchery, Defiance, Desire, Despair, Doom, Doubt, Dread, Ecstasy, Ennui, Entropy, Envy, Excellence, Fear, Fervor, Freedom, Glory, Gluttony, Grief, Hate, Hope, Horror, Ideal, Ignominy, Laughter, Liberty, Love, Lust, Mayhem, Mercy, Mockery, Murder, Muse, Music, Mystery, Nowhere, Odyssey, Open, Pain, Passion, Patience, Poetry, Quest, Random, Remorse, Reverence, Revulsion, Sorrow, Spite, Temerity, Torment, Tragedy, Unbending, Vice, Virtue, Weary, Wit
+family: Abaddas, Amarzian, Ashborne, Azharad, Balethorn, Baphomel, Barzillai, Blackthorne, Brimstead, Brimward, Calderain, Carcerion, Charwick, Cinderfell, Coalsworth, Cindervane, Daemaris, Darkmantle, Diabelstar, Dreadmoor, Duskwalker, Embergrave, Emberlain, Fellhallow, Fiendsbane, Flameheart, Gravesend, Grimalkin, Hellaine, Hellebore, Hexley, Hornwright, Infernas, Ironhorn, Kazamir, Lucivar, Malaphar, Malebolt, Malvoisin, Mephistar, Moloch, Morningfall, Nethercott, Nightshade, Nyxwell, Obsidane, Orcusson, Pitchwell, Pyrethorn, Redhorn, Sablewood, Scathelock, Shadeborn, Sinnerman, Smokewreath, Soulfire, Styxwater, Sulphurion, Tarrasch, Thornfiend, Umbrage, Vexley, Vilehart, Wrathborne, Zarielle
+
+[Orc]
+species: orc
+short: {given}
+full: {given} {start}{end} | {given} the {epithet}
+feminine: Agrona, Arha, Baggi, Bagrakha, Bolar, Borba, Bula, Bumbuk, Dorgha, Dulug, Emen, Engong, Garakh, Garothmuk, Ghak, Ghorza, Glasha, Gluronk, Grathka, Gulfim, Gulza, Homraz, Kansif, Kharza, Kurzha, Lagakh, Lashgar, Lurzha, Mazoga, Mogak, Murbol, Murzush, Myev, Neega, Ogharza, Orbul, Ovak, Ownka, Rogmesh, Rulfim, Sharog, Shautha, Shelur, Snagga, Sutha, Tagra, Tazga, Ugarth, Ughash, Urzoga, Ushat, Uzka, Vola, Volen, Vorka, Yazgash, Yevelda, Yotul, Zagga, Zubesha
+masculine: Argran, Azgrak, Bazur, Bolg, Borgakh, Braak, Dench, Dorguk, Dreng, Dulgar, Feng, Gell, Gharol, Gnarsh, Gorbag, Gothar, Grukk, Grumbar, Henk, Holg, Imsh, Karash, Karguk, Keth, Krag, Krusk, Lubash, Lugdush, Mhurren, Mog, Mugrub, Nargol, Nazgrim, Obould, Olog, Ohr, Ront, Rorguk, Shargaz, Shagrat, Shump, Skarg, Thar, Thokk, Thrag, Trag, Ugor, Ulgrok, Urgoth, Urzul, Varg, Vrag, Vorgak, Wargash, Yargol, Yurk, Zagrod, Zargul, Zoguk, Zurgha
+start: @War.start
+end: @War.end
+epithet: Accursed, Axe, Bear, Bellowing, Bold, Boneless, Broken, Brutal, Burned, Butcher, Cruel, Cunning, Deaf, Defiler, Dire, Drum, Fat, Feared, Fierce, Filthy, Flayer, Foul, Fury, Giant, Gutless, Hammer, Headless, Howler, Hungry, Impaler, Iron, Lame, Laughing, Loud, Mangler, Merciless, Mighty, One-Eyed, Oathbound, Patient, Pale, Quick, Ravager, Red, Render, Ruthless, Savage, Scarred, Silent, Smasher, Stubborn, Tall, Toothless, Tusk, Ugly, Unbroken, Undying, Vicious, Vile, Wall, Wise, Wolf
+
+[Half-Orc]
+species: half-orc
+short: {given}
+full: {given} {family} | {given} {start}{end} | {given}
+feminine: @Orc.feminine, @Human.feminine
+masculine: @Orc.masculine, @Human.masculine
+family: @Human.family
+start: @War.start
+end: @War.end
+
+[Half-Elf]
+species: half-elf, khoravar
+short: {given}
+full: {given} {family}
+feminine: @Elf.feminine, @Human.feminine
+masculine: @Elf.masculine, @Human.masculine
+family: @Elf.family, @Human.family
+
+[Goliath]
+species: goliath
+short: {given}
+full: {given} "{start}{end}" {clan} | {given} {clan}
+feminine: Alandra, Arveya, Ashaka, Bekani, Betheya, Daruma, Delani, Edakki, Eshava, Fenori, Gaethi, Galani, Halikai, Hathumi, Ilikena, Inara, Kalena, Kapaneo, Keothali, Kilani, Korune, Kuori, Lavathi, Leothe, Maeka, Maniva, Mavaki, Meavoi, Nalla, Naukani, Nethala, Orilo, Olavi, Paavuna, Pethani, Ranthia, Reveka, Saathe, Selekai, Sithani, Tavani, Tekala, Thalai, Thavoi, Uthali, Ulani, Uvane, Vaimei, Vakani, Vaunea, Vethali, Wekani, Yathari, Yolani, Zaukani, Zethuna
+masculine: Aukane, Avanak, Baethar, Borukai, Dathan, Eglath, Egeloi, Farukan, Gaelak, Gauthok, Gorukan, Harukai, Ilikan, Iokane, Kaldar, Karthuk, Kavaki, Keothan, Kolathi, Koruk, Kuorak, Lakath, Lo-Kagan, Maukar, Mavathan, Manneo, Nakun, Naukan, Nethok, Olathi, Orukan, Pavathi, Pukan, Rethak, Rorukai, Sakuthi, Savarok, Tarathuk, Tauthok, Thalukan, Thotham, Tokani, Ukalath, Uthal, Uthukar, Vaimak, Varukan, Vathok, Vimak, Vorukai, Wathokan, Yaukan, Yorath, Zathukan, Zorukai
+clan: Agu-Vathi, Anakalathai, Athunakane, Avalukai, Ekalathuno, Elanithino, Eluka-Tharo, Gathakanathi, Gathukaneo, Halavakane, Hukathalo, Ikunalathi, Inakalathun, Inulakathi, Kalagiano, Kalukavea, Kathunameo, Katho-Olavi, Kavunathala, Kolae-Gileana, Kolukanathi, Kulanathoki, Lakumathalo, Lathukaneo, Lavukathala, Makunathea, Malukaneo, Manukathala, Mathukalavo, Mavunakathi, Nakulathano, Nalakathea, Nathukaleo, Navukalathi, Nolakathuni, Ogolakanu, Olukathane, Oveth-Kalano, Pakunathea, Palukathano, Rathukalena, Rukanathavi, Sakulathena, Savukanathi, Talukathane, Tathunakalo, Thuliaga, Thunukalathi, Thukanavea, Ukalathaneo, Ulakanathi, Vaimei-Laga, Vakunathalo, Valukathena, Vathunakaleo, Volukanathi, Yakulathane, Zalukathena
+start: @Wild.start
+end: @Wild.end
+
+[Aasimar]
+species: aasimar
+short: {given}
+full: {given} {family} | {given} {start}{end}
+feminine: Aelia, Agnia, Alisanne, Amitiel, Anahita, Angelica, Arael, Ariella, Aurelia, Azariah, Beatrice, Camael, Cassielle, Celestine, Chamuelle, Clarimond, Danielle, Dinah, Drinma, Eliora, Elysia, Eremia, Evangeline, Gabrielle, Gloriana, Hanaela, Hosanna, Ilaria, Imriel, Iofiel, Jophielle, Karah, Kasaniel, Laila, Leliel, Lucienne, Mahala, Mariel, Michaela, Muriel, Nadriel, Nashira, Nurielle, Onafiel, Ophaniel, Paschar, Phanuelle, Raphaela, Raziela, Rhamielle, Sachiel, Seraphine, Serenity, Sidriel, Tabris, Theodora, Uriela, Valoel, Verity, Yahriel, Zadkielle, Zuriel
+masculine: Adriel, Alimon, Ambriel, Amon, Anael, Arakiel, Ariel, Armisael, Asher, Auriel, Azrael, Barachiel, Baradiel, Barman, Cassiel, Castiel, Cerviel, Dumael, Eleleth, Elyon, Eremiel, Ezekiel, Galizur, Gavriel, Hadriel, Haniel, Hesediel, Israfil, Ithuriel, Jegudiel, Jeremiel, Kemuel, Kushiel, Lucan, Malachi, Mattan, Metatos, Micah, Nathaniel, Netzach, Oriel, Othniel, Peniel, Puriel, Raguel, Ramiel, Raziel, Remiel, Sabriel, Samael, Sariel, Selaphiel, Simiel, Tadiel, Tamiel, Theliel, Tural, Uriel, Vretiel, Zachriel, Zaphkiel, Zephon
+family: Alabaster, Allbright, Altarius, Angelmar, Argentum, Aubade, Auclair, Aureole, Beacon, Belcanto, Benison, Blessing, Brightmore, Candlemas, Canticle, Caritas, Celestaine, Clairvaux, Clement, Constant, Consolata, Corona, Daybreak, Deliverance, Devereaux, Divinus, Empyrean, Evensong, Faithful, Firmament, Gloriam, Godwin, Goodspeed, Gracewell, Hallowell, Harbinger, Heavensent, Hyperion, Illuminor, Jubilee, Lightbourne, Lucerna, Lumen, Luminary, Mercygrave, Noctalume, Oracle, Orison, Paragon, Pilgrim, Radiance, Redeemer, Reliquary, Salvator, Sanctus, Seraphim, Solace, Solarius, Templeton, Trueheart, Valediction, Vesper, Vigil, Whitelight, Zenith
+start: @Star.start
+end: @Star.end
+
+[Aarakocra]
+species: aarakocra
+short: {given}
+full: {given} {start}{end} | {given}
+names: Aera, Aial, Airk, Akeek, Aur, Caarr, Cheeup, Chirrik, Deekek, Driik, Eekra, Errk, Faakri, Feerak, Heehk, Ikki, Irrki, Kaarak, Keerr, Kikrii, Kleeah, Krraa, Kweek, Kyaari, Laerrk, Leekri, Lirrik, Meerak, Naarki, Neekah, Oorrk, Ouss, Peekri, Piirr, Qakk, Quaf, Quierk, Raakii, Reek, Rrikka, Salleek, Seerik, Skreek, Squaa, Teerak, Tiikki, Trrill, Urreek, Urss, Vaarik, Wheeri, Whirrik, Xeerik, Yeekra, Zeed, Zirrak
+start: @Wild.start
+end: beak, breeze, call, caw, cloud, crest, cry, dance, dive, down, drift, eye, feather, flight, flock, gale, glide, gust, haven, high, hover, hunt, lift, nest, perch, pinion, plume, preen, quill, reach, rise, roost, scout, screech, shriek, sight, sky, soar, song, spire, spiral, squall, stoop, swoop, tail, talon, thermal, trill, updraft, vane, wake, watch, whirl, whistle, wind, wing
+
+[Aven]
+species: aven
+short: {given}
+full: {given} {start}{end}
+names: Adekha, Ahkem, Akhuri, Amenti, Anhara, Asheru, Azibo, Bakari, Bennu, Chiku, Djehari, Ebonee, Eshe, Falakhi, Ghazal, Hakor, Hapiri, Heruka, Ibiseth, Imarah, Isetni, Jabari, Kamenwi, Kebechi, Khafra, Khepri, Kiyaneh, Lateefi, Maatka, Madiha, Makarii, Mesehti, Nefari, Nekheb, Nenet, Ode, Omari, Onuris, Penha, Qebui, Ramla, Rekhmi, Sabah, Sehetep, Senbi, Shukara, Sokari, Tahirah, Tasheri, Tefnuti, Thuyari, Umayma, Userhi, Wadjeti, Yahya, Zuberi
+start: @Wild.start
+end: @Aarakocra.end
+
+[Owlin]
+species: owlin
+short: {given}
+full: {given} {start}{end}
+names: Alucoo, Asio, Athenea, Aurwen, Barnabas, Boobrie, Bubor, Corwin, Dimwit, Dusk, Duskan, Eulalie, Feathren, Fluff, Glaucia, Grimsby, Hedwyn, Hollis, Hoolette, Hoorin, Hoot, Hushwing, Istria, Kestra, Lechua, Minerva, Moppel, Morepork, Muffle, Ninox, Noctua, Nyctea, Ooloo, Orvil, Otus, Pellet, Plume, Quill, Ruru, Scopsy, Screech, Silence, Snowy, Soren, Strixa, Surnia, Talia, Tawny, Toowit, Tuft, Tyto, Ulula, Umber, Virgil, Whoolin, Wisdom, Wulfra, Zephyr
+start: @Star.start
+end: @Aarakocra.end
+
+[Kenku]
+species: kenku
+short: {name}
+full: {name} | {name} of the {start}{end}
+name: Anvil Ring, Axe Chop, Barrel Roll, Basher, Bell Toll, Boot Scuff, Bottle Clink, Broken Glass, Cat Yowl, Chain Rattle, Clapper, Coin Drop, Cork Pop, Crackle, Creak, Cutter, Dice Rattle, Dog Bark, Door Slam, Drip, Drumbeat, Fiddle Squeak, Fire Crackle, Fumble, Gate Hinge, Gravel Crunch, Gull Cry, Hammer Tap, Hinge, Hiss, Hoofbeat, Horn Blast, Horse Snort, Kettle, Key Turn, Knock Knock, Latch, Mauler, Muffled Cough, Oar Splash, Page Flip, Pebble Skip, Quill Scratch, Rain Patter, Rasp, Rope Creak, Rustle, Saw Tooth, Sail Snap, Shovel Scrape, Slicer, Sneeze, Spit, Sword Drawn, Thunder Far Away, Tin Whistle, Wagon Wheel, Whisper, Whistler, Wind in Reeds, Yawn
+start: Alley, Attic, Back, Black, Broken, Candle, Chimney, Cinder, Cobble, Copper, Corner, Crooked, Crow, Dark, Dead, Dim, Dusk, Fallen, Fog, Gallows, Gutter, Harbor, Hidden, Hollow, Ink, Lamp, Lantern, Lost, Low, Magpie, Market, Mask, Mimic, Mirror, Moon, Night, North, Old, Pale, Pocket, Quiet, Raven, Roof, Rook, Rust, Sewer, Shadow, Silent, Smoke, Soot, Steeple, Stolen, Tar, Thief, Tin, Tower, Under, Velvet, Wharf, Whisper
+end: @Aarakocra.end
+
+[Siren]
+species: siren
+short: {given}
+full: {given} {start}{end} | Captain {given}
+names: Adrasta, Aglaope, Alluria, Anchora, Bellisande, Brisa, Calypta, Cantara, Carisse, Corvina, Cressa, Dulcine, Echo, Eolande, Fathoma, Galerna, Halcyra, Harmonia, Isca, Jacinta, Kitea, Lascara, Leucosia, Ligeia, Lorea, Lyrica, Malcolmo, Maristela, Melisma, Molpe, Naufraga, Nerezza, Odalis, Orazca, Parthena, Pavana, Pelagia, Perla, Quilla, Raidne, Ressaca, Rondina, Salara, Sirocco, Sonata, Storma, Tempesta, Thelxia, Tormentine, Undine, Vela, Ventara, Viola, Vocalise, Xebeca, Yarinda, Zarzuela
+start: @Tide.start
+end: @Aarakocra.end
+
+[Dhampir]
+species: dhampir, vampire
+short: {given}
+full: {given} {family} | {given} von {family}
+feminine: Aglaia, Alzbeta, Amalia, Anca, Arabella, Bathilda, Bianca, Camilla, Carmilla, Catalina, Cordelia, Cosmina, Desdemona, Dragana, Drusilla, Elisabeta, Elvira, Erzsebet, Eszter, Evanora, Florica, Genoveva, Ileana, Ilona, Ionela, Irina, Iudita, Jadwiga, Katya, Lavinia, Lenore, Liliana, Ludmila, Luminita, Magdalena, Marcella, Mihaela, Mina, Mircalla, Morgana, Natalya, Nerissa, Oana, Octavia, Ottilie, Perpetua, Raluca, Rosalind, Roxana, Ruxandra, Sanda, Selene, Sibilla, Sorina, Tereza, Theodosia, Valeska, Viorica, Vivienne, Wilhelmine, Yelena, Zofia
+masculine: Alaric, Alexandru, Anatol, Andrei, Augustin, Aurel, Balthazar, Bogdan, Casimir, Claudiu, Constantin, Corneliu, Cosmin, Costin, Cyprian, Dacian, Damien, Decebal, Dragomir, Dumitru, Emeric, Felician, Ferenc, Gavril, Grigore, Henrik, Horatiu, Iancu, Ignatius, Istvan, Kasimir, Kristof, Ladislas, Laurentiu, Lazar, Lucius, Marius, Mihai, Mircea, Miron, Mortimer, Neculai, Octavian, Ottokar, Petru, Radu, Rasvan, Ruthven, Sandor, Sergiu, Silviu, Sorin, Stanislav, Stefan, Tiberiu, Traian, Vasile, Vincent, Viorel, Vlad, Vladislav, Zsigmond
+family: Albescu, Amarandei, Arvanitis, Balaur, Barbarescu, Basarab, Bathor, Belmonte, Blackmoor, Blutstein, Brasov, Carfax, Carstein, Cernat, Corbu, Corvinus, Crimson, Dalca, Dragulesti, Dravic, Drenic, Dunkelheim, Eisengrau, Falkenrath, Florescu, Gravescu, Grimwald, Harkany, Hohenblut, Iliescu, Karnstein, Kallas, Karolyi, Krezkov, Lacrima, Lugosi, Lupescu, Markov, Mavros, Mortescu, Moldovan, Nachtmar, Negrescu, Nocturne, Orlok, Petrescu, Raven, Ravnica, Rosenrot, Ruginescu, Sangrey, Schattenberg, Severin, Sternwald, Strigoi, Tepesh, Totenburg, Umbrescu, Valdescu, Varkolak, Vasarhelyi, Vaduva, Voronov, Wallenrod, Zapolya, Zavoianu
+
+[Undead]
+species: reborn, forsaken, skeleton, zombie
+short: {given}
+full: {given} {start}{end} | {given} the {epithet}
+names: Abel, Adder, Agatha, Alistair, Barnabus, Bartleby, Beatrix, Bonnie, Calliope, Clarice, Constance, Cornelius, Crispin, Dolores, Dorothea, Ebenezer, Edgar, Edwina, Elijah, Ephraim, Esther, Eudora, Ezra, Gertrude, Godfrey, Gwendolyn, Helga, Hester, Horace, Ichabod, Isadora, Isaiah, Jebediah, Lavender, Lazarus, Leopold, Lilith, Lucretia, Malachi, Maude, Mordecai, Morticia, Myrna, Nathaniel, Obadiah, Ophelia, Percival, Prudence, Quincy, Sebastian, Silas, Tabitha, Thaddeus, Tobias, Ulysses, Victor, Wednesday, Winston, Zachariah
+start: Ash, Barrow, Bier, Bitter, Black, Bleak, Bone, Briar, Cairn, Candle, Cold, Creep, Crow, Crypt, Dark, Dead, Dirge, Dread, Drear, Dull, Dust, Fallow, Fog, Ghost, Gloom, Grave, Grey, Grim, Hallow, Hollow, Last, Lich, Loam, Marrow, Mist, Moan, Mold, Moth, Mourn, Muck, Night, Pale, Pall, Plague, Raven, Rib, Rot, Sallow, Shade, Shroud, Skull, Soil, Spade, Tallow, Tomb, Urn, Wan, Web, Will, Worm
+end: bell, born, bourne, brook, cap, chapel, chill, cloak, coat, croft, dale, digger, down, drake, fall, field, finger, ford, garden, gate, good, grin, grove, hand, heart, hill, hollow, hope, jaw, keeper, lace, land, lock, lore, low, man, mantle, mere, monger, moor, more, mourn, root, shank, shade, shaw, shroud, song, spire, stead, stitch, stone, thorn, tooth, vale, walker, ward, well, wick, wood, worth
+epithet: Again, Ashen, Awakened, Barely There, Bony, Borrowed, Bound, Buried, Cold, Crumbling, Dearly Departed, Decayed, Doubtful, Drowned, Dusty, Eternal, Exhumed, Faded, Forgetful, Forgotten, Former, Frayed, Gaunt, Hanged, Hollow, Incomplete, Late, Lingering, Lost, Mended, Misplaced, Moldering, Mourned, Nameless, Neverending, Pale, Patchwork, Quiet, Rattling, Rebuilt, Remembered, Restless, Returned, Rotten, Sleepless, Stitched, Stubborn, Tattered, Threadbare, Twice-Born, Unburied, Undone, Unfinished, Unmourned, Unquiet, Unready, Untimely, Wakeful, Withered, Worn
+
+[Hexblood]
+species: hexblood
+short: {given}
+full: {given} {start}{end}
+names: Agrippine, Alraune, Amaranth, Anise, Artemisia, Asphodel, Baba, Belladonna, Bittersweet, Briony, Bryony, Calyx, Cassia, Circe, Datura, Deadnettle, Dogwood, Drosera, Elder, Endora, Eyebright, Feverfew, Foxglove, Grimelda, Hawthorn, Hecuba, Hellebore, Hemlock, Henbane, Hyssop, Isobel, Jezibaba, Keziah, Larkspur, Lobelia, Mandrake, Marzanna, Medea, Morrigan, Mugwort, Mullein, Myrrh, Nettle, Nightshade, Oleander, Perenelle, Rampion, Rue, Sabrina, Sorrel, Spindle, Sycorax, Tansy, Thistle, Valerian, Vervain, Willow, Wormwood, Yarrow, Yew
+start: Adder, Ash, Bat, Bitter, Black, Blight, Bog, Bone, Bramble, Briar, Brine, Broom, Cackle, Candle, Cat, Cauldron, Charm, Cobweb, Coven, Croak, Crone, Crooked, Crow, Curse, Dire, Eye, Fen, Fog, Frog, Gall, Gnarl, Grim, Hag, Hex, Hook, Jinx, Midnight, Mire, Mist, Moor, Moss, Moth, Murk, Newt, Night, Owl, Rag, Raven, Rook, Salt, Snail, Snare, Spell, Spider, Swamp, Thorn, Toad, Twig, Wart, Witch
+end: @Undead.end
+
+[Aetherborn]
+species: aetherborn
+short: {name}
+full: {name} {surname}
+name: Aglow, Allure, Ambrosia, Amethyst, Ardor, Avarice, Bask, Blaze, Bliss, Brevity, Caprice, Cerulean, Contraband, Dalliance, Dazzle, Decadence, Delight, Ember, Encore, Ephemera, Exuberance, Fête, Fleeting, Flourish, Fume, Gala, Gleam, Gonti, Haste, Haze, Impulse, Indigo, Intrigue, Jubilance, Languor, Lavish, Luster, Masquerade, Mirage, Moment, Nocturne, Novelty, Opulence, Panache, Perfume, Pleasure, Quicksilver, Revel, Rhapsody, Rouge, Satin, Savor, Sheen, Shimmer, Soiree, Spectacle, Splendor, Swirl, Tempo, Velvet, Verve, Vesper, Vice, Vivid, Whim, Yahenna
+surname: of an Hour, of Ash, of Brass, of Dawn, of Dusk, of Ether, of Finery, of Gold, of Haste, of Indigo, of Last Night, of Laughter, of Masks, of Midnight, of Mirrors, of Mist, of No Regrets, of One Summer, of Pearl, of Perfume, of Silk, of Smoke, of Spice, of Sparks, of Sudden Joy, of the Back Room, of the Balcony, of the Bazaar, of the Brief Flame, of the Curtain, of the Dance, of the Evening, of the Feast, of the Final Toast, of the Foundry, of the Gilded Hall, of the Glass Garden, of the High Table, of the Hourglass, of the Lantern, of the Last Song, of the Long Party, of the Night Market, of the Open Door, of the Parlor, of the Prism, of the Quick Heart, of the Rooftop, of the Second Glass, of the Secret Stair, of the Spire, of the Theater, of the Third Bell, of the Velvet Rope, of the Violet Hour, of the Wager, of Today, of Tomorrow, of Violet Smoke, of Wine
+
+[Construct]
+species: warforged, autognome
+short: {name}
+full: {name} | {name} {number}
+name: Adamant, Alloy, Anchor, Anvil, Apex, Armature, Axiom, Baldric, Ballast, Banner, Bastion, Bellows, Beacon, Bolt, Brace, Bulwark, Caliper, Cannon, Chisel, Cipher, Clamp, Cog, Compass, Crucible, Dynamo, Echo, Engine, Falchion, Filament, Five, Flywheel, Forge, Fulcrum, Gauge, Gear, Glaive, Gyro, Halberd, Hinge, Ingot, Keystone, Lantern, Lathe, Lever, Lodestone, Mace, Meridian, Morningstar, Onyx, Outrider, Pendulum, Pierce, Pinion, Piston, Plumb, Pommel, Quarrel, Rampart, Relic, Rivet, Rook, Sentinel, Signal, Smith, Socket, Spanner, Spindle, Strut, Tock, Torque, Turnkey, Vane, Vigil, Winch
+number: Alpha, Beta, Delta, Epsilon, Gamma, Omega, Sigma, Theta, Zeta, the First, the Second, the Third, the Fourth, the Fifth, the Sixth, the Seventh, the Eighth, the Ninth, the Tenth, the Last, Mark II, Mark III, Mark IV, Mark V, Mark VI, Mark VII, Mark VIII, Mark IX, Mark X, One, Two, Three, Four, Six, Seven, Eight, Nine, Ten, Eleven, Twelve, 7-A, 9-C, 12-B, 13-X, 19-K, 21-D, 27-F, 33-J, 40-R, 42-N, 58-T, 64-V, 77-Q, 81-S, 88-W, 96-Z, 101, 144, 200, 404, 512, 1000
+
+[Bugbear]
+species: bugbear
+short: {given}
+full: {given} {start}{end}
+names: Baggit, Bogrum, Brug, Brull, Chugg, Dhurk, Drubb, Dugg, Flurg, Ghukk, Gorrun, Graal, Grawl, Grool, Grubba, Gruk, Gullug, Haggar, Hurk, Hrugg, Jhurg, Klarg, Klubba, Krull, Kurrg, Loog, Lugga, Lurgh, Maug, Mokk, Morgra, Mugg, Murl, Nugg, Oogra, Orlug, Pugga, Raggun, Roog, Rukh, Rumm, Shaggra, Skulg, Slugga, Snarg, Snugg, Stugg, Thrugg, Thunk, Trull, Tuggar, Ughar, Ulk, Urrag, Vruk, Wugga, Yagga, Yurg, Zhurk, Zogg
+start: @War.start
+end: @War.end
+
+[Goblin]
+species: goblin, boggart
+short: {given}
+full: {given} {start}{end}
+names: Bik, Blikk, Boggle, Booyahg, Bort, Bree-Yark, Buzzer, Chikk, Crikk, Dakka, Dreeg, Drikk, Droop, Ekk, Fikk, Fizz, Fligg, Fribb, Gikk, Glikk, Gnash, Gribbit, Grikk, Grizzle, Hikk, Irk, Jeek, Jikka, Kibbit, Klikk, Krick, Lagg, Likk, Meepo, Mikki, Mizz, Mogget, Nakk, Nibbit, Niknak, Nixx, Okkit, Pikk, Plikk, Pogg, Quikk, Ratbit, Razz, Ribbit, Rikk, Ruckus, Sikkit, Skizz, Slikk, Snikk, Snot, Splug, Squee, Tikk, Trizz, Vikk, Wikkit, Yeemik, Yikk, Zikk, Zoggit
+start: Ash, Bad, Bang, Bat, Beetle, Big, Bite, Bog, Bone, Boom, Bug, Bum, Burn, Candle, Crack, Crook, Dirt, Drool, Dung, Ear, Fast, Fire, Fish, Flea, Gob, Grease, Grub, Gut, Itch, Junk, Knee, Knife, Lamp, Lice, Mud, Muck, Nose, Pocket, Pot, Pus, Rag, Rat, Rot, Rust, Scab, Shin, Slime, Smash, Snag, Sneak, Snot, Spit, Stab, Stink, Stub, Tin, Toe, Trash, Wart, Worm
+end: basher, belly, bite, bitter, blaster, boiler, bomb, bottom, box, breath, bucket, burner, chewer, chomp, clobber, dribble, eater, face, finger, foot, grabber, grin, gulp, gut, hat, head, hopper, hugger, jabber, kicker, knuckle, licker, lobber, lover, lugger, mouth, muncher, nibbler, nose, picker, pincher, poker, puncher, rattle, ripper, scratcher, slinger, slurp, smasher, sniffer, snatcher, sneeze, spitter, squasher, stabber, stomper, sucker, thief, thrower, tooth, twister, wiggle
+
+[Hobgoblin]
+species: hobgoblin
+short: {given}
+full: {given} {start}{end} | {rank} {given}
+names: Aruget, Ashka, Bargesh, Bruugal, Dhakan, Daashor, Dagii, Draevoth, Duulan, Ekhaas, Fenic, Galaath, Ghaal, Gantii, Guulvorg, Haluun, Hathka, Hruukan, Jhazaal, Kallaad, Karrlaa, Keraal, Khaavolaar, Kravuun, Kuuraal, Laashka, Lhuuraan, Maaluk, Makaan, Mazaan, Munta, Muurazh, Naashk, Nuukraal, Oraan, Paavaar, Raathuum, Razuuk, Resh, Rhukaan, Ruukuul, Saaruut, Senen, Shaarat, Taak, Tariic, Thuun, Tuuraash, Tuunaak, Uukel, Ulkaash, Vaarukh, Vanii, Volaar, Vounn, Wuudaraj, Yaarun, Zaartal, Zhuuraak, Zoraak
+start: @War.start
+end: @War.end
+rank: Adjutant, Admiral, Archer, Armorer, Banner-Bearer, Battle-Mage, Brigadier, Captain, Castellan, Cavalier, Centurion, Champion, Chaplain, Commandant, Commander, Constable, Corporal, Decurion, Drillmaster, Drummer, Engineer, Ensign, Envoy, Field Marshal, First Blade, First Spear, Flagbearer, Gatekeeper, General, Guardmaster, Gunner, Herald, High Warlord, Hornblower, Inspector, Iron Shadow, Lancer, Lieutenant, Major, Marshal, Master-at-Arms, Outrider, Overseer, Pathfinder, Pikemaster, Praetor, Provost, Quartermaster, Scoutmaster, Sergeant, Shieldmaster, Siegemaster, Standard-Bearer, Strategist, Sutler, Tactician, Tribune, Vanguard, Veteran, Warden, Warlord, Watchmaster
+
+[Gnoll]
+species: gnoll
+short: {given}
+full: {given} {start}{end}
+names: Aarghak, Arrok, Barrgh, Bhaurl, Chakkra, Charrg, Dhakka, Drakka, Erragh, Fharrg, Flindra, Gharruk, Ghnarl, Gnashrak, Gorrhak, Grakkar, Graurr, Gurrhak, Haarg, Hakkra, Hyarrk, Hyenna, Irrgha, Jarrhak, Khargh, Khyarr, Krrahk, Laughra, Mharrg, Myarrl, Narrga, Nyarrk, Orrgha, Pharrk, Qarrgh, Rakkar, Rharg, Rrakhul, Sharrg, Shyarra, Skarrgh, Snarrl, Tharrgh, Thyarrk, Ugharr, Urrgha, Vharrg, Vyakkra, Wharrgh, Wyarrl, Xarrgh, Yarrhak, Yeenarr, Yipyarr, Zharrg, Zyarrk
+start: @War.start
+end: @War.end
+
+[Kobold]
+species: kobold
+short: {given}
+full: {given} {start}{end}
+names: Arix, Arruk, Dakkit, Deekin, Drikks, Eks, Erkik, Essek, Ett, Galax, Garu, Gax, Hagnar, Hoxx, Iktis, Irtos, Ixil, Jekkit, Jixx, Kashak, Kekkek, Kibbo, Kiziz, Kurtulik, Lokk, Makkit, Meepo, Mikx, Mirka, Molo, Nakkit, Nixit, Okkik, Ohsoss, Pakkik, Pikx, Quixx, Rakkit, Rotom, Ruxx, Sagin, Sik, Skritt, Snikkit, Sniv, Taklak, Tes, Tokk, Tixit, Urak, Usk, Varn, Vikx, Vrixx, Wexit, Xikk, Yip, Yusk, Zakx, Zizzix
+start: Ash, Bait, Blast, Bright, Candle, Cave, Claw, Clutch, Coal, Coin, Crawl, Dark, Dig, Dragon, Drake, Dust, Egg, Ember, Fang, Flame, Flint, Gem, Glint, Gold, Grub, Hoard, Hole, Horn, Jaw, Lava, Lizard, Lock, Mine, Mole, Mud, Pebble, Pick, Pit, Rat, Red, Rock, Rust, Scale, Scorch, Scrap, Shiny, Skitter, Small, Smoke, Snare, Sneak, Spark, Spike, Stone, Tail, Trap, Trip, Tunnel, Under, Wyrm
+end: biter, blower, bringer, builder, catcher, chaser, chewer, claw, climber, counter, crawler, digger, diver, dodger, duster, eater, eye, fang, fetcher, finder, fixer, foot, gazer, grabber, grin, guard, hatcher, hauler, heap, herald, hider, hoarder, horn, jumper, keeper, kicker, kin, layer, lighter, lurker, maker, nibbler, nose, picker, polisher, runner, scale, scout, seeker, setter, singer, sniffer, snapper, snout, sorter, spitter, spotter, tail, tamer, tooth, tripper, warden, watcher, worshipper
+
+[Verdan]
+species: verdan
+short: {given}
+full: {given} {start}{end}
+names: Aelvik, Bithra, Brukka, Calikk, Chevra, Dalbrik, Deskra, Drellik, Eltik, Emrikka, Farlik, Fenvik, Garrith, Gelvra, Graelik, Hadrikk, Helvik, Ilthra, Inkrel, Jarvik, Jelkra, Kaelvi, Kelmik, Kovrel, Larrikk, Lethvik, Malkra, Melvik, Morrikel, Nalvik, Neskra, Nythrik, Olvra, Orrikel, Pelvik, Preskra, Quellik, Quorra, Ralvik, Relkra, Rivvik, Salvrik, Selkra, Skarrel, Talvik, Tersikk, Thelkra, Uldrik, Ullvra, Varrikel, Velkra, Vothik, Welvra, Wrenkik, Yelvik, Yorkra, Zelvik, Zorrikel
+start: @Goblin.start
+end: @Cosy.end
+
+[Githyanki]
+species: githyanki
+short: {given}
+full: {given} | {rank} {given} | {given} of {creche}
+feminine: Aaryl, B'noor, Baer'ith, Cha'kra, Dre'zha, Eshki, F'yrath, Fenelzi'ir, G'lyth, Gha'ara, Hal'thrak, Ithri'ka, Jen'lig, K'lorath, K'nyth, Ka'rixa, Lae'zha, Lyth'ra, M'lar, Mir'zha, Na'thriss, Ny'zeth, Pah'zel, Phi'larr, Qi'zra, Quorstyl, Ra'zhul, Rhy'zel, S'lara, Sah'nith, Shae'vex, Shi'zra, T'lissa, Tath'ra, Thra'vys, Ts'lari, Ur'zeth, Uh'lara, V'lath, Va'rixia, Vaira, Ves'lyr, Vlaa'zha, Wyr'xith, X'lyra, Xen'thra, Xha'reth, Y'larra, Yessune, Yre'zha, Z'lara, Za'viss, Zel'rith, Zith'ra, Zy'lane, Zyn'xa
+masculine: Aath'rok, Ba'lith, Bar'kuth, Br'xos, Dar'vokk, Dhu'rak, Dro'gath, Elirdain, Er'zoth, G'har, Gaath, Ghar'zul, Hro'vath, Ishul, Ja'adoc, K'varn, Kar'voth, Kith'rak, Kra'zoth, L'zar, Lykus, M'rath, Mo'gath, Mur'zakk, N'zorr, Na'roth, Or'zath, P'koth, Pra'xul, Quith, Qu'zar, R'zakk, Ris'an, Ro'xath, S'vokk, Sar'thok, Sko'rath, T'kroth, Tir'su, Tro'vakk, Tu'narr, U'zakk, Ul'goth, V'rokk, Var'zuth, Viran, Vo'nakk, W'zarr, Xam'kis, Xo'rath, Xar'vokk, Y'goth, Yo'zarr, Z'karr, Zar'thok, Zha'koth, Zo'vakk, Zur'rath
+rank: Archivist, Astral Knight, Banneret, Battlemaster, Blade, Blademaster, Broodwarden, Captain, Champion, Commander, Dragonrider, Dreadnought, Duelist, Elder, Envoy, Exarch, Gatekeeper, Gauntlet, Gish, Harrower, Helmsman, High Captain, Hunter, Inquisitor, Judicator, Kith'rak, Knight, Lancer, Marauder, Marshal, Navigator, Oathblade, Outrider, Pathfinder, Pilot, Planeswalker, Quartermaster, Raider, Reaver, Sarth, Scout, Sentinel, Sergeant, Silverblade, Skymaster, Slaver-Bane, Stormcaller, Subaltern, Supreme Commander, Swordsworn, Tir'su-Scribe, Vanguard, Voidfarer, Voidwalker, War-Mage, Warden, Warlock, Warlord, Warrior, Whelp
+creche: Crèche Aarg'il, Crèche Ath'ran, Crèche Bel'nir, Crèche Bri'gath, Crèche Char'vis, Crèche Dra'kesh, Crèche Du'laz, Crèche El'zeth, Crèche Fal'ruk, Crèche Gha'dris, Crèche G'lazar, Crèche Hal'zuth, Crèche Hro'neth, Crèche Il'varis, Crèche Ith'ruk, Crèche Jha'reth, Crèche K'liir, Crèche Ka'thul, Crèche Kra'vesh, Crèche La'nith, Crèche Lho'gar, Crèche Mal'keth, Crèche Mir'zuun, Crèche Na'garr, Crèche Nir'vath, Crèche Ob'rith, Crèche Or'dun, Crèche Pha'razh, Crèche Qa'leth, Crèche Qor'vin, Crèche Ra'zeth, Crèche Rhu'mar, Crèche Sa'vrik, Crèche Sha'kur, Crèche Sul'neth, Crèche Ta'rizh, Crèche Thal'vok, Crèche Tru'zan, Crèche Ul'reth, Crèche Um'baar, Crèche Va'lish, Crèche Vor'nath, Crèche Vy'ruul, Crèche Wa'zeth, Crèche Xa'ruun, Crèche Xil'gath, Crèche Y'llek, Crèche Yar'vish, Crèche Za'moth, Crèche Zha'nir, Crèche Zor'vath, the Astral Reach, the Broken Moon, the City of Death, the Dead God, the Endless Raid, the Red Fleet, the Silver Sword, the Silver Void
+
+[Githzerai]
+species: githzerai
+short: {given}
+full: {given} | {given} of {virtue}
+names: Adaka, Adeya, Adka, Akada, Bodhi, Dak, Dakkas, Dakmet, Dalud, Duurth, Ella, Ezhelya, Ezhkel, Ferzth, Galadh, Ghazoth, Gurmazh, Hurm, Immilzin, Immikah, Irveth, Izhmael, Janara, Kalla, Karrath, Kethma, Loraya, Lurath, Marakh, Menyar, Muurg, Nagarr, Nadazh, Nurm, Odaya, Ohrmuz, Pazrath, Purnam, Quadim, Rathma, Rezhmar, Sahri, Shrakk, Sudhara, Tamnath, Tenyra, Uhrwed, Uldath, Uweya, Vazheer, Vilquar, Wazrim, Xidhara, Yarazh, Yezhira, Zadrim, Zerthira, Zhamed, Zhjaeva, Zhurma
+virtue: Balance, Breath, Calm, Certainty, Clarity, Clear Water, Composure, Constancy, Contemplation, Discipline, Emptiness, Endurance, Focus, Forbearance, Form, Foresight, Harmony, Humility, Insight, Intention, Knowing, Limbo's Eye, Memory, Mind, Mindfulness, No Chains, Order, Patience, Persistence, Precision, Purpose, Quiet, Reflection, Resolve, Restraint, Rigor, Serenity, Silence, Simplicity, Solitude, Stillness, Stone Thought, Sure Hands, Temperance, the Anvil, the Circle, the Empty Hand, the Monastery, the Open Palm, the Single Step, the Still Point, the Straight Path, the Unbroken Wall, the Unmoved, Thought, Understanding, Unity, Vigilance, Will, Wisdom
+
+[Gith]
+species: gith
+short: {given}
+full: {given} | {given} of {virtue}
+feminine: @Githyanki.feminine, @Githzerai.names
+masculine: @Githyanki.masculine, @Githzerai.names
+virtue: @Githzerai.virtue
+
+[Air Genasi]
+species: genasi (air), air genasi
+short: {name}
+full: {name} {start}{end} | {name}
+name: Aella, Aeolis, Alizé, Anila, Asifa, Aura, Austra, Boreas, Bora, Breeze, Brisa, Buran, Chinook, Cirra, Cirrus, Cumulus, Cyclone, Drift, Eddy, Etesia, Eurus, Exhale, Fohn, Gale, Ghibli, Gust, Haboob, Halcyon, Harmattan, Hawa, Inhale, Khamsin, Kona, Levanter, Lufthi, Marin, Mistral, Monsoon, Nimbus, Notus, Ostria, Pampera, Simoom, Sirocca, Skye, Squall, Stratus, Sylphie, Tempest, Tradewind, Typhon, Vayu, Vento, Vortex, Waft, Whirl, Whisper, Willow-Wind, Zefir, Zonda
+start: @Star.start
+end: @Aarakocra.end
+
+[Earth Genasi]
+species: genasi (earth), earth genasi
+short: {name}
+full: {name} {start}{end} | {name}
+name: Agate, Alabaster, Ardhi, Argil, Basalt, Beryl, Boulder, Breccia, Butte, Cairn, Chalk, Chert, Clay, Cobble, Crag, Diorite, Dolmen, Druse, Dune, Feldspar, Flint, Gaia, Gabbro, Geode, Geo, Gneiss, Granite, Gravel, Hematite, Humus, Jasper, Kaolin, Loam, Loess, Malachite, Marl, Mesa, Mica, Obsidian, Ochre, Onyx, Opal, Peat, Pebble, Pumice, Pyrite, Quarry, Quartz, Ridge, Rubble, Sard, Schist, Shale, Sienna, Slate, Talus, Terra, Topaz, Travertine, Tremor, Tuff, Umber
+start: @Forge.start
+end: @Forge.end
+
+[Fire Genasi]
+species: genasi (fire), fire genasi
+short: {name}
+full: {name} {start}{end} | {name}
+name: Agni, Aidan, Alight, Ardent, Arson, Ash, Azar, Blaze, Bonfire, Brand, Brazier, Burn, Caldera, Candela, Char, Cinder, Clinker, Coal, Combust, Crackle, Cresset, Ember, Enya, Fervor, Fiamma, Flame, Flare, Flicker, Fuego, Furnace, Fuse, Glow, Hearth, Ignatia, Ignis, Incense, Inferna, Kindle, Kiln, Lava, Lohi, Magma, Match, Nar, Nuri, Phlox, Pyre, Pyra, Scald, Scorch, Scoria, Searing, Shihab, Sizzle, Smolder, Solana, Soot, Spark, Tinder, Torch, Vesta, Vulcan, Wildfire, Wisp
+start: Ash, Bright, Burning, Char, Cinder, Coal, Copper, Crackle, Dawn, Desert, Dry, Ember, Ever, Fever, Fierce, First, Flame, Flare, Flash, Flint, Fury, Gleam, Glow, Gold, Hearth, Heat, High, Hot, Kiln, Lamp, Lantern, Last, Lava, Live, Molten, Noon, Pyre, Quick, Radiant, Rage, Red, Scarlet, Scorch, Sear, Slow, Smoke, Smolder, Solar, Soot, Spark, Star, Summer, Sun, Tallow, Tinder, Torch, Warm, White, Wild, Wisp
+end: @War.end
+
+[Water Genasi]
+species: genasi (water), water genasi
+short: {name}
+full: {name} {start}{end} | {name}
+name: Abyss, Afon, Amnis, Bay, Bayou, Billow, Bourne, Brine, Brook, Cascade, Coral, Cove, Creek, Current, Damla, Delta, Deluge, Dew, Dribble, Drizzle, Ebb, Estuary, Firth, Fjord, Flood, Foam, Ford, Freshet, Geyser, Gulf, Hydra, Isla, Kelda, Lagoon, Lake, Loch, Maelstrom, Marina, Mere, Meri, Mist, Moana, Nami, Oasis, Pelagia, Pond, Puddle, Rain, Rapid, Rill, Ripple, River, Shoal, Spate, Splash, Spring, Strait, Surf, Swell, Tarn, Tide, Torrent, Undertow, Wade, Wave, Weir
+start: @Tide.start
+end: @Tide.end
+
+[Genasi]
+species: genasi
+short: {name}
+full: {name} {start}{end} | {name}
+name: @Air Genasi.name, @Earth Genasi.name, @Fire Genasi.name, @Water Genasi.name
+start: @Wild.start, @Tide.start
+end: @Star.end
+
+[Fairy]
+species: fairy, faerie
+short: {given}
+full: {given} {start}{end}
+names: Acorn, Alder, Amberwing, Bellflower, Blink, Bluebell, Bristle, Burdock, Buttercup, Catkin, Chime, Cobweb, Cricket, Crocus, Dandelion, Dapple, Dewdrop, Dragonfly, Dusty, Eyebright, Featherlight, Filigree, Firefly, Flicker, Foxfire, Glint, Gossamer, Harebell, Honeysuckle, Iridessa, Jasmine, Jonquil, Ladybird, Larksong, Lilac, Lumi, Mab, Maple, Merriweather, Moth, Mustardseed, Nectar, Nightingale, Oleander, Peaseblossom, Periwinkle, Pip, Pixel, Pollen, Quicksilver, Rosebud, Shimmer, Snapdragon, Snowdrop, Sparkle, Speck, Sweetpea, Thimble, Titania, Tulip, Twig, Twinkle, Vesperine, Wisteria, Zinnia
+start: @Star.start
+end: @Star.end
+
+[Satyr]
+species: satyr
+short: {given}
+full: {given} the {epithet} | {given} {start}{end}
+names: Agrios, Alesta, Ampelos, Anthea, Aristaeus, Askos, Bacchara, Bakkhos, Briseus, Bromia, Chorea, Chloris, Corydon, Damalis, Damon, Daphnis, Dionne, Dithyra, Eumelia, Euphorion, Evoe, Faunus, Galatea, Hebe, Hedonia, Iambe, Ione, Kissos, Komos, Krotos, Lampros, Lenaia, Lykos, Maenalus, Marsyas, Melitta, Methys, Molpos, Myrrine, Nikias, Oenone, Oreius, Orestes, Pan, Phaedra, Philia, Pherespondos, Poimenios, Rhodope, Silenus, Simos, Skirtos, Syrinx, Thalia, Thiasus, Thyrsis, Tityros, Xanthippe, Zenais
+start: @Cosy.start
+end: @Cosy.end
+epithet: Amorous, Applauded, Bawdy, Beguiling, Blithe, Boastful, Bottomless, Breathless, Carefree, Charming, Curly, Dancing, Daring, Dashing, Dizzy, Drunk, Eloquent, Endless, Fiery, Flirtatious, Fluting, Garlanded, Generous, Giddy, Grinning, Hairy, Handsome, Happy, Hungover, Impossible, Insatiable, Jolly, Jubilant, Late, Laughing, Loud, Lucky, Merry, Mischievous, Naked, Nimble, Overdressed, Piper, Playful, Poetic, Rambling, Reckless, Romantic, Rosy, Shameless, Singing, Sleepless, Smooth, Sober, Tireless, Tipsy, Uninvited, Unrepentant, Witty, Wild
+
+[Centaur]
+species: centaur
+short: {given}
+full: {given} {start}{end}
+feminine: Aeda, Agathe, Alcippe, Arethusa, Asteria, Aughe, Ayla, Bonna, Briseis, Calla, Celaeno, Chariclo, Daeva, Danai, Deianira, Despoina, Doris, Eiren, Elpis, Endeis, Erytheia, Eurynome, Gaela, Galene, Gwenhwyfar, Hippe, Hippodamia, Hylonome, Kalliste, Kella, Kyrene, Ledra, Leucippe, Lysippe, Lyra, Maiele, Melanippe, Menippe, Myrtis, Nausica, Nephele, Ocyrhoe, Okypete, Olympias, Pelia, Petraia, Philomela, Pyrrha, Raisa, Roanna, Semele, Sorrela, Tamia, Thaleia, Thetis, Theophile, Xanthe, Zoe
+masculine: Agelaus, Amycus, Anchios, Areus, Asbolus, Bairn, Bianor, Brennus, Caeneus, Chiron, Chromis, Cyllarus, Demoleon, Dictys, Dorylas, Dryalus, Elatus, Eurytion, Eurytus, Fennor, Firenze, Gryneus, Hesperos, Hodites, Homadus, Hylaeus, Imbreus, Iphinous, Isoples, Karthis, Kleon, Latreus, Lycidas, Lycopes, Melaneus, Mermerus, Monychus, Nedymnus, Nessus, Oreios, Orneus, Perimedes, Peuceus, Phaecomes, Pholus, Phrixus, Pylenor, Pyracmon, Rhoecus, Ripheus, Ruvon, Skylon, Stratos, Teleboas, Thaumas, Thereus, Thonius, Volund
+start: @Wild.start
+end: @Wild.end
+
+[Minotaur]
+species: minotaur
+short: {given}
+full: {given} {start}{end} | {given} the {epithet}
+feminine: Akra, Alovnek, Aliandra, Asterra, Bessara, Bovina, Brogna, Calina, Cretha, Daedala, Dorvah, Eleska, Europa, Fokka, Galdra, Gorana, Grenka, Halka, Horna, Hrakka, Iola, Ixora, Jarha, Jorva, Kalzara, Keska, Kinessa, Knossa, Kyra, Labrys, Liska, Lunara, Makva, Mantha, Mezzka, Minoa, Morvah, Nekla, Nerva, Noraka, Orvah, Oxana, Pasiphe, Phaedka, Raska, Rhuna, Sekali, Sorka, Taura, Telia, Tharka, Ulka, Uovka, Vashka, Vorna, Xelka, Yelka, Zalka, Zerka
+masculine: Aldar, Alovnar, Asterion, Atavros, Bohrn, Brogmar, Bronk, Brutus, Cadmos, Cinmac, Dastrun, Dorvak, Edder, Feodor, Fulgur, Galdar, Garruk, Ghortar, Grozdan, Hecar, Horgan, Hrothkar, Ilgar, Jarhun, Kaltros, Kargor, Kazdun, Koros, Labran, Lurgos, Makar, Mazgar, Minar, Morvak, Mugar, Nestorn, Nokros, Olrun, Orthos, Oxar, Peion, Pherok, Ragmar, Rhodar, Rokkar, Serkos, Stavros, Taurak, Teremor, Tharkus, Thrakos, Ulgar, Urvak, Varkos, Velkar, Vorgan, Xandar, Yargan, Zangar, Zelgar
+start: @War.start
+end: @War.end
+epithet: @Orc.epithet
+
+[Tauren]
+species: tauren
+short: {given}
+full: {given} {start}{end}
+names: Aharu, Ahmora, Anakua, Arnak, Ashota, Atohi, Bahrum, Baruk, Bramoh, Chahu, Daroma, Dohan, Eharu, Elohu, Garuhm, Ghomah, Halumo, Hamuk, Harohm, Hoduna, Ihuma, Jaruma, Jorhan, Kahmor, Karoh, Kehuna, Kodora, Komuh, Lahoma, Lohmar, Mahuri, Marohk, Mehuna, Mohru, Muhana, Nahuma, Naruhk, Nohari, Ohmara, Orahm, Pahura, Palohm, Rahumo, Rohana, Ruhmak, Sahuma, Sohmar, Tahuna, Tarohm, Tehura, Tohmuk, Torahu, Uhmara, Urohan, Vahuma, Wahuro, Warohm, Yahuna, Yohmar, Zahumo
+start: @Wild.start
+end: @Wild.end
+
+[Loxodon]
+species: loxodon
+short: {given}
+full: {given} {start}{end} | {given} of {virtue}
+names: Abada, Adhira, Ahimsa, Airava, Bahadur, Balarama, Bayul, Bharani, Bhima, Chakori, Chelu, Damaya, Dhanin, Dharani, Eravan, Gajan, Gajendra, Gambhira, Ganesa, Hastin, Hastina, Heramba, Ibha, Indali, Irawan, Jayanti, Karina, Kavala, Kesari, Lambodar, Lakshan, Madhuri, Mahanta, Mahout, Matanga, Nagendra, Nandini, Ojas, Padmin, Pallavi, Pundari, Radhak, Ranjana, Sampati, Shantala, Sthira, Surabhi, Taruni, Tembo, Tusker, Udaya, Uma, Vaibhav, Vajrani, Varana, Vinayak, Wayuda, Yashoda, Yuvan, Zolara
+start: @Forge.start
+end: @Wild.end
+virtue: @Githzerai.virtue
+
+[Giff]
+species: giff
+short: {given}
+full: {rank} {given} {family} | {given} {family}
+names: Albert, Algernon, Archibald, Augusta, Bartholomew, Beatrice, Bertram, Boomer, Broderick, Bruno, Cecil, Charlotte, Clement, Constance, Cornelius, Cuthbert, Desmond, Dorothea, Ebba, Edmund, Ernest, Eugenia, Eustace, Ferdinand, Florence, Fortescue, Gaspard, George, Gladys, Gordon, Gregoria, Griselda, Gustav, Harriet, Hercules, Hippolyta, Horatio, Hortense, Humphrey, Ignatius, Josephine, Lancelot, Leopold, Louisa, Maximilian, Millicent, Montgomery, Neville, Octavia, Oswald, Percival, Philomena, Reginald, Roderick, Rosamund, Rupert, Sigismund, Theodora, Theodore, Victoria, Wellington, Wilhelmina, Winston
+family: Artillery, Ballister, Barrage, Bellweather, Bigbore, Blastworth, Blunderbuss, Bombard, Boomsworth, Bouncer, Broadside, Buckshot, Bullworth, Cannonade, Cannonby, Cartridge, Chesterton, Cordite, Crackshot, Culverin, Drumfire, Flintlock, Fullbore, Fusil, Fusilier, Grapeshot, Grenadine, Gunderson, Gunnery, Hairtrigger, Halfcock, Hogg, Hornblower, Howitzer, Ironhide, Kaboome, Longbarrel, Magazine, Matchlock, Mortar, Musketoon, Muzzle, Mudwallow, Percussion, Petard, Pistolero, Pomfrey, Powderhorn, Powderkeg, Primer, Puddingstone, Ramrod, Ricochet, Riversmeet, Salvo, Saltpeter, Shellshock, Shrapnel, Stoutleigh, Tamper, Thunderbore, Triggers, Volley, Wadsworth, Wallowby, Wheellock
+rank: @Hobgoblin.rank
+
+[Firbolg]
+species: firbolg
+short: {given}
+full: {given} {start}{end} | {given} of the {place}
+names: Aengus, Aillil, Ainnle, Aodhan, Ardal, Ashling, Bláithín, Bran, Brannoc, Brid, Brogan, Cael, Caoilfhionn, Cathbad, Ciara, Clíodhna, Conall, Cormac, Dáire, Dairine, Deirdre, Diarmuid, Donnacha, Dubhán, Eimear, Eithne, Emrys, Eogan, Fainche, Ferdiad, Fiadh, Finnian, Fionnuala, Fintan, Gráinne, Iarlaith, Íde, Laoise, Lorcan, Lugh, Maeve, Mairead, Muirenn, Naoise, Niamh, Nuada, Odhran, Oisín, Oonagh, Orlaith, Proinsias, Riona, Ronan, Sadhbh, Saoirse, Senan, Sorcha, Tadhg, Tiernan, Tuathal, Uaithne, Una
+start: @Wild.start
+end: @Wild.end
+place: Amber Glade, Ancient Yew, Beech Hall, Bending Willow, Birch Ring, Bluebell Hollow, Bracken Hill, Brown Bear's Den, Clear Spring, Crooked Oak, Deep Moss, Deer Path, Dripping Leaves, Eagle's Rest, Elder Grove, Falling Water, Fern Valley, First Snow, Foggy Dell, Forgotten Orchard, Fox's Bridge, Gentle Slope, Giant's Seat, Green Silence, Hazel Bank, Hidden Meadow, High Heather, Hollow Log, Honeyed Air, Lichen Wall, Long Shade, Lost Trail, Mist Pools, Moonlit Clearing, Mossy Stones, Mushroom Ring, Nesting Doves, North Wood, Old Roots, Otter's Bend, Owl Tree, Pine Cathedral, Quiet Brook, Rain-Soaked Vale, Red Maples, River Fork, Rowan Gate, Silver Birches, Sleeping Hill, Standing Stones, Stone Circle, Summer Wood, Sunken Glen, Tall Pines, Thorn Hedge, Twin Oaks, Wandering Stream, White Stag, Wild Orchard, Winter Berries
+
+[Harengon]
+species: harengon
+short: {given}
+full: {given} {start}{end}
+names: Agdon, Alfalfa, Almond, Barley, Beatrix, Benjamin, Binky, Bracken, Bounder, Briar, Bristle, Bunnick, Buttercup, Campion, Carrot, Chervil, Chicory, Clover, Cotton, Cowslip, Dandy, Dill, Dot, Fennel, Fiver, Flopsy, Frith, Haversack, Hawkbit, Hickory, Hops, Jack, Jessamy, Juniper, Kale, Lapin, Lettice, Lop, Lucerne, March, Marjoram, Mopsy, Nibbles, Nutmeg, Oats, Parsley, Peter, Pipkin, Quickstep, Radish, Rosemary, Rowan, Sage, Scut, Sorrel, Speedwell, Springer, Strawberry, Tater, Thump, Thyme, Timothy, Vetch, Whiskers, Whistle, Woundwort, Zigzag
+start: @Cosy.start
+end: ears, back, binky, blossom, bolt, bounce, bound, brush, burrow, cheek, clover, coat, dart, dash, den, down, dodge, field, flank, foot, fur, grass, haunch, hedge, heel, hill, hop, hopper, jump, jumper, kick, leaf, leap, leaper, meadow, nibble, nose, patch, paw, pelt, puff, root, run, runner, scamper, scurry, scut, skip, spring, sprint, sprout, stride, tail, thump, thumper, toe, tuft, twitch, vault, warren, whisker, zag
+
+[Hadozee]
+species: hadozee
+short: {given}
+full: {given} {start}{end} | {rank} {given}
+names: Ahoy, Barnacle, Bilge, Boom, Bosun, Bowline, Brig, Bristol, Bucko, Capstan, Chanty, Cleat, Clove, Crow, Davit, Dax, Dingy, Dory, Fathom, Fluke, Foresail, Gaff, Galley, Gib, Gybe, Halyard, Hatch, Hawser, Jib, Jonah, Kedge, Keel, Ketch, Lanyard, Lash, Lateen, Limey, Luff, Marlin, Mizzen, Moor, Oakum, Pitch, Port, Ratline, Reef, Rigger, Rudder, Salty, Scupper, Sheet, Shroud, Sloop, Spinnaker, Spar, Splice, Stern, Tack, Tiller, Topsail, Transom, Windlass, Yardarm
+start: @Tide.start
+end: @Aarakocra.end
+rank: Able Hand, Admiral, Boatswain, Bombardier, Bosun, Bosun's Mate, Cabin Hand, Captain, Carpenter, Chief, Commodore, Cook, Cooper, Coxswain, Deckhand, Deck Boss, Diver, Engineer, First Mate, Galley Chief, Gunner, Gunner's Mate, Harpooner, Helm, Helmsman, Lamplighter, Lookout, Mapmaker, Master Gunner, Midshipman, Navigator, Old Salt, Paymaster, Pilot, Powder Monkey, Privateer, Purser, Quartermaster, Rigger, Rigging Chief, Sailmaker, Sailmaster, Second Mate, Shipwright, Signaler, Skipper, Smuggler, Spelljammer, Star Pilot, Stargazer, Steward, Stowaway, Surgeon, Swab, Third Mate, Topman, Voidfarer, Warrant Officer, Watch Officer, Winchmaster
+
+[Kalashtar]
+species: kalashtar
+short: {given}
+full: {given} | {given} of {spirit}
+names: Coratash, Dalavash, Danitash, Delkhad, Dolishtai, Fareshti, Ganitash, Halkhad, Harashtai, Havrakhad, Hareshtash, Ishkhad, Janashtai, Kanatash, Khadrekan, Kelitash, Khashana, Koratari, Lakashtai, Lanhareth, Mevakri, Melkhad, Minharath, Nevitash, Nalashtar, Novakri, Orashtai, Palkhad, Panitari, Qeshtai, Rahakri, Ranakhad, Ridarath, Sakhareth, Selkatari, Shanakhad, Sorashana, Taratai, Tarkhad, Thakakhad, Thinharath, Thatari, Ulkarath, Urishtai, Valakhad, Valkashana, Vareshti, Vekhareth, Verashana, Yelkhad, Yorakri, Zakhareth, Zanitash, Zelashtai, Zinharath, Zorakhad
+spirit: Ashana, Bakari, Belrath, Chaneth, Dalish, Darakhi, Deshtai, Elash, Erakh, Farun, Fenashi, Galesh, Ghanuk, Harath, Heshti, Ilkhad, Imras, Ishara, Jalanti, Jorash, Kashtai, Kelkhad, Khavesh, Lanash, Lirath, Makhar, Menashi, Morekh, Naresh, Nehkari, Olash, Orakhi, Parsheth, Penakh, Qalesh, Qorath, Rashana, Rekhti, Sarosh, Shakari, Tanesh, Taratash, Tishari, Ukhari, Ulesh, Vakhri, Vorash, Welash, Xanakh, Yashari, Yelorash, Zakhari, Zelesh, Zunakh
+
+[Changeling]
+species: changeling
+short: {name}
+full: {name} | {name}, known as {alias}
+name: Aunn, Bin, Blik, Boz, Cham, Cree, Dag, Dox, Drin, Eck, Eff, Fie, Fip, Fon, Fye, Gen, Gix, Hars, Hox, Ilk, Ix, Jin, Juq, Kaz, Ket, Kiv, Lam, Lex, Lor, Mab, Mas, Min, Mox, Nit, Nox, Nyl, Oon, Ot, Paik, Pell, Phen, Poe, Qel, Quen, Rik, Ruz, Ruse, Sek, Sim, Toox, Tham, Tiv, Ulm, Uz, Vex, Vil, Wix, Wren, Xan, Yash, Yll, Zek, Zon
+alias: @Human.feminine, @Human.masculine
+
+[Shifter]
+species: shifter
+short: {name}
+full: {name} {start}{end} | {name} of the {pack}
+name: Aspen, Badger, Bane, Bear, Birch, Brand, Briar, Burr, Cat, Claw, Cliff, Cougar, Crane, Dawn, Dusk, Falcon, Fang, Fern, Finch, Flint, Fox, Frost, Grey, Hawk, Heath, Hornet, Howl, Ivy, Jackal, Lark, Lynx, Marten, Moss, Night, Oak, Osprey, Otter, Owl, Panther, Pine, Prowl, Puma, Raven, Red, Reed, Ripple, Rive, Rock, Russet, Sable, Scar, Scout, Shadow, Sky, Stag, Storm, Summer, Swift, Talon, Thorn, Timber, Viper, Wasp, Willow, Wolf, Wren
+start: @Wild.start
+end: @Wild.end
+pack: Ashen Pack, Autumn Moon, Black Pine, Bloody Trail, Bright Moon, Broken Antler, Burnt Wood, Cold Den, Cold Moon, Crescent Moon, Crimson Moon, Dark Moon, Deep Forest, Deer Run, Distant Howl, Eldeen Woods, Empty Den, Falling Leaves, First Hunt, Four Winds, Full Moon, Golden Eyes, Gray Muzzle, Harvest Moon, Hidden Den, High Pass, Hollow Moon, Hunter's Moon, Icy River, Iron Trail, Last Hunt, Long Hunt, Long Tooth, Lost Pack, Moonless Night, New Moon, Night Hunt, Northern Pack, Old Growth, Open Plain, Pale Moon, Quiet Paws, Red Fern, Red Moon, River Pack, Running Wolf, Scattered Pack, Seven Dens, Shadowed Path, Silver Moon, Stony Ridge, Storm Moon, Tangled Wood, Thirteenth Moon, Thorn Den, White Fang, Wide Sky, Wild Hunt, Winter Moon, Wolf Moon
+
+[Lupin]
+species: lupin, worgen
+short: {given}
+full: {given} {start}{end}
+names: Accalia, Amarok, Anwolf, Ardolf, Beowulf, Biel, Bleiz, Bodolf, Boris, Bozkurt, Cana, Canagan, Channing, Conri, Convel, Cuan, Daciana, Dolph, Faelan, Farkas, Fenris, Fillan, Garou, Geri, Gonzalo, Hrolf, Ivaylo, Larentia, Lobo, Lovell, Lowell, Lupa, Luperca, Lycaon, Lykaia, Maugrim, Nashoba, Navarre, Oolf, Otsana, Phelan, Raff, Ralf, Ranulf, Remus, Rollo, Romulus, Rudi, Seff, Skoll, Tala, Tchono, Ujarak, Ulrica, Ulva, Vilkas, Vukasin, Waya, Weylyn, Wolfram, Ylwa
+start: @Wild.start
+end: @Wild.end
+
+[Vulpera]
+species: vulpera
+short: {given}
+full: {given} {start}{end}
+names: Ajari, Amari, Bexi, Bisca, Bujji, Chikka, Dahari, Dizzi, Dusti, Ezzi, Fenek, Fikri, Fizza, Hazini, Honi, Ikki, Inari, Jaziri, Jingo, Kahari, Kikko, Kiro, Kitsa, Kivi, Lazi, Lumiri, Maziri, Meerah, Milho, Mizzi, Nahari, Nikki, Nilla, Nisha, Omiri, Oziri, Pashi, Pikko, Qiri, Quizi, Rakera, Razi, Renard, Rikati, Sahari, Shazi, Simiri, Tamari, Tikki, Todd, Tuja, Uziri, Vexi, Vixi, Voli, Wazi, Xiri, Yaziri, Zahari, Zizzi
+start: Amber, Bright, Caravan, Clever, Copper, Desert, Dune, Dusk, Dust, Ember, Fennel, Flick, Fluffy, Gold, Haggle, Heat, Hide, Honey, Jackal, Keen, Lamp, Long, Lucky, Mirage, Moon, Nimble, Oasis, Ochre, Pack, Quick, Red, Ridge, Rover, Russet, Rust, Salt, Sand, Scout, Scrap, Sharp, Silk, Sly, Small, Sneak, Spice, Star, Stitch, Sun, Swift, Tawny, Thistle, Trade, Trail, Trinket, Velvet, Wagon, Wander, Warm, Wind, Wool
+end: @Wild.end
+
+[Tabaxi]
+species: tabaxi
+short: {nickname}
+full: {first} {second} ("{nickname}") | {first} {second}
+nickname: Amber, Arrow, Banner, Basket, Bead, Bell, Blossom, Bramble, Breeze, Brush, Candle, Cloud, Clover, Copper, Dew, Drum, Dusk, Ember, Feather, Fig, Flute, Ginger, Jade, Jaguar, Kite, Knot, Lantern, Leaf, Lotus, Mist, Moss, Needle, Nettle, Obsidian, Paper, Pearl, Pepper, Petal, Quill, Rain, Reed, Ribbon, Ripple, River, Rope, Rumor, Saffron, Shadow, Silk, Smoke, Snow, Spice, Star, Stone, String, Tide, Timber, Velvet, Whisper, Wind
+first: Amber, Ash, Beads, Bird, Blossom, Bright Feather, Broken Lantern, Clear Bell, Cloud, Cricket, Dew, Distant Drum, Dust, Eagle, Echo, Eight Stars, Empty Cup, Falling Leaf, Firefly, Five Timber, Flicker, Four Knots, Frost, Golden Thread, Hidden Path, Jade Shoe, Laughing Stream, Left-Handed Hummingbird, Lone Candle, Lost Ribbon, Mirror, Mist, Moon, Moth, Nine Whispers, Obsidian Shard, One Thousand Steps, Orange Peel, Quiet Paw, Rain, Reflection, Ripple, Seven Thundercloud, Shadow, Silver Fish, Skirt of Snakes, Sleeping Sun, Smoke, Snow, Soft Footfall, Song, Spark, Sudden Laughter, Three Pebbles, Two Dry Cloaks, Unanswered Question, Unopened Letter, Wandering Tune, Warm Stone, Whiskers
+second: above the Canopy, across the Desert, against the Wind, among the Ferns, at Midnight, at the Crossroads, at the Edge of the World, at the Gate, before the Storm, behind the Waterfall, below the Bridge, beneath the Stars, beside the River, between Two Mountains, beyond the Horizon, by Candlelight, by the Harbor, during the Festival, for the Traveler, from a High Tower, from the North, in a Bottle, in a Dream, in the Attic, in the Mango Tree, in the Market, in the Marsh, in the Morning, in the Tall Grass, in Winter, inside the Drum, near the Volcano, of a Forgotten Song, of Many Colors, of the Last Summer, on Still Water, on the Mountaintop, on the Rooftops, on the Tongue, on the Wall, over the Rice Fields, over the Sea, past the Lighthouse, that Never Lands, through the Keyhole, through the Leaves, under a Red Moon, under the Table, under the Temple, until Dawn, upon the Altar, with No Owner, with the Tide, within the Maze, without a Shadow, without an Echo
+
+[Leonin]
+species: leonin
+short: {given}
+full: {given} {start}{end} | {given} of the {pride}
+feminine: Aletha, Atagone, Aslaug, Azula, Beyza, Brimaya, Demne, Doxia, Ecate, Eriz, Farasha, Gyoja, Hala, Ireti, Isarka, Jamira, Kahina, Kashara, Kenda, Koronis, Labeda, Leaina, Leonara, Lioness, Makeda, Mirri, Nabila, Nala, Neema, Nyala, Oletha, Oriole, Panthea, Qasira, Raksha, Rasida, Rhonwen, Rumina, Sabra, Safara, Sekhara, Selima, Shani, Singha, Tau, Tefra, Theora, Uzuri, Vashti, Wambui, Xantha, Yemaya, Zalika, Zarita, Zuri
+masculine: Abbas, Apolo, Ajanis, Ariston, Arslan, Asad, Bakkar, Brimaz, Cyrian, Dastan, Ekundayo, Eleon, Farouk, Ghazanfar, Gyoro, Haidar, Hamza, Hyrax, Imaru, Jahari, Kamari, Karthik, Kesar, Kimba, Kovu, Lander, Leandros, Leonidas, Lykon, Maahes, Mandla, Mosi, Mufaro, Nemeon, Nuru, Oreskos, Osaze, Pyrrhos, Qadir, Ramses, Rasul, Rion, Sefu, Shardul, Simbari, Songor, Tafari, Thrasios, Titos, Umaro, Vahan, Wasswa, Xandros, Yarin, Zaki, Zenon
+start: @War.start
+end: @Wild.end
+pride: Ash Pride, Battered Shields, Bitter Winds, Black Mane, Blazing Noon, Bleached Bones, Blood Oath, Bold Heart, Brazen Pride, Bright Spear, Bronze Shield, Burning Eyes, Cliff Pride, Crowned Pride, Dawn Pride, Desert Pride, Dry River, Dust Pride, Eagle Rock, Endless Grass, Fallen King, Fearless Pride, First Light, Flashing Claws, Four Kings, Free Pride, Golden Mane, Grey Mane, High Sun, Hungry Pride, Iron Pride, Lone Tree, Long Shadow, Lost King, Many Scars, Moonlit Pride, Night Roar, Oath Pride, Old Kings, Painted Rocks, Proud Heart, Red Mane, Red Sands, Roaring Pride, Scarred Pride, Seven Spears, Shattered Crown, Silent Hunt, Silver Mane, Still Water, Stone Pride, Sun Pride, Tall Grass, Thunder Pride, Torn Banner, Unbowed Pride, Watchful Pride, White Mane, Wind Pride, Winter Pride
+
+[Khenra]
+species: khenra
+short: {given}
+full: {given} {start}{end} | {given}, twin of {sibling}
+names: Akhenra, Amenhor, Anhet, Ankha, Apedem, Baketra, Banefre, Bebti, Djedhor, Djeru, Duamut, Eknath, Hapset, Hatshep, Hemaka, Henutmi, Horemheb, Huni, Imhotet, Ineni, Intef, Ipuki, Isesi, Itaweret, Kagemni, Karomat, Kawit, Khaba, Khamose, Khenset, Khufar, Maherpa, Menkaura, Merenptah, Meresank, Meryneith, Montuho, Nakhtmin, Nebetah, Neferu, Neithotep, Nitocris, Pepi, Ptahmose, Rahotep, Ramose, Sanakht, Satiah, Sebekhot, Seneb, Senusret, Setepen, Sitamun, Tausret, Tetisheri, Thutmose, Tiaa, Unas, Weneg, Zoser
+sibling: @Khenra.names
+start: @War.start
+end: @Wild.end
+
+[Naga]
+species: naga
+short: {given}
+full: {given} {start}{end}
+names: Ananta, Apepi, Aspira, Bhujanga, Djedra, Eshkali, Ghatis, Hapset, Hesiris, Ishara, Jarathi, Kadru, Kaliya, Karkota, Kesshara, Khasura, Lessith, Manasa, Meretsis, Mucalinda, Nagini, Nehebka, Neshti, Orissa, Padmaka, Pashira, Qetesha, Rasshani, Renenut, Sarpana, Sashira, Seshara, Shakkali, Shesha, Siptahs, Sithis, Ssathra, Ssirith, Takshaka, Tanassis, Thessith, Udjatis, Ulupi, Uraea, Vasuki, Veshara, Vessirka, Wadjis, Xissara, Yamantis, Yashida, Zashira, Zessith, Zhassan
+start: Amber, Black, Blood, Bright, Bronze, Coil, Cold, Copper, Creep, Crypt, Dark, Deep, Dread, Dry, Dune, Dust, Ebon, Fang, Fast, Forked, Garnet, Glass, Gold, Hollow, Hood, Jade, Keen, Kiss, Lash, Long, Mirage, Moon, Night, Noon, Pale, Poison, Pyramid, Quiet, Red, Sand, Scale, Shade, Sharp, Shed, Silent, Silver, Slow, Smooth, Spine, Still, Sun, Swift, Tail, Temple, Tomb, Venom, Viper, Whisper, White, Wrath
+end: @War.end
+
+[Yuan-ti]
+species: yuan-ti
+short: {given}
+full: {given} {start}{end} | {given}
+names: Asutali, Azisas, Chalcis, Eztli, Eshuss, Fessith, Halissa, Hessatal, Hessrak, Huessa, Ishussa, Issaran, Itztli, Izel, Jesshara, Kassiopa, Khaless, Lassiter, Lissandra, Massika, Meztli, Mussikor, Nahuassa, Nessim, Nhilith, Ophidia, Ossiran, Pazil, Quetzali, Ressali, Sakuhl, Salazsur, Samara, Sessifet, Shalkashlah, Shisska, Sisava, Ssaarth, Sseheth, Ssimalli, Tessara, Thassalis, Tlazoh, Ussara, Uhsseth, Vassaka, Vessith, Wessal, Xiomassa, Xochiss, Yahussa, Yaotl, Yessitl, Zessara, Zihul, Zuhayss
+start: @Naga.start
+end: @War.end
+
+[Lizardfolk]
+species: lizardfolk
+short: {given}
+full: {given} | {given} ({meaning})
+names: Achuak, Aryte, Baeshra, Bishka, Chaakth, Darastrix, Drassk, Ekess, Erthos, Garurt, Gixx, Gorsstra, Hesska, Irhtosk, Isska, Jhank, Kahssk, Kepesk, Khossra, Kothar, Korth, Kraskt, Lassk, Litrix, Mirik, Mossk, Nassith, Othokent, Oxassk, Passhk, Persvek, Qissk, Rasskar, Rhasha, Sauriv, Shishk, Ssarak, Sskaros, Throdenk, Thurkear, Tissk, Usk, Ulhar, Valignat, Vargach, Vasska, Vutha, Whassk, Wurssk, Xathis, Xissk, Yasska, Yiskar, Zathassk, Zhissk
+meaning: Ambush, Black, Bird-Eater, Bite, Bloody, Bone, Bone-Counter, Bright Scale, Claw, Cold Morning, Crest, Crocodile, Cruel, Dark Water, Dead Tree, Drum, Egg-Guard, Empty Shell, Fern, Fire, First Hatched, Fish-Bone, Flood, Fly-Catcher, Frog, Green, Grey, Heron, Horn, Hungry, Last Hatched, Leaf, Long Tail, Lost Tooth, Mist, Moss, Moon, Mud, Night, Old Log, Patience, Red, Reed, Rot, Salt, Shed Skin, Shield, Silent, Slow Blood, Snail, Snake, Sun-Rock, Swamp, Thunder, Thorn, Toad, Turtle-Breaker, Warm Stone, Water, White
+
+[Tortle]
+species: tortle
+short: {given}
+full: {given} | {given} {start}{end}
+names: Baka, Bonu, Damu, Dagoo, Emoru, Fagu, Galu, Gar, Gura, Hinju, Honu, Ini, Jappa, Jolu, Kahmu, Kame, Kinlek, Koru, Krull, Kuppa, Lim, Lop, Lulu, Mahti, Mogu, Mok, Nortle, Nogu, Nulka, Ogra, Olu, Ogwe, Oru, Pagu, Plod, Polku, Queg, Quott, Rogu, Roku, Rumu, Sheldon, Sunny, Tibor, Tikku, Tomu, Tukk, Ubo, Ugu, Uhok, Umi, Vogu, Voss, Wabu, Wolu, Xelbuk, Xopa, Yog, Yumu, Zagu, Zopku
+start: @Tide.start
+end: @Tide.end
+
+[Grung]
+species: grung
+short: {given}
+full: {given} | {given} of the {caste}
+names: Agguk, Blorp, Boggik, Brrug, Chirrup, Croakle, Dribbik, Drrup, Eggip, Frrog, Gloop, Glugg, Grebbit, Gribb, Grung, Gullup, Hopp, Huggup, Ickle, Irrup, Jubbik, Jumm, Kerrok, Klurp, Kroak, Krrup, Lerrup, Lugguk, Mibbit, Muggup, Nurrp, Oggup, Oorg, Pibbit, Plopp, Plurk, Pukkup, Quarg, Quibb, Rebbit, Ribbek, Rrugg, Skrrup, Slorp, Splurg, Squelch, Tibbit, Toggup, Trrill, Ubbik, Uggup, Urrk, Vibbit, Vlorp, Warrp, Wibbit, Yoggup, Yubb, Zibbit, Zlurp
+caste: Amber Eyes, Black Mud, Blue Guild, Blue Skin, Bright Skin, Broad Leaf, Bubbling Pool, Chief's Pond, Crimson Sac, Deep Pond, Drowned Root, Eastern Pool, Egg Pool, Emerald Skin, Evening Chorus, Fly Swarm, Fresh Rain, Glistening Leaf, Gold Skin, Golden Elders, Great Lily, Green Hunters, Green Skin, Hidden Spring, High Branch, Hollow Tree, Hot Rain, Jungle Floor, Lily Pads, Little Pond, Long Tongue, Loud Throat, Low Branch, Mangrove, Midnight Chorus, Misty Canopy, Mossy Bank, Old Pond, Orange Elite, Orange Skin, Poison Spear, Purple Scribes, Purple Skin, Rain Dance, Red Magi, Red Skin, River Bend, Rotten Log, Sacred Pool, Shaded Bank, Slippery Stone, Still Pond, Sticky Hand, Sweet Venom, Tadpole Pool, Tall Reeds, Thousand Frogs, Upper Canopy, Warm Mud, Western Pool, Wide Mouth
+
+[Bullywug]
+species: bullywug
+short: {given}
+full: {given} | {title} {given} | {given} {start}{end}
+names: @Grung.names, Bogbelly, Bolgg, Bugulp, Croggit, Drogg, Gorgulp, Gulgg, Krogg, Mugulp, Rogulp, Slogg, Wogg
+title: Archduke, Archivist, Baron, Baroness, Bog-King, Bog-Queen, Chamberlain, Chancellor, Chief Croaker, Count, Count-Palatine, Countess, Court Croaker, Cupbearer, Dowager, Duchess, Duke, Emperor, Empress, Esquire, Fly-Bearer, Grand Duke, Grand Vizier, Herald, High Priest, His Dampness, Her Dampness, His Majesty, Her Majesty, Knight of the Bog, Knight of the Lily, Knight of the Log, Lady, Lord, Lord of the Muck, Lord Protector, Lord Warden, Majordomo, Marquess, Marquis, Marshal, Master of Flies, Master of Mud, Mire-Prince, Mire-Princess, Mud-Duke, Overlord, Page, Pond-Lord, Prince, Princess, Regent, Royal Frogkeeper, Royal Jester, Sir, Dame, Slime-Baron, Squire, Steward, Sultan, Swamp-Lord, Treasurer, Viceroy, Viscount
+start: @Tide.start
+end: @Goblin.end
+
+[Kuo-toa]
+species: kuo-toa
+short: {given}
+full: {given} | {title} {given}
+names: Aagoolp, Bloolp, Bloppblipp, Blubbolp, Boolgu, Dloolp, Doopo, Gloolp, Glooglugogg, Gloomp, Gooblup, Goolgool, Ploopploop, Ploopee, Hgoolp, Ibloolp, Iilp, Klibdool, Kloolp, Kooloop, Looblib, Loolp, Moolgoolp, Mlop, Nibloolp, Nloolpa, Nooloop, Oloolp, Ooglub, Oolipa, Oopgloo, Pilpool, Ploolg, Plooshka, Poolipdoo, Quoolp, Qulib, Rloolp, Rooglup, Shloopa, Sloolbo, Sloopidoop, Slurppa, Suloolp, Tloolpoo, Tooblip, Uiloolp, Uloolp, Ulgloo, Vloolp, Voolgup, Whuoolp, Wooglup, Xloolp, Yloolp, Yoolbli, Yuloop, Zloolpa, Zooglub, Zuuloolp
+title: Acolyte, Archpriest, Beloved, Blessed, Broodkeeper, Chosen, Confessor, Deacon, Devotee, Dreamer, Eel-Tamer, Exalted, Eye, Faithful, Shell-Counter, First Believer, Fishmother, Foreseer, Gatekeeper, Godmaker, Godspeaker, Grand Dreamer, Great Mouth, Harpooner, High Priest, Holy Fool, Hookmaster, Idol-Builder, Keeper of Idols, Keeper of Pearls, Keeper of Pools, Lampbearer, Last Believer, Listener, Mad Prophet, Monitor, Mouth of the Deep, Netmaster, Oracle, Pearl-Eye, Penitent, Pilgrim, Pincer-Bearer, Preacher, Priest, Prophet, Sacred Diver, Scale-Reader, Sea-Mother's Voice, Seer, Servant, Shell-Reader, Shoal-Leader, Tide-Priest, True Believer, Vision-Bearer, Visionary, Warden, Whip, Witness, Zealot
+
+[Locathah]
+species: locathah
+short: {given}
+full: {given} {start}{end}
+names: Anchook, Bassil, Blennik, Bream, Caspik, Chubb, Coblin, Dacek, Dartik, Drumma, Elverra, Fathiq, Finnick, Flounda, Garrik, Gillun, Gobik, Grouph, Guppa, Haddoka, Halibb, Hokka, Ichtha, Jerrik, Kiprik, Koia, Lamprel, Lingka, Mackra, Marlun, Minnok, Morrayl, Mullik, Nerrik, Oarfi, Opakka, Orfe, Percha, Pikka, Plaik, Pompanno, Raskin, Remorra, Roachik, Salmuk, Sarda, Shadda, Skaat, Smeltik, Snappik, Soleka, Sprattik, Sturga, Tarponn, Tenchi, Tilappa, Trevalla, Troutik, Tunnik, Turbo, Wahook, Wrassa, Zandra
+start: @Tide.start
+end: @Tide.end
+
+[Merfolk]
+species: merfolk
+short: {given}
+full: {given} {start}{end}
+names: Adria, Amphitrite, Aphra, Aquila, Arielle, Atargatis, Calder, Ceto, Coralia, Cordula, Cymopolea, Delphis, Doria, Dylan, Eurybia, Galene, Glaukos, Halia, Hali, Ianthe, Ilari, Jorah, Kailani, Kendra, Kopakei, Llyr, Lorelai, Maris, Meredith, Merrick, Morgane, Morvoren, Muirgen, Murdoch, Naida, Neptuna, Nereus, Nerida, Oceana, Ondine, Panope, Pelagius, Pontus, Proteus, Ran, Rhodos, Rusalka, Sabrina, Sedna, Selkie, Sirena, Teris, Tethys, Thaumas, Tiamara, Tishana, Triteia, Varuna, Wave, Yara, Zale
+start: @Tide.start
+end: @Tide.end
+
+[Triton]
+species: triton
+short: {given}
+full: {given} {family}
+feminine: Aryn, Belthyn, Calthyn, Cassyn, Corthyn, Delnys, Dorlyn, Duthyn, Elnyn, Erathyn, Feryn, Fathyn, Galyn, Glynnis, Halthyn, Helnyn, Ildryn, Ithlyn, Jorlyn, Kelthyn, Koralyn, Lathyn, Lorthyn, Marthyn, Merlyn, Mirthyn, Morlyn, Nalthyn, Nelnyn, Nerthyn, Nyrthyn, Olthyn, Orlyn, Otanyn, Pearlyn, Pelthyn, Quelyn, Relthyn, Rilnyn, Sathyn, Shalryn, Silthyn, Sorthyn, Talyn, Thelyn, Tidelyn, Ulthyn, Undyn, Valthyn, Velthyn, Vorlyn, Wavryn, Welthyn, Xelthyn, Yarthyn, Zunthyn
+masculine: Ardus, Belnos, Brenus, Calnos, Cordus, Corus, Delnis, Dornus, Durnis, Elathos, Ephirus, Faldus, Feltos, Galdus, Glaucus, Halmus, Harnis, Ildus, Jharos, Jolnus, Keros, Kolthus, Laros, Lornus, Maldus, Marinus, Mordos, Nalos, Nerdus, Nolthus, Ochrus, Oldus, Orthos, Pelnus, Pontos, Quelus, Ralnus, Rhodus, Saltus, Selnos, Sirus, Tarnus, Tethos, Tidus, Tolnus, Ulnus, Undus, Valnos, Vodos, Vornus, Welnus, Xalthus, Yaldus, Yoros, Zalnus, Zunos
+family: Abyssarath, Ahlorsath, Anuvath, Belurath, Benthosath, Caldrasath, Coralath, Corvumath, Dathemath, Delphirath, Dolmarath, Ebbonath, Elmurath, Erodath, Fathomath, Finurath, Fjordanath, Galvorath, Gulfirath, Halimath, Helmurath, Ilmarath, Isclarath, Jormurath, Kelparath, Krakenath, Lagunath, Leviarath, Littorath, Maelorath, Marvinath, Mordalath, Murinath, Nacrerath, Nautilath, Nerevath, Oceanath, Orkalath, Pavanath, Pearlath, Pelagath, Quorinath, Reefanath, Rivenath, Saldrasath, Shoalath, Sirenath, Stormath, Tempestath, Thalassath, Tidalath, Trenchath, Ulmarath, Undarath, Vahnuth, Voltarath, Vuuvath, Whalath, Xynorath, Zanderath
+
+[Plasmoid]
+species: plasmoid
+short: {name}
+full: {name} | {name} the {epithet}
+name: Amalgam, Bleb, Blib, Blob, Bloop, Blorb, Bubble, Coalesce, Colloid, Cytos, Dab, Diffuse, Dollop, Drip, Droplet, Emulsia, Fluxo, Gel, Gelatina, Glob, Globule, Gloob, Gloss, Goo, Goop, Gush, Jelly, Jiggle, Khasu, Lipid, Liquida, Lobule, Lumen, Mingle, Morph, Mucus, Nucleus, Ooze, Ovum, Plasmo, Plop, Pudding, Quiver, Ripple, Runny, Sac, Seep, Slick, Slosh, Sludge, Slurry, Smear, Splat, Splosh, Spore, Squish, Squoosh, Trickle, Vacuole, Viscos, Vesicle, Wibble, Wobbles, Zygote
+epithet: Absorbent, Adaptable, Amorphous, Boneless, Bouncy, Bubbling, Clear, Clinging, Cohesive, Congealed, Creeping, Damp, Dense, Dissolved, Divided, Drippy, Elastic, Expanding, Flexible, Flowing, Foamy, Formless, Gelid, Glistening, Glowing, Greenish, Half-Set, Indivisible, Iridescent, Jiggly, Leaky, Lumpy, Malleable, Melted, Oozing, Overflowing, Pliable, Porous, Quivering, Reassembled, Rounded, Runny, Shapeless, Shimmering, Slippery, Soft, Spilled, Splashy, Sticky, Stretched, Thick, Tidy, Translucent, Transparent, Undulating, Unstable, Viscous, Warm, Wet, Wobbly
+
+[Thri-kreen]
+species: thri-kreen
+short: {given}
+full: {given} | {given} of the {clutch}
+names: Ak'chit, Bik-tik, Chaka, Chak'tha, Chik'chaka, Cha'ka, Drik-chkit, Drik'tak, Hakka-tik, Hak'tchar, Ich'thik, Ikit, Ik-tikki, Ka'cha, Kchak, Klik'tik, K'lth'ma, Krik'ik, Krik-tcha, Lak'tik, Lik'chak, Lakta-cho, Mak'chik, Mik'tcha, Nik'takk, Nak'tha, Pak'cha, Pakka, Pik'tik, Prak'chik, Qak'tik, Rik'tikka, Rak'cha, Rikka-tak, Sak'chik, Shik'tak, Sik'tcha, Tak'tha, Tak-tha, Tchak'ik, Thak'chit, Thik'ka, Tik'chaka, Tik-tik, T'chai, Trik'tak, Tuka'tchi, Uk'chik, Uk'tikka, Vak'tcha, Vik'tik, Wik'chak, Xik'tak, Xak'cha, Yik'tik, Yak'cha, Zak'chit, Zik'tak, Zik-chakka
+clutch: Amber Clutch, Black Carapace, Bleached Dune, Blue Antennae, Bright Mandible, Bronze Shell, Broken Clutch, Buried Clutch, Burning Sand, Chattering Dark, Clicking Stars, Cold Clutch, Copper Clutch, Cracked Shell, Crimson Dune, Dawn Clutch, Deep Burrow, Distant Star, Drifting Rock, Dry Clutch, Dust Clutch, Eastern Dune, Empty Waste, Far Clutch, First Clutch, Four Arms, Glass Desert, Gold Carapace, Green Carapace, High Dune, Hollow Moon, Humming Clutch, Hunting Clutch, Jade Clutch, Keen Antennae, Last Clutch, Leaping Clutch, Long March, Lost Clutch, Many Eyes, Molted Shell, Moon Clutch, Night Clutch, Northern Dune, Obsidian Clutch, Pale Carapace, Quiet Clutch, Red Mandible, Red Sand, Salt Flat, Scarlet Clutch, Scattered Clutch, Sharp Claw, Silent Swarm, Silver Clutch, Singing Dune, Sleepless Clutch, Stone Clutch, Storm Clutch, Twin Suns, Wandering Clutch, White Dune
+
+[Troglodyte]
+species: troglodyte, grimlock
+short: {given}
+full: {given} {start}{end}
+names: Aggh, Bhok, Brogh, Dhrak, Drugh, Dussk, Ergh, Fhug, Ghesk, Ghokk, Ghuul, Glothk, Gnork, Grhuk, Grosh, Hhask, Hrokk, Hussk, Ighk, Jhukk, Khresk, Kloth, Krogh, Krussk, Lhok, Loghk, Mhug, Moshk, Murghk, Nhusk, Nokgh, Oghk, Osskh, Phrok, Qhugh, Rhossk, Roghk, Rusk, Shukgh, Skhorr, Slogh, Sshugh, Stokgh, Tharsk, Thogh, Troghk, Ughn, Urghk, Vhosk, Vrogh, Whugk, Xhosk, Yhrogh, Yusskh, Zhogk, Zhussk
+start: @Undead.start
+end: @War.end
+
+[Troll]
+species: troll
+short: {given}
+full: {given} {family} | {given}
+names: Akil'jin, Bakala, Bem'sha, Bwonsa, Chi'ka, Dak'jin, Daz'kala, Dezo'ka, En'jari, Fela'zin, Gaz'ani, Gan'jazo, Haz'ko, Hex'ina, Ikazi, Jaz'ran, Jin'sala, Jo'mala, Ka'zuri, Kaz'jin, Khar'zo, Laz'ani, Loa'sha, Lu'jazi, Mal'jin, Maz'uli, Mo'kala, Naz'jir, Nekali, Ohn'zara, Ora'jin, Pal'zuri, Pa'kazo, Qu'jani, Raz'jal, Ro'kanda, Raka'jin, Sha'vani, Shad'zo, Sen'kari, Tal'jin, Taz'kala, Te'zuna, Tiki'jal, Ul'zani, Un'jari, Vaz'jin, Ven'jashi, Vol'zuri, Wan'jala, Witu'jin, Xal'ani, Yaz'kali, Ya'zuma, Za'mira, Zal'jin, Zen'kiki, Zul'kari, Zuv'jala
+family: Bloodscar, Bog'jin, Boneloa, Bonerattle, Bonetusk, Charmbone, Crocjaw, Dark'jin, Dreadlock, Drumfire, Duskspear, Fetishbone, Firedance, Frogcaller, Frostmoss, Ghost'jin, Gurubal, Headtaker, Hexbreaker, Hexdancer, Island'jin, Junglestalker, Juju, Kragtusk, Loaborn, Longspear, Longtusk, Maskwearer, Mojo, Mojoblood, Moon'jin, Mossmane, Netcaster, Nightdrum, Palmshade, Ragetusk, Raincaller, Raptortail, Rattlebone, Redtusk, Reefwalker, Ritualbane, Sandwalker, Serpentkin, Shadowhunt, Shrinkskull, Skullsplit, Snakecharm, Spearfisher, Spiritmask, Stormtusk, Sunwalker, Swampeye, Tarfoot, Tidehunter, Tigerclaw, Totemheart, Trollsong, Tuskbreaker, Voodoo, Wartusk, Wildloa, Witherbark, Zan'jin
+
+[Pandaren]
+species: pandaren
+short: {given}
+full: {given} {start}{end}
+names: Ai, An, Bao, Bo, Chang, Chao, Chen, Chun, Dai, Dong, Fang, Fei, Fen, Feng, Gan, Guo, Hai, Han, Heng, Hong, Hua, Huan, Ji, Jia, Jian, Jing, Jun, Kai, Kang, Lan, Lei, Lian, Lili, Lin, Ling, Mei, Meng, Min, Ming, Nuan, Ping, Qi, Qiang, Qing, Quan, Rong, Ru, Shan, Shen, Shu, Song, Tao, Ting, Wei, Wen, Xiao, Xin, Xiu, Xue, Yan, Ying, Yu, Yun, Zhen, Zhi, Zhong
+start: Amber, Autumn, Bamboo, Barley, Barrel, Blossom, Brew, Bright, Calm, Cherry, Cloud, Crane, Dawn, Dragon, Drunken, Dumpling, Fan, Feast, Full, Gentle, Ginger, Gold, Happy, Honey, Hop, Iron, Jade, Keg, Koi, Lantern, Laughing, Lotus, Malt, Mist, Moon, Moss, Noodle, Ox, Paper, Peach, Pearl, Plum, Quiet, Rice, River, Round, Serpent, Silk, Slow, Snow, Spring, Staff, Steam, Still, Stone, Storm, Sweet, Tea, Thunder, Tiger, Warm, Wise
+end: barrel, belly, bloom, blossom, bottle, bowl, branch, breath, breeze, brew, brewer, brook, cloud, cup, dance, dream, drum, fan, feast, field, fist, foam, foot, fur, garden, gate, grove, hand, hat, heart, hill, kettle, keg, lantern, laugh, leaf, malt, mist, mountain, mug, palm, paw, petal, pool, pot, rain, reed, ripple, river, root, sip, song, spice, spring, staff, stance, step, stone, stream, stride, sun, tail, wanderer, whisker, wind
+
+[Draenei]
+species: draenei
+short: {given}
+full: {given} {start}{end}
+feminine: Aalira, Aaruna, Adaara, Alaana, Amaara, Anaruu, Asuura, Bataara, Caraali, Daalia, Deluura, Dorani, Elaani, Emaani, Esiraa, Feluuna, Galaana, Haaleni, Helaara, Hesuuna, Ilaara, Inaara, Irenaa, Ishaani, Jaeluna, Jessaara, Kaluuna, Kazaani, Kelaara, Khaluuna, Laanira, Leraana, Luraani, Maalani, Melaara, Miraani, Nahuuna, Nelaara, Noraani, Nuraala, Ohaani, Oraali, Paluuna, Peraani, Raluuna, Rohaana, Saluuna, Selaani, Shaluura, Syraani, Taluuna, Teraali, Thaelira, Uraani, Valaara, Velunaa, Xelaani, Yaluuna, Yraali, Zaluuna, Zeraani
+masculine: Aesom, Akuus, Aldaar, Altuun, Arechar, Arzuul, Baatun, Boraak, Boulaan, Corvuun, Dathuun, Demuur, Dugaan, Durotaan, Elaad, Eruun, Faluun, Foraan, Gurraan, Haaruun, Hatuur, Hobaan, Ikuun, Iruvaan, Jaruun, Jovaan, Kaaduun, Keilnaar, Khaduur, Koraan, Kuruun, Laruun, Lothaar, Luumak, Maluur, Maraad, Moraan, Nathuun, Nobuun, Noruun, Oluun, Ordaan, Orruun, Pathaar, Phaoruun, Raluun, Restaal, Romuul, Saruun, Sethaar, Soruun, Taluur, Toruun, Tuluun, Ulduun, Uraak, Vaaruun, Veraan, Voruun, Xeruun, Yoraan, Zaduun, Zevraan
+start: @Star.start
+end: @Star.end
+
+[Flamekin]
+species: flamekin
+short: {given}
+full: {given} {start}{end}
+names: Aethera, Ardra, Ashling, Brighid, Brannet, Brazen, Brenna, Burnett, Calidra, Calor, Cendra, Cinna, Coleen, Cremora, Dazzra, Edana, Eldur, Emberlyn, Fiametta, Flamora, Flarra, Forna, Fumara, Glowen, Hestia, Hotaru, Ignara, Igraine, Incara, Isha, Jahzara, Kalama, Keahi, Keegan, Kindra, Liekki, Loga, Lumina, Mirri, Nura, Oriflam, Pelena, Phaethon, Pira, Plamen, Pyrrhus, Radda, Rosheen, Sariff, Scorra, Seraph, Singe, Smokebraider, Soulstoke, Sparkle, Tana, Tandy, Teyne, Tinderly, Torrid, Uri, Vatra, Vesuvia, Zharra
+start: @Fire Genasi.start
+end: @Star.end
+
+[Rimekin]
+species: rimekin
+short: {given}
+full: {given} {start}{end}
+names: Aputi, Avalanche, Beira, Berg, Bianca, Blizzard, Boreal, Bruma, Chione, Chill, Cryos, Eira, Eirlys, Fannar, Firn, Flake, Flurry, Frigga, Frost, Frosti, Frostine, Gelida, Glace, Glacia, Glacier, Hagall, Hailey, Hiems, Hoar, Icel, Icicle, Isa, Isbrand, Izanna, Jokul, Khione, Lumi, Mjoll, Moroz, Neva, Neve, Nieva, Nix, Permafrost, Pruina, Rime, Rimka, Serac, Sleet, Sneachta, Snaer, Snegurka, Solstice, Talvi, Tundra, Ukiuk, Verglas, Vetra, Winter, Yuki, Zima
+start: Bitter, Black, Blue, Bright, Brittle, Calm, Clear, Cold, Crystal, Dark, Deep, Diamond, Drift, Ever, Far, First, Flake, Frost, Frozen, Ghost, Glacier, Glass, Gleam, Glint, Grey, Hail, Hard, Hoar, Hush, Ice, Icy, Keen, Last, Long, Mirror, Mist, Moon, North, Numb, Pale, Pearl, Polar, Quiet, Rime, Sharp, Silent, Silver, Sleet, Slow, Snow, Star, Steel, Still, Storm, Thaw, White, Wind, Winter
+end: @Star.end
+
+[Kor]
+species: kor
+short: {given}
+full: {given} {start}{end}
+names: Akiri, Anitan, Armament, Ayli, Azhar, Belak, Brek, Cadru, Dariku, Devra, Ezran, Fathri, Galit, Halan, Iben, Ilgara, Itla, Jareth, Jiran, Kelira, Kemba, Kitesh, Kovar, Lanit, Lekan, Maizah, Marit, Munda, Nahiri, Nadir, Nevran, Ondar, Orah, Orim, Pavel, Perrit, Qadan, Rahel, Raviel, Renna, Samut, Sarran, Selit, Shayan, Tadir, Talan, Tenaya, Tirel, Ularu, Umit, Vadra, Vanira, Virek, Wadim, Yaheen, Yared, Yeva, Zahid, Zareth, Zenit
+start: Anchor, Bluff, Boulder, Bright, Canyon, Chasm, Clear, Cliff, Climb, Cloud, Cord, Crag, Dawn, Edge, Far, First, Gale, Gorge, Grapple, Gust, High, Hook, Iron, Kite, Knot, Ledge, Line, Long, Mesa, Mist, Open, Over, Pale, Peak, Pillar, Pilgrim, Quiet, Ridge, Rift, Rope, Ruin, Sail, Sheer, Silent, Silk, Sky, Slate, Span, Spire, Steady, Steep, Stone, Storm, Summit, Swift, Tether, Thread, Tower, Vertical, White, Wind
+end: @Wild.end
+
+[Vedalken]
+species: vedalken
+short: {given}
+full: {given} | {title} {given}
+feminine: Azi, Barvisa, Belisa, Brazia, Direga, Drisa, Dvora, Elisra, Evisa, Fainia, Farsia, Fiosha, Galisa, Griya, Halisa, Hirisa, Ilaria, Irisa, Ismira, Jelisa, Jorisa, Kaisa, Katrisa, Kelia, Lisva, Lorisa, Ludia, Malisa, Melisra, Modar, Nadisa, Nelia, Nivisa, Olisa, Orisia, Palisa, Pradisa, Prisia, Quelisa, Radisa, Rillisa, Savisa, Selisa, Sorisa, Talisra, Tisia, Tralisa, Ulisa, Uvisa, Valisa, Vesisa, Vodisa, Welisa, Xelia, Yarisa, Yolia, Zalisa, Zorisa, Zudisa
+masculine: Aglar, Arnov, Azmar, Bellin, Belov, Dalid, Dalmov, Detrov, Direv, Dovar, Elvov, Ettov, Firellan, Galvov, Gondov, Halvar, Hesov, Hirov, Ilmov, Isvar, Kavin, Kelov, Koplony, Korlov, Lomar, Losov, Ludov, Malvov, Mezzin, Modov, Morov, Nebun, Nelov, Nivov, Oldov, Ovlar, Ovin, Pelener, Pradov, Prelov, Quelov, Rasov, Relvov, Rovar, Sallov, Selov, Sorvin, Tallov, Tezzin, Tolov, Trivaz, Uldov, Uldin, Varov, Velov, Voldov, Vestin, Yarlov, Yolov, Zataz, Zelvov, Zorlov
+title: Academician, Actuary, Adjunct, Administrator, Advisor, Advocate, Analyst, Appraiser, Arbiter, Archivist, Artificer, Assayer, Assessor, Associate, Auditor, Barrister, Calculator, Cartographer, Censor, Chancellor, Chronicler, Clerk, Codifier, Collator, Comptroller, Consul, Curator, Deputy, Doctor, Empiricist, Engineer, Examiner, Experimenter, Expert, Fellow, Hydrologist, Inspector, Investigator, Judge, Lawmage, Lecturer, Librarian, Logician, Magistrate, Mathematician, Mechanist, Minister, Notary, Observer, Philosopher, Precognitive, Professor, Proofreader, Provost, Recorder, Registrar, Researcher, Rhetorician, Scholar, Senator, Statistician, Surveyor, Theorist, Undersecretary

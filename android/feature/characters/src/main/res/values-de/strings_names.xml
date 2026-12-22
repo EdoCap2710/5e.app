@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The name generator. -->
+    <string name="names_suggest">Namen vorschlagen</string>
+    <string name="names_title">Namen</string>
+    <!-- Whose names: elves, dwarves. -->
+    <string name="names_people">Volk</string>
+    <!-- Which given names. -->
+    <string name="names_any">Alle</string>
+    <string name="names_feminine">Weiblich</string>
+    <string name="names_masculine">Männlich</string>
+    <string name="names_surname">Mit Nachname oder Titel</string>
+    <string name="names_more">Weitere Namen</string>
+    <!-- What a tap on a name does. -->
+    <string name="names_use">%1$s verwenden</string>
+</resources>

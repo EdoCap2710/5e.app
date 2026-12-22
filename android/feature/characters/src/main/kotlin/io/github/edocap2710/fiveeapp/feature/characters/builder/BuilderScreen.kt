@@ -70,6 +70,7 @@ import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import io.github.edocap2710.fiveeapp.feature.characters.CharacterBooksFilter
 import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
+import io.github.edocap2710.fiveeapp.feature.characters.names.NameGeneratorRoute
 import io.github.edocap2710.fiveeapp.feature.characters.readable
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -96,6 +97,8 @@ internal data class BuilderActions(
     val onToggleOption: (ChoiceSpec, String) -> Unit = { _, _ -> },
     val onRollGold: (ChoiceSpec) -> Unit = {},
     val onNameChange: (String) -> Unit = {},
+    /** Suggest names for the species. */
+    val onSuggestNames: () -> Unit = {},
     val onOpenEntry: (EntryId) -> Unit = {},
     val onStep: (BuilderStep) -> Unit = {},
     val onGainLevel: () -> Unit = {},
@@ -153,6 +156,17 @@ internal fun BuilderRoute(
             onStay = { leaving = false },
         )
     }
+    var naming by rememberSaveable { mutableStateOf(false) }
+    if (naming) {
+        NameGeneratorRoute(
+            speciesId = state.speciesId,
+            onPick = {
+                viewModel.onNameChange(it)
+                naming = false
+            },
+            onClose = { naming = false },
+        )
+    }
     val actions =
         BuilderActions(
             onEdition = viewModel::onEdition,
@@ -175,6 +189,7 @@ internal fun BuilderRoute(
             onToggleOption = viewModel::onToggleOption,
             onRollGold = viewModel::onRollGold,
             onNameChange = viewModel::onNameChange,
+            onSuggestNames = { naming = true },
             onOpenEntry = onOpenEntry,
             onStep = viewModel::onStep,
             onGainLevel = viewModel::onGainLevel,
