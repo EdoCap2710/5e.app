@@ -4,6 +4,19 @@ What changed in each release of the app, written for the people who use it. The 
 
 Write only what a user notices. Leave out what is expected anyway (for example that an update installs over the previous version) and mention it only when it does not hold.
 
+## 1.2.4
+
+### New
+
+- **Leave a new character and come back to it later.** What you have picked stays in the character list as a draft, even if you close the app, until you save it or delete it.
+- **More room while you build:** on a phone the navigation bar steps aside, and on a tablet the builder has the whole window until you open an entry beside it.
+
+### Fixed
+
+- Back goes to the previous step instead of closing the builder.
+- Leaving the builder with unsaved changes to a saved character asks first.
+- The Choices and Equipment steps say what to pick first, with a button that takes you there, instead of telling you there is nothing to choose.
+
 ## 1.2.3
 
 ### New
