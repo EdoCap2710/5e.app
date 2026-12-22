@@ -79,8 +79,15 @@ jobs:
         env:
           UPSTREAM_TAG: ${{ steps.upstream.outputs.tag }}
         run: uv run --locked fivee build --tag "$UPSTREAM_TAG"
+      - name: Keep the Android image of the UI tests
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('android/gradle/libs.versions.toml', 'android/config/robolectric/robolectric.properties') }}
+          restore-keys: robolectric-
       - name: Spotless, lint, unit tests and debug build
-        run: scripts/check.sh android
+        # The tag passed the strict check on main: a dependency released since then must not stop it.
+        run: scripts/check.sh android -Pfivee.pinnedVersions
       - name: Decode the signing keystore
         id: keystore
         env:

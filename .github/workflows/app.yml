@@ -34,6 +34,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: uv run --locked fivee build --tag "${{ steps.upstream.outputs.tag }}"
+      - name: Keep the Android image of the UI tests
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('android/gradle/libs.versions.toml', 'android/config/robolectric/robolectric.properties') }}
+          restore-keys: robolectric-
       - name: Spotless, lint, unit tests and debug build
         run: scripts/check.sh android
       - uses: actions/upload-artifact@v7
