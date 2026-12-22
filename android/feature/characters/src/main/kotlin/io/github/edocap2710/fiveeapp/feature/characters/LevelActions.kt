@@ -2,7 +2,6 @@ package io.github.edocap2710.fiveeapp.feature.characters
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -94,8 +93,8 @@ class LevelActionsViewModel(
 }
 
 /**
- * The level actions for the top bar of a saved character: gain a level, then the overflow menu, which also edits
- * the character and takes the last level back after a confirmation. It closes the bar, after any other action.
+ * The overflow menu of a saved character: it gains a level (as the button of the sheet does), edits the character
+ * and takes the last level back after a confirmation. It closes the bar, after any other action.
  */
 @Composable
 internal fun LevelActions(
@@ -108,11 +107,6 @@ internal fun LevelActions(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     var confirming by rememberSaveable { mutableStateOf(false) }
-    if (state.canLevelUp) {
-        IconButton(onClick = onLevelUp) {
-            Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.level_up))
-        }
-    }
     Box {
         IconButton(onClick = { menuOpen = true }) {
             Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.characters_more_options))

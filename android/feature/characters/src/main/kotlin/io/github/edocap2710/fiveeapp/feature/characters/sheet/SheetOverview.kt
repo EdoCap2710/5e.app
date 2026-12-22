@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import io.github.edocap2710.fiveeapp.core.data.sheet.CharacterSheetModel
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetAbility
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetEntry
+import io.github.edocap2710.fiveeapp.core.rules.MAX_CHARACTER_LEVEL
 import io.github.edocap2710.fiveeapp.core.ui.theme.LocalFiveeDecor
 import io.github.edocap2710.fiveeapp.core.ui.theme.OrnamentedCard
 import io.github.edocap2710.fiveeapp.core.ui.theme.cardTexture
@@ -169,6 +171,11 @@ private fun Classes(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),
         )
+        if (sheet.characterLevel in 1 until MAX_CHARACTER_LEVEL) {
+            FilledTonalButton(onClick = actions.onLevelUp, modifier = Modifier.padding(top = 4.dp)) {
+                Text(stringResource(R.string.level_up))
+            }
+        }
     }
 }
 

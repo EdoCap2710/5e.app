@@ -95,7 +95,11 @@ internal fun FiveeApp(
     val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
     val navigationType =
         when {
-            windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) -> {
+            // A phone on its side is wide too, but has no room to give away: there the rail has only icons.
+            windowSizeClass.isAtLeastBreakpoint(
+                WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND,
+                WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND,
+            ) -> {
                 NavigationSuiteType.WideNavigationRailExpanded
             }
 

@@ -1,8 +1,12 @@
 package io.github.edocap2710.fiveeapp.feature.browse
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.edocap2710.fiveeapp.core.model.HomeGroup
 import io.github.edocap2710.fiveeapp.core.model.Kind
@@ -42,6 +46,19 @@ class BrowseScreenTest {
 
         rule.onNodeWithText("391 entries").assertExists()
         rule.onNodeWithText("4,021 entries").assertExists()
+    }
+
+    @Test
+    fun largeTextGetsOneTileToARow() {
+        rule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
+                FiveeTheme { BrowseScreen(state = state, onOpenKind = {}) }
+            }
+        }
+
+        fun bounds(text: String) = rule.onNodeWithText(text).getUnclippedBoundsInRoot()
+        assertEquals(bounds("Spells").left, bounds("Classes").left)
+        assertTrue(bounds("Classes").top > bounds("Spells").bottom)
     }
 
     @Test

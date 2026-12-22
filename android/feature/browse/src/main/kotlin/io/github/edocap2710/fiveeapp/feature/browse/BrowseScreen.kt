@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -128,7 +129,8 @@ private fun CategoryHome(
     BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val cardInset =
             if (asCards) GroupCardPadding * 2 + decoration.outset.start + decoration.outset.end else 0.dp
-        val layout = tileLayout(minOf(maxWidth, MaxContentWidth) - PagePadding * 2 - cardInset)
+        val layout =
+            tileLayout(minOf(maxWidth, MaxContentWidth) - PagePadding * 2 - cardInset, LocalDensity.current.fontScale)
         LazyColumn(
             modifier = Modifier.widthIn(max = MaxContentWidth).fillMaxSize(),
             contentPadding = PaddingValues(start = PagePadding, end = PagePadding, top = 8.dp, bottom = 24.dp),
@@ -155,6 +157,7 @@ private val GroupCardPadding = 16.dp
 private val TileSpacing = 10.dp
 private val MinTileWidth = 164.dp
 private const val MAX_COLUMNS = 6
+private const val ONE_COLUMN_FONT_SCALE = 1.4f
 
 /** Below this width a tile stacks its icon over its name, so names are not broken mid-word. */
 private val StackBelowWidth = 176.dp
@@ -166,11 +169,19 @@ private data class TileLayout(
     val stacked: Boolean,
 )
 
-/** As many columns of at least [MinTileWidth] as fit in [width] (two at the least). */
-private fun tileLayout(width: Dp): TileLayout {
-    val columns = ((width + TileSpacing) / (MinTileWidth + TileSpacing)).toInt().coerceIn(2, MAX_COLUMNS)
+/**
+ * As many columns of at least [MinTileWidth] as fit in [width]. Larger text needs wider tiles; there are two
+ * columns at the least, but one from [ONE_COLUMN_FONT_SCALE] on, where two would break the names mid-word.
+ */
+private fun tileLayout(
+    width: Dp,
+    fontScale: Float,
+): TileLayout {
+    val scale = fontScale.coerceAtLeast(1f)
+    val fewest = if (scale >= ONE_COLUMN_FONT_SCALE) 1 else 2
+    val columns = ((width + TileSpacing) / (MinTileWidth * scale + TileSpacing)).toInt().coerceIn(fewest, MAX_COLUMNS)
     val cell = (width - TileSpacing * (columns - 1)) / columns
-    return TileLayout(columns = columns, stacked = cell < StackBelowWidth)
+    return TileLayout(columns = columns, stacked = columns > 1 && cell < StackBelowWidth * scale)
 }
 
 @Composable
@@ -392,6 +403,14 @@ private fun BrowseScreenPreview() {
 @Preview(widthDp = 1000, heightDp = 700)
 @Composable
 private fun BrowseScreenWidePreview() {
+    FiveeTheme(dynamicColor = false) {
+        Surface { BrowseScreen(state = previewState, onOpenKind = {}) }
+    }
+}
+
+@Preview(widthDp = 411, fontScale = 2f)
+@Composable
+private fun BrowseScreenLargeTextPreview() {
     FiveeTheme(dynamicColor = false) {
         Surface { BrowseScreen(state = previewState, onOpenKind = {}) }
     }

@@ -98,6 +98,7 @@ internal fun CharacterSheetRoute(
         onBack = onBack,
         modifier = modifier,
         onEditDetails = onEditDetails,
+        onLevelUp = onLevelUp,
         levelActions = {
             LevelActions(characterId, onLevelUp, onEdit = { onEdit(null) }, onEditDetails = { onEditDetails(null) })
         },
@@ -135,6 +136,7 @@ internal fun CharacterSheetScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onEditDetails: (DetailsStart?) -> Unit = {},
+    onLevelUp: () -> Unit = {},
     levelActions: @Composable () -> Unit = {},
     exportAction: @Composable (CharacterSheetModel) -> Unit = {},
     inventoryActions: InventoryActions = InventoryActions(),
@@ -185,7 +187,14 @@ internal fun CharacterSheetScreen(
                     val inventory = inventoryActions.copy(onOpen = { dialog = it.id })
                     SheetContent(
                         state,
-                        SheetActions({ correcting = it }, onOpenEntry, onEdit, onEditDetails, inventory = inventory),
+                        SheetActions(
+                            onCorrect = { correcting = it },
+                            onOpenEntry = onOpenEntry,
+                            onDecide = onEdit,
+                            onEditDetails = onEditDetails,
+                            onLevelUp = onLevelUp,
+                            inventory = inventory,
+                        ),
                     )
                     InventoryDialogs(dialog?.let(InventoryDialog::of), state.sheet, inventory, { dialog = null })
                     val numbers = state.sheet.numbers.filter { it.key in correcting }

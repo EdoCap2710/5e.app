@@ -71,6 +71,7 @@ internal data class SheetActions(
     val onEditDetails: (DetailsStart?) -> Unit = {},
     /** Show the equipment, where its problems are put right. */
     val onShowEquipment: () -> Unit = {},
+    val onLevelUp: () -> Unit = {},
     val inventory: InventoryActions = InventoryActions(),
 )
 
