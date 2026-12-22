@@ -22,10 +22,9 @@ import io.github.edocap2710.fiveeapp.core.ui.books.BookChange
 import io.github.edocap2710.fiveeapp.core.ui.books.BookShelf
 import io.github.edocap2710.fiveeapp.core.ui.filter.FacetCatalog
 import io.github.edocap2710.fiveeapp.core.ui.filter.FacetState
-import io.github.edocap2710.fiveeapp.core.ui.filter.sortedFor
+import io.github.edocap2710.fiveeapp.core.ui.filter.updated
 import io.github.edocap2710.fiveeapp.feature.characters.booksAfter
 import io.github.edocap2710.fiveeapp.feature.characters.shelfOf
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -44,17 +43,16 @@ data class ItemPickerUiState(
     /** How many of each item the character already has. */
     val carried: Map<EntryId, Int> = emptyMap(),
     val isLoading: Boolean = true,
-    /** Every match has been loaded. */
-    val endReached: Boolean = false,
     val facets: List<FacetState> = emptyList(),
     /** The books of the character. */
     val shelf: BookShelf? = null,
-    val matchCount: Int? = null,
     /** How many of an item a tap adds, one of [AMOUNTS]. */
     val amount: Int = AMOUNTS.first(),
     /** The last thing added, while that can be undone. */
     val added: AddedItem? = null,
 ) {
+    val matchCount: Int? get() = items.size.takeUnless { isLoading }
+
     val quickFacets: List<FacetState> get() = facets.filter { it.spec.quick && it.options.isNotEmpty() }
 
     companion object {
@@ -81,7 +79,6 @@ class ItemPickerViewModel(
     rulesLoader: CharacterRulesLoader,
     private val library: CharacterLibrary,
     private val savedState: SavedStateHandle,
-    private val pageSize: Int = EntryRepository.DEFAULT_PAGE_SIZE,
 ) : ViewModel() {
     private val editor = CharacterEditor(characterId, characters, preferences, rulesLoader, library)
     private val specs = FacetCatalog.forKind(Kind.Item).filter { it.key != ORIGIN }
@@ -97,9 +94,6 @@ class ItemPickerViewModel(
         )
     val uiState: StateFlow<ItemPickerUiState> = state.asStateFlow()
 
-    private var visibility: ContentVisibility? = null
-    private var pageJob: Job? = null
-
     /** The inventory before the last addition, to go back to. */
     private var before: Inventory? = null
     private var additions = 0
@@ -114,17 +108,9 @@ class ItemPickerViewModel(
             }.distinctUntilChanged()
                 .let { visibilities -> combine(visibilities, conditions, ::Pair) }
                 .collectLatest { (books, filter) ->
-                    pageJob?.cancel()
-                    visibility = books
-                    state.update {
-                        it.copy(
-                            items = emptyList(),
-                            isLoading = true,
-                            endReached = false,
-                            matchCount = null,
-                        )
-                    }
-                    loadPage()
+                    state.update { it.copy(items = emptyList(), isLoading = true) }
+                    val items = entries.listByKind(Kind.Item, books, filter.ofRealItems)
+                    state.update { it.copy(items = items, isLoading = false) }
                     loadFacets(books, filter)
                 }
         }
@@ -187,36 +173,14 @@ class ItemPickerViewModel(
     /** "+1 Armor" is a template for other items, not one to carry. */
     private val EntryFilter.ofRealItems: EntryFilter get() = copy(values = values + (ORIGIN to REAL_ORIGINS))
 
-    fun onLoadMore() {
-        val current = state.value
-        if (current.isLoading || current.endReached || visibility == null) return
-        state.update { it.copy(isLoading = true) }
-        loadPage()
-    }
-
-    private fun loadPage() {
-        val books = visibility ?: return
-        val filter = conditions.value.ofRealItems
-        pageJob =
-            viewModelScope.launch {
-                val after = state.value.items.lastOrNull()
-                val page = entries.listByKind(Kind.Item, books, filter, after, pageSize)
-                state.update { it.copy(items = it.items + page, isLoading = false, endReached = page.size < pageSize) }
-            }
-    }
-
     private suspend fun loadFacets(
         books: ContentVisibility,
         conditions: EntryFilter,
     ) {
-        val filter = conditions.ofRealItems
-        val count = entries.countMatching(Kind.Item, books, filter)
-        val options = entries.facetOptions(Kind.Item, specs.map { it.key }.toSet(), books, filter)
+        val keys = specs.map { it.key }.toSet()
+        val options = entries.facetOptions(Kind.Item, keys, books, conditions.ofRealItems)
         state.update { current ->
-            current.copy(
-                matchCount = count,
-                facets = specs.map { spec -> FacetState(spec, options[spec.key].orEmpty().sortedFor(spec)) },
-            )
+            current.copy(facets = current.facets.map { it.updated(options[it.spec.key].orEmpty(), conditions) })
         }
     }
 

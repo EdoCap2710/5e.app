@@ -5,12 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
@@ -21,13 +19,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -38,20 +33,22 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
 import io.github.edocap2710.fiveeapp.core.model.Kind
+import io.github.edocap2710.fiveeapp.core.model.facets.EntrySort
 import io.github.edocap2710.fiveeapp.core.ui.books.BooksFilter
 import io.github.edocap2710.fiveeapp.core.ui.component.EntryListRow
+import io.github.edocap2710.fiveeapp.core.ui.component.FastScroller
 import io.github.edocap2710.fiveeapp.core.ui.component.RowPosition
 import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.core.ui.component.SearchAction
 import io.github.edocap2710.fiveeapp.core.ui.filter.FilterActions
 import io.github.edocap2710.fiveeapp.core.ui.filter.FilterBar
 import io.github.edocap2710.fiveeapp.core.ui.filter.FilterSheet
+import io.github.edocap2710.fiveeapp.core.ui.filter.SortChip
+import io.github.edocap2710.fiveeapp.core.ui.placeLabel
 import io.github.edocap2710.fiveeapp.core.ui.pluralLabel
 import io.github.edocap2710.fiveeapp.core.ui.sourcesLabel
 import io.github.edocap2710.fiveeapp.core.ui.subtitleLabel
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import io.github.edocap2710.fiveeapp.core.ui.R as CoreUiR
@@ -71,9 +68,9 @@ internal fun KindListRoute(
     KindListScreen(
         state = state,
         onOpenEntry = onOpenEntry,
-        onLoadMore = viewModel::onLoadMore,
         onBack = onBack,
         onSearch = onSearch,
+        onSort = viewModel::onSort,
         filterActions =
             FilterActions(
                 onToggle = viewModel::onToggleValue,
@@ -91,12 +88,12 @@ internal fun KindListRoute(
 internal fun KindListScreen(
     state: KindListUiState,
     onOpenEntry: (EntryId) -> Unit,
-    onLoadMore: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onSearch: () -> Unit = {},
     selectedEntry: EntryId? = null,
     filterActions: FilterActions = FilterActions(),
+    onSort: (EntrySort) -> Unit = {},
 ) {
     // null: closed; ALL_FACETS: the full sheet; otherwise the key of the one facet shown.
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
@@ -121,6 +118,12 @@ internal fun KindListScreen(
                 onOpenSheet = { sheet = ALL_FACETS },
                 onOpenFacet = { sheet = it },
                 modifier = Modifier.padding(bottom = 4.dp),
+                sorting =
+                    if (EntrySort.of(state.kind).size > 1) {
+                        { SortChip(state.kind, state.sort, onSort) }
+                    } else {
+                        null
+                    },
             )
             val count = state.matchCount
             if (!state.filter.isEmpty && count != null) {
@@ -156,7 +159,6 @@ internal fun KindListScreen(
                     state = state,
                     selectedEntry = selectedEntry,
                     onOpenEntry = onOpenEntry,
-                    onLoadMore = onLoadMore,
                 )
             }
         }
@@ -182,56 +184,37 @@ private fun KindEntryList(
     state: KindListUiState,
     selectedEntry: EntryId?,
     onOpenEntry: (EntryId) -> Unit,
-    onLoadMore: () -> Unit,
     modifier: Modifier = Modifier,
-    listState: LazyListState = rememberLazyListState(),
 ) {
-    LoadMoreEffect(listState = listState, onLoadMore = onLoadMore)
+    // Another filter or order starts from the top.
+    val listState = rememberSaveable(state.filter, state.sort, saver = LazyListState.Saver) { LazyListState() }
     val count = state.entries.size
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        state = listState,
-        contentPadding = PaddingValues(top = 4.dp, bottom = 16.dp),
-    ) {
-        itemsIndexed(state.entries, key = { _, entry -> entry.id.value }, contentType = { _, _ -> "entry" }) {
-            index,
-            entry,
-            ->
-            EntryListRow(
-                title = entry.name,
-                onClick = { onOpenEntry(entry.id) },
-                position = RowPosition.of(index, count, more = !state.endReached),
-                subtitle = entry.subtitleLabel(),
-                source = sourcesLabel(entry.sources),
-                selected = entry.id == selectedEntry,
-            )
-        }
-        if (!state.endReached) {
-            item(key = "loading") {
-                Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
+    Box(modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = PaddingValues(top = 4.dp, bottom = 16.dp),
+        ) {
+            itemsIndexed(state.entries, key = { _, entry -> entry.id.value }, contentType = { _, _ -> "entry" }) {
+                index,
+                entry,
+                ->
+                EntryListRow(
+                    title = entry.name,
+                    onClick = { onOpenEntry(entry.id) },
+                    position = RowPosition.of(index, count),
+                    subtitle = entry.subtitleLabel(),
+                    source = sourcesLabel(entry.sources),
+                    selected = entry.id == selectedEntry,
+                )
             }
         }
-    }
-}
-
-/** Asks for the next page when the last visible row is within [threshold] rows of the end. */
-@Composable
-private fun LoadMoreEffect(
-    listState: LazyListState,
-    onLoadMore: () -> Unit,
-    threshold: Int = 10,
-) {
-    val currentOnLoadMore by rememberUpdatedState(onLoadMore)
-    LaunchedEffect(listState) {
-        snapshotFlow {
-            val info = listState.layoutInfo
-            val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
-            info.totalItemsCount > 0 && last >= info.totalItemsCount - 1 - threshold
-        }.distinctUntilChanged()
-            .filter { it }
-            .collect { currentOnLoadMore() }
+        FastScroller(listState) { index ->
+            state.entries
+                .getOrNull(index)
+                ?.placeLabel(state.sort.key)
+                .orEmpty()
+        }
     }
 }
 
@@ -251,6 +234,7 @@ private fun KindListScreenPreview() {
                                 "Fire Bolt",
                                 "XPHB",
                                 "Evocation Cantrip",
+                                facts = mapOf("castingTime" to listOf("action")),
                             ),
                             EntrySummary(
                                 EntryId("spell:fireball|xphb"),
@@ -261,10 +245,8 @@ private fun KindListScreenPreview() {
                             ),
                         ),
                     isLoading = false,
-                    endReached = true,
                 ),
             onOpenEntry = {},
-            onLoadMore = {},
             onBack = {},
         )
     }

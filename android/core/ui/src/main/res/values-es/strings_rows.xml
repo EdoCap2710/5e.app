@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What a list row tells about its entry -->
+    <string name="row_challenge_rating">VD %1$s</string>
+    <string name="row_level">Nivel %1$s</string>
+    <string name="row_cast_minutes">Lanzamiento en minutos</string>
+    <string name="row_cast_hours">Lanzamiento en horas</string>
+    <!-- The order of a list -->
+    <string name="sort_name">Nombre</string>
+    <string name="sort_ascending">%1$s, de menor a mayor</string>
+    <string name="sort_descending">%1$s, de mayor a menor</string>
+    <string name="sort_by">Orden: %1$s</string>
+</resources>

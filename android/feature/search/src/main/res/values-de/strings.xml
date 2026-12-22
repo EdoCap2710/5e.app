@@ -10,4 +10,9 @@
     <string name="search_no_content_message">Diese Version der App enthält die Regeldatenbank nicht.</string>
     <string name="search_no_results_in_kinds">In den gewählten Kategorien passt nichts zu „%1$s“.</string>
     <string name="search_all_kinds">Alle Kategorien durchsuchen</string>
+    <!-- Heads the results that do not have the words in their name -->
+    <string name="search_in_text">Nur im Text</string>
+    <!-- Heads the last pages opened, before anything is typed; the button forgets them -->
+    <string name="search_recent">Zuletzt geöffnet</string>
+    <string name="search_recent_clear">Löschen</string>
 </resources>

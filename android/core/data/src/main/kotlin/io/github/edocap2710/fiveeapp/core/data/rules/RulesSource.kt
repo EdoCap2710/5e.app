@@ -109,14 +109,7 @@ internal class RoomRulesSource(
         kind: Kind,
         filter: EntryFilter,
         visibility: ContentVisibility,
-    ): List<EntrySummary> {
-        val rows = mutableListOf<EntrySummary>()
-        while (true) {
-            val page = entryRepository.listByKind(kind, visibility, filter, rows.lastOrNull(), PAGE_SIZE)
-            rows += page
-            if (page.size < PAGE_SIZE) return rows
-        }
-    }
+    ): List<EntrySummary> = entryRepository.listByKind(kind, visibility, filter)
 
     override suspend fun parents(
         kind: Kind,
@@ -178,6 +171,5 @@ internal class RoomRulesSource(
 
         /** Below SQLite's oldest limit of 999 bound parameters. */
         const val MAX_IDS_PER_QUERY = 500
-        const val PAGE_SIZE = 500
     }
 }

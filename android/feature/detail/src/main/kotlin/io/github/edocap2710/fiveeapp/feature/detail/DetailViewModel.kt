@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.edocap2710.fiveeapp.core.data.image.ImageSettingsRepository
+import io.github.edocap2710.fiveeapp.core.data.prefs.RecentEntriesRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.SubclassChoice
 import io.github.edocap2710.fiveeapp.core.data.prefs.SubclassChoiceRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
@@ -35,6 +36,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -100,6 +102,7 @@ class DetailViewModel(
     private val preferences: UserPreferencesRepository,
     images: ImageSettingsRepository,
     private val subclassChoices: SubclassChoiceRepository,
+    private val recentEntries: RecentEntriesRepository,
     private val savedStateHandle: SavedStateHandle,
     private val diceRoller: DiceRoller = DiceRoller(),
 ) : ViewModel() {
@@ -115,6 +118,7 @@ class DetailViewModel(
         viewModelScope.launch {
             shownId
                 .mapLatest { id -> id to repository.getEntry(id) }
+                .onEach { (id, entry) -> if (entry != null) launch { recentEntries.opened(id) } }
                 .flatMapLatest { (id, entry) ->
                     val choices = if (entry?.kind == Kind.Class) subclassChoices.choice(entry.name) else flowOf(null)
                     combine(visibilities, choices) { visibility, choice -> Shown(id, entry, visibility, choice) }

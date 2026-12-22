@@ -9,12 +9,12 @@ import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
+import io.github.edocap2710.fiveeapp.core.model.facets.EntrySort
 import io.github.edocap2710.fiveeapp.core.model.facets.FacetOption
 import io.github.edocap2710.fiveeapp.core.model.facets.NumRange
 import io.github.edocap2710.fiveeapp.core.ui.filter.FacetCatalog
 import io.github.edocap2710.fiveeapp.core.ui.filter.FacetState
-import io.github.edocap2710.fiveeapp.core.ui.filter.sortedFor
-import kotlinx.coroutines.Job
+import io.github.edocap2710.fiveeapp.core.ui.filter.updated
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,22 +24,22 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 
-/** The entries of one kind loaded so far, and the filter they match. */
+/** The entries of one kind that match the filter, in the order chosen. */
 data class KindListUiState(
     val kind: Kind,
     val entries: List<EntrySummary> = emptyList(),
-    /** A page is being loaded. */
     val isLoading: Boolean = true,
-    /** Every entry has been loaded. */
-    val endReached: Boolean = false,
     val filter: EntryFilter = EntryFilter.None,
+    val sort: EntrySort = EntrySort.ByName,
     /** Every facet of the kind (contract §6.2), quick ones first. */
     val facets: List<FacetState> = emptyList(),
-    /** Number of entries matching [filter]; `null` until counted. */
-    val matchCount: Int? = null,
 ) {
+    /** Number of entries matching [filter]; `null` until they are loaded. */
+    val matchCount: Int? get() = entries.size.takeUnless { isLoading }
+
     /** Facets shown as chips above the list. */
     val quickFacets: List<FacetState> get() = facets.filter { it.spec.quick && it.options.isNotEmpty() }
 
@@ -48,118 +48,105 @@ data class KindListUiState(
 }
 
 /**
- * State holder of the list of one [kind], sorted by name and loaded a page at a time (keyset
- * paging, [EntryRepository.listByKind]) under the facet filter. The list restarts when the filter,
- * the edition or the enabled books change. The filter is kept in [savedStateHandle], so it
- * survives configuration changes and process death.
+ * State holder of the list of one [kind] under the facet filter and in the order chosen. The list
+ * restarts when one of them, the edition or the enabled books change. The filter and the order are kept in
+ * [savedStateHandle], so they survive configuration changes and process death.
  */
 class KindListViewModel(
     private val kind: Kind,
     private val savedStateHandle: SavedStateHandle,
     private val repository: EntryRepository,
     preferences: UserPreferencesRepository,
-    private val pageSize: Int = EntryRepository.DEFAULT_PAGE_SIZE,
 ) : ViewModel() {
     private val specs = FacetCatalog.forKind(kind)
-    private val filterState = MutableStateFlow(restoreFilter())
+    private val conditions =
+        MutableStateFlow(
+            Conditions(
+                filter = restored(FILTER_KEY, EntryFilter.serializer()) ?: EntryFilter.None,
+                sort = restored(SORT_KEY, EntrySort.serializer()) ?: EntrySort.ByName,
+            ),
+        )
     private val mutableUiState =
         MutableStateFlow(
-            KindListUiState(kind = kind, filter = filterState.value, facets = specs.map { FacetState(it) }),
+            KindListUiState(
+                kind = kind,
+                filter = conditions.value.filter,
+                sort = conditions.value.sort,
+                facets = specs.map { FacetState(it) },
+            ),
         )
     val uiState: StateFlow<KindListUiState> = mutableUiState.asStateFlow()
 
-    private var visibility: ContentVisibility? = null
-    private var pageJob: Job? = null
+    private data class Conditions(
+        val filter: EntryFilter,
+        val sort: EntrySort,
+    )
 
     init {
         viewModelScope.launch {
             val visibilities = preferences.preferences.map { it.visibility }.distinctUntilChanged()
-            combine(visibilities, filterState, ::Pair).collectLatest { (newVisibility, filter) ->
-                pageJob?.cancel()
-                visibility = newVisibility
+            combine(visibilities, conditions, ::Pair).collectLatest { (visibility, conditions) ->
+                val (filter, sort) = conditions
                 mutableUiState.update {
-                    it.copy(
-                        entries = emptyList(),
-                        isLoading = true,
-                        endReached = false,
-                        filter = filter,
-                        matchCount = null,
-                    )
+                    it.copy(entries = emptyList(), isLoading = true, filter = filter, sort = sort)
                 }
-                loadPage()
-                loadFacets(newVisibility, filter)
+                val entries = repository.listByKind(kind, visibility, filter, sort)
+                mutableUiState.update { it.copy(entries = entries, isLoading = false) }
+                loadFacets(visibility, filter)
             }
         }
     }
 
-    /** Called when the user scrolls near the end of the loaded entries. */
-    fun onLoadMore() {
-        val state = mutableUiState.value
-        if (state.isLoading || state.endReached || visibility == null) return
-        mutableUiState.update { it.copy(isLoading = true) }
-        loadPage()
+    /** Another order was picked. */
+    fun onSort(sort: EntrySort) {
+        savedStateHandle[SORT_KEY] = SavedJson.encodeToString(EntrySort.serializer(), sort)
+        conditions.update { it.copy(sort = sort) }
     }
 
     /** A value chip of [key] was tapped (for a flag facet, [value] is `"true"`). */
     fun onToggleValue(
         key: String,
         value: String,
-    ) = setFilter(filterState.value.toggle(key, value))
+    ) = setFilter(conditions.value.filter.toggle(key, value))
 
     /** The range of [key] changed; `null` removes it. */
     fun onRangeChange(
         key: String,
         range: NumRange?,
-    ) = setFilter(filterState.value.withRange(key, range))
+    ) = setFilter(conditions.value.filter.withRange(key, range))
 
     /** Removes every condition on [key]. */
-    fun onClearFacet(key: String) = setFilter(filterState.value.without(key))
+    fun onClearFacet(key: String) = setFilter(conditions.value.filter.without(key))
 
     fun onClearAll() = setFilter(EntryFilter.None)
 
     private fun setFilter(filter: EntryFilter) {
-        savedStateHandle[FILTER_KEY] = FilterJson.encodeToString(EntryFilter.serializer(), filter)
-        filterState.value = filter
+        savedStateHandle[FILTER_KEY] = SavedJson.encodeToString(EntryFilter.serializer(), filter)
+        conditions.update { it.copy(filter = filter) }
     }
 
-    private fun restoreFilter(): EntryFilter =
-        savedStateHandle.get<String>(FILTER_KEY)?.let { saved ->
-            runCatching { FilterJson.decodeFromString(EntryFilter.serializer(), saved) }.getOrNull()
-        } ?: EntryFilter.None
+    private fun <T> restored(
+        key: String,
+        serializer: KSerializer<T>,
+    ): T? =
+        savedStateHandle.get<String>(key)?.let { saved ->
+            runCatching { SavedJson.decodeFromString(serializer, saved) }.getOrNull()
+        }
 
     private suspend fun loadFacets(
         visibility: ContentVisibility,
         filter: EntryFilter,
     ) {
-        if (specs.isEmpty()) {
-            mutableUiState.update { it.copy(matchCount = null) }
-            return
-        }
-        val count = repository.countMatching(kind, visibility, filter)
+        if (specs.isEmpty()) return
         val options = repository.facetOptions(kind, specs.map { it.key }.toSet(), visibility, filter)
         mutableUiState.update { state ->
-            state.copy(
-                matchCount = count,
-                facets = specs.map { spec -> FacetState(spec, options[spec.key].orEmpty().sortedFor(spec)) },
-            )
+            state.copy(facets = state.facets.map { it.updated(options[it.spec.key].orEmpty(), filter) })
         }
-    }
-
-    private fun loadPage() {
-        val currentVisibility = visibility ?: return
-        val filter = filterState.value
-        pageJob =
-            viewModelScope.launch {
-                val after = mutableUiState.value.entries.lastOrNull()
-                val page = repository.listByKind(kind, currentVisibility, filter, after = after, limit = pageSize)
-                mutableUiState.update {
-                    it.copy(entries = it.entries + page, isLoading = false, endReached = page.size < pageSize)
-                }
-            }
     }
 
     internal companion object {
         const val FILTER_KEY = "filter"
-        private val FilterJson = Json { ignoreUnknownKeys = true }
+        const val SORT_KEY = "sort"
+        private val SavedJson = Json { ignoreUnknownKeys = true }
     }
 }

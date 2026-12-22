@@ -5,8 +5,10 @@ import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferences
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
+import io.github.edocap2710.fiveeapp.core.model.facets.EntrySort
 import io.github.edocap2710.fiveeapp.core.model.facets.FacetOption
 import io.github.edocap2710.fiveeapp.core.model.facets.NumRange
+import io.github.edocap2710.fiveeapp.core.model.facets.SortKey
 import io.github.edocap2710.fiveeapp.core.ui.filter.FacetCatalog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -23,7 +25,7 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class KindListViewModelTest {
-    private val modern = (1..5).map { spell("Spell $it") }
+    private val modern = (1..5).map { spell("Spell $it", level = it) }
     private val classic = listOf(spell("Fireball", "PHB"))
     private val preferences = FakePreferences()
     private val repository = FakeEntryRepository(entries = mapOf(Edition.Modern to modern, Edition.Classic to classic))
@@ -41,53 +43,62 @@ class KindListViewModelTest {
     private val savedState = SavedStateHandle()
 
     private fun viewModel(handle: SavedStateHandle = savedState) =
-        KindListViewModel(Kind.Spell, handle, repository, preferences, pageSize = 2)
+        KindListViewModel(Kind.Spell, handle, repository, preferences)
 
     @Test
-    fun loadsTheFirstPage() =
+    fun loadsEveryEntry() =
         runTest {
             val state = viewModel().uiState.value
 
-            assertEquals(modern.take(2), state.entries)
+            assertEquals(modern, state.entries)
+            assertEquals(5, state.matchCount)
             assertFalse(state.isLoading)
-            assertFalse(state.endReached)
         }
 
     @Test
-    fun loadMoreAppendsPagesUntilTheEnd() =
+    fun anotherOrderReloadsTheListAndSurvivesInTheSavedState() =
         runTest {
+            val byLevel = EntrySort(SortKey.Level, descending = true)
             val viewModel = viewModel()
 
-            viewModel.onLoadMore()
-            viewModel.onLoadMore()
+            viewModel.onSort(byLevel)
 
-            assertEquals(modern, viewModel.uiState.value.entries)
-            assertTrue(viewModel.uiState.value.endReached)
-            assertEquals(listOf(null, modern[1].id, modern[3].id), repository.pageRequests.map { it.second })
+            assertEquals(modern.reversed(), viewModel.uiState.value.entries)
+            assertEquals(byLevel, viewModel.uiState.value.sort)
+            assertEquals(byLevel, viewModel().uiState.value.sort)
+            assertEquals(listOf(EntrySort.ByName, byLevel, byLevel), repository.sorts)
         }
 
     @Test
-    fun loadMoreAfterTheEndDoesNothing() =
+    fun aSelectedValueThatNoRowHasAnyMoreStaysToBeTakenBack() =
         runTest {
+            repository.options =
+                mapOf("classes" to listOf(FacetOption("mage", null, 3), FacetOption("wizard", null, 9)))
             val viewModel = viewModel()
-            viewModel.onLoadMore()
-            viewModel.onLoadMore()
+            viewModel.onToggleValue("classes", "mage")
 
-            viewModel.onLoadMore()
+            repository.options = mapOf("classes" to listOf(FacetOption("wizard", null, 9)))
+            preferences.updateDisabledSources { it + "WoW" }
 
-            assertEquals(3, repository.pageRequests.size)
+            fun counts() =
+                viewModel.uiState.value.facets
+                    .first { it.spec.key == "classes" }
+                    .options
+                    .associate { it.value to it.count }
+            assertEquals(mapOf("mage" to 0, "wizard" to 9), counts())
+
+            viewModel.onToggleValue("classes", "mage")
+            assertEquals(mapOf("wizard" to 9), counts())
         }
 
     @Test
     fun editionChangeRestartsTheList() =
         runTest {
             val viewModel = viewModel()
-            viewModel.onLoadMore()
 
             preferences.preferences.value = UserPreferences(edition = Edition.Classic)
 
             assertEquals(classic, viewModel.uiState.value.entries)
-            assertTrue(viewModel.uiState.value.endReached)
         }
 
     @Test
@@ -101,7 +112,6 @@ class KindListViewModelTest {
                 viewModel.uiState.value.entries
                     .isEmpty(),
             )
-            assertTrue(viewModel.uiState.value.endReached)
         }
 
     @Test
@@ -135,7 +145,7 @@ class KindListViewModelTest {
 
             viewModel.onClearAll()
             assertTrue(viewModel.uiState.value.filter.isEmpty)
-            assertEquals(modern.take(2), viewModel.uiState.value.entries)
+            assertEquals(modern, viewModel.uiState.value.entries)
         }
 
     @Test

@@ -5,7 +5,9 @@ import io.github.edocap2710.fiveeapp.core.data.db.ContentQueries.visible
 import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
+import io.github.edocap2710.fiveeapp.core.model.facets.EntrySort
 import io.github.edocap2710.fiveeapp.core.model.facets.NumRange
+import io.github.edocap2710.fiveeapp.core.model.facets.SortKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -96,17 +98,14 @@ class ContentQueriesTest {
     }
 
     @Test
-    fun aListByNamePagesFromShortToLongNames() {
+    fun aSearchByNameGoesFromShortToLongNames() {
         val query =
             ContentQueries.listByKind(
                 kind = "item",
                 visibility = ContentVisibility(),
                 filter = EntryFilter(name = "sword"),
-                after = "+1 Longsword" to null,
-                limit = 20,
             )
 
-        assertTrue(query.sql.contains("(length(e.name) > length(?) OR (length(e.name) = length(?) AND (e.name"))
         assertTrue(query.sql.contains("ORDER BY length(e.name), e.name COLLATE NOCASE"))
         assertEquals(query.sql.count { it == '?' }, query.args.size)
         assertEquals(query.sql.count { it == '(' }, query.sql.count { it == ')' })
@@ -118,24 +117,43 @@ class ContentQueriesTest {
     }
 
     @Test
-    fun listByKindPagesAfterTheLastMergedRow() {
-        val query =
+    fun aListIsOrderedByNameUnlessANumberIsAskedFor() {
+        fun list(sort: EntrySort) =
             ContentQueries.listByKind(
                 kind = "spell",
                 visibility = ContentVisibility(),
                 filter = EntryFilter(values = mapOf("school" to setOf("evocation"))),
-                after = "Fireball" to "Level 3 Evocation",
-                limit = 50,
+                sort = sort,
             )
 
-        assertTrue(query.sql.startsWith("SELECT e.kind AS kind, e.name AS name, group_concat("))
-        assertTrue(query.sql.contains("FROM entry e WHERE e.kind = ? AND (e.name COLLATE NOCASE > ?"))
-        assertTrue(query.sql.contains(" GROUP BY e.kind, e.name COLLATE NOCASE, CASE WHEN e.kind IN"))
-        assertTrue(query.sql.endsWith("ELSE '' END LIMIT ?"))
-        assertEquals(
-            listOf("spell", "Fireball", "Fireball", "Level 3 Evocation", "school", "evocation", 50),
-            query.args,
-        )
+        val byName = list(EntrySort.ByName)
+        assertTrue(byName.sql.startsWith("SELECT e.kind AS kind, e.name AS name, group_concat("))
+        assertTrue(byName.sql.contains(" GROUP BY e.kind, e.name COLLATE NOCASE, CASE WHEN e.kind IN"))
+        assertTrue(byName.sql.contains(" ORDER BY e.name COLLATE NOCASE, "))
+        assertEquals(listOf("spell", "school", "evocation"), byName.args)
+
+        val byLevel = list(EntrySort(SortKey.Level, descending = true))
+        assertTrue(byLevel.sql.contains(" IS NULL, min((SELECT s.num FROM entry_facet s"))
+        assertTrue(byLevel.sql.contains(" DESC, e.name COLLATE NOCASE, "))
+        assertEquals(listOf("spell", "school", "evocation", "level", "level"), byLevel.args)
+        assertEquals(byLevel.sql.count { it == '?' }, byLevel.args.size)
+    }
+
+    @Test
+    fun classesOnlyInDisabledBooksAreNoOptions() {
+        fun options(disabled: Set<String>) =
+            ContentQueries.facetOptions(
+                kind = "spell",
+                keys = setOf("classes"),
+                visibility = ContentVisibility(disabledSources = disabled),
+                filter = EntryFilter.None,
+            )
+
+        val query = options(setOf("WoW"))
+        assertTrue(query.sql.contains("c.kind = 'class' AND c.source NOT IN (?)"))
+        assertTrue(query.sql.contains("c.kind = 'subclass' AND c.source NOT IN (?)"))
+        assertEquals(query.sql.count { it == '?' }, query.args.size)
+        assertFalse(options(emptySet()).sql.contains("c.kind"))
     }
 
     @Test
@@ -167,7 +185,7 @@ class ContentQueriesTest {
             ),
         )
         assertTrue(query.sql.endsWith("GROUP BY f.key, f.value"))
-        assertEquals(listOf("size", "type", "monster", "crValue", 10.0, 15.0, "MM", "MM"), query.args)
+        assertEquals(listOf("size", "type", "monster", "crValue", 10.0, 15.0) + List(4) { "MM" }, query.args)
     }
 
     @Test

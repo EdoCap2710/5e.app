@@ -34,7 +34,9 @@ data class FacetSpec(
  */
 object FacetCatalog {
     private val sizes = listOf("tiny", "small", "medium", "large", "huge", "gargantuan", "varies")
-    private val rarities =
+
+    /** In the order of the `rarityRank` facet, then those without a rank. */
+    internal val rarities =
         listOf(
             "none",
             "common",

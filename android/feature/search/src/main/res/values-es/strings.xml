@@ -10,4 +10,9 @@
     <string name="search_no_content_message">Esta versión de la app no incluye la base de datos de reglas.</string>
     <string name="search_no_results_in_kinds">Nada en las categorías seleccionadas coincide con «%1$s».</string>
     <string name="search_all_kinds">Buscar en todas las categorías</string>
+    <!-- Heads the results that do not have the words in their name -->
+    <string name="search_in_text">Solo en el texto</string>
+    <!-- Heads the last pages opened, before anything is typed; the button forgets them -->
+    <string name="search_recent">Abiertos hace poco</string>
+    <string name="search_recent_clear">Borrar</string>
 </resources>

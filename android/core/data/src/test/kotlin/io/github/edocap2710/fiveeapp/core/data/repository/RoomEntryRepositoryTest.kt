@@ -15,7 +15,6 @@ import io.github.edocap2710.fiveeapp.core.data.db.SourceEntity
 import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.EntryId
-import io.github.edocap2710.fiveeapp.core.model.EntrySummary
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.SourceType
 import io.github.edocap2710.fiveeapp.core.model.body.plainText
@@ -36,14 +35,15 @@ class RoomEntryRepositoryTest {
     private val modern = ContentVisibility(Edition.Modern)
 
     @Test
-    fun searchPutsNameHitsFirstWithoutDuplicates() =
+    fun searchKeepsNameHitsApartFromTextHitsWithoutDuplicates() =
         runTest {
             dao.nameHits = listOf(row("spell:fireball|xphb"), row("spell:fire bolt|xphb"))
             dao.anywhereHits = listOf(row("spell:fire bolt|xphb"), row("spell:ice knife|xphb"))
 
-            val ids = repository.search("fire", modern).map { it.id.value }
+            val hits = repository.search("fire", modern)
 
-            assertEquals(listOf("spell:fireball|xphb", "spell:fire bolt|xphb", "spell:ice knife|xphb"), ids)
+            assertEquals(listOf("spell:fireball|xphb", "spell:fire bolt|xphb"), hits.byName.map { it.id.value })
+            assertEquals(listOf("spell:ice knife|xphb"), hits.inText.map { it.id.value })
         }
 
     @Test
@@ -62,14 +62,14 @@ class RoomEntryRepositoryTest {
             dao.nameHits = listOf(row("a"), row("b"))
             dao.anywhereHits = listOf(row("c"))
 
-            assertEquals(2, repository.search("x", modern, limit = 2).size)
+            assertEquals(2, repository.search("x", modern, limit = 2).all.size)
             assertEquals(1, dao.queries.size)
         }
 
     @Test
     fun symbolOnlySearchDoesNotQuery() =
         runTest {
-            assertTrue(repository.search("\"*", modern).isEmpty())
+            assertTrue(repository.search("\"*", modern).all.isEmpty())
             assertTrue(dao.queries.isEmpty())
         }
 
@@ -142,10 +142,9 @@ class RoomEntryRepositoryTest {
     fun withoutADatabaseEverythingIsEmpty() =
         runTest {
             assertFalse(missing.isContentAvailable())
-            assertTrue(missing.search("fire", modern).isEmpty())
+            assertTrue(missing.search("fire", modern).all.isEmpty())
             assertNull(missing.getEntry(EntryId("spell:x|phb")))
             assertTrue(missing.listByKind(Kind.Spell, modern).isEmpty())
-            assertEquals(0, missing.countMatching(Kind.Spell, modern))
             assertTrue(missing.facetOptions(Kind.Spell, setOf("level"), modern).isEmpty())
             assertTrue(missing.countByKind(modern).isEmpty())
             assertTrue(missing.sources().isEmpty())
@@ -224,22 +223,31 @@ class RoomEntryRepositoryTest {
         }
 
     @Test
-    fun listByKindPagesAfterTheLastRowsNameAndSubtitle() =
+    fun aRowHasTheFactsOfItsPreferredVersion() =
         runTest {
-            repository.listByKind(
-                Kind.Spell,
-                modern,
-                after =
-                    EntrySummary(
-                        EntryId("spell:fireball|xphb"),
-                        Kind.Spell,
+            dao.sourceRows = listOf(XPHB, WOW)
+            dao.groupRows =
+                listOf(
+                    EntryGroupRow(
+                        "spell",
                         "Fireball",
-                        "XPHB",
-                        "Level 3 Evocation",
+                        listOf(
+                            version("spell:fireball|wow", "WoW", "2024", facts = "level=9"),
+                            version(
+                                "spell:fireball|xphb",
+                                "XPHB",
+                                "2024",
+                                facts = "castingTime=action\u001DcastingTime=bonus\u001Dlevel=3",
+                            ),
+                        ).joinToString("\u001E"),
                     ),
-            )
+                )
 
-            assertEquals(listOf("spell", "Fireball", "Fireball", "Level 3 Evocation", 50L), dao.queries.last().args)
+            val row = repository.listByKind(Kind.Spell, modern).single()
+
+            assertEquals(mapOf("castingTime" to listOf("action", "bonus"), "level" to listOf("3")), row.facts)
+            assertEquals(3.0, row.number("level"))
+            assertNull(row.number("crValue"))
         }
 
     @Test
@@ -257,7 +265,7 @@ class RoomEntryRepositoryTest {
             dao.anywhereHits =
                 listOf(feature("classfeature:extra attack|fighter|xphb|5|xphb", "Fighter Feature, Level 5"))
 
-            assertEquals(2, repository.search("extra attack", modern).size)
+            assertEquals(2, repository.search("extra attack", modern).all.size)
         }
 
     @Test
@@ -325,7 +333,8 @@ class RoomEntryRepositoryTest {
         source: String,
         edition: String,
         subtitle: String = "",
-    ) = listOf(id, source, edition, subtitle).joinToString("")
+        facts: String = "",
+    ) = listOf(id, source, edition, subtitle, facts).joinToString("")
 
     /** A raw query as the fake DAO received it: its SQL and its bound values in order. */
     private data class Received(

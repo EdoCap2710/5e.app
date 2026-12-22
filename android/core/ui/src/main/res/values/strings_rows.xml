@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What a list row tells about its entry -->
+    <string name="row_challenge_rating">CR %1$s</string>
+    <string name="row_level">Level %1$s</string>
+    <string name="row_cast_minutes">Cast in minutes</string>
+    <string name="row_cast_hours">Cast in hours</string>
+    <string name="row_separator" translatable="false">" · "</string>
+    <string name="row_no_number" translatable="false">–</string>
+    <!-- The order of a list -->
+    <string name="sort_name_short" translatable="false">A–Z</string>
+    <string name="sort_up" translatable="false">↑</string>
+    <string name="sort_down" translatable="false">↓</string>
+    <string name="sort_number_short" translatable="false">%1$s %2$s</string>
+    <string name="sort_name">Name</string>
+    <string name="sort_ascending">%1$s, lowest first</string>
+    <string name="sort_descending">%1$s, highest first</string>
+    <string name="sort_by">Sort: %1$s</string>
+</resources>

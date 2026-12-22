@@ -1,6 +1,7 @@
 package io.github.edocap2710.fiveeapp.feature.characters.inventory
 
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
+import io.github.edocap2710.fiveeapp.core.data.repository.SearchHits
 import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.Entry
 import io.github.edocap2710.fiveeapp.core.model.EntryId
@@ -9,9 +10,10 @@ import io.github.edocap2710.fiveeapp.core.model.EntryVersion
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.SourceBook
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
+import io.github.edocap2710.fiveeapp.core.model.facets.EntrySort
 import io.github.edocap2710.fiveeapp.core.model.facets.FacetOption
 
-/** The [names] as items of the compendium, in pages; only the name of a filter counts. */
+/** The [names] as items of the compendium; only the name of a filter counts. */
 internal class FakeItems(
     names: List<String>,
 ) : EntryRepository {
@@ -29,19 +31,11 @@ internal class FakeItems(
         kind: Kind,
         visibility: ContentVisibility,
         filter: EntryFilter,
-        after: EntrySummary?,
-        limit: Int,
+        sort: EntrySort,
     ): List<EntrySummary> {
         requests += filter to visibility
-        val all = matching(filter)
-        return all.drop(if (after == null) 0 else all.indexOf(after) + 1).take(limit)
+        return matching(filter)
     }
-
-    override suspend fun countMatching(
-        kind: Kind,
-        visibility: ContentVisibility,
-        filter: EntryFilter,
-    ): Int = matching(filter).size
 
     override suspend fun facetOptions(
         kind: Kind,
@@ -55,7 +49,7 @@ internal class FakeItems(
         visibility: ContentVisibility,
         kinds: Set<Kind>,
         limit: Int,
-    ): List<EntrySummary> = emptyList()
+    ): SearchHits = SearchHits()
 
     override suspend fun getEntry(id: EntryId): Entry? = null
 

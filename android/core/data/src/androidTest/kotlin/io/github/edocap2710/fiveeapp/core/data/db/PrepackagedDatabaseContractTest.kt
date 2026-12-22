@@ -88,9 +88,10 @@ class PrepackagedDatabaseContractTest {
             val results = repository.search("fire", ContentVisibility(Edition.Modern))
 
             assertEquals(
-                listOf("spell:fireball|xphb", "spell:fire bolt|xphb", "spell:ice knife|xphb"),
-                results.map { it.id.value },
+                listOf("spell:fireball|xphb", "spell:fire bolt|xphb"),
+                results.byName.map { it.id.value },
             )
+            assertEquals(listOf("spell:ice knife|xphb"), results.inText.map { it.id.value })
         }
 
     @Test
@@ -98,7 +99,7 @@ class PrepackagedDatabaseContractTest {
         runBlocking {
             assertEquals(
                 listOf("spell:fire bolt|xphb"),
-                repository.search("fire bo", ContentVisibility(Edition.Modern)).map { it.id.value },
+                repository.search("fire bo", ContentVisibility(Edition.Modern)).all.map { it.id.value },
             )
         }
 
@@ -107,38 +108,22 @@ class PrepackagedDatabaseContractTest {
         runBlocking {
             assertEquals(
                 listOf("monster:syluné's viper|xmm"),
-                repository.search("sylune", ContentVisibility(Edition.Modern)).map { it.id.value },
+                repository.search("sylune", ContentVisibility(Edition.Modern)).all.map { it.id.value },
             )
         }
 
     @Test
     fun searchOfSymbolsIsEmpty() =
         runBlocking {
-            assertTrue(repository.search("\"-*\"", ContentVisibility(Edition.Modern)).isEmpty())
+            assertTrue(repository.search("\"-*\"", ContentVisibility(Edition.Modern)).all.isEmpty())
         }
 
     @Test
-    fun listByKindPagesInCaseInsensitiveNameOrder() =
+    fun listByKindIsInCaseInsensitiveNameOrder() =
         runBlocking {
-            val first = repository.listByKind(Kind.Spell, ContentVisibility(Edition.Modern), limit = 2)
-            val second =
-                repository.listByKind(
-                    Kind.Spell,
-                    ContentVisibility(Edition.Modern),
-                    after = first.last(),
-                    limit = 2,
-                )
-            val third =
-                repository.listByKind(
-                    Kind.Spell,
-                    ContentVisibility(Edition.Modern),
-                    after = second.last(),
-                    limit = 2,
-                )
+            val spells = repository.listByKind(Kind.Spell, ContentVisibility(Edition.Modern))
 
-            assertEquals(listOf("Fire Bolt", "Fireball"), first.map { it.name })
-            assertEquals(listOf("Ice Knife", "light"), second.map { it.name })
-            assertTrue(third.isEmpty())
+            assertEquals(listOf("Fire Bolt", "Fireball", "Ice Knife", "light"), spells.map { it.name })
             assertEquals(4, repository.countByKind(ContentVisibility(Edition.Modern))[Kind.Spell])
         }
 

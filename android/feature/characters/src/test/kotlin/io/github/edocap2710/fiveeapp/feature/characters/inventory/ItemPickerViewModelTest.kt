@@ -50,7 +50,6 @@ class ItemPickerViewModelTest {
             rulesLoader = CharacterRulesLoader(FakeRulesSource()),
             library = library,
             savedState = savedState,
-            pageSize = 3,
         )
     }
 
@@ -63,13 +62,10 @@ class ItemPickerViewModelTest {
     private val ItemPickerViewModel.state get() = uiState.value
 
     @Test
-    fun itemsComeInPages() =
+    fun everyItemIsListed() =
         runTest {
             val model = model()
-            assertEquals(3 to false, model.state.items.size to model.state.endReached)
-
-            model.onLoadMore()
-            assertEquals(4 to true, model.state.items.size to model.state.endReached)
+            assertEquals(4, model.state.items.size)
             assertEquals(4, model.state.matchCount)
         }
 

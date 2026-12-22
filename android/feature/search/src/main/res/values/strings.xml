@@ -10,4 +10,9 @@
     <string name="search_no_content_message">This build of the app does not include the rules database.</string>
     <string name="search_no_results_in_kinds">Nothing in the selected categories matches “%1$s”.</string>
     <string name="search_all_kinds">Search all categories</string>
+    <!-- Heads the results that do not have the words in their name -->
+    <string name="search_in_text">Only in the text</string>
+    <!-- Heads the last pages opened, before anything is typed; the button forgets them -->
+    <string name="search_recent">Opened recently</string>
+    <string name="search_recent_clear">Clear</string>
 </resources>

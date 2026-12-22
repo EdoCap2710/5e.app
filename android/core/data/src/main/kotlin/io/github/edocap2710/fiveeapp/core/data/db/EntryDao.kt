@@ -16,7 +16,7 @@ data class EntrySummaryRow(
 
 /**
  * One merged row of a list or search (see [ContentQueries]): the kind and name, and every version as
- * `id`, `source`, `edition`, `subtitle` joined by [ContentQueries.FIELD_SEPARATOR], the versions joined
+ * `id`, `source`, `edition`, `subtitle`, facts joined by [ContentQueries.FIELD_SEPARATOR], the versions joined
  * by [ContentQueries.VERSION_SEPARATOR] in no particular order.
  */
 data class EntryGroupRow(

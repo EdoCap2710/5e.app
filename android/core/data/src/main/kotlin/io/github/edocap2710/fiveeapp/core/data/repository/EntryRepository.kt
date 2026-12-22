@@ -9,7 +9,17 @@ import io.github.edocap2710.fiveeapp.core.model.EntryVersion
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.SourceBook
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
+import io.github.edocap2710.fiveeapp.core.model.facets.EntrySort
 import io.github.edocap2710.fiveeapp.core.model.facets.FacetOption
+
+/** What a search found: every merged row is in one of the two lists, best hits first. */
+data class SearchHits(
+    val byName: List<EntrySummary> = emptyList(),
+    /** Rows that have the words only in their text. */
+    val inText: List<EntrySummary> = emptyList(),
+) {
+    val all: List<EntrySummary> get() = byName + inText
+}
 
 /**
  * Read access to the content database. All functions are main-safe.
@@ -25,16 +35,16 @@ interface EntryRepository {
     suspend fun isContentAvailable(): Boolean
 
     /**
-     * Prefix full-text search (contract §3.3): name hits first, then hits anywhere in the text,
-     * without duplicates, at most [limit] results, only of [kinds] unless it is empty. Blank or
-     * symbol-only input gives an empty list.
+     * Prefix full-text search (contract §3.3): the entries whose name matches and those that only
+     * mention the words in their text, at most [limit] results in all, only of [kinds] unless it is
+     * empty. Blank or symbol-only input finds nothing.
      */
     suspend fun search(
         query: String,
         visibility: ContentVisibility,
         kinds: Set<Kind> = emptySet(),
-        limit: Int = DEFAULT_PAGE_SIZE,
-    ): List<EntrySummary>
+        limit: Int = DEFAULT_LIMIT,
+    ): SearchHits
 
     /** The full entry with parsed header, facets and body, or `null` if [id] is not in the database. */
     suspend fun getEntry(id: EntryId): Entry?
@@ -53,28 +63,19 @@ interface EntryRepository {
     suspend fun referencedBy(
         id: EntryId,
         visibility: ContentVisibility,
-        limit: Int = DEFAULT_PAGE_SIZE,
+        limit: Int = DEFAULT_LIMIT,
     ): List<EntrySummary>
 
     /**
-     * One page of the merged rows of [kind] that match [filter], ordered by name (case-insensitive). Pass
-     * the last item of the previous page as [after] to get the next page; `null` starts from the
-     * beginning. An empty list marks the end.
+     * Every merged row of [kind] that matches [filter], in the order of [sort]. The whole list at once: the
+     * longest (some 5,000 rows) takes the database a fraction of a second.
      */
     suspend fun listByKind(
         kind: Kind,
         visibility: ContentVisibility,
         filter: EntryFilter = EntryFilter.None,
-        after: EntrySummary? = null,
-        limit: Int = DEFAULT_PAGE_SIZE,
+        sort: EntrySort = EntrySort.ByName,
     ): List<EntrySummary>
-
-    /** Number of merged rows of [kind] that match [filter]. */
-    suspend fun countMatching(
-        kind: Kind,
-        visibility: ContentVisibility,
-        filter: EntryFilter = EntryFilter.None,
-    ): Int
 
     /**
      * The values of each facet of [keys] among the visible entries of [kind], with row counts. The
@@ -117,6 +118,6 @@ interface EntryRepository {
     suspend fun sources(): List<SourceBook>
 
     companion object {
-        const val DEFAULT_PAGE_SIZE = 50
+        const val DEFAULT_LIMIT = 50
     }
 }

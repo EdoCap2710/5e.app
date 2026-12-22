@@ -39,8 +39,9 @@ data class FilterActions(
 )
 
 /**
- * The row above a kind list: the [books] in use (those of the app, unless given), the "Filters" chip with the number of active facets, a clear-all chip
- * when anything is active, and quick chips for the kind's most used facets. A flag chip toggles;
+ * The row above a kind list: the [books] in use (those of the app, unless given), the "Filters" chip with the
+ * number of active facets, the order of the list if it can be changed ([sorting]), a clear-all chip when anything
+ * is active, and quick chips for the kind's most used facets. A flag chip toggles;
  * any other quick chip opens the filter sheet for its facet only.
  */
 @Composable
@@ -53,6 +54,7 @@ fun FilterBar(
     onOpenFacet: (key: String) -> Unit,
     modifier: Modifier = Modifier,
     books: @Composable () -> Unit = { BooksFilter() },
+    sorting: (@Composable () -> Unit)? = null,
 ) {
     LazyRow(
         modifier = modifier.fillMaxWidth(),
@@ -61,6 +63,7 @@ fun FilterBar(
     ) {
         item(key = "books") { books() }
         item(key = "filters") { FiltersChip(activeCount = filter.activeKeys.size, onClick = onOpenSheet) }
+        if (sorting != null) item(key = "sorting") { sorting() }
         if (!filter.isEmpty) {
             item(key = "clear") {
                 AssistChip(

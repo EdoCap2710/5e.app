@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -48,17 +49,13 @@ enum class RowPosition {
     ;
 
     companion object {
-        /**
-         * The position of the row at [index] in a run of [count] rows; with [more] the run continues past the
-         * loaded rows (a paged list), so its last loaded row is not closed yet.
-         */
+        /** The position of the row at [index] in a run of [count] rows. */
         fun of(
             index: Int,
             count: Int,
-            more: Boolean = false,
         ): RowPosition {
             val first = index == 0
-            val last = index == count - 1 && !more
+            val last = index == count - 1
             return when {
                 first && last -> Single
                 first -> First
@@ -141,7 +138,8 @@ fun EntryListRow(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = quiet,
-                    maxLines = 2,
+                    // Large text would cut the end off, where a spell says that it takes concentration.
+                    maxLines = if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) 4 else 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -241,3 +239,5 @@ private fun EntryListRowPreview() {
         }
     }
 }
+
+private const val LARGE_FONT_SCALE = 1.4f

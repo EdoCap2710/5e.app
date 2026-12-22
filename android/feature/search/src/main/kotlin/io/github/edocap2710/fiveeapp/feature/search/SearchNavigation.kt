@@ -45,6 +45,11 @@ fun EntryProviderScope<NavKey>.searchEntry(
 val searchModule =
     module {
         viewModel { params ->
-            SearchViewModel(repository = get(), preferences = get(), initialKind = params.getOrNull<Kind>())
+            SearchViewModel(
+                repository = get(),
+                preferences = get(),
+                recentEntries = get(),
+                initialKind = params.getOrNull<Kind>(),
+            )
         }
     }

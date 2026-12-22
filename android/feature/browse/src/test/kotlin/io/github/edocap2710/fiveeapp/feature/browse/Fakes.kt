@@ -3,6 +3,7 @@ package io.github.edocap2710.fiveeapp.feature.browse
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferences
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
+import io.github.edocap2710.fiveeapp.core.data.repository.SearchHits
 import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.Entry
@@ -12,6 +13,7 @@ import io.github.edocap2710.fiveeapp.core.model.EntryVersion
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.SourceBook
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
+import io.github.edocap2710.fiveeapp.core.model.facets.EntrySort
 import io.github.edocap2710.fiveeapp.core.model.facets.FacetOption
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -28,7 +30,7 @@ internal class FakePreferences : UserPreferencesRepository {
 }
 
 /**
- * Serves [entries] (already sorted) per edition, in pages, like the keyset queries do. Disabled
+ * Serves [entries] (already sorted by name) per edition. Disabled
  * sources are left out; a filter keeps the entries whose id is in [matching] for it.
  */
 internal class FakeEntryRepository(
@@ -38,7 +40,7 @@ internal class FakeEntryRepository(
     var options: Map<String, List<FacetOption>> = emptyMap(),
     var matching: Map<EntryFilter, Set<EntryId>> = emptyMap(),
 ) : EntryRepository {
-    val pageRequests = mutableListOf<Pair<Edition, EntryId?>>()
+    val sorts = mutableListOf<EntrySort>()
     val filters = mutableListOf<EntryFilter>()
     val facetRequests = mutableListOf<Set<String>>()
 
@@ -49,7 +51,7 @@ internal class FakeEntryRepository(
         visibility: ContentVisibility,
         kinds: Set<Kind>,
         limit: Int,
-    ): List<EntrySummary> = emptyList()
+    ): SearchHits = SearchHits()
 
     override suspend fun getEntry(id: EntryId): Entry? = null
 
@@ -68,21 +70,14 @@ internal class FakeEntryRepository(
         kind: Kind,
         visibility: ContentVisibility,
         filter: EntryFilter,
-        after: EntrySummary?,
-        limit: Int,
+        sort: EntrySort,
     ): List<EntrySummary> {
-        pageRequests += visibility.edition to after?.id
         filters += filter
-        val all = visible(kind, visibility, filter)
-        val start = if (after == null) 0 else all.indexOf(after) + 1
-        return all.drop(start).take(limit)
+        sorts += sort
+        val rows = visible(kind, visibility, filter)
+        val facet = sort.key.facet ?: return rows
+        return if (sort.descending) rows.sortedByDescending { it.number(facet) } else rows.sortedBy { it.number(facet) }
     }
-
-    override suspend fun countMatching(
-        kind: Kind,
-        visibility: ContentVisibility,
-        filter: EntryFilter,
-    ): Int = visible(kind, visibility, filter).size
 
     override suspend fun facetOptions(
         kind: Kind,
@@ -127,4 +122,12 @@ internal class FakeEntryRepository(
 internal fun spell(
     name: String,
     source: String = "XPHB",
-) = EntrySummary(EntryId("spell:${name.lowercase()}|${source.lowercase()}"), Kind.Spell, name, source, null)
+    level: Int = 0,
+) = EntrySummary(
+    id = EntryId("spell:${name.lowercase()}|${source.lowercase()}"),
+    kind = Kind.Spell,
+    name = name,
+    source = source,
+    subtitle = null,
+    facts = mapOf("level" to listOf("$level")),
+)

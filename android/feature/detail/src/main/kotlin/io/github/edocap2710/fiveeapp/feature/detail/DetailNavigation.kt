@@ -56,6 +56,7 @@ val detailModule =
                 preferences = get(),
                 images = get(),
                 subclassChoices = get(),
+                recentEntries = get(),
                 savedStateHandle = get(),
             )
         }

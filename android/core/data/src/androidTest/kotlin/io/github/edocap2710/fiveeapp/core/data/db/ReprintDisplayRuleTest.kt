@@ -15,7 +15,9 @@ import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.EntrySummary
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
+import io.github.edocap2710.fiveeapp.core.model.facets.EntrySort
 import io.github.edocap2710.fiveeapp.core.model.facets.NumRange
+import io.github.edocap2710.fiveeapp.core.model.facets.SortKey
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -88,11 +90,11 @@ class ReprintDisplayRuleTest {
         runBlocking {
             assertEquals(
                 listOf("spell:fireball|xphb"),
-                repository.search("fireball", ContentVisibility(Edition.Modern)).ids(),
+                repository.search("fireball", ContentVisibility(Edition.Modern)).all.ids(),
             )
             assertEquals(
                 listOf("spell:fireball|phb"),
-                repository.search("fireball", ContentVisibility(Edition.Classic)).ids(),
+                repository.search("fireball", ContentVisibility(Edition.Classic)).all.ids(),
             )
         }
 
@@ -162,7 +164,7 @@ class ReprintDisplayRuleTest {
                 repository.listByKind(Kind.Spell, noXphb).ids(),
             )
             assertEquals(listOf("race:aasimar|mpmm"), repository.listByKind(Kind.Race, noXphb).ids())
-            assertEquals(listOf("spell:fireball|phb"), repository.search("fireball", noXphb).ids())
+            assertEquals(listOf("spell:fireball|phb"), repository.search("fireball", noXphb).all.ids())
             assertEquals(
                 mapOf(Kind.Spell to 2, Kind.Race to 1, Kind.Class to 1, Kind.ClassFeature to 1),
                 repository.countByKind(noXphb),
@@ -196,9 +198,9 @@ class ReprintDisplayRuleTest {
             val modern = ContentVisibility(Edition.Modern)
             assertEquals(
                 listOf("race:aasimar|xphb"),
-                repository.search("aasimar", modern, kinds = setOf(Kind.Race)).ids(),
+                repository.search("aasimar", modern, kinds = setOf(Kind.Race)).all.ids(),
             )
-            assertTrue(repository.search("aasimar", modern, kinds = setOf(Kind.Spell)).isEmpty())
+            assertTrue(repository.search("aasimar", modern, kinds = setOf(Kind.Spell)).all.isEmpty())
         }
 
     @Test
@@ -215,7 +217,6 @@ class ReprintDisplayRuleTest {
                 listOf("spell:fireball|phb"),
                 repository.listByKind(Kind.Spell, ContentVisibility(Edition.Classic), level3Wizard).ids(),
             )
-            assertEquals(1, repository.countMatching(Kind.Spell, ContentVisibility(Edition.Modern), level3Wizard))
             val clericOrBard = EntryFilter(values = mapOf("classes" to setOf("cleric", "bard")))
             assertEquals(
                 listOf("spell:light|phb"),
@@ -247,14 +248,20 @@ class ReprintDisplayRuleTest {
 
             assertEquals("class:paladin|xphb", paladin.id.value)
             assertEquals(listOf("XPHB", "WoW"), paladin.sources)
-            assertEquals(1, repository.countMatching(Kind.Class, modern))
-            assertEquals(listOf("XPHB", "WoW"), repository.search("paladin", modern).single().sources)
+            assertEquals(
+                listOf("XPHB", "WoW"),
+                repository
+                    .search("paladin", modern)
+                    .all
+                    .single()
+                    .sources,
+            )
         }
 
     @Test
     fun featuresOfDifferentClassesStayApart() =
         runBlocking {
-            val rows = repository.search("extra attack", ContentVisibility(Edition.Modern)).sortedBy { it.subtitle }
+            val rows = repository.search("extra attack", ContentVisibility(Edition.Modern)).all.sortedBy { it.subtitle }
 
             assertEquals(listOf(listOf("XPHB"), listOf("XPHB", "WoW")), rows.map { it.sources })
             assertEquals(listOf("Fighter Feature, Level 5", "Paladin Feature, Level 5"), rows.map { it.subtitle })
@@ -288,6 +295,23 @@ class ReprintDisplayRuleTest {
         }
 
     @Test
+    fun aListCanBeOrderedByANumberOfItsRows() =
+        runBlocking {
+            val modern = ContentVisibility(Edition.Modern)
+            val upwards = repository.listByKind(Kind.Spell, modern, sort = EntrySort(SortKey.Level))
+            val downwards =
+                repository.listByKind(
+                    Kind.Spell,
+                    modern,
+                    sort = EntrySort(SortKey.Level, descending = true),
+                )
+
+            assertEquals(listOf("spell:light|phb", "spell:fireball|xphb"), upwards.ids())
+            assertEquals(upwards.reversed().ids(), downwards.ids())
+            assertEquals(listOf(0.0, 3.0), upwards.map { it.number("level") })
+        }
+
+    @Test
     fun levelsComeFromTheLevelFacet() =
         runBlocking {
             assertEquals(
@@ -316,8 +340,7 @@ class ReprintDisplayRuleTest {
                         ranges =
                             mapOf("level" to NumRange(1.0, 3.0)),
                     ),
-                    after = null,
-                    limit = 50,
+                    sort = EntrySort(SortKey.Level),
                 ),
                 ContentQueries.facetOptions("spell", setOf("classes", "school"), ContentVisibility(), EntryFilter.None),
             )

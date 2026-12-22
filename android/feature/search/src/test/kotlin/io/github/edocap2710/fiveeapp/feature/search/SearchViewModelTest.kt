@@ -1,8 +1,10 @@
 package io.github.edocap2710.fiveeapp.feature.search
 
+import io.github.edocap2710.fiveeapp.core.data.prefs.RecentEntriesRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferences
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
+import io.github.edocap2710.fiveeapp.core.data.repository.SearchHits
 import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.Entry
@@ -12,6 +14,7 @@ import io.github.edocap2710.fiveeapp.core.model.EntryVersion
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.SourceBook
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
+import io.github.edocap2710.fiveeapp.core.model.facets.EntrySort
 import io.github.edocap2710.fiveeapp.core.model.facets.FacetOption
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -33,6 +36,7 @@ class SearchViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val repository = FakeEntryRepository()
     private val preferences = FakePreferences()
+    private val recent = FakeRecentEntries()
 
     @Before
     fun setUp() {
@@ -45,7 +49,7 @@ class SearchViewModelTest {
     }
 
     private fun TestScope.viewModel(): SearchViewModel =
-        SearchViewModel(repository, preferences, debounceMillis = 300).also { runCurrent() }
+        SearchViewModel(repository, preferences, recent, debounceMillis = 300).also { runCurrent() }
 
     @Test
     fun startsIdleWithAnEmptyQuery() =
@@ -172,7 +176,7 @@ class SearchViewModelTest {
         runTest(dispatcher) {
             repository.hits = listOf(spell("Fireball"), condition("Prone"))
             val viewModel =
-                SearchViewModel(repository, preferences, debounceMillis = 300, initialKind = Kind.Condition)
+                SearchViewModel(repository, preferences, recent, debounceMillis = 300, initialKind = Kind.Condition)
             runCurrent()
             assertEquals(setOf(Kind.Condition), viewModel.uiState.value.selectedKinds)
 
@@ -200,6 +204,45 @@ class SearchViewModelTest {
         }
 
     @Test
+    fun hitsInTheTextStayApartFromThoseByName() =
+        runTest(dispatcher) {
+            repository.hits = listOf(spell("Fireball"))
+            repository.textHits = listOf(spell("Antimagic Field"), condition("Burning"))
+            val viewModel = viewModel()
+
+            viewModel.onQueryChange("fire")
+            advanceTimeBy(301)
+            runCurrent()
+
+            val results = viewModel.uiState.value.results as SearchResults.Found
+            assertEquals(listOf("Fireball"), results.groups.flatMap { it.entries }.map { it.name })
+            assertEquals(listOf(Kind.Spell, Kind.Condition), results.inText.map { it.kind })
+            assertEquals(listOf(Kind.Spell, Kind.Condition), results.kinds)
+        }
+
+    @Test
+    fun theLastPagesOpenedAreOfferedNewestFirst() =
+        runTest(dispatcher) {
+            repository.known = listOf(spell("Fireball"), condition("Prone"), spell("Wish"))
+            listOf("spell:fireball|xphb", "spell:gone|xphb", "condition:prone|xphb", "spell:wish|xphb")
+                .forEach { recent.opened(EntryId(it)) }
+            val viewModel = viewModel()
+
+            fun names() =
+                viewModel.uiState.value.recent
+                    .map { it.name }
+            assertEquals(listOf("Wish", "Prone", "Fireball"), names())
+
+            viewModel.onKindToggle(Kind.Spell)
+            runCurrent()
+            assertEquals(listOf("Wish", "Fireball"), names())
+
+            viewModel.onClearRecent()
+            runCurrent()
+            assertEquals(emptyList<String>(), names())
+        }
+
+    @Test
     fun groupsFollowTheRankOfTheirBestHit() {
         val hits = listOf(spell("Fireball"), condition("Prone"), spell("Fire Bolt"))
 
@@ -214,6 +257,18 @@ class SearchViewModelTest {
 
     private fun condition(name: String) =
         EntrySummary(EntryId("condition:${name.lowercase()}|xphb"), Kind.Condition, name, "XPHB", null)
+
+    private class FakeRecentEntries : RecentEntriesRepository {
+        override val recent = MutableStateFlow<List<EntryId>>(emptyList())
+
+        override suspend fun opened(id: EntryId) {
+            recent.value = listOf(id) + (recent.value - id)
+        }
+
+        override suspend fun clear() {
+            recent.value = emptyList()
+        }
+    }
 
     private class FakePreferences : UserPreferencesRepository {
         override val preferences = MutableStateFlow(UserPreferences())
@@ -230,6 +285,8 @@ class SearchViewModelTest {
     private class FakeEntryRepository : EntryRepository {
         var available = true
         var hits: List<EntrySummary> = emptyList()
+        var textHits: List<EntrySummary> = emptyList()
+        var known: List<EntrySummary> = emptyList()
         val queries = mutableListOf<Pair<String, Edition>>()
         val kindQueries = mutableListOf<Set<Kind>>()
 
@@ -240,11 +297,13 @@ class SearchViewModelTest {
             visibility: ContentVisibility,
             kinds: Set<Kind>,
             limit: Int,
-        ): List<EntrySummary> {
+        ): SearchHits {
             queries += query to visibility.edition
             kindQueries += kinds
-            val found = if (available) hits else emptyList()
-            return if (kinds.isEmpty()) found else found.filter { it.kind in kinds }
+            if (!available) return SearchHits()
+
+            fun List<EntrySummary>.ofKinds() = filter { kinds.isEmpty() || it.kind in kinds }
+            return SearchHits(hits.ofKinds(), textHits.ofKinds())
         }
 
         override suspend fun getEntry(id: EntryId): Entry? = null
@@ -264,15 +323,8 @@ class SearchViewModelTest {
             kind: Kind,
             visibility: ContentVisibility,
             filter: EntryFilter,
-            after: EntrySummary?,
-            limit: Int,
+            sort: EntrySort,
         ): List<EntrySummary> = emptyList()
-
-        override suspend fun countMatching(
-            kind: Kind,
-            visibility: ContentVisibility,
-            filter: EntryFilter,
-        ): Int = 0
 
         override suspend fun facetOptions(
             kind: Kind,
@@ -293,7 +345,7 @@ class SearchViewModelTest {
         override suspend fun visibleAmong(
             ids: Collection<EntryId>,
             visibility: ContentVisibility,
-        ): List<EntrySummary> = emptyList()
+        ): List<EntrySummary> = known.filter { it.id in ids && visibility.isEnabled(it.source) }
 
         override suspend fun levels(ids: Collection<EntryId>): Map<EntryId, Int> = emptyMap()
 

@@ -5,6 +5,7 @@ import io.github.edocap2710.fiveeapp.core.data.prefs.BookPresetRepository
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferences
 import io.github.edocap2710.fiveeapp.core.data.prefs.UserPreferencesRepository
 import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
+import io.github.edocap2710.fiveeapp.core.data.repository.SearchHits
 import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateRepository
 import io.github.edocap2710.fiveeapp.core.data.update.DataUpdateState
 import io.github.edocap2710.fiveeapp.core.model.BookPreset
@@ -18,6 +19,7 @@ import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.model.SourceBook
 import io.github.edocap2710.fiveeapp.core.model.SourceType
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
+import io.github.edocap2710.fiveeapp.core.model.facets.EntrySort
 import io.github.edocap2710.fiveeapp.core.model.facets.FacetOption
 import io.github.edocap2710.fiveeapp.core.model.image.ImageLoading
 import io.github.edocap2710.fiveeapp.core.model.image.ImageSettings
@@ -88,7 +90,7 @@ internal class FakeEntryRepository(
         visibility: ContentVisibility,
         kinds: Set<Kind>,
         limit: Int,
-    ): List<EntrySummary> = emptyList()
+    ): SearchHits = SearchHits()
 
     override suspend fun getEntry(id: EntryId): Entry? = null
 
@@ -107,15 +109,8 @@ internal class FakeEntryRepository(
         kind: Kind,
         visibility: ContentVisibility,
         filter: EntryFilter,
-        after: EntrySummary?,
-        limit: Int,
+        sort: EntrySort,
     ): List<EntrySummary> = emptyList()
-
-    override suspend fun countMatching(
-        kind: Kind,
-        visibility: ContentVisibility,
-        filter: EntryFilter,
-    ): Int = 0
 
     override suspend fun facetOptions(
         kind: Kind,

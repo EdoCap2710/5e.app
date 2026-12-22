@@ -3,7 +3,9 @@ package io.github.edocap2710.fiveeapp.core.data.db
 import io.github.edocap2710.fiveeapp.core.model.ContentVisibility
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.model.EntryGroups
+import io.github.edocap2710.fiveeapp.core.model.RowFacts
 import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
+import io.github.edocap2710.fiveeapp.core.model.facets.EntrySort
 
 /**
  * The SQL of every list, search, count and facet query over the content database. All of them share
@@ -35,10 +37,17 @@ internal object ContentQueries {
     /** One merged row per value; ASCII case is ignored, like `COLLATE NOCASE` and SQLite's `lower()`. */
     private val GROUP_KEY = "e.kind, e.name COLLATE NOCASE, $SUBTITLE_KEY"
 
-    /** The columns of [EntryGroupRow]: `id`, `source`, `edition` and `subtitle` of each version. */
-    private const val GROUP_COLUMNS =
+    /** Separates the facts in the last field of a version (SQL `char(29)`), each written `key=value`. */
+    const val FACT_SEPARATOR = '\u001D'
+
+    private val FACTS =
+        "(SELECT group_concat(v.key || '=' || v.value, char(29)) FROM entry_facet v WHERE v.key IN (" +
+            RowFacts.keys.joinToString { "'$it'" } + ") AND v.entry_pk = e.pk)"
+
+    /** The columns of [EntryGroupRow]: `id`, `source`, `edition`, `subtitle` and [RowFacts] of each version. */
+    private val GROUP_COLUMNS =
         "e.kind AS kind, e.name AS name, group_concat(e.id || char(31) || e.source || char(31) || e.edition" +
-            " || char(31) || ifnull(e.subtitle, ''), char(30)) AS versions"
+            " || char(31) || ifnull(e.subtitle, '') || char(31) || ifnull($FACTS, ''), char(30)) AS versions"
 
     /**
      * Appends the display rule (contract §2.6) as a condition on the row alias `e`. `S` (enabled
@@ -105,53 +114,32 @@ internal object ContentQueries {
     }
 
     /**
-     * One page of the merged rows of [kind] matching [filter], ordered by name (case-insensitive), then
-     * by subtitle key. With a name in the filter the shortest names come first: "Longsword" before
-     * "+1 Longsword". Keyset paging: pass the last row's name and subtitle as [after].
+     * The merged rows of [kind] matching [filter] in the order of [sort]. Rows with the same number, and lists
+     * by name, are ordered by name (case-insensitive), then by subtitle key. With a name in the filter a list by
+     * name has the shortest names first: "Longsword" before "+1 Longsword".
      */
     fun listByKind(
         kind: String,
         visibility: ContentVisibility,
         filter: EntryFilter,
-        after: Pair<String, String?>?,
-        limit: Int,
+        sort: EntrySort = EntrySort.ByName,
     ): SqlQuery {
-        val sql = SqlBuilder().append("SELECT $GROUP_COLUMNS FROM entry e WHERE e.kind = ?", kind)
-        val byLength = filter.name.isNotBlank()
-        if (after != null) {
-            val (name, subtitle) = after
-            sql.append(" AND (")
-            if (byLength) {
-                sql.append("length(e.name) > length(?) OR (length(e.name) = length(?) AND (", name, name)
-            }
-            sql.append(
-                "e.name COLLATE NOCASE > ? OR (e.name COLLATE NOCASE = ? AND $SUBTITLE_KEY > lower(?))",
-                name,
-                name,
-                subtitle.orEmpty(),
-            )
-            sql.append(if (byLength) ")))" else ")")
+        val sql =
+            SqlBuilder()
+                .append("SELECT $GROUP_COLUMNS FROM entry e WHERE e.kind = ?", kind)
+                .matches(filter)
+                .append(" AND ")
+                .visible(visibility)
+                .append(" GROUP BY $GROUP_KEY ORDER BY ")
+        val facet = sort.key.facet
+        if (facet != null) {
+            val number = "min((SELECT s.num FROM entry_facet s WHERE s.key = ? AND s.entry_pk = e.pk))"
+            sql.append("$number IS NULL, $number ${if (sort.descending) "DESC" else "ASC"}, ", facet, facet)
+        } else if (filter.name.isNotBlank()) {
+            sql.append("length(e.name), ")
         }
-        sql.matches(filter).append(" AND ").visible(visibility)
-        val order = if (byLength) "length(e.name), " else ""
-        return sql
-            .append(" GROUP BY $GROUP_KEY ORDER BY ${order}e.name COLLATE NOCASE, $SUBTITLE_KEY LIMIT ?", limit)
-            .build()
+        return sql.append("e.name COLLATE NOCASE, $SUBTITLE_KEY").build()
     }
-
-    /** Number of merged rows of [kind] that match [filter], as one `count` row. */
-    fun countMatching(
-        kind: String,
-        visibility: ContentVisibility,
-        filter: EntryFilter,
-    ): SqlQuery =
-        SqlBuilder()
-            .append("SELECT count(*) AS count FROM (SELECT 1 FROM entry e WHERE e.kind = ?", kind)
-            .matches(filter)
-            .append(" AND ")
-            .visible(visibility)
-            .append(" GROUP BY $GROUP_KEY)")
-            .build()
 
     /** Merged rows per kind. */
     fun countByKind(visibility: ContentVisibility): SqlQuery =
@@ -164,7 +152,8 @@ internal object ContentQueries {
     /**
      * Values of the facets [keys] among the visible entries of [kind] matching [filter], with the number
      * of merged rows that have them (contract §6.1 "options for a chip group"). A value that is an entry
-     * id also gets that entry's name and source.
+     * id also gets that entry's name and source. The classes and subclasses that a spell belongs to are left
+     * out when they come only from disabled sources: the spell is in use, they are not.
      */
     fun facetOptions(
         kind: String,
@@ -186,6 +175,7 @@ internal object ContentQueries {
             .matches(filter)
             .append(" AND ")
             .visible(visibility)
+            .spellcastersIn(visibility)
             .append(" GROUP BY f.key, f.value")
             .build()
 
@@ -331,6 +321,16 @@ internal object ContentQueries {
             ).visible(visibility)
             .append(" ORDER BY (SELECT count(*) FROM reprint x WHERE x.old_pk = e.pk), e.edition DESC, e.id LIMIT 1")
             .build()
+
+    private fun SqlBuilder.spellcastersIn(visibility: ContentVisibility): SqlBuilder {
+        val disabled = visibility.disabledSources.sorted()
+        if (disabled.isEmpty()) return this
+        append(" AND (f.key NOT IN ('classes', 'classesOptional') OR f.value IN")
+        append(" (SELECT lower(c.name) FROM entry c WHERE c.kind = 'class' AND c.source NOT IN ").appendList(disabled)
+        append(")) AND (f.key <> 'subclasses' OR f.value IN")
+        append(" (SELECT c.id FROM entry c WHERE c.kind = 'subclass' AND c.source NOT IN ").appendList(disabled)
+        return append("))")
+    }
 
     private const val TRUE = "true"
     private const val FALSE = "false"

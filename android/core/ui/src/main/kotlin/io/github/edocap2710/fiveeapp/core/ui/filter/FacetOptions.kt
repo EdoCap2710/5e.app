@@ -1,5 +1,6 @@
 package io.github.edocap2710.fiveeapp.core.ui.filter
 
+import io.github.edocap2710.fiveeapp.core.model.facets.EntryFilter
 import io.github.edocap2710.fiveeapp.core.model.facets.FacetOption
 import io.github.edocap2710.fiveeapp.core.model.facets.NumRange
 
@@ -23,6 +24,19 @@ fun List<FacetOption>.sortedFor(spec: FacetSpec): List<FacetOption> {
             .thenBy { if (spec.type == FacetType.Range || it.num != null) it.num ?: Double.MAX_VALUE else 0.0 }
             .thenBy(String.CASE_INSENSITIVE_ORDER) { it.entryName ?: it.value },
     )
+}
+
+/**
+ * This facet with the values of a new query. A value selected in [filter] that no row has any more (its book was
+ * turned off) stays with a count of 0, so that it can be seen and taken back.
+ */
+fun FacetState.updated(
+    found: List<FacetOption>,
+    filter: EntryFilter,
+): FacetState {
+    val gone = filter.values[spec.key].orEmpty() - found.map { it.value }.toSet()
+    val kept = gone.map { value -> options.find { it.value == value } ?: FacetOption(value, num = null, count = 0) }
+    return copy(options = (found + kept.map { it.copy(count = 0) }).sortedFor(spec))
 }
 
 /** The value a flag chip selects. */

@@ -47,7 +47,8 @@ value class EntryFlags(
  *
  * Lists and searches merge the visible entries that share a kind and a name (see [EntryGroups]) into
  * one row: [id], [source] and [subtitle] are then those of the preferred version, and [versions] lists
- * every version of the row, preferred first. Rows not built by a merged query (saved entries) have no [versions].
+ * every version of the row, preferred first. Rows not built by a merged query (saved entries) have no [versions]
+ * and no [facts].
  */
 data class EntrySummary(
     val id: EntryId,
@@ -56,9 +57,27 @@ data class EntrySummary(
     val source: String,
     val subtitle: String?,
     val versions: List<EntryVersion> = emptyList(),
+    /** The facets of the preferred version that a row shows or is ordered by ([RowFacts]), by contract §6.2 key. */
+    val facts: Map<String, List<String>> = emptyMap(),
 ) {
+    /** The number of the facet [key], or `null` when the row has none. */
+    fun number(key: String): Double? = facts[key]?.firstOrNull()?.toDoubleOrNull()
+
     /** The sources of the row's versions, preferred first; just [source] for a single entry. */
     val sources: List<String> get() = if (versions.isEmpty()) listOf(source) else versions.map { it.source }
+}
+
+/** The facet keys that come with every row of a list or search ([EntrySummary.facts]). */
+object RowFacts {
+    const val LEVEL = "level"
+    const val CASTING_TIME = "castingTime"
+    const val CONCENTRATION = "concentration"
+    const val RITUAL = "ritual"
+    const val CHALLENGE_RATING = "crValue"
+    const val RARITY = "rarityRank"
+    const val PRICE = "valueCp"
+
+    val keys = listOf(LEVEL, CASTING_TIME, CONCENTRATION, RITUAL, CHALLENGE_RATING, RARITY, PRICE)
 }
 
 /** One of the entries merged into a list row, or offered by the version picker of a detail page. */

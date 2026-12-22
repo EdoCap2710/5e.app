@@ -118,10 +118,6 @@ private val placeholderSubtitles: Map<Kind, Set<String>> =
 /** True when [subtitle] only names this kind in English (a contract §5.1 placeholder). */
 fun Kind.isPlaceholderSubtitle(subtitle: String): Boolean = subtitle.trim() in placeholderSubtitles[this].orEmpty()
 
-/** The second line of a list row: the subtitle, with a kind placeholder replaced by the localised kind label. */
-@Composable
-fun EntrySummary.subtitleLabel(): String? = subtitle?.let { if (kind.isPlaceholderSubtitle(it)) kind.label() else it }
-
 /** How many sources a list row names before it only counts the rest. */
 private const val SHOWN_SOURCES = 2
 
