@@ -28,11 +28,12 @@ interface FontMetrics {
     }
 }
 
-/** One line of text at [x], [baseline], relative to the lower left corner of its box. */
+/** Text on one line at [x], [baseline], relative to the lower left corner of its box. */
 data class TextRun(
     val text: String,
     val x: Float,
     val baseline: Float,
+    val bold: Boolean = false,
 )
 
 /** Text laid out in one box. */
@@ -64,7 +65,7 @@ object TextFitter {
     const val DEFAULT_MULTI_LINE_MAX = 9f
     const val PADDING = 2f
     const val LINE_SPACING = 1.15f
-    private const val SIZE_STEP = 0.25f
+    internal const val SIZE_STEP = 0.25f
     private const val FIT_TOLERANCE = 0.01f
     private const val ELLIPSIS = "…"
 

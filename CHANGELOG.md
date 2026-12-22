@@ -4,6 +4,16 @@ What changed in each release of the app, written for the people who use it. The 
 
 Write only what a user notices. Leave out what is expected anyway (for example that an update installs over the previous version) and mention it only when it does not hold.
 
+## 1.2.5
+
+### New
+
+- **Official sheets are easier to read.** Features, equipment and the spells without a row are proper lists, with bold headings and one entry per line instead of long runs of text, and on the 2024 sheet an empty row separates the spell levels when there is room.
+
+### Fixed
+
+- The 2014 sheet no longer lists the attacks beyond its three rows twice.
+
 ## 1.2.4
 
 ### New

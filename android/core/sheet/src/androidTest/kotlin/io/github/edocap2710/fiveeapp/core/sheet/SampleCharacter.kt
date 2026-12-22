@@ -34,27 +34,56 @@ object SampleCharacter {
         )
 
     private val features =
+        listOf(SheetLine.Heading("WIZARD, EVOKER")) +
+            listOf(
+                "Arcane Recovery. Once per day when you finish a short rest, you can choose expended spell " +
+                    "slots to recover. The spell slots can have a combined level equal to or less than half " +
+                    "your wizard level (rounded up).",
+                "Évocation savante (Evocation Savant): the gold and time you must spend to copy an " +
+                    "evocation spell into your spellbook is halved.",
+                "Sculpt Spells: when you cast an evocation spell that affects other creatures that you can " +
+                    "see, you can choose a number of them equal to 1 + the spell's level. The chosen creatures " +
+                    "automatically succeed on their saving throws against the spell, and they take no damage if" +
+                    " they would normally take half damage on a successful save.",
+                "Darkvision (Elfo alto): you can see in dim light within 60 feet of you as if it were " +
+                    "bright light, and in darkness as if it were dim light.",
+                "Fey Ancestry: you have advantage on saving throws against being charmed, and magic can't " +
+                    "put you to sleep.",
+                "Trance: elves don't need to sleep. Instead, they meditate deeply, remaining semiconscious," +
+                    " for 4 hours a day.",
+                "Ritual Casting: you can cast a wizard spell as a ritual if that spell has the ritual tag " +
+                    "and you have the spell in your spellbook.",
+                "Spellcasting Focus: you can use an arcane focus as a spellcasting focus for your wizard " +
+                    "spells.",
+            ).map { SheetLine.Item(it.substringAfter(": "), it.substringBefore(": ", "").ifEmpty { null }) }
+
+    private val equipment =
         listOf(
-            "Arcane Recovery. Once per day when you finish a short rest, you can choose expended spell " +
-                "slots to recover. The spell slots can have a combined level equal to or less than half " +
-                "your wizard level (rounded up).",
-            "Évocation savante (Evocation Savant): the gold and time you must spend to copy an " +
-                "evocation spell into your spellbook is halved.",
-            "Sculpt Spells: when you cast an evocation spell that affects other creatures that you can " +
-                "see, you can choose a number of them equal to 1 + the spell's level. The chosen creatures " +
-                "automatically succeed on their saving throws against the spell, and they take no damage if" +
-                " they would normally take half damage on a successful save.",
-            "Darkvision (Elfo alto): you can see in dim light within 60 feet of you as if it were " +
-                "bright light, and in darkness as if it were dim light.",
-            "Fey Ancestry: you have advantage on saving throws against being charmed, and magic can't " +
-                "put you to sleep.",
-            "Trance: elves don't need to sleep. Instead, they meditate deeply, remaining semiconscious," +
-                " for 4 hours a day.",
-            "Ritual Casting: you can cast a wizard spell as a ritual if that spell has the ritual tag " +
-                "and you have the spell in your spellbook.",
-            "Spellcasting Focus: you can use an arcane focus as a spellcasting focus for your wizard " +
-                "spells.",
-        ).joinToString("\n")
+            "Quarterstaff",
+            "Arcane Focus (crystal)",
+            "Scholar's Pack",
+            "Spellbook",
+            "2× Bottle of Black Ink",
+            "Quill",
+            "Small Knife",
+            "Letter from a dead colleague",
+            "Common Clothes",
+            "10× Torch",
+            "10× Rations",
+            "Hempen Rope (50 feet)",
+            "3× Potion of Healing",
+            "Bedroll",
+            "Mess Kit",
+            "Waterskin",
+            "Tinderbox",
+        )
+
+    private val lists: Map<SheetField.Text, SheetList> =
+        mapOf(
+            SheetText.FeaturesAndTraits to SheetList(features),
+            SheetText.ClassFeatures to SheetList(features),
+            SheetText.Equipment to SheetList(equipment.map { SheetLine.Item(it) }, equipment.joinToString()),
+        )
 
     val values: SheetValues by lazy {
         val texts =
@@ -116,13 +145,6 @@ object SampleCharacter {
                 put(SheetText.WeaponProficiencies, "Simple weapons")
                 put(SheetText.ToolProficiencies, "Calligrapher's supplies")
                 put(SheetText.Languages, "Common, Elvish, Draconic, Sylvan")
-                put(
-                    SheetText.Equipment,
-                    "Quarterstaff, arcane focus (crystal), scholar's pack, spellbook, bottle of black" +
-                        " ink, quill, small knife, letter from a dead colleague, common clothes.",
-                )
-                put(SheetText.FeaturesAndTraits, features)
-                put(SheetText.ClassFeatures, features)
                 put(SheetText.SpeciesTraits, "Darkvision 60 ft. Fey Ancestry. Trance. Keen Senses.")
                 put(SheetText.Feats, "Magic Initiate (Wizard): Find Familiar.")
                 put(SheetText.GoldPieces, "15")
@@ -182,6 +204,6 @@ object SampleCharacter {
                 add(SpellListTag(6, SpellTag.Ritual))
                 add(SpellListTag(6, SpellTag.Material))
             }
-        SheetValues(texts, marks)
+        SheetValues(texts, marks, lists = lists)
     }
 }

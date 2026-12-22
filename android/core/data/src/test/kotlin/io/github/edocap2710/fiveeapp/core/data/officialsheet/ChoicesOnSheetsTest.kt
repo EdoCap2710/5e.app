@@ -35,7 +35,8 @@ class ChoicesOnSheetsTest {
     ): List<String> =
         OfficialSheetMapper(SheetTemplates.of(layout))
             .map(this)
-            .values.texts[text]
+            .values
+            .text(text)
             .orEmpty()
             .split('\n')
 

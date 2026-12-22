@@ -63,7 +63,7 @@ class OfficialSheetMapperTest {
         layout: SheetLayout,
     ) = OfficialSheetMapper(SheetTemplates.of(layout)).map(model)
 
-    private operator fun MappedSheet.get(field: SheetField.Text) = values.texts[field]
+    private operator fun MappedSheet.get(field: SheetField.Text) = values.text(field)
 
     private fun MappedSheet.lines(field: SheetField.Text) = this[field].orEmpty().split('\n')
 
@@ -172,12 +172,20 @@ class OfficialSheetMapperTest {
             val modern = map(many, SheetLayout.Sheet2024)
             assertEquals(2, modern.attacksInText)
             assertEquals(
-                listOf("MORE ATTACKS", "Sword 7: +4, 2d6+2 slashing", "Sword 8: +4, 2d6+2 slashing"),
+                listOf(
+                    "MORE ATTACKS",
+                    "Sword 7: +4, 2d6+2 slashing; Heavy, Two\u2011Handed",
+                    "Sword 8: +4, 2d6+2 slashing; Heavy, Two\u2011Handed",
+                ),
                 modern.lines(SheetText.ClassFeatures).takeLast(3),
             )
             val classic = map(many, SheetLayout.Sheet2014)
             assertEquals(5, classic.attacksInText)
-            assertEquals("Sword 4: +4, 2d6+2 slashing", classic.lines(SheetText.AttacksAndSpellcasting).first())
+            // The rows have no room for the properties; the attacks without a row are written once, whole.
+            assertEquals(
+                listOf("Sword 3: Heavy, Two\u2011Handed", "Sword 4: +4, 2d6+2 slashing; Heavy, Two\u2011Handed"),
+                classic.lines(SheetText.AttacksAndSpellcasting).subList(2, 4),
+            )
         }
 
     // Inventory and attacks
@@ -191,9 +199,15 @@ class OfficialSheetMapperTest {
             val full = model.copy(equipment = model.equipment.copy(items = bag))
 
             SheetLayout.entries.forEach { layout ->
-                val written = map(full, layout)[SheetText.Equipment].orEmpty().split(", ")
+                val sheet = map(full, layout)
+                val written = sheet.lines(SheetText.Equipment)
                 assertEquals(60, written.size)
-                assertEquals(listOf("Curious thing 1", "Curious thing 2 (2)"), written.take(2))
+                assertEquals(listOf("Curious thing 1", "2× Curious thing 2"), written.take(2))
+                val compact =
+                    sheet.values.lists
+                        .getValue(SheetText.Equipment)
+                        .compact
+                assertEquals(written.joinToString(), compact)
             }
         }
 
@@ -247,8 +261,8 @@ class OfficialSheetMapperTest {
             assertEquals(listOf("Ring 1", "Ring 2", "Ring 3"), (0..2).map { modern[AttunedItem(it)] })
             assertTrue((0..2).all { AttunedItemMark(it) in modern.values.marks })
             assertEquals(
-                "Ring 1 (worn), Ring 2 (worn), Ring 3 (worn), Ring 4 (worn, attuned) [Odd], Sword",
-                modern[SheetText.Equipment],
+                listOf("Ring 1 (worn)", "Ring 2 (worn)", "Ring 3 (worn)", "Ring 4 (worn, attuned) [Odd]", "Sword"),
+                modern.lines(SheetText.Equipment),
             )
             val classic = map(attuned, SheetLayout.Sheet2014)
             assertTrue("Ring 1 (worn, attuned)" in classic[SheetText.Equipment].orEmpty())
@@ -335,6 +349,19 @@ class OfficialSheetMapperTest {
         }
 
     @Test
+    fun anEmptyRowSeparatesTheSpellLevelsWhenThereIsRoom() =
+        runTest {
+            val model = model("paladin-warlock")
+            val sheet = map(model, SheetLayout.Sheet2024)
+
+            val levels = (0 until 30).map { sheet[SpellListCell(it, SpellColumn.Level)] }
+            val ready = model.spells.associate { group -> group.level to group.spells.count { it.ready } }
+            val expected =
+                ready.filterValues { it > 0 }.flatMap { (level, count) -> List(count) { "$level" } + null }
+            assertEquals(expected + List(30 - expected.size) { null }, levels)
+        }
+
+    @Test
     fun aMulticlassCharacterOnThe2014SheetListsFeaturesPerClass() =
         runTest {
             val sheet = map(model("wizard-cleric"), SheetLayout.Sheet2014)
@@ -401,7 +428,8 @@ class OfficialSheetMapperTest {
             SheetLayout.entries.forEach { layout ->
                 val written =
                     map(model, layout)
-                        .values.texts.values
+                        .values
+                        .run { texts.values + lists.values.map { it.text } }
                         .joinToString("\n")
                 assertFalse("$layout", Regex("\\bHex\\b") in written)
                 assertTrue("$layout", Regex("\\bSleep\\b") in written)

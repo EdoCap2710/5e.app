@@ -118,6 +118,7 @@ class PdfSheetFiller(
                     form.boxes,
                     PdfFontMetrics(formFont.font),
                     PdfFontMetrics(PAGE_FONT),
+                    PdfFontMetrics(BOLD_FONT),
                 ).compose(values(detection.template))
             composed.fields.forEach { paint -> writeText(document, form, formFont, paint) }
             composed.checks.forEach { paint -> writeCheck(document, form, paint) }
@@ -227,6 +228,7 @@ class PdfSheetFiller(
         previous?.cosObject?.getDictionaryObject(COSName.MATRIX)?.let { stream.cosObject.setItem(COSName.MATRIX, it) }
         val resources = PDResources(previous?.resources?.cosObject?.let(::COSDictionary) ?: COSDictionary())
         resources.put(formFont.resourceName, formFont.font)
+        if (parts.any { part -> part.runs.any { it.bold } }) resources.put(BOLD_FONT_NAME, BOLD_FONT)
         stream.resources = resources
 
         val content = ByteArrayOutputStream()
@@ -245,21 +247,26 @@ class PdfSheetFiller(
         if (runs.isNotEmpty()) {
             ops.append("BT\n").append(color).append('\n')
             runs.forEach { part ->
-                ops
-                    .append(
-                        '/',
-                    ).append(formFont.resourceName.name)
-                    .append(' ')
-                    .append(number(part.fontSize))
-                    .append(" Tf\n")
+                var bold: Boolean? = null
                 part.runs.forEach { run ->
+                    val font = if (run.bold) BOLD_FONT else formFont.font
+                    if (run.bold != bold) {
+                        val name = if (run.bold) BOLD_FONT_NAME else formFont.resourceName
+                        ops
+                            .append('/')
+                            .append(name.name)
+                            .append(' ')
+                            .append(number(part.fontSize))
+                            .append(" Tf\n")
+                        bold = run.bold
+                    }
                     ops
                         .append("1 0 0 1 ")
                         .append(number(bBox.lowerLeftX + run.x))
                         .append(' ')
                         .append(number(bBox.lowerLeftY + run.baseline))
                         .append(" Tm <")
-                        .append(formFont.font.encode(run.text).toHex())
+                        .append(font.encode(run.text).toHex())
                         .append("> Tj\n")
                 }
             }
@@ -438,6 +445,10 @@ class PdfSheetFiller(
 
         /** Font of text drawn on the page; a getter because PdfBox fonts need [PDFBoxResourceLoader.init] first. */
         val PAGE_FONT: PDFont get() = PDType1Font.HELVETICA
+
+        /** Font of the headings and labels of lists, which the forms do not have. */
+        val BOLD_FONT: PDFont get() = PDType1Font.HELVETICA_BOLD
+        val BOLD_FONT_NAME: COSName = COSName.getPDFName("FiveeBold")
         val TX_MARKER = "/Tx BMC".toByteArray(Charsets.US_ASCII)
 
         /** The part of an existing appearance before its marked text content (the border and background). */
@@ -460,13 +471,17 @@ class PdfSheetFiller(
  *
  * The sheets name their font (Helvetica) without embedding it. Unless its encoding is a plain one, PdfBox then
  * measures whatever font the device has instead, which is not what PDF viewers draw: the metrics come from PdfBox's
- * own Helvetica tables ([reference]), and characters must exist in both.
+ * own Helvetica tables ([reference], bold or not), and characters must exist in both.
  */
 internal class PdfFontMetrics(
     private val font: PDFont,
 ) : FontMetrics {
     private val reference =
-        PDType1Font.HELVETICA.takeIf { !font.isEmbedded && font.name.orEmpty().startsWith("Helvetica") } ?: font
+        when {
+            font.isEmbedded || !font.name.orEmpty().startsWith("Helvetica") -> font
+            font.name.startsWith("Helvetica-Bold") -> PDType1Font.HELVETICA_BOLD
+            else -> PDType1Font.HELVETICA
+        }
     private val encodable = HashMap<Char, Boolean>()
 
     override fun width(text: String): Float = reference.getStringWidth(text) / FONT_UNITS

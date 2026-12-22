@@ -35,11 +35,14 @@ class ProfileOnOfficialSheetsTest {
         return OfficialSheetMapper(SheetTemplates.of(layout)).map(model, portrait)
     }
 
-    private operator fun MappedSheet.get(field: SheetField.Text) = values.texts[field]
+    private operator fun MappedSheet.get(field: SheetField.Text) = values.text(field)
 
     /** What is on the paper: values for boxes the sheet does not have are not printed. */
     private fun MappedSheet.printed(layout: SheetLayout) =
-        values.texts.filterKeys { it in SheetTemplates.of(layout).texts }.values
+        SheetTemplates
+            .of(layout)
+            .texts.keys
+            .mapNotNull(values::text)
 
     @Test
     fun everyFieldIsPrintedOnceOnEverySheet() =
@@ -128,7 +131,8 @@ class ProfileOnOfficialSheetsTest {
                     assertNull("$it on $layout", sheet[it])
                 }
                 assertFalse(
-                    sheet.values.texts.values
+                    sheet
+                        .printed(layout)
                         .any { "NOTES" in it || "Treasure" in it || "Player" in it },
                 )
                 assertTrue(sheet.values.pictures.isEmpty())

@@ -60,16 +60,24 @@ data class ComposedSheet(
 
 /**
  * Turns [SheetValues] into appearances for one PDF: resolves the template's targets against the PDF's [boxes] (by
- * exact name, then by normalised name), lays text out with [fieldFont] (the form's font) or [pageFont] (for text drawn
- * on the page), and collects what could not be placed. Pure Kotlin: the PDF library only writes the result.
+ * exact name, then by normalised name), lays text out with [fieldFont] (the form's font), [boldFont] (the headings and
+ * labels of lists) or [pageFont] (for text drawn on the page), and collects what could not be placed. Pure Kotlin: the PDF library only writes the result.
  */
 class SheetComposer(
     private val template: SheetTemplate,
     boxes: Collection<FormBox>,
     private val fieldFont: FontMetrics,
     private val pageFont: FontMetrics,
+    private val boldFont: FontMetrics = fieldFont,
 ) {
     private val byName = boxes.associateBy { it.name }
+    private val listFitter = ListFitter(fieldFont, boldFont)
+
+    /** Any part of a list may be in bold: its characters must exist in both fonts. */
+    private val listFont =
+        object : FontMetrics by fieldFont {
+            override fun canEncode(char: Char) = fieldFont.canEncode(char) && boldFont.canEncode(char)
+        }
     private val byNormalizedName = boxes.associateBy { SheetDetector.normalize(it.name) }
 
     /** Lays out [values] (fields the sheet does not have are ignored). */
@@ -92,8 +100,11 @@ class SheetComposer(
 
         fun run(): ComposedSheet {
             template.texts.forEach { (field, targets) ->
-                val text = values.texts[field].orEmpty()
-                targets.forEach { target -> text(field, target, text) }
+                val list = values.lists[field]
+                val text = values.texts[field] ?: list?.run { compact ?: text }.orEmpty()
+                targets.forEach { target ->
+                    if (list == null || !list(field, target, list)) text(field, target, text)
+                }
             }
             columns.forEach { (box, parts) -> columnField(box, parts) }
             template.marks.forEach { (field, target) -> mark(target, field in values.marks) }
@@ -126,6 +137,45 @@ class SheetComposer(
             val clean = TextSanitizer.clean(text, multiLine, font)
             if (clean.count { it == '?' } > text.count { it == '?' }) unprintable += field
             return clean
+        }
+
+        /** Lays [list] out in the box or boxes of [target]; false if they do not hold several lines. */
+        private fun list(
+            field: SheetField.Text,
+            target: TextTarget,
+            list: SheetList,
+        ): Boolean {
+            val names =
+                when (target) {
+                    is TextTarget.Box -> listOf(target.field)
+                    is TextTarget.Flow -> target.fields
+                    is TextTarget.Column, is TextTarget.PageText -> return false
+                }
+            val boxes = names.mapNotNull(::resolve).filter { it.kind == FormFieldKind.Text && it.multiLine }
+            if (boxes.size < names.size) return false
+            val maxFontSize = (target as? TextTarget.Box)?.maxFontSize ?: TextFitter.DEFAULT_MULTI_LINE_MAX
+            val layout = listFitter.fit(clean(field, list), boxes.map { it.size() }, maxFontSize)
+            if (layout.overflow) overflowing += field
+            boxes.forEachIndexed { index, box ->
+                fields += FieldPaint(box.name, layout.texts[index], listOf(layout.boxes[index]))
+            }
+            return true
+        }
+
+        private fun clean(
+            field: SheetField,
+            list: SheetList,
+        ): SheetList {
+            fun clean(text: String) = clean(field, text, multiLine = true, font = listFont)
+            val lines =
+                list.lines.map { line ->
+                    when (line) {
+                        is SheetLine.Heading -> SheetLine.Heading(clean(line.text))
+                        is SheetLine.Item -> SheetLine.Item(clean(line.content), line.label?.let(::clean))
+                        is SheetLine.Paragraph -> SheetLine.Paragraph(clean(line.text))
+                    }
+                }
+            return SheetList(lines, list.compact?.let(::clean))
         }
 
         private fun text(

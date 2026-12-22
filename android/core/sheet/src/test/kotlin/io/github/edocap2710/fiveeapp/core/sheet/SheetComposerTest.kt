@@ -117,6 +117,35 @@ class SheetComposerTest {
     }
 
     @Test
+    fun flowsAListThroughItsBoxesInColumns() {
+        val lines = listOf(SheetLine.Heading("WIZARD")) + List(120) { SheetLine.Item("Feature $it") }
+        val values = SheetValues(lists = mapOf(SheetText.FeaturesAndTraits to SheetList(lines)))
+        val composed = composer(SheetLayout.Sheet2014).compose(values)
+        val first = composed.fields.single { it.field == "Features and Traits" }
+        val second = composed.fields.single { it.field == "Feat+Traits" }
+        assertTrue(first.value.startsWith("WIZARD\n• Feature 0\n"))
+        assertTrue(second.value.endsWith("• Feature 119"))
+        // The box of the second page is twice as wide.
+        val bullets =
+            second.parts
+                .single()
+                .runs
+                .filter { it.text == "•" }
+        assertTrue(bullets.map { it.x }.distinct().size >= 2)
+        assertEquals(emptySet<SheetField>(), composed.report.overflowing)
+    }
+
+    @Test
+    fun reportsAListThatDoesNotFitAndCharactersItCannotPrint() {
+        val long = SheetList(List(2000) { SheetLine.Item("Thing $it") })
+        val foreign = SheetList(listOf(SheetLine.Item("Common", label = "Мира")))
+        val values = SheetValues(lists = mapOf(SheetText.Equipment to long, SheetText.FeaturesAndTraits to foreign))
+        val report = composer(SheetLayout.Sheet2014).compose(values).report
+        assertEquals(setOf<SheetField>(SheetText.Equipment), report.overflowing)
+        assertEquals(setOf<SheetField>(SheetText.FeaturesAndTraits), report.unprintable)
+    }
+
+    @Test
     fun reportsTextThatDoesNotFit() {
         val values = SheetValues(texts = mapOf(SheetText.Ideals to "word ".repeat(3000)))
         val composed = composer(SheetLayout.Sheet2014).compose(values)

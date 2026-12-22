@@ -18,14 +18,18 @@ enum class SheetLayout(
 }
 
 /**
- * Values to write into a sheet: text per text field, the set of marked fields and the JPEG of each picture; anything
- * else is left empty.
+ * Values to write into a sheet: text or a list per text field, the set of marked fields and the JPEG of each
+ * picture; anything else is left empty.
  */
 data class SheetValues(
     val texts: Map<SheetField.Text, String> = emptyMap(),
     val marks: Set<SheetField.Mark> = emptySet(),
     val pictures: Map<SheetField.Picture, ByteArray> = emptyMap(),
-)
+    val lists: Map<SheetField.Text, SheetList> = emptyMap(),
+) {
+    /** What is written in [field], as plain text. */
+    fun text(field: SheetField.Text): String? = texts[field] ?: lists[field]?.text
+}
 
 /** Horizontal alignment of text inside its box. */
 enum class TextAlign { Left, Center, Right }

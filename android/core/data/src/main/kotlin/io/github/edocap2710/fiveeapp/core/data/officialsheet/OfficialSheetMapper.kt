@@ -29,6 +29,8 @@ import io.github.edocap2710.fiveeapp.core.sheet.SavingThrowBonus
 import io.github.edocap2710.fiveeapp.core.sheet.SavingThrowProficiency
 import io.github.edocap2710.fiveeapp.core.sheet.SheetEdition
 import io.github.edocap2710.fiveeapp.core.sheet.SheetField
+import io.github.edocap2710.fiveeapp.core.sheet.SheetLine
+import io.github.edocap2710.fiveeapp.core.sheet.SheetList
 import io.github.edocap2710.fiveeapp.core.sheet.SheetMark
 import io.github.edocap2710.fiveeapp.core.sheet.SheetPicture
 import io.github.edocap2710.fiveeapp.core.sheet.SheetTemplate
@@ -74,10 +76,11 @@ internal class OfficialSheetMapper(
         private val portrait: Portrait?,
     ) {
         private val texts = mutableMapOf<SheetField.Text, String>()
+        private val lists = mutableMapOf<SheetField.Text, SheetList>()
         private val marks = mutableSetOf<SheetField.Mark>()
 
-        /** Paragraphs added after the class features. */
-        private val notes = mutableListOf<String>()
+        /** What is added after the class features. */
+        private val notes = mutableListOf<SheetLine>()
         private var attacksInText = 0
         private var spellsInText = 0
 
@@ -98,7 +101,7 @@ internal class OfficialSheetMapper(
                             SheetPicture.Portrait to it.jpeg,
                         )
                     }.orEmpty()
-            val values = SheetValues(texts.filterValues(String::isNotBlank), marks, pictures)
+            val values = SheetValues(texts.filterValues(String::isNotBlank), marks, pictures, lists)
             return MappedSheet(values, attacksInText, spellsInText)
         }
 
@@ -107,6 +110,14 @@ internal class OfficialSheetMapper(
             text: String?,
         ) {
             if (!text.isNullOrBlank()) texts[field] = text
+        }
+
+        private fun put(
+            field: SheetField.Text,
+            lines: List<SheetLine>,
+            compact: String? = null,
+        ) {
+            if (lines.isNotEmpty()) lists[field] = SheetList(lines, compact)
         }
 
         private fun identity() {
@@ -153,13 +164,19 @@ internal class OfficialSheetMapper(
                 put(SheetText.Backstory, lines(backstory, text(ProfileField.Appearance).labelled("Appearance")))
             }
             if (!template.supports(SheetText.Treasure)) {
-                val treasure = text(ProfileField.Treasure).labelled("Treasure")
-                put(SheetText.Equipment, lines(texts[SheetText.Equipment].orEmpty(), treasure))
+                val treasure = text(ProfileField.Treasure)
+                val carried = lists[SheetText.Equipment]
+                put(
+                    SheetText.Equipment,
+                    carried?.lines.orEmpty() + listOfNotNull(item("Treasure", treasure)),
+                    lines(carried?.compact.orEmpty(), treasure.labelled("Treasure")),
+                )
             }
             if (!template.supports(SheetText.PlayerName)) {
-                notes += labelled("Player" to ProfileField.PlayerName)
+                notes += listOfNotNull(item("Player", text(ProfileField.PlayerName)))
             }
-            notes += paragraph("Notes", listOf(text(ProfileField.Notes)).filter(String::isNotEmpty))
+            val own = listOf(text(ProfileField.Notes)).filter(String::isNotEmpty)
+            notes += section("Notes", own.map(SheetLine::Paragraph))
         }
 
         private fun numbers() {
@@ -204,11 +221,11 @@ internal class OfficialSheetMapper(
             put(SheetText.Languages, languages)
             put(
                 SheetText.OtherProficienciesAndLanguages,
-                lines(
-                    known.armor.joinToString { it.label }.labelled("Armor"),
-                    weapons.labelled("Weapons"),
-                    tools.labelled("Tools"),
-                    languages.labelled("Languages"),
+                listOfNotNull(
+                    item("Armor", known.armor.joinToString { it.label }),
+                    item("Weapons", weapons),
+                    item("Tools", tools),
+                    item("Languages", languages),
                 ),
             )
             known.armor.forEach { marks += ArmorTrainingMark(it) }
@@ -226,15 +243,16 @@ internal class OfficialSheetMapper(
             val rest = sheet.attacks.drop(template.attackRows)
             attacksInText = rest.size
             val lines =
-                rest.map { attack ->
-                    "${attack.label}: ${listOfNotNull(attack.toHitText, attack.damageText).joinToString()}"
+                rest.mapNotNull { attack ->
+                    val numbers = listOfNotNull(attack.toHitText, attack.damageText).joinToString()
+                    item(attack.label, listOfNotNull(numbers, attack.notes).joinToString("; "))
                 }
             if (hasAttackText) {
                 // The 2014 rows have no column for what the weapon can do.
-                val properties = sheet.attacks.mapNotNull { attack -> attack.notes?.let { "${attack.label}: $it" } }
-                put(SheetText.AttacksAndSpellcasting, (lines + properties + castingNotes()).joinToString("\n"))
+                val properties = rows.mapNotNull { attack -> item(attack.label, attack.notes.orEmpty()) }
+                put(SheetText.AttacksAndSpellcasting, properties + lines + castingNotes())
             } else {
-                notes += paragraph("More attacks", lines)
+                notes += section("More attacks", lines)
             }
         }
 
@@ -249,7 +267,8 @@ internal class OfficialSheetMapper(
             }
             // What has a box of its own for the attunement does not say it twice.
             val elsewhere = attuned.drop(slots).toSet()
-            put(SheetText.Equipment, sheet.equipment.items.joinToString { it.label(sayAttuned = it in elsewhere) })
+            val items = sheet.equipment.items.map { it.label(sayAttuned = it in elsewhere) }
+            put(SheetText.Equipment, items.map { SheetLine.Item(it) }, compact = items.joinToString())
             val coins = sheet.equipment.coins
             put(SheetText.PlatinumPieces, coins.platinum.orBlank())
             put(SheetText.ElectrumPieces, coins.electrum.orBlank())
@@ -281,7 +300,7 @@ internal class OfficialSheetMapper(
             put(SheetText.SpellSaveDc, alike.joinToString("/") { it.saveDc.text })
             put(SheetText.SpellAttackBonus, alike.joinToString("/") { it.attackBonus.text })
             slots()
-            if (!hasAttackText) notes += paragraph("Spellcasting", castingNotes())
+            if (!hasAttackText) notes += section("Spellcasting", castingNotes())
         }
 
         private val SheetCasting.abbreviation get() = ability.name.take(ABBREVIATION_LENGTH)
@@ -296,18 +315,19 @@ internal class OfficialSheetMapper(
             }
         }
 
-        private fun castingNotes(): List<String> =
+        private fun castingNotes(): List<SheetLine> =
             buildList {
                 // The boxes are for the classes: what else gives spells has its numbers here.
                 sheet.grantedCasting.forEach { line ->
                     val numbers = "save DC ${line.saveDc.text}, spell attack ${line.attackBonus.text}"
-                    add("${line.source.name} spells (${line.ability.name}): $numbers")
+                    add(SheetLine.Item(numbers, "${line.source.name} spells (${line.ability.name})"))
                 }
                 sheet.casting.forEach { line ->
-                    line.preparedDaily?.let { add("Prepared ${line.source.name} spells: $it a day") }
+                    line.preparedDaily?.let { add(SheetLine.Item("$it a day", "Prepared ${line.source.name} spells")) }
                 }
                 sheet.pactSlots?.takeIf { sheet.spellSlots.isNotEmpty() }?.let {
-                    add("Pact Magic: ${it.count.text} of the level ${it.level} slots, back after a Short Rest")
+                    val slots = "${it.count.text} of the level ${it.level} slots, back after a Short Rest"
+                    add(SheetLine.Item(slots, "Pact Magic"))
                 }
             }
 
@@ -327,10 +347,16 @@ internal class OfficialSheetMapper(
             continueSpells("More spells", rest)
         }
 
-        /** 2024: one list of cantrips and prepared spells; the rest of a spellbook is no part of it. */
+        /**
+         * 2024: one list of cantrips and prepared spells; the rest of a spellbook is no part of it. An empty row
+         * between the levels tells them apart, when there are rows to spare.
+         */
         private fun spellList() {
             val ready = sheet.spells.flatMap { group -> group.spells.filter { it.ready }.map { group.level to it } }
-            ready.take(template.spellListRows).forEachIndexed { row, (level, spell) ->
+            val levels = ready.map { it.first }.distinct()
+            val spaced = ready.size + levels.size - 1 <= template.spellListRows
+            ready.take(template.spellListRows).forEachIndexed { index, (level, spell) ->
+                val row = if (spaced) index + levels.indexOf(level) else index
                 put(SpellListCell(row, SpellColumn.Level), "$level")
                 put(SpellListCell(row, SpellColumn.Name), spell.entry.name)
                 put(
@@ -362,12 +388,12 @@ internal class OfficialSheetMapper(
             title: String,
             groups: List<Pair<Int, List<SheetSpell>>>,
             label: (SheetSpell) -> String = { it.nameWithSource() },
-        ): List<String> =
-            paragraph(
+        ): List<SheetLine> =
+            section(
                 title,
                 groups.filter { it.second.isNotEmpty() }.map { (level, spells) ->
                     val heading = if (level == 0) "Cantrips" else "Level $level"
-                    "$heading: ${spells.joinToString(transform = label)}"
+                    SheetLine.Item(spells.joinToString(transform = label), heading)
                 },
             )
 
@@ -402,38 +428,31 @@ internal class OfficialSheetMapper(
             val bySource = sheet.features.groupBy { it.source }
 
             fun groups(vararg sources: FeatureSource) = sources.flatMap { bySource[it].orEmpty() }
-            val senses = sheet.senses.map { "${it.id.replaceFirstChar(Char::titlecase)} ${it.feet} ft." }
+            val senses =
+                sheet.senses.map {
+                    SheetLine.Item(
+                        "${it.id.replaceFirstChar(Char::titlecase)} ${it.feet} ft.",
+                    )
+                }
             if (template.edition == SheetEdition.Sheet2014) {
                 val lists =
                     groups(FeatureSource.Class, FeatureSource.Species, FeatureSource.Background, FeatureSource.Feats)
-                        .flatMap { paragraph(it.title(), it.featureLines()) }
-                put(SheetText.FeaturesAndTraits, (lists + paragraph("Senses", senses) + notes).joinToString("\n"))
+                        .flatMap { section(it.title(), it.featureItems()) }
+                put(SheetText.FeaturesAndTraits, lists + section("Senses", senses) + notes)
                 return
             }
             val ofClasses = groups(FeatureSource.Class)
             val classLines =
                 ofClasses.flatMap {
-                    if (ofClasses.size ==
-                        1
-                    ) {
-                        it.featureLines()
-                    } else {
-                        paragraph(it.title(), it.featureLines())
-                    }
+                    if (ofClasses.size == 1) it.featureItems() else section(it.title(), it.featureItems())
                 }
-            put(SheetText.ClassFeatures, (classLines + notes).joinToString("\n"))
-            put(
-                SheetText.SpeciesTraits,
-                (senses + groups(FeatureSource.Species).flatMap { it.featureLines() }).joinToString("\n"),
-            )
+            put(SheetText.ClassFeatures, classLines + notes)
+            put(SheetText.SpeciesTraits, senses + groups(FeatureSource.Species).flatMap { it.featureItems() })
             val ofBackground =
                 groups(FeatureSource.Background).flatMap { group ->
-                    group.featureLines().map { "$it${group.entry.inBrackets()}" }
+                    group.featureLines().map { SheetLine.Item("$it${group.entry.inBrackets()}") }
                 }
-            put(
-                SheetText.Feats,
-                (groups(FeatureSource.Feats).flatMap { it.featureLines() } + ofBackground).joinToString("\n"),
-            )
+            put(SheetText.Feats, groups(FeatureSource.Feats).flatMap { it.featureItems() } + ofBackground)
         }
 
         private fun SheetFeatureGroup.title(): String =
@@ -468,12 +487,14 @@ internal class OfficialSheetMapper(
             return lines + picked.map { (slot, names) -> "$slot: ${names.joinToString()}" }
         }
 
+        private fun SheetFeatureGroup.featureItems() = featureLines().map { SheetLine.Item(it) }
+
         private val SheetFeature.isOption get() = levels.isEmpty() && detail != null
 
-        private fun paragraph(
+        private fun section(
             title: String,
-            lines: List<String>,
-        ): List<String> = if (lines.isEmpty()) emptyList() else listOf(title.uppercase()) + lines
+            lines: List<SheetLine>,
+        ): List<SheetLine> = if (lines.isEmpty()) emptyList() else listOf(SheetLine.Heading(title.uppercase())) + lines
     }
 
     private companion object {
@@ -524,6 +545,12 @@ internal class OfficialSheetMapper(
 
         fun String.labelled(label: String): String = if (isEmpty()) "" else "$label: $this"
 
+        /** An entry named [label], or null without a [text]. */
+        fun item(
+            label: String,
+            text: String,
+        ): SheetLine? = if (text.isEmpty()) null else SheetLine.Item(text, label)
+
         fun lines(vararg lines: String): String = lines.filter { it.isNotEmpty() }.joinToString("\n")
 
         fun SheetEntry?.inBrackets(): String = this?.let { " (${it.name})" }.orEmpty()
@@ -547,7 +574,7 @@ internal class OfficialSheetMapper(
                 ).joinToString("; ").ifEmpty { null }
 
         fun SheetItem.label(sayAttuned: Boolean): String {
-            val count = if (quantity > 1) " ($quantity)" else ""
+            val count = if (quantity > 1) "$quantity× " else ""
             val state =
                 listOfNotNull(
                     // A weapon in use is in the attack table.
@@ -555,7 +582,7 @@ internal class OfficialSheetMapper(
                     "attuned".takeIf { sayAttuned },
                 )
             val states = if (state.isEmpty()) "" else " (${state.joinToString()})"
-            return name + count + states + if (notes.isBlank()) "" else " [${notes.trim()}]"
+            return count + name + states + if (notes.isBlank()) "" else " [${notes.trim()}]"
         }
 
         fun SheetWeaponTraining.label(): String =
