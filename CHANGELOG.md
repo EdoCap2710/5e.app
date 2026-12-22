@@ -10,12 +10,19 @@ Write only what a user notices. Leave out what is expected anyway (for example t
 
 - **Leave a new character and come back to it later.** What you have picked stays in the character list as a draft, even if you close the app, until you save it or delete it.
 - **More room while you build:** on a phone the navigation bar steps aside, and on a tablet the builder has the whole window until you open an entry beside it.
+- **Lists tell more and can be sorted.** Monsters show their challenge rating, spells their casting time and whether they need concentration, items their price. Sort monsters by challenge rating, spells and class features by level, items by rarity or price.
+- **Fast scrolling:** drag the handle at the edge of a long list to go straight to a letter, a level or a challenge rating.
+- **Clearer search:** what has your words in its name comes first, what only mentions them in the text follows under its own heading. Before you type, the search lists the last pages you opened.
+- **Level up** is now a button on the character sheet, next to the class, instead of an arrow in the top bar.
 
 ### Fixed
 
 - Back goes to the previous step instead of closing the builder.
 - Leaving the builder with unsaved changes to a saved character asks first.
 - The Choices and Equipment steps say what to pick first, with a button that takes you there, instead of telling you there is nothing to choose.
+- The spell filters no longer offer classes and subclasses of books you have turned off.
+- A phone held sideways has a narrow navigation bar, with more room for the content.
+- With very large text the home screen shows one category per row, so names are no longer broken in the middle.
 
 ## 1.2.3
 

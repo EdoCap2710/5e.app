@@ -16,7 +16,7 @@ The home screen and a character sheet in the plain theme and in three decorated 
 ## Features
 
 - About 20,000 entries ship with the app and work offline. When 5e.tools releases new data, the app downloads it by itself.
-- One search covers spells, monsters, items, classes, species, backgrounds, feats and rules. Each category also has its own filters.
+- One search covers spells, monsters, items, classes, species, backgrounds, feats and rules. Each category also has its own filters and can be sorted, for example monsters by challenge rating.
 - You choose between the 2014 and 2024 rules and which books to show, one by one or with a preset, from the top of any list. Entries with the same name share one page, where you can switch version.
 - Pick a subclass on a class page and its features appear at their levels.
 - Tap a condition or a spell in the text for a preview, or dice like `2d6+3` to roll them.
