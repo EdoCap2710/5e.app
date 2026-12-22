@@ -43,14 +43,15 @@ private class SheetCalculator(
             overrides[StatKey.ProficiencyBonus],
         )
     private val pb = proficiency.value
+    private val featureModifiers: List<Pair<FeatureId, RuleModifier>> =
+        resolution.features.flatMap { feature ->
+            effects[feature.id]?.modifiers(contextOf(feature, pb)).orEmpty().map { feature.id to it }
+        }
     private val ownModifiers: List<RuleModifier> =
         resolution.species
             ?.effect
             ?.modifiers(contextOf(null, pb))
-            .orEmpty() +
-            resolution.features.flatMap { feature ->
-                effects[feature.id]?.modifiers(contextOf(feature, pb)).orEmpty()
-            }
+            .orEmpty() + featureModifiers.map { it.second }
     private val modifiers: List<RuleModifier> = itemModifiers + ownModifiers
     private val equippedScores = withIncreases(resolution.scores)
     private val scores =
@@ -71,6 +72,7 @@ private class SheetCalculator(
         shield = resolution.shield,
         offHandMelee = resolution.weapons.any { it.line?.offHand == true && !it.weapon.ranged },
         picks = feature?.let { picksOf(it.id) }.orEmpty(),
+        pactSlotLevel = SpellSlots.pactMagic(pactLevels)?.slotLevel ?: 0,
     )
 
     /** What was picked for a feature: its choices are named `<feature id>#<path>`. */
@@ -356,6 +358,9 @@ private class SheetCalculator(
             }
         }
 
+    private val pactLevels: Int
+        get() = casters().filter { it.progression == CasterProgression.Pact }.sumOf { it.level }
+
     private fun casters(): List<CasterClassLevel> =
         resolution.classes.mapNotNull { resolved ->
             resolved.activeSpellcasting?.let { CasterClassLevel(it.progression, resolved.level) }
@@ -389,7 +394,6 @@ private class SheetCalculator(
     }
 
     private fun pactMagic(): PactMagicLine? {
-        val pactLevels = casters().filter { it.progression == CasterProgression.Pact }.sumOf { it.level }
         val pact = SpellSlots.pactMagic(pactLevels) ?: return null
         return PactMagicLine(stat(StatKey.PactSlots, pact.slots), pact.slotLevel)
     }
@@ -400,5 +404,5 @@ private class SheetCalculator(
         return CarryingCapacity.of(scores.strength, size)
     }
 
-    private val attacks get() = AttackCalculator(resolution, modifiers, pb, ::mod)
+    private val attacks get() = AttackCalculator(resolution, modifiers, featureModifiers, pb, ::mod)
 }

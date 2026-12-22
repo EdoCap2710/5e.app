@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="attack_roll">Lancer %1$s</string>
+    <string name="attack_roll_to_hit">Au toucher</string>
+    <string name="attack_roll_attack">Jet d\'attaque</string>
+    <string name="attack_roll_damage">Jet de dégâts</string>
+    <string name="attack_roll_correct">Corriger</string>
+    <string name="attack_roll_close">Fermer</string>
+    <string name="attack_total">Total %1$d</string>
+    <string name="attack_die_dropped">%1$d, écarté</string>
+    <string name="attack_natural_20">20 naturel : coup critique</string>
+    <string name="attack_natural_1">1 naturel : raté</string>
+    <string name="attack_advantage">Avantage</string>
+    <string name="attack_disadvantage">Désavantage</string>
+    <string name="attack_critical">Coup critique</string>
+    <string name="attack_critical_hint">Les dés comptent double, le bonus une fois</string>
+    <string name="attack_mode_normal">Normal</string>
+    <string name="attack_mode_two_hands">Deux mains</string>
+    <string name="attack_mode_thrown">Lancer</string>
+    <string name="attack_use_once_per_turn">une fois par tour</string>
+    <string name="attack_use_while_active">tant que c\'est actif</string>
+    <string name="attack_use_limited">utilisations limitées</string>
+    <string name="attack_use_spell_slot">emplacement de sort</string>
+    <string name="attack_use_sometimes">dans certains cas</string>
+    <string name="attack_part_proficiency">Maîtrise</string>
+    <string name="attack_part_magic">Magie</string>
+    <string name="attack_part_other">Aptitudes</string>
+    <string name="attack_bonus_action">Action bonus</string>
+    <string name="attack_polearm">Autre extrémité</string>
+    <string name="attack_shot">Avec %1$s : %2$s, %3$s</string>
+    <string name="attack_unattuned">Non harmonisée : sa magie est inactive</string>
+    <string name="attack_unattuned_hint">Vous n\'êtes pas harmonisé avec cette arme, sa magie n\'est donc pas comptée. Harmonisez-la dans l\'équipement.</string>
+    <plurals name="attack_more_extras">
+        <item quantity="one">%d autre au moment du jet</item>
+        <item quantity="many">%d autres au moment du jet</item>
+        <item quantity="other">%d autres au moment du jet</item>
+    </plurals>
+</resources>

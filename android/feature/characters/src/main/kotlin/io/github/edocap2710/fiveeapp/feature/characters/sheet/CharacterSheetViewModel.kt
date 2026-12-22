@@ -12,6 +12,9 @@ import io.github.edocap2710.fiveeapp.core.data.sheet.CharacterSheetLoader
 import io.github.edocap2710.fiveeapp.core.data.sheet.CharacterSheetModel
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetAttack
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetItem
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetResource
+import io.github.edocap2710.fiveeapp.core.data.sheet.afterLongRest
+import io.github.edocap2710.fiveeapp.core.data.sheet.afterShortRest
 import io.github.edocap2710.fiveeapp.core.model.Edition
 import io.github.edocap2710.fiveeapp.core.rules.AttackText
 import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
@@ -32,11 +35,15 @@ import io.github.edocap2710.fiveeapp.feature.characters.inventory.toggleUse
 import io.github.edocap2710.fiveeapp.feature.characters.inventory.withAddedAttack
 import io.github.edocap2710.fiveeapp.feature.characters.inventory.withCorrectedAttack
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -56,6 +63,8 @@ sealed interface SheetUiState {
         val rules: CharacterRules = CharacterRules.Empty,
         val pending: List<PendingDecision> = emptyList(),
         val problems: List<RulesProblem> = emptyList(),
+        /** Uses spent since the last rest, by the key of the resource. */
+        val spent: Map<String, Int> = emptyMap(),
     ) : SheetUiState
 }
 
@@ -73,11 +82,15 @@ class CharacterSheetViewModel(
 ) : ViewModel() {
     private val editor = CharacterEditor(characterId, repository, preferences, rulesLoader, library)
 
+    private val character = repository.character(characterId)
+
+    /** Spending a use changes no number of the sheet, so it is not laid out again. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val uiState: StateFlow<SheetUiState> =
-        combine(repository.character(characterId), preferences.preferences) { character, settings ->
-            character to settings
-        }.mapLatest { (character, settings) ->
+    private val evaluated: Flow<SheetUiState> =
+        combine(
+            character.distinctUntilChangedBy { it?.copy(spent = emptyMap(), updatedAt = 0) },
+            preferences.preferences,
+        ) { character, settings -> character to settings }.mapLatest { (character, settings) ->
             val log = character?.log ?: return@mapLatest SheetUiState.Unavailable
             val rules = rulesLoader.load(log, library.visibility(log, settings.visibility))
             val evaluation = rules.evaluate(log)
@@ -97,12 +110,66 @@ class CharacterSheetViewModel(
                 pending = evaluation.pending,
                 problems = evaluation.problems,
             )
+        }
+
+    val uiState: StateFlow<SheetUiState> =
+        combine(evaluated, character.map { it?.spent.orEmpty() }.distinctUntilChanged()) { state, spent ->
+            if (state is SheetUiState.Ready) state.copy(spent = spent) else state
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SheetUiState.Loading)
 
     /** Replaces computed numbers by hand and saves the character; null goes back to the computed number. */
     fun onCorrect(values: Map<StatKey, Int?>) {
         if (values.isEmpty()) return
         viewModelScope.launch { editor.edit { it.withOverrides(values) } }
+    }
+
+    // Resources
+
+    /** The rest just taken, while it can be undone. */
+    private val mutableRested = MutableStateFlow<TakenRest?>(null)
+    val rested: StateFlow<TakenRest?> = mutableRested.asStateFlow()
+
+    /** Leaves [left] uses of [resource]. */
+    fun onSetLeft(
+        resource: SheetResource,
+        left: Int,
+    ) {
+        viewModelScope.launch { repository.updateSpent(characterId) { resource.withLeft(it, left) } }
+    }
+
+    /** Spends one use of [resource], or gives [change] back; counted on what is saved, so quick taps all count. */
+    fun onUse(
+        resource: SheetResource,
+        change: Int,
+    ) {
+        viewModelScope.launch {
+            repository.updateSpent(characterId) { resource.withLeft(it, resource.left(it) + change) }
+        }
+    }
+
+    fun onRest(rest: Rest) {
+        val sheet = (uiState.value as? SheetUiState.Ready)?.sheet ?: return
+        viewModelScope.launch {
+            var before = emptyMap<String, Int>()
+            repository.updateSpent(characterId) { spent ->
+                before = spent
+                when (rest) {
+                    Rest.Short -> sheet.resources.afterShortRest(spent)
+                    Rest.Long -> sheet.resources.afterLongRest(spent)
+                }
+            }
+            mutableRested.value = TakenRest(rest, before)
+        }
+    }
+
+    fun onUndoRest() {
+        val taken = mutableRested.value ?: return
+        mutableRested.value = null
+        viewModelScope.launch { repository.updateSpent(characterId) { taken.spentBefore } }
+    }
+
+    fun onRestSeen() {
+        mutableRested.value = null
     }
 
     // Inventory
@@ -176,6 +243,14 @@ class CharacterSheetViewModel(
         const val STOP_TIMEOUT_MS = 5_000L
     }
 }
+
+enum class Rest { Short, Long }
+
+/** A rest and what was spent before it, to undo it. */
+data class TakenRest(
+    val rest: Rest,
+    val spentBefore: Map<String, Int>,
+)
 
 /** An item removed from the inventory, to put back where it was. */
 data class RemovedItem(

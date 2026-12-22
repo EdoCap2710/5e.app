@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the character spends and gets back by resting. -->
+    <string name="resources_title">Risorse</string>
+    <string name="resources_short_rest">Riposo breve</string>
+    <string name="resources_long_rest">Riposo lungo</string>
+    <string name="resources_short_rest_taken">Riposo breve fatto</string>
+    <string name="resources_long_rest_taken">Riposo lungo fatto</string>
+    <!-- When the uses come back. -->
+    <string name="resources_back_short">Tutto torna con un riposo breve</string>
+    <string name="resources_back_long">Tutto torna con un riposo lungo</string>
+    <plurals name="resources_back_some">
+        <item quantity="one">%1$d torna con un riposo breve, tutto con uno lungo</item>
+        <item quantity="many">%1$d tornano con un riposo breve, tutto con uno lungo</item>
+        <item quantity="other">%1$d tornano con un riposo breve, tutto con uno lungo</item>
+    </plurals>
+    <string name="resources_back_half">Metà torna con un riposo lungo</string>
+    <!-- Names of resources; %1$s is a die, such as d8. -->
+    <string name="resources_hit_dice">Dadi Vita %1$s</string>
+    <string name="resources_slots">Slot incantesimo, livello %1$d</string>
+    <string name="resources_pact_slots">Slot del patto, livello %1$d</string>
+    <!-- Descriptions for screen readers; %1$s is the resource. -->
+    <string name="resources_spend">Spendi: %1$s</string>
+    <string name="resources_give_back">Recupera: %1$s</string>
+    <string name="resources_left">%1$s: %2$d rimasti su %3$d</string>
+    <string name="resources_change">Cambia: %1$s</string>
+    <!-- The number typed in the dialog. -->
+    <string name="resources_left_label">Rimasti, su %1$d</string>
+</resources>

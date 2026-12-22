@@ -19,6 +19,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
@@ -42,6 +43,7 @@ fun TextInputDialog(
     initialText: String = "",
     allowBlank: Boolean = false,
     singleLine: Boolean = true,
+    keyboardType: KeyboardType = KeyboardType.Unspecified,
 ) {
     var value by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue(initialText, selection = TextRange(0, initialText.length)))
@@ -63,6 +65,7 @@ fun TextInputDialog(
                 keyboardOptions =
                     KeyboardOptions(
                         capitalization = KeyboardCapitalization.Sentences,
+                        keyboardType = keyboardType,
                         imeAction = if (singleLine) ImeAction.Done else ImeAction.Default,
                     ),
                 keyboardActions = KeyboardActions(onDone = { if (canConfirm) onConfirm(text) }),

@@ -45,6 +45,7 @@ import io.github.edocap2710.fiveeapp.core.rules.AttackText
 import io.github.edocap2710.fiveeapp.core.rules.Coins
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
 import io.github.edocap2710.fiveeapp.feature.characters.R
+import io.github.edocap2710.fiveeapp.feature.characters.attack.AttackRollDialog
 import io.github.edocap2710.fiveeapp.feature.characters.sheet.label
 
 /** A dialog of the inventory or the attacks, kept across a rotation by its [id]. */
@@ -69,6 +70,13 @@ internal sealed interface InventoryDialog {
         override val id get() = "$ATTACK$key"
     }
 
+    /** Rolls the attack [key]. */
+    data class Roll(
+        val key: String,
+    ) : InventoryDialog {
+        override val id get() = "$ROLL$key"
+    }
+
     data object NewAttack : InventoryDialog {
         override val id get() = "new attack"
     }
@@ -76,12 +84,14 @@ internal sealed interface InventoryDialog {
     companion object {
         private const val ITEM = "item:"
         private const val ATTACK = "attack:"
+        private const val ROLL = "roll:"
 
         fun of(id: String): InventoryDialog? =
             when {
                 id == Money.id -> Money
                 id == NewAttack.id -> NewAttack
                 id.startsWith(ITEM) -> id.removePrefix(ITEM).toIntOrNull()?.let(::Item)
+                id.startsWith(ROLL) -> Roll(id.removePrefix(ROLL))
                 id.startsWith(ATTACK) -> Attack(id.removePrefix(ATTACK))
                 else -> null
             }
@@ -133,6 +143,11 @@ internal fun InventoryDialogs(
             // Under the name the sheet shows: the app itself names an unarmed strike.
             val attack = sheet.attacks.firstOrNull { it.key == dialog.key }?.named() ?: return
             AttackDialog(attack, { actions.onWriteAttack(attack, it) }, onDismiss)
+        }
+
+        is InventoryDialog.Roll -> {
+            val attack = sheet.attacks.firstOrNull { it.key == dialog.key } ?: return
+            AttackRollDialog(attack, { actions.onOpen(InventoryDialog.Attack(attack.key)) }, onDismiss)
         }
 
         InventoryDialog.NewAttack -> {

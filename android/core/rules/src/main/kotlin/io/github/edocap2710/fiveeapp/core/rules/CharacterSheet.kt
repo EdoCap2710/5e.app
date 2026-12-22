@@ -48,6 +48,18 @@ data class DamageRoll(
     val bonus: Int,
 )
 
+/** What a bonus to attack or damage rolls is made of. */
+enum class BonusSource { Ability, Proficiency, Magic, Feature }
+
+/** The shot of a ranged weapon with magic ammunition the character carries. */
+data class AmmunitionShot(
+    val itemId: String,
+    /** The [InventoryLine.key] of the ammunition. */
+    val line: Int,
+    val attackBonus: Int,
+    val damage: DamageRoll,
+)
+
 /** An attack with a weapon in use, or an unarmed strike ([UNARMED_STRIKE]). */
 data class WeaponAttack(
     val weaponId: String,
@@ -65,6 +77,20 @@ data class WeaponAttack(
     val offHand: Boolean = false,
     /** The [InventoryLine.key] of the weapon, if it comes from an inventory. */
     val line: Int? = null,
+    /** The bonus action strike with the other end of a polearm. */
+    val polearmStrike: Boolean = false,
+    /** Attacks the Attack action has with this weapon; 1 for those that take a bonus action. */
+    val attacksPerAction: Int = 1,
+    /** A magic weapon that does nothing magic until its wielder is attuned to it. */
+    val unattuned: Boolean = false,
+    /** What else a hit can deal. */
+    val extras: List<AttackExtra> = emptyList(),
+    /** With each kind of magic ammunition carried. */
+    val ammunition: List<AmmunitionShot> = emptyList(),
+    /** What [attackBonus] is made of; parts of 0 are left out. */
+    val attackParts: Map<BonusSource, Int> = emptyMap(),
+    /** What [damageBonus] is made of. */
+    val damageParts: Map<BonusSource, Int> = emptyMap(),
 ) {
     companion object {
         const val UNARMED_STRIKE = "unarmed strike"

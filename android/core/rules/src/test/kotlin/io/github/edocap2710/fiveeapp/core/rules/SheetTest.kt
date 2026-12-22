@@ -271,10 +271,13 @@ class SheetTest {
             )
 
         val attacks = sheet.weaponAttacks.associateBy { it.weaponId }
-        assertEquals(WeaponAttack("longsword", Ability.Strength, true, 5, "1d8", 3), attacks["longsword"])
-        assertEquals(WeaponAttack("rapier", Ability.Dexterity, true, 6, "1d8", 4), attacks["rapier"])
+
+        fun numbers(id: String) =
+            attacks.getValue(id).run { listOf(ability, proficient, attackBonus, damage, damageBonus) }
+        assertEquals(listOf(Ability.Strength, true, 5, "1d8", 3), numbers("longsword"))
+        assertEquals(listOf(Ability.Dexterity, true, 6, "1d8", 4), numbers("rapier"))
         // +1 longbow: Dex 4 + proficiency 2 + 1.
-        assertEquals(WeaponAttack("longbow", Ability.Dexterity, true, 7, "1d8", 5), attacks["longbow"])
+        assertEquals(listOf(Ability.Dexterity, true, 7, "1d8", 5), numbers("longbow"))
     }
 
     @Test

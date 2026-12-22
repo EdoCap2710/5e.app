@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="attack_roll">Tirar %1$s</string>
+    <string name="attack_roll_to_hit">Para impactar</string>
+    <string name="attack_roll_attack">Tirar ataque</string>
+    <string name="attack_roll_damage">Tirar daño</string>
+    <string name="attack_roll_correct">Corregir</string>
+    <string name="attack_roll_close">Cerrar</string>
+    <string name="attack_total">Total %1$d</string>
+    <string name="attack_die_dropped">%1$d, descartado</string>
+    <string name="attack_natural_20">20 natural: golpe crítico</string>
+    <string name="attack_natural_1">1 natural: falla</string>
+    <string name="attack_advantage">Ventaja</string>
+    <string name="attack_disadvantage">Desventaja</string>
+    <string name="attack_critical">Golpe crítico</string>
+    <string name="attack_critical_hint">Los dados cuentan doble, el bonificador una vez</string>
+    <string name="attack_mode_normal">Normal</string>
+    <string name="attack_mode_two_hands">Dos manos</string>
+    <string name="attack_mode_thrown">Arrojada</string>
+    <string name="attack_use_once_per_turn">una vez por turno</string>
+    <string name="attack_use_while_active">mientras esté activo</string>
+    <string name="attack_use_limited">usos limitados</string>
+    <string name="attack_use_spell_slot">espacio de conjuro</string>
+    <string name="attack_use_sometimes">en algunos casos</string>
+    <string name="attack_part_proficiency">Competencia</string>
+    <string name="attack_part_magic">Magia</string>
+    <string name="attack_part_other">Rasgos</string>
+    <string name="attack_bonus_action">Acción adicional</string>
+    <string name="attack_polearm">Otro extremo</string>
+    <string name="attack_shot">Con %1$s: %2$s, %3$s</string>
+    <string name="attack_unattuned">Sin sintonizar: su magia no funciona</string>
+    <string name="attack_unattuned_hint">No estás sintonizado con esta arma, así que su magia no se cuenta. Sintonízate con ella en el equipo.</string>
+    <plurals name="attack_more_extras">
+        <item quantity="one">%d más al tirar</item>
+        <item quantity="many">%d más al tirar</item>
+        <item quantity="other">%d más al tirar</item>
+    </plurals>
+</resources>

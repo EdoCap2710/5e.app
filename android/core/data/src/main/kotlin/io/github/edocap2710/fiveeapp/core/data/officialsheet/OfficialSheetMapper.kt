@@ -7,13 +7,16 @@ import io.github.edocap2710.fiveeapp.core.data.sheet.FeatureSource
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetAttack
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetCasting
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetEntry
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetExtra
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetFeature
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetFeatureGroup
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetItem
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetItemKind
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSpell
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetWeaponTraining
+import io.github.edocap2710.fiveeapp.core.data.sheet.signed
 import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
+import io.github.edocap2710.fiveeapp.core.rules.ExtraUse
 import io.github.edocap2710.fiveeapp.core.rules.ProficiencyLevel
 import io.github.edocap2710.fiveeapp.core.rules.Skill
 import io.github.edocap2710.fiveeapp.core.rules.WeaponCategory
@@ -555,9 +558,40 @@ internal class OfficialSheetMapper(
 
         fun SheetEntry?.inBrackets(): String = this?.let { " (${it.name})" }.orEmpty()
 
-        val SheetAttack.damageText get() = damage?.let { listOfNotNull(it, damageType).joinToString(" ") }
+        /** `1d8+3 slashing + 2d6 fire`: with what every hit deals. */
+        val SheetAttack.damageText
+            get() =
+                damage?.let { own ->
+                    val always = extras.filter { it.use == ExtraUse.EveryHit }.map { it.damageText }
+                    (listOf(listOfNotNull(own, damageType).joinToString(" ")) + always).joinToString(" + ")
+                }
 
-        val SheetAttack.label get() = if (offHand) "$name (off hand)" else name
+        val SheetExtra.damageText
+            get() = listOf(damage, damageTypes.joinToString("/")).filter { it.isNotEmpty() }.joinToString(" ")
+
+        /** `+3d6 Sneak Attack (once per turn)`. */
+        val SheetExtra.note: String
+            get() {
+                val bonus = if (attackBonus == 0) "" else ", ${signed(attackBonus)} to hit"
+                val moment =
+                    when (use) {
+                        ExtraUse.OncePerTurn -> "once per turn"
+                        ExtraUse.WhileActive -> "while active"
+                        ExtraUse.Limited -> "limited uses"
+                        ExtraUse.SpellSlot -> "spell slot"
+                        ExtraUse.Sometimes -> "conditional"
+                        ExtraUse.EveryHit -> "every hit"
+                    }
+                return listOfNotNull("+$damageText", name).joinToString(" ") + " ($moment$bonus)"
+            }
+
+        val SheetAttack.label
+            get() =
+                when {
+                    offHand -> "$name (off hand)"
+                    polearmStrike -> "$name (bonus action)"
+                    else -> name
+                }
 
         /** `+5`, or `DC 15` when the target rolls instead. */
         val SheetAttack.toHitText get() = if (save == null) attackBonus else "DC $attackBonus"
@@ -567,8 +601,16 @@ internal class OfficialSheetMapper(
                 listOfNotNull(
                     save?.let { "${it.name.take(ABBREVIATION_LENGTH)} save" },
                     "$beams attacks".takeIf { beams > 1 },
+                    "$attacksPerAction attacks".takeIf { attacksPerAction > 1 },
+                    "not attuned".takeIf { unattuned },
                     twoHandedDamage?.let { "$it in two hands" },
                     thrownDamage?.let { "$it thrown" },
+                    extras
+                        // What a spell adds is with the spell.
+                        .filter { it.use != ExtraUse.EveryHit && !it.fromSpell }
+                        .joinToString("; ") { it.note }
+                        .ifEmpty { null },
+                    shots.joinToString("; ") { "${it.attackBonus}, ${it.damage} with ${it.name}" }.ifEmpty { null },
                     mastery,
                     properties,
                 ).joinToString("; ").ifEmpty { null }

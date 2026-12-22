@@ -108,6 +108,32 @@ class CuratedFeaturesTest {
     }
 
     @Test
+    fun extraDamageMapsWhereTheEditionHasIt() {
+        assertEquals(FeatureIds.ROGUE_SNEAK_ATTACK, effect("classfeature:sneak attack|rogue|xphb|1|xphb"))
+        assertEquals(FeatureIds.EXTRA_ATTACK, effect("subclassfeature:extra attack|bard|phb|valor|phb|6|phb"))
+        assertEquals(FeatureIds.FIGHTER_EXTRA_ATTACK, effect("classfeature:extra attack|fighter|phb|5|phb"))
+        // It counts the levels by itself.
+        assertNull(effect("classfeature:extra attack (2)|fighter|phb|11|phb"))
+        assertEquals(
+            FeatureIds.divineStrike("tempest"),
+            effect("subclassfeature:divine strike|cleric|phb|tempest|phb|8|phb"),
+        )
+        assertEquals(
+            FeatureIds.divineStrike("war"),
+            effect("subclassfeature:divine strike|cleric|phb|zeal (psa)|psa|8|psa"),
+        )
+        // The 2014 berserker attacks once more instead, and the 2014 assassin has critical hits.
+        assertNull(effect("subclassfeature:frenzy|barbarian|phb|berserker|phb|3|phb"))
+        assertNull(effect("subclassfeature:assassinate|rogue|phb|assassin|phb|3|phb"))
+        assertEquals(
+            listOf(FeatureIds.RANGER_DREAD_AMBUSHER, FeatureIds.RANGER_DREADFUL_STRIKE),
+            listOf("phb|gloom stalker|xge|3|xge", "xphb|gloom stalker|xphb|3|xphb").map {
+                effect("subclassfeature:gloom stalker|ranger|$it")
+            },
+        )
+    }
+
+    @Test
     fun levelTwentyScoreIncreasesMap() {
         listOf("phb", "xphb").forEach { book ->
             val champion = effect("classfeature:primal champion|barbarian|$book|20|$book")

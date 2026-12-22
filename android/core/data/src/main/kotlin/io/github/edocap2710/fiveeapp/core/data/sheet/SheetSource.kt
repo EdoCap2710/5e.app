@@ -6,6 +6,7 @@ import io.github.edocap2710.fiveeapp.core.data.repository.EntryRepository
 import io.github.edocap2710.fiveeapp.core.data.rules.RulesSource
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.FiveeJson
+import io.github.edocap2710.fiveeapp.core.model.body.Block
 import io.github.edocap2710.fiveeapp.core.model.body.plainText
 import io.github.edocap2710.fiveeapp.core.model.header.Header
 import io.github.edocap2710.fiveeapp.core.rules.Ability
@@ -28,6 +29,12 @@ interface SheetSource {
 
     /** The cantrips of [ids] that deal damage. */
     suspend fun cantrips(ids: Collection<EntryId>): Map<EntryId, CantripFacts> = emptyMap()
+
+    /** The plain texts of the entries of [ids]: the extra dice of magic weapons are only there. */
+    suspend fun texts(ids: Collection<EntryId>): Map<EntryId, String> = emptyMap()
+
+    /** The bodies of the entries of [ids]: how often a feature can be used is only there. */
+    suspend fun bodies(ids: Collection<EntryId>): Map<EntryId, List<Block>> = emptyMap()
 }
 
 /** [SheetSource] over the Room content database; without a database every result is empty. */
@@ -76,6 +83,14 @@ internal class RoomSheetSource(
                                 },
                     )
             }
+
+    override suspend fun texts(ids: Collection<EntryId>): Map<EntryId, String> =
+        ids
+            .mapNotNull { entryRepository.getEntry(it) }
+            .associate { it.id to it.body.blocks.plainText() }
+
+    override suspend fun bodies(ids: Collection<EntryId>): Map<EntryId, List<Block>> =
+        ids.mapNotNull { entryRepository.getEntry(it) }.associate { it.id to it.body.blocks }
 
     private companion object {
         /** Below SQLite's oldest limit of 999 bound parameters. */

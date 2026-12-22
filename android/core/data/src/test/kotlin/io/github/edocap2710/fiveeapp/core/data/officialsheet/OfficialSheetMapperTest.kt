@@ -2,6 +2,7 @@ package io.github.edocap2710.fiveeapp.core.data.officialsheet
 
 import io.github.edocap2710.fiveeapp.core.data.sheet.CharacterSheetModel
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetEntry
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetExtra
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetFixture
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetItem
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetItemKind
@@ -14,6 +15,7 @@ import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
 import io.github.edocap2710.fiveeapp.core.rules.ChoiceId
 import io.github.edocap2710.fiveeapp.core.rules.Coins
 import io.github.edocap2710.fiveeapp.core.rules.Decision
+import io.github.edocap2710.fiveeapp.core.rules.ExtraUse
 import io.github.edocap2710.fiveeapp.core.rules.HitDie
 import io.github.edocap2710.fiveeapp.core.rules.Skill
 import io.github.edocap2710.fiveeapp.core.rules.SpeedMode
@@ -266,6 +268,32 @@ class OfficialSheetMapperTest {
             )
             val classic = map(attuned, SheetLayout.Sheet2014)
             assertTrue("Ring 1 (worn, attuned)" in classic[SheetText.Equipment].orEmpty())
+        }
+
+    @Test
+    fun anAttackSaysWhatElseItsHitsDeal() =
+        runTest {
+            val model = fixture.load(fixture.log("cleric-2014")).model
+            val extras =
+                listOf(
+                    SheetExtra(null, "2d6", listOf("fire")),
+                    SheetExtra("Sneak Attack", "3d6", use = ExtraUse.OncePerTurn),
+                    SheetExtra("Sharpshooter", "10", use = ExtraUse.Sometimes, attackBonus = -5),
+                    SheetExtra("Hex", "1d6", listOf("necrotic"), ExtraUse.WhileActive, fromSpell = true),
+                )
+            val plain = model.attacks.first().copy(damage = "1d8+3", damageType = "piercing", properties = null)
+            val rows =
+                listOf(
+                    plain.copy(extras = extras, attacksPerAction = 2, twoHandedDamage = null),
+                    plain.copy(name = "Glaive", polearmStrike = true, twoHandedDamage = null),
+                )
+            val sheet = map(model.copy(attacks = rows), SheetLayout.Sheet2024)
+            assertEquals("1d8+3 piercing + 2d6 fire", sheet[AttackCell(0, AttackColumn.Damage)])
+            assertEquals(
+                "2 attacks; +3d6 Sneak Attack (once per turn); +10 Sharpshooter (conditional, −5 to hit)",
+                sheet[AttackCell(0, AttackColumn.Notes)],
+            )
+            assertEquals("Glaive (bonus action)", sheet[AttackCell(1, AttackColumn.Name)])
         }
 
     @Test

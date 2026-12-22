@@ -7,7 +7,9 @@ import io.github.edocap2710.fiveeapp.core.rules.ATTUNEMENT_LIMIT
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
 import io.github.edocap2710.fiveeapp.core.rules.AttackText
+import io.github.edocap2710.fiveeapp.core.rules.BonusSource
 import io.github.edocap2710.fiveeapp.core.rules.Coins
+import io.github.edocap2710.fiveeapp.core.rules.ExtraUse
 import io.github.edocap2710.fiveeapp.core.rules.HitDie
 import io.github.edocap2710.fiveeapp.core.rules.ProficiencyLevel
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
@@ -70,6 +72,8 @@ data class CharacterSheetModel(
     /** Who the character is, in the player's words. */
     val profile: CharacterProfile = CharacterProfile(),
     val portrait: PortraitRef? = null,
+    /** What it spends and gets back by resting: features first, then spell slots and hit dice. */
+    val resources: List<SheetResource> = emptyList(),
 ) {
     /** Every number the player can correct by hand. */
     val numbers: List<SheetNumber>
@@ -186,6 +190,33 @@ data class SheetSense(
 /** What an attack is made with. */
 enum class AttackKind { Weapon, UnarmedStrike, Cantrip, ByHand }
 
+/** Damage a hit can deal on top of the attack's own. */
+data class SheetExtra(
+    /** The feature, feat or spell it comes from; null for what the weapon itself deals. */
+    val name: String?,
+    /** `3d6`, `1d6+2` or a flat `2`. */
+    val damage: String,
+    /** More than one is the player's choice; none is the weapon's own type, or one that only [text] tells. */
+    val damageTypes: List<String> = emptyList(),
+    val use: ExtraUse = ExtraUse.EveryHit,
+    /** What using it adds to the attack roll. */
+    val attackBonus: Int = 0,
+    /** Set when the damage grows with the spell slot: what each slot the character has gives. */
+    val slotDamage: Map<Int, String> = emptyMap(),
+    /** The sentence of the rules it was read from. */
+    val text: String? = null,
+    /** At most one of those with the same group applies to a hit. */
+    val group: String? = null,
+    val fromSpell: Boolean = false,
+)
+
+/** An attack with magic ammunition the character carries. */
+data class SheetShot(
+    val name: String,
+    val attackBonus: String,
+    val damage: String?,
+)
+
 /** One row of the attack table. */
 data class SheetAttack(
     /** What a correction by hand is stored under; see [AttackKind.ByHand] for attacks that are wholly by hand. */
@@ -216,6 +247,21 @@ data class SheetAttack(
     val offHand: Boolean = false,
     /** Attack rolls the cantrip makes, each for this damage. */
     val beams: Int = 1,
+    /** The bonus action strike with the other end of a polearm. */
+    val polearmStrike: Boolean = false,
+    /** It takes a bonus action. */
+    val bonusAction: Boolean = false,
+    /** Attacks the Attack action has with this weapon. */
+    val attacksPerAction: Int = 1,
+    /** A magic weapon that does nothing magic until the character is attuned to it. */
+    val unattuned: Boolean = false,
+    val extras: List<SheetExtra> = emptyList(),
+    /** The same attack with each kind of magic ammunition carried. */
+    val shots: List<SheetShot> = emptyList(),
+    /** What the attack bonus is made of; empty where the player wrote it. */
+    val attackParts: Map<BonusSource, Int> = emptyMap(),
+    /** What the damage bonus is made of. */
+    val damageParts: Map<BonusSource, Int> = emptyMap(),
     /** What the player wrote over the computed texts, or the whole attack for one added by hand. */
     val correction: AttackText? = null,
     /** The row as the rules give it, when it has a [correction]. */

@@ -1,5 +1,6 @@
 package io.github.edocap2710.fiveeapp.feature.characters.sheet
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,6 +41,7 @@ import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSpell
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSpellLevel
 import io.github.edocap2710.fiveeapp.core.rules.StatKey
 import io.github.edocap2710.fiveeapp.feature.characters.R
+import io.github.edocap2710.fiveeapp.feature.characters.attack.summary
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderStart
 import io.github.edocap2710.fiveeapp.feature.characters.inventory.AddButton
 import io.github.edocap2710.fiveeapp.feature.characters.inventory.InventoryDialog
@@ -78,22 +80,24 @@ internal fun RowDivider() {
     HorizontalDivider(Modifier.cardInset(), color = MaterialTheme.colorScheme.outlineVariant)
 }
 
-/** An attack: its name opens the entry, its numbers are corrected like every other number of the sheet. */
+/** An attack: its name opens the entry, its numbers roll it. */
 @Composable
 private fun AttackRow(
     attack: SheetAttack,
     actions: SheetActions,
 ) {
     val name = attack.label()
-    val correct = { actions.inventory.onOpen(InventoryDialog.Attack(attack.key)) }
-    val correctLabel = stringResource(R.string.attack_correct, name)
+    val roll = { actions.inventory.onOpen(InventoryDialog.Roll(attack.key)) }
+    val rollLabel = stringResource(R.string.attack_roll, name)
     val entryId = attack.entryId
     val numbers: @Composable () -> Unit = {
         Row(
             Modifier
-                .clip(MaterialTheme.shapes.small)
-                .clickable(onClickLabel = correctLabel, role = Role.Button, onClick = correct)
-                .heightIn(min = 48.dp),
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .clickable(onClickLabel = rollLabel, role = Role.Button, onClick = roll)
+                .heightIn(min = 48.dp)
+                .padding(vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -120,9 +124,9 @@ private fun AttackRow(
     Row(
         Modifier
             .clickable(
-                onClickLabel = if (entryId == null) correctLabel else stringResource(R.string.builder_open_entry, name),
+                onClickLabel = if (entryId == null) rollLabel else stringResource(R.string.builder_open_entry, name),
                 role = Role.Button,
-                onClick = { if (entryId == null) correct() else actions.onOpenEntry(entryId) },
+                onClick = { if (entryId == null) roll() else actions.onOpenEntry(entryId) },
             ).fillMaxWidth()
             .heightIn(min = 56.dp)
             .cardInset()
@@ -140,11 +144,37 @@ private fun AttackRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            AttackExtraLines(attack)
             if (stacked) numbers()
         }
         if (!stacked) numbers()
     }
 }
+
+/** What a hit can deal besides, each on its line, and the shots with magic ammunition. */
+@Composable
+private fun AttackExtraLines(attack: SheetAttack) {
+    // Spells may be many: they come last, and the dialog that rolls lists what does not fit.
+    val (spells, own) = attack.extras.partition { it.fromSpell }
+    val shown = (own.take(MAX_EXTRA_LINES) + spells).let { if (spells.size > 1) it - spells.toSet() else it }
+    val more = attack.extras.size - shown.size
+    val lines =
+        shown.map { it.summary() } +
+            attack.shots.map { shot ->
+                stringResource(R.string.attack_shot, shot.name, shot.attackBonus, shot.damage ?: "—")
+            } +
+            listOfNotNull(pluralStringResource(R.plurals.attack_more_extras, more, more).takeIf { more > 0 })
+    lines.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+    if (attack.unattuned) {
+        Text(
+            stringResource(R.string.attack_unattuned),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+        )
+    }
+}
+
+private const val MAX_EXTRA_LINES = 4
 
 /** An unarmed strike is no entry of the compendium, so the app names it. */
 @Composable
@@ -159,6 +189,11 @@ internal fun SheetAttack.label(): String =
 private fun attackDetails(attack: SheetAttack): List<String> =
     listOfNotNull(
         stringResource(R.string.inventory_off_hand).takeIf { attack.offHand },
+        stringResource(R.string.attack_polearm).takeIf { attack.polearmStrike },
+        stringResource(R.string.attack_bonus_action).takeIf { attack.bonusAction },
+        attack.attacksPerAction.let { pluralStringResource(R.plurals.attack_beams, it, it) }.takeIf {
+            attack.attacksPerAction > 1
+        },
         stringResource(R.string.sheet_mark_none).takeUnless { attack.proficient },
         pluralStringResource(R.plurals.attack_beams, attack.beams, attack.beams).takeIf { attack.beams > 1 },
         attack.twoHandedDamage?.let { stringResource(R.string.attack_two_hands, it) },

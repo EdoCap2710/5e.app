@@ -128,7 +128,7 @@ class EquipmentTest {
         quantity: Int = 1,
     ) = InventoryLine(0, id, quantity = quantity, inUse = true, attuned = attuned, offHand = offHand)
 
-    private fun CharacterSheet.attack(id: String) = weaponAttacks.single { it.weaponId == id }
+    private fun CharacterSheet.attack(id: String) = weaponAttacks.first { it.weaponId == id }
 
     private fun WeaponAttack.roll() = DamageRoll(damage, damageBonus)
 

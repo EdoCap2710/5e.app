@@ -57,6 +57,11 @@ class CharacterTransferTest {
             profile: CharacterProfile,
         ) = error("an import changes no character")
 
+        override suspend fun updateSpent(
+            id: Long,
+            change: (Map<String, Int>) -> Map<String, Int>,
+        ) = error("an import changes no character")
+
         override suspend fun update(
             id: Long,
             name: String,

@@ -2,6 +2,7 @@ package io.github.edocap2710.fiveeapp.feature.characters.sheet
 
 import io.github.edocap2710.fiveeapp.core.data.sheet.CharacterSheetModel
 import io.github.edocap2710.fiveeapp.core.data.sheet.FeatureSource
+import io.github.edocap2710.fiveeapp.core.data.sheet.ResourceKind
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetAbility
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetAttack
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetCasting
@@ -9,6 +10,7 @@ import io.github.edocap2710.fiveeapp.core.data.sheet.SheetCheck
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetClass
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetEntry
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetEquipment
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetExtra
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetFeature
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetFeatureGroup
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetHitDice
@@ -17,6 +19,7 @@ import io.github.edocap2710.fiveeapp.core.data.sheet.SheetItemKind
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetNumber
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetPassive
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetProficiencies
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetResource
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSense
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSkill
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSlots
@@ -30,6 +33,7 @@ import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
 import io.github.edocap2710.fiveeapp.core.rules.Coins
+import io.github.edocap2710.fiveeapp.core.rules.ExtraUse
 import io.github.edocap2710.fiveeapp.core.rules.HitDie
 import io.github.edocap2710.fiveeapp.core.rules.ProficiencyLevel
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
@@ -123,6 +127,30 @@ internal object SheetSamples {
             size = Size.Medium,
             armorClass = number(StatKey.ArmorClass, 11, override = 14),
             hitPoints = number(StatKey.MaxHitPoints, 53),
+            resources =
+                listOf(
+                    SheetResource(
+                        "cleric/channel divinity",
+                        ResourceKind.Feature,
+                        "Channel Divinity",
+                        2,
+                        1,
+                        entryId = EntryId("classfeature:channel divinity|cleric|xphb|2"),
+                    ),
+                    SheetResource("wizard/arcane recovery", ResourceKind.Feature, "Arcane Recovery", 1),
+                    SheetResource(
+                        "feats/battle medic",
+                        ResourceKind.Feature,
+                        "Superiority Dice (Martial Adept)",
+                        1,
+                        Int.MAX_VALUE,
+                        die = "d6",
+                    ),
+                    SheetResource("slots:1", ResourceKind.SpellSlots, "", 4, slotLevel = 1),
+                    SheetResource("slots:2", ResourceKind.SpellSlots, "", 3, slotLevel = 2),
+                    SheetResource("hitDice:d6", ResourceKind.HitDice, "d6", 5, die = "d6"),
+                    SheetResource("hitDice:d8", ResourceKind.HitDice, "d8", 3, die = "d8"),
+                ),
             hitDice =
                 listOf(
                     SheetHitDice(HitDie.D6, number(StatKey.HitDice(HitDie.D6), 5)),
@@ -165,6 +193,12 @@ internal object SheetSamples {
                         damageType = "piercing",
                         properties = "Finesse, Light, Thrown (20/60 ft.)",
                         mastery = "Nick",
+                        attacksPerAction = 2,
+                        extras =
+                            listOf(
+                                SheetExtra(null, "2d6", listOf("fire"), ExtraUse.WhileActive),
+                                SheetExtra("Sneak Attack", "3d6", use = ExtraUse.OncePerTurn),
+                            ),
                     ),
                 ),
             proficiencies =

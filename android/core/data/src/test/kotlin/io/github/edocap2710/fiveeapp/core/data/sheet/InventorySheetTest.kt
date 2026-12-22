@@ -56,7 +56,8 @@ class InventorySheetTest {
 
     private fun numbers(sheet: CharacterSheetModel): List<String> =
         sheet.numbers.map { "${StoredDecision.statKeyId(it.key)} ${it.value} ${it.computed}" } +
-            sheet.attacks.filter { it.kind == AttackKind.Weapon }.map {
+            // The second attack with two light weapons came later.
+            sheet.attacks.filter { it.kind == AttackKind.Weapon && !it.offHand }.map {
                 "attack ${it.name} | ${it.attackBonus} | ${it.damage} | ${it.damageType} | ${it.proficient}"
             } +
             sheet.equipment.items.map {

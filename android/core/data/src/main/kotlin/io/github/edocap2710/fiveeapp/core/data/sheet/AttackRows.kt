@@ -33,8 +33,14 @@ internal class AttackRows(
         val unarmed = attack.weaponId == WeaponAttack.UNARMED_STRIKE
         val id = EntryId(attack.weaponId)
         val header = facts.headers[id]
+        val suffix =
+            when {
+                attack.offHand -> OFF_HAND
+                attack.polearmStrike -> POLEARM
+                else -> ""
+            }
         return SheetAttack(
-            key = attack.weaponId + if (attack.offHand) OFF_HAND else "",
+            key = attack.weaponId + suffix,
             kind = if (unarmed) AttackKind.UnarmedStrike else AttackKind.Weapon,
             name = attack.line?.let { inventory[it]?.name } ?: if (unarmed) UNARMED_STRIKE else nameOf(id),
             entryId = id.takeUnless { unarmed },
@@ -46,29 +52,41 @@ internal class AttackRows(
             twoHandedDamage = attack.twoHanded?.let { written(it.dice, it.bonus) },
             thrownDamage = attack.thrown?.let { written(it.dice, it.bonus) },
             offHand = attack.offHand,
+            polearmStrike = attack.polearmStrike,
+            // Nick: the extra attack is part of the Attack action.
+            bonusAction = attack.polearmStrike || (attack.offHand && !hasNick),
+            attacksPerAction = attack.attacksPerAction,
+            unattuned = attack.unattuned,
+            extras = extras.of(attack),
+            shots =
+                attack.ammunition.map { shot ->
+                    SheetShot(
+                        name = inventory[shot.line]?.name ?: nameOf(EntryId(shot.itemId)),
+                        attackBonus = signed(shot.attackBonus),
+                        damage = written(shot.damage.dice, shot.damage.bonus),
+                    )
+                },
+            attackParts = attack.attackParts,
+            damageParts = attack.damageParts,
             properties = header?.field("properties"),
             mastery = header?.field("mastery")?.takeIf { isMastered(attack.weaponId) },
         ).corrected()
+    }
+
+    private val extras = AttackExtras(rules, sheet, picks, facts, nameOf)
+
+    /** A mastered Nick weapon is in use. */
+    private val hasNick by lazy {
+        sheet.weaponAttacks.any { attack ->
+            facts.headers[EntryId(attack.weaponId)]?.field("mastery")?.contains("Nick") == true &&
+                isMastered(attack.weaponId)
+        }
     }
 
     private val mastered by lazy { picks.of(ChoiceTopic.WeaponMastery).map(Weapon::kindOf).toSet() }
 
     /** A mastery is of a kind of weapon, magic ones included. */
     private fun isMastered(weaponId: String): Boolean = rules.catalog.weapons[weaponId]?.kind in mastered
-
-    /** `1d8+3`; a flat number is added up, and no damage at all (a net) is null. */
-    private fun written(
-        dice: String,
-        bonus: Int,
-    ): String? {
-        val flat = dice.toIntOrNull()
-        return when {
-            flat == 0 -> null
-            flat != null -> maxOf(0, flat + bonus).toString()
-            bonus == 0 -> dice
-            else -> dice + signed(bonus)
-        }
-    }
 
     private fun added(
         index: Int,
@@ -94,6 +112,11 @@ internal class AttackRows(
         return copy(
             name = text.name ?: name,
             attackBonus = attackBonusByHand ?: attackBonus,
+            attackParts = attackParts.takeIf { attackBonusByHand == null }.orEmpty(),
+            damageParts = damageParts.takeIf { text.damage == null }.orEmpty(),
+            // A damage set by hand already has what the weapon itself deals; Sneak Attack still comes on top.
+            extras = extras.filter { it.name != null || text.damage == null },
+            shots = shots.takeIf { text.damage == null && attackBonusByHand == null }.orEmpty(),
             // "+7" is an attack roll, "15" still a save DC.
             save = save.takeIf { attackBonusByHand?.firstOrNull()?.isDigit() != false },
             damage = text.damage ?: damage,
@@ -143,6 +166,7 @@ internal class AttackRows(
                     damage = damage(attack, id, rules.classOf(origin.sourceId), casting.ability),
                     damageType = cantrip.damageTypes.singleOrNull(),
                     beams = attack.beams,
+                    extras = if (cantrip.spellAttack) extras.ofSpellAttack() else emptyList(),
                     properties = facts.headers[id]?.field("range"),
                     mastery = null,
                 ).corrected()
@@ -185,6 +209,9 @@ internal class AttackRows(
     companion object {
         /** Ends the key of the extra attack of two-weapon fighting. */
         const val OFF_HAND = "#off-hand"
+
+        /** Ends the key of the bonus action strike of Polearm Master. */
+        const val POLEARM = "#polearm"
 
         /** Starts the key of an attack the player added; its place in the list follows. */
         const val ADDED = "added:"

@@ -101,6 +101,20 @@ class RoomCharacterRepositoryTest {
         }
 
     @Test
+    fun spentUsesOutliveTheOtherChanges() =
+        runTest {
+            val id = repository.create("Elminster", log, names)
+
+            repository.updateSpent(id) { it + ("slots:1" to 2) }
+            repository.update(id, "Elminster", log + Decision.ChooseBackground("background:sage|xphb"), names)
+            repository.updateProfile(id, CharacterProfile(eyes = "Blue"))
+            repository.updateSpent(id) { it + ("slots:2" to 1) }
+            repository.restore(checkNotNull(repository.delete(id)))
+
+            assertEquals(mapOf("slots:1" to 2, "slots:2" to 1), repository.character(id).first()?.spent)
+        }
+
+    @Test
     fun aPortraitIsKeptReplacedAndRemoved() =
         runTest {
             val id = repository.create("Elminster", log, names, portrait = portrait(1))

@@ -46,6 +46,8 @@ data class CharacterDocument(
     val profile: CharacterProfile = CharacterProfile(),
     /** The books it is built from; absent for those of the settings. An app that does not know it just ignores it. */
     val books: StoredBooks? = null,
+    /** Uses spent since the last rest, by the key of the resource. An app that does not know it just ignores it. */
+    val spent: Map<String, Int> = emptyMap(),
 ) {
     /** The decision log, as the rules engine takes it. */
     fun toLog(): CharacterLog =

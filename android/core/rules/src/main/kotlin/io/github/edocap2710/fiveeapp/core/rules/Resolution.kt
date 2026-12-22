@@ -26,6 +26,15 @@ internal data class ActiveFeature(
 internal data class HeldWeapon(
     val weapon: Weapon,
     val line: InventoryLine? = null,
+    /** Its magic does not work without attunement. */
+    val unattuned: Boolean = false,
+)
+
+/** Magic ammunition the character carries and the inventory line it is on. */
+internal data class CarriedAmmunition(
+    val itemId: String,
+    val line: Int,
+    val ammunition: Ammunition,
 )
 
 /**
@@ -73,6 +82,7 @@ internal class Resolution(
     var shield: Shield? = null
         private set
     val weapons = mutableListOf<HeldWeapon>()
+    val ammunition = mutableListOf<CarriedAmmunition>()
 
     /** Items in use whose magic works, once per item: effects of the same name do not add up (both editions). */
     val activeItems = mutableListOf<ItemDefinition>()
@@ -359,7 +369,14 @@ internal class Resolution(
             HeldWeapon(
                 weapon = if (mundane) weapon.copy(magicBonus = 0, damageBonus = 0) else weapon,
                 line = line,
+                unattuned = mundane,
             )
+        }
+        // Ammunition is carried, not wielded.
+        carried.lines.filter { it.quantity > 0 }.mapNotNullTo(ammunition) { line ->
+            catalog.items[line.itemId]?.let { item ->
+                item.ammunition?.let { CarriedAmmunition(item.id, line.key, it) }
+            }
         }
         used(catalog.items)
             .filter { (line, item) -> item.effect != null && (line.attuned || !item.requiresAttunement) }

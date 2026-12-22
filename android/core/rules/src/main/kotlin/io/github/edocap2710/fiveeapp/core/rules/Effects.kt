@@ -13,6 +13,8 @@ data class EffectContext(
     val offHandMelee: Boolean = false,
     /** What the player picked for the feature itself ("Thaumaturge"). */
     val picks: Set<String> = emptySet(),
+    /** The level of the Pact Magic slots, 0 without them. */
+    val pactSlotLevel: Int = 0,
 )
 
 /** Which weapons a bonus is for. */
@@ -189,6 +191,41 @@ sealed interface RuleModifier {
         val damageType: String = "bludgeoning",
     ) : RuleModifier
 
+    /** Damage on top of a weapon's own with the attacks of [attacks]. */
+    data class ExtraDamage(
+        /** What the rules call it; the same name twice counts once. */
+        val name: String,
+        val dice: String? = null,
+        val bonus: Int = 0,
+        /** Its modifier, at least [abilityMinimum], adds to [bonus]. */
+        val ability: Ability? = null,
+        val abilityMinimum: Int = Int.MIN_VALUE,
+        /** More than one is the player's choice; none is the weapon's own type. */
+        val damageTypes: List<String> = emptyList(),
+        val use: ExtraUse = ExtraUse.EveryHit,
+        val attacks: AttackFilter = AttackFilter(),
+        /** What using it adds to the attack roll. */
+        val attackBonus: Int = 0,
+        val slotDice: SlotDice? = null,
+    ) : RuleModifier
+
+    /** The Attack action has [attacks] attacks, or only those with the [pactWeapon]; the most of several counts. */
+    data class AttacksPerAction(
+        val attacks: Int,
+        val pactWeapon: Boolean = false,
+    ) : RuleModifier
+
+    /** A bonus action strikes with the other end of a polearm for a d4. */
+    data object PolearmStrike : RuleModifier
+
+    /** The loading property does not limit the attacks with crossbows, or with all other weapons. */
+    data class IgnoreLoading(
+        val crossbows: Boolean,
+    ) : RuleModifier
+
+    /** Two-weapon fighting works with one-handed melee weapons that are not light. */
+    data object DualWielding : RuleModifier
+
     /** Raises a score by [amount], up to [maximum] if there is one. */
     data class AbilityScoreBonus(
         val ability: Ability,
@@ -253,6 +290,40 @@ fun interface FeatureEffect {
  * ids; a feature missing from the registry is text only and its numbers can be overridden by hand.
  */
 object FeatureIds {
+    val EXTRA_ATTACK = FeatureId("extra-attack")
+    val ARTIFICER_ARCANE_JOLT = FeatureId("artificer:arcane-jolt")
+    val BARBARIAN_BRUTAL_STRIKE = FeatureId("barbarian:brutal-strike")
+    val BARBARIAN_DIVINE_FURY = FeatureId("barbarian:divine-fury")
+    val BARBARIAN_ELEMENTAL_CLEAVER = FeatureId("barbarian:elemental-cleaver")
+    val BARBARIAN_FRENZY = FeatureId("barbarian:frenzy")
+    val BARBARIAN_RAGE = FeatureId("barbarian:rage")
+    val BARD_BLADE_FLOURISH = FeatureId("bard:blade-flourish")
+    val BARD_PSYCHIC_BLADES = FeatureId("bard:psychic-blades")
+    val CLERIC_BLESSED_STRIKES = FeatureId("cleric:blessed-strikes")
+    val DRUID_ELEMENTAL_FURY = FeatureId("druid:elemental-fury")
+    val DRUID_SYMBIOTIC_ENTITY = FeatureId("druid:symbiotic-entity")
+    val FIGHTER_COMBAT_SUPERIORITY = FeatureId("fighter:combat-superiority")
+    val FIGHTER_EXTRA_ATTACK = FeatureId("fighter:extra-attack")
+    val FIGHTER_GIANTS_MIGHT = FeatureId("fighter:giants-might")
+    val FIGHTER_PSIONIC_STRIKE = FeatureId("fighter:psionic-strike")
+    val PALADIN_DIVINE_SMITE = FeatureId("paladin:divine-smite")
+    val PALADIN_RADIANT_STRIKES = FeatureId("paladin:radiant-strikes")
+    val RANGER_COLOSSUS_SLAYER = FeatureId("ranger:colossus-slayer")
+    val RANGER_DREAD_AMBUSHER = FeatureId("ranger:dread-ambusher")
+    val RANGER_DREADFUL_STRIKE = FeatureId("ranger:dreadful-strike")
+    val RANGER_DREADFUL_STRIKES = FeatureId("ranger:dreadful-strikes")
+    val RANGER_FAVORED_FOE = FeatureId("ranger:favored-foe")
+    val RANGER_GATHERED_SWARM = FeatureId("ranger:gathered-swarm")
+    val RANGER_PLANAR_WARRIOR = FeatureId("ranger:planar-warrior")
+    val RANGER_POLAR_STRIKES = FeatureId("ranger:polar-strikes")
+    val RANGER_SLAYERS_PREY = FeatureId("ranger:slayers-prey")
+    val ROGUE_ASSASSINATE = FeatureId("rogue:assassinate")
+    val ROGUE_SNEAK_ATTACK = FeatureId("rogue:sneak-attack")
+    val WARLOCK_DEVOURING_BLADE = FeatureId("warlock:devouring-blade")
+    val WARLOCK_ELDRITCH_SMITE = FeatureId("warlock:eldritch-smite")
+    val WARLOCK_GENIES_WRATH = FeatureId("warlock:genies-wrath")
+    val WARLOCK_LIFEDRINKER = FeatureId("warlock:lifedrinker")
+    val WARLOCK_THIRSTING_BLADE = FeatureId("warlock:thirsting-blade")
     val BARBARIAN_UNARMORED_DEFENSE = FeatureId("barbarian:unarmored-defense")
     val BARBARIAN_FAST_MOVEMENT = FeatureId("barbarian:fast-movement")
     val BARD_JACK_OF_ALL_TRADES = FeatureId("bard:jack-of-all-trades")
@@ -291,6 +362,12 @@ object FeatureIds {
     val FEAT_ATHLETE = FeatureId("feat:athlete")
     val FEAT_BOON_OF_SPEED = FeatureId("feat:boon-of-speed")
     val FEAT_CHILD_OF_THE_SEA = FeatureId("feat:child-of-the-sea")
+    val FEAT_CHARGER = FeatureId("feat:charger")
+    val FEAT_CROSSBOW_EXPERT = FeatureId("feat:crossbow-expert")
+    val FEAT_GREAT_WEAPON_MASTER = FeatureId("feat:great-weapon-master")
+    val FEAT_GUNNER = FeatureId("feat:gunner")
+    val FEAT_POLEARM_MASTER = FeatureId("feat:polearm-master")
+    val FEAT_SHARPSHOOTER = FeatureId("feat:sharpshooter")
     val FEAT_DUAL_WIELDER = FeatureId("feat:dual-wielder")
     val FEAT_MARK_OF_PASSAGE = FeatureId("feat:mark-of-passage")
     val FEAT_MEDIUM_ARMOR_MASTER = FeatureId("feat:medium-armor-master")
@@ -307,6 +384,12 @@ object FeatureIds {
     val SPECIES_DWARVEN_TOUGHNESS = FeatureId("species:dwarven-toughness")
     val SPECIES_DWARF_HEAVY_ARMOR_SPEED = FeatureId("species:dwarf-heavy-armor-speed")
     val SPECIES_POWERFUL_BUILD = FeatureId("species:powerful-build")
+
+    /** The 2014 Divine Strike of one domain, by its short name. */
+    fun divineStrike(domain: String) = FeatureId("cleric:divine-strike-$domain")
+
+    /** The Strike of the Giants of one kind of giant. */
+    fun strikeOfTheGiants(giant: String) = FeatureId("feat:strike-of-the-giants-$giant")
 }
 
 /** The curated effects of common features, for both editions. Extend by adding entries to [registry]. */
@@ -438,11 +521,11 @@ object CuratedEffects {
             // 2014: +1 AC with a melee weapon in each hand. The 2024 feat gives no bonus.
             FeatureIds.FEAT_DUAL_WIELDER to
                 FeatureEffect { context ->
-                    if (context.edition == RulesEdition.Edition2014 && context.offHandMelee) {
-                        listOf(RuleModifier.ArmorClassBonus(1))
-                    } else {
-                        emptyList()
-                    }
+                    val armor =
+                        RuleModifier.ArmorClassBonus(1).takeIf {
+                            context.edition == RulesEdition.Edition2014 && context.offHandMelee
+                        }
+                    listOfNotNull(RuleModifier.DualWielding, armor)
                 },
             // Both editions: unarmed strikes deal 1d4.
             FeatureIds.FEAT_TAVERN_BRAWLER to FeatureEffect { listOf(RuleModifier.UnarmedStrikeDie(4)) },
@@ -493,7 +576,8 @@ object CuratedEffects {
                 FeatureEffect { listOf(RuleModifier.IgnoreHeavyArmorSpeedPenalty) },
             // Both editions: counts as one size larger for carrying capacity.
             FeatureIds.SPECIES_POWERFUL_BUILD to FeatureEffect { listOf(RuleModifier.CountsAsLargerForCarrying) },
-        ) + CuratedSkills.registry + CuratedSpeeds.registry + CuratedWeaponAbilities.registry
+        ) + CuratedSkills.registry + CuratedSpeeds.registry + CuratedWeaponAbilities.registry +
+            CuratedExtraDamage.registry
 
     private fun increasesOfFour(
         maximum: Int,
@@ -605,10 +689,17 @@ private object CuratedWeaponAbilities {
             // Both editions of the Battle Smith: Intelligence with magic weapons.
             FeatureIds.ARTIFICER_BATTLE_READY to
                 FeatureEffect { listOf(RuleModifier.MagicWeaponAbility(Ability.Intelligence)) },
-            // One weapon touched after a long rest and, with Pact of the Blade, the pact weapon as well.
+            // One weapon touched after a long rest and, with Pact of the Blade, the pact weapon as well. The same
+            // feature holds Hexblade's Curse.
             FeatureIds.WARLOCK_HEX_WARRIOR to
-                FeatureEffect {
+                FeatureEffect { context ->
                     listOf(
+                        RuleModifier.ExtraDamage(
+                            "Hexblade's Curse",
+                            bonus = context.proficiencyBonus,
+                            use = ExtraUse.WhileActive,
+                            attacks = AttackFilter(unarmed = true),
+                        ),
                         RuleModifier.WeaponBond(BondableWeapons.OneHanded, Ability.Charisma),
                         RuleModifier.PactWeaponAbility(Ability.Charisma),
                     )

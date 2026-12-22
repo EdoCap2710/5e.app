@@ -483,4 +483,6 @@ data class WeaponRules(
     val damageType: String? = null,
     val properties: List<String> = emptyList(),
     val masteries: List<String> = emptyList(),
+    /** The item it shoots. */
+    val ammunition: String? = null,
 )

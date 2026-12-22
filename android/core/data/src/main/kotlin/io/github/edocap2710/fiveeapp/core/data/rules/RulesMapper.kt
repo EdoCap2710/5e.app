@@ -2405,6 +2405,7 @@ internal class RulesMapper(
                 versatileDamage = weapon.versatileDamage,
                 requiresAttunement = facts.requiresAttunement,
                 magic = facts.magic,
+                ammunition = weapon.ammunition?.let(Weapon::kindOf),
             )
         }
     }

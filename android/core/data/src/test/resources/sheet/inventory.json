@@ -28,10 +28,12 @@
   {"id": "item:stone of good luck|xdmg", "kind": "item", "name": "Stone of Good Luck", "source": "XDMG", "edition": "2024", "parentId": null, "rules": {"bonuses": {"savingThrow": 1, "abilityCheck": 1}}, "header": {"subtitle": ["Wondrous Item, Uncommon (Requires Attunement)"]}},
   {"id": "item:bag of holding|xdmg", "kind": "item", "name": "Bag of Holding", "source": "XDMG", "edition": "2024", "parentId": null, "rules": null, "header": {"subtitle": ["Wondrous Item, Uncommon"], "fields": [{"k": "weight", "v": ["5 lb."]}]}},
   {"id": "item:staff of power|xdmg", "kind": "item", "name": "Staff of Power", "source": "XDMG", "edition": "2024", "parentId": null, "rules": {"weapon": {"category": "simple", "damage": "1d6", "damageType": "bludgeoning", "versatileDamage": "1d8", "properties": ["V"], "masteries": ["itemmastery:topple|xphb"]}, "bonuses": {"ac": 2, "spellAttack": 2, "savingThrow": 2, "weaponAttack": 2, "weaponDamage": 2}}, "header": {"subtitle": ["Staff, Weapon, Very Rare (Requires Attunement By a Sorcerer, Warlock, or Wizard)"], "fields": [{"k": "subtype", "v": ["Simple Weapon, Melee Weapon"]}, {"k": "damage", "v": [{"t": "dice", "c": ["1d6"], "e": "1d6"}, " Bludgeoning"]}, {"k": "properties", "v": [{"t": "a", "k": "itemproperty", "id": "itemproperty:v|xphb", "c": ["Versatile"]}, " (", {"t": "dice", "c": ["1d8"], "e": "1d8"}, ")"]}, {"k": "mastery", "v": [{"t": "a", "k": "itemmastery", "id": "itemmastery:topple|xphb", "c": ["Topple"]}]}, {"k": "weight", "v": ["4 lb."]}, {"k": "charges", "v": ["20"]}]}},
+  {"id": "item:+1 arrow|xdmg", "kind": "item", "name": "+1 Arrow", "source": "XDMG", "edition": "2024", "parentId": "item:+1 ammunition|xdmg", "rules": {"baseItem": "item:arrow|xphb", "bonuses": {"weaponAttack": 1, "weaponDamage": 1}}, "header": {"subtitle": ["Ammunition (", {"t": "a", "k": "item", "id": "item:arrow|xphb", "c": ["Arrow"]}, "), Uncommon"], "fields": [{"k": "weight", "v": ["0.8 oz."]}]}},
   {"id": "optfeature:agonizing blast|xphb", "kind": "optfeature", "name": "Agonizing Blast", "source": "XPHB", "edition": "2024", "parentId": null, "rules": {"featureType": ["EI"], "prerequisites": [{"text": ["Warlock Cantrip That Deals Damage"], "spellPools": [{"pool": "spell", "level": [0], "classes": ["warlock"]}], "level": 2, "class": "warlock"}]}, "header": {"subtitle": ["Eldritch Invocation"], "fields": [{"k": "prerequisite", "v": ["Level 2+ Warlock, a Warlock Cantrip That Deals Damage"]}]}},
   {"id": "feat:dueling|xphb", "kind": "feat", "name": "Dueling", "source": "XPHB", "edition": "2024", "parentId": null, "rules": {"category": "FS", "prerequisites": [{"features": ["fighting style"]}]}, "header": {"subtitle": ["Fighting Style Feat (Prerequisite: Fighting Style Feature)"]}}
  ],
  "facts": [
+  {"id": "item:+1 arrow|xdmg", "weight": 0.05, "attunement": false, "type": "A", "magic": true},
   {"id": "item:+1 longsword|xdmg", "weight": 3, "attunement": false, "type": "M"},
   {"id": "item:+1 plate armor|xdmg", "weight": 65, "attunement": false, "type": "HA"},
   {"id": "item:+1 shield|xdmg", "weight": 6, "attunement": false, "type": "S"},
@@ -65,7 +67,7 @@
   {"id": "item:explorer's pack|phb", "weight": 59, "attunement": false, "type": "G"},
   {"id": "item:fine clothes|xphb", "weight": 6, "attunement": false, "type": "G"},
   {"id": "item:flail|xphb", "weight": 2, "attunement": false, "type": "M"},
-  {"id": "item:flame tongue longsword|xdmg", "weight": 3, "attunement": true, "type": "M"},
+  {"id": "item:flame tongue longsword|xdmg", "weight": 3, "attunement": true, "type": "M", "magic": true},
   {"id": "item:gauntlets of ogre power|xdmg", "weight": 0, "attunement": true, "type": null},
   {"id": "item:greatsword|xphb", "weight": 6, "attunement": false, "type": "M"},
   {"id": "item:handaxe|phb", "weight": 2, "attunement": false, "type": "M"},
@@ -109,6 +111,9 @@
   {"id": "item:traveler's clothes|xphb", "weight": 4, "attunement": false, "type": "G"},
   {"id": "item:warhammer|phb", "weight": 2, "attunement": false, "type": "M"}
  ],
+ "texts": {
+  "item:flame tongue longsword|xdmg": "While holding this magic weapon, you can take a Bonus Action and use a command word to cause flames to engulf the damage-dealing part of the weapon. These flames shed Bright Light in a 40-foot radius and Dim Light for an additional 40 feet. While the weapon is ablaze, it deals an extra 2d6 Fire damage on a hit. The flames last until you take a Bonus Action to issue the command again or until you drop, stow, or sheathe the weapon."
+ },
  "cantrips": [
   {"id": "spell:chill touch|xphb", "text": "Channeling the chill of the grave, make a melee spell attack against a target within reach. On a hit, the target takes 1d10 Necrotic damage, and it can't regain Hit Points until the end of your next turn.Cantrip UpgraderunThe damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10).", "damage": ["necrotic"], "attack": true, "save": null},
   {"id": "spell:eldritch blast|phb", "text": "A beam of crackling energy streaks toward a creature within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 force damage.The spell creates more than one beam when you reach higher levels: two beams at 5th level, three beams at 11th level, and four beams at 17th level. You can direct the beams at the same target or at different ones. Make a separate attack roll for each beam.", "damage": ["force"], "attack": true, "save": null},

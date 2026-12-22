@@ -74,6 +74,8 @@ data class Weapon(
     val requiresAttunement: Boolean = false,
     /** A magic weapon, whether or not it has a bonus. */
     val magic: Boolean = false,
+    /** The [kindOf] of what it shoots. */
+    val ammunition: String? = null,
 ) {
     /** The kind of weapon it is: the same for a magic longsword and for the longswords of both editions. */
     val kind: String get() = kindOf(baseId ?: id)
@@ -94,6 +96,16 @@ data class ItemDefinition(
     val weight: Double = 0.0,
     val requiresAttunement: Boolean = false,
     val effect: FeatureEffect? = null,
+    /** Set for magic ammunition. */
+    val ammunition: Ammunition? = null,
+)
+
+/** Magic ammunition: its bonuses add to those of the weapon that shoots it. */
+data class Ammunition(
+    /** The [Weapon.kindOf] of the mundane ammunition. */
+    val kind: String,
+    val attackBonus: Int,
+    val damageBonus: Int,
 )
 
 /** Armour training; [Shield] covers shields. */

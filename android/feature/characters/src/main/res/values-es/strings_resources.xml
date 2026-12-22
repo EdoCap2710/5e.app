@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the character spends and gets back by resting. -->
+    <string name="resources_title">Recursos</string>
+    <string name="resources_short_rest">Descanso corto</string>
+    <string name="resources_long_rest">Descanso largo</string>
+    <string name="resources_short_rest_taken">Descanso corto hecho</string>
+    <string name="resources_long_rest_taken">Descanso largo hecho</string>
+    <!-- When the uses come back. -->
+    <string name="resources_back_short">Todo vuelve con un descanso corto</string>
+    <string name="resources_back_long">Todo vuelve con un descanso largo</string>
+    <plurals name="resources_back_some">
+        <item quantity="one">%1$d vuelve con un descanso corto, todo con uno largo</item>
+        <item quantity="many">%1$d vuelven con un descanso corto, todo con uno largo</item>
+        <item quantity="other">%1$d vuelven con un descanso corto, todo con uno largo</item>
+    </plurals>
+    <string name="resources_back_half">La mitad vuelve con un descanso largo</string>
+    <!-- Names of resources; %1$s is a die, such as d8. -->
+    <string name="resources_hit_dice">Dados de golpe %1$s</string>
+    <string name="resources_slots">Espacios de conjuro, nivel %1$d</string>
+    <string name="resources_pact_slots">Espacios de pacto, nivel %1$d</string>
+    <!-- Descriptions for screen readers; %1$s is the resource. -->
+    <string name="resources_spend">Gastar: %1$s</string>
+    <string name="resources_give_back">Recuperar: %1$s</string>
+    <string name="resources_left">%1$s: quedan %2$d de %3$d</string>
+    <string name="resources_change">Cambiar: %1$s</string>
+    <!-- The number typed in the dialog. -->
+    <string name="resources_left_label">Quedan, de %1$d</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="attack_roll">%1$s würfeln</string>
+    <string name="attack_roll_to_hit">Zum Treffen</string>
+    <string name="attack_roll_attack">Angriff würfeln</string>
+    <string name="attack_roll_damage">Schaden würfeln</string>
+    <string name="attack_roll_correct">Korrigieren</string>
+    <string name="attack_roll_close">Schließen</string>
+    <string name="attack_total">Summe %1$d</string>
+    <string name="attack_die_dropped">%1$d, verworfen</string>
+    <string name="attack_natural_20">Natürliche 20: kritischer Treffer</string>
+    <string name="attack_natural_1">Natürliche 1: verfehlt</string>
+    <string name="attack_advantage">Vorteil</string>
+    <string name="attack_disadvantage">Nachteil</string>
+    <string name="attack_critical">Kritischer Treffer</string>
+    <string name="attack_critical_hint">Die Würfel zählen doppelt, der Bonus einmal</string>
+    <string name="attack_mode_normal">Normal</string>
+    <string name="attack_mode_two_hands">Zweihändig</string>
+    <string name="attack_mode_thrown">Geworfen</string>
+    <string name="attack_use_once_per_turn">einmal pro Zug</string>
+    <string name="attack_use_while_active">solange aktiv</string>
+    <string name="attack_use_limited">begrenzte Anwendungen</string>
+    <string name="attack_use_spell_slot">Zauberplatz</string>
+    <string name="attack_use_sometimes">in manchen Fällen</string>
+    <string name="attack_part_proficiency">Übung</string>
+    <string name="attack_part_magic">Magie</string>
+    <string name="attack_part_other">Merkmale</string>
+    <string name="attack_bonus_action">Bonusaktion</string>
+    <string name="attack_polearm">Anderes Ende</string>
+    <string name="attack_shot">Mit %1$s: %2$s, %3$s</string>
+    <string name="attack_unattuned">Nicht eingestimmt: Magie wirkt nicht</string>
+    <string name="attack_unattuned_hint">Du bist nicht auf diese Waffe eingestimmt, ihre Magie zählt daher nicht. Stimme dich in der Ausrüstung auf sie ein.</string>
+    <plurals name="attack_more_extras">
+        <item quantity="one">%d weiterer beim Würfeln</item>
+        <item quantity="other">%d weitere beim Würfeln</item>
+    </plurals>
+</resources>

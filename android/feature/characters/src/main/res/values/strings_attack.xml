@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Rolling an attack, and what its row on the sheet says besides the numbers. -->
+    <!-- What a tap on the numbers of an attack does. -->
+    <string name="attack_roll">Roll %1$s</string>
+    <string name="attack_roll_to_hit">To hit</string>
+    <string name="attack_roll_attack">Roll to hit</string>
+    <string name="attack_roll_damage">Roll damage</string>
+    <!-- Opens the dialog that changes the numbers by hand. -->
+    <string name="attack_roll_correct">Correct</string>
+    <string name="attack_roll_close">Close</string>
+    <string name="attack_total">Total %1$d</string>
+    <!-- A die left out by advantage or disadvantage, read aloud. -->
+    <string name="attack_die_dropped">%1$d, dropped</string>
+    <string name="attack_natural_20">Natural 20: critical hit</string>
+    <string name="attack_natural_1">Natural 1: it misses</string>
+    <string name="attack_advantage">Advantage</string>
+    <string name="attack_disadvantage">Disadvantage</string>
+    <string name="attack_critical">Critical hit</string>
+    <string name="attack_critical_hint">The dice count twice, the bonus once</string>
+    <!-- The usual way to hold the weapon, beside "Two hands", "Thrown" and magic ammunition. -->
+    <string name="attack_mode_normal">Normal</string>
+    <string name="attack_mode_two_hands">Two hands</string>
+    <string name="attack_mode_thrown">Thrown</string>
+    <!-- When extra damage applies: "+3d6 Sneak Attack · once per turn". -->
+    <string name="attack_use_once_per_turn">once per turn</string>
+    <string name="attack_use_while_active">while active</string>
+    <string name="attack_use_limited">limited uses</string>
+    <string name="attack_use_spell_slot">spell slot</string>
+    <string name="attack_use_sometimes">in some cases</string>
+    <!-- What an attack or damage bonus is made of: "Dexterity +3 · Proficiency +2". -->
+    <string name="attack_part_proficiency">Proficiency</string>
+    <string name="attack_part_magic">Magic</string>
+    <string name="attack_part_other">Features</string>
+    <string name="attack_bonus_action">Bonus action</string>
+    <!-- The strike with the other end of a polearm. -->
+    <string name="attack_polearm">Other end</string>
+    <!-- Magic ammunition, its attack bonus and damage: "With +1 Arrow: +6, 1d8+4". -->
+    <string name="attack_shot">With %1$s: %2$s, %3$s</string>
+    <string name="attack_unattuned">Not attuned: its magic does not work</string>
+    <string name="attack_unattuned_hint">You are not attuned to this weapon, so its magic is left out. Attune to it in the equipment.</string>
+    <!-- Extra damage that the row leaves to the dialog. -->
+    <plurals name="attack_more_extras">
+        <item quantity="one">%d more when rolling</item>
+        <item quantity="other">%d more when rolling</item>
+    </plurals>
+</resources>

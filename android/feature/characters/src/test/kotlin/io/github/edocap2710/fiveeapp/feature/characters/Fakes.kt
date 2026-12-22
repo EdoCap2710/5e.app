@@ -67,6 +67,13 @@ internal class FakeCharacterRepository : CharacterRepository {
         saved.value[id]?.let { saved.value += id to it.copy(profile = profile) }
     }
 
+    override suspend fun updateSpent(
+        id: Long,
+        change: (Map<String, Int>) -> Map<String, Int>,
+    ) {
+        saved.value[id]?.let { saved.value += id to it.copy(spent = change(it.spent)) }
+    }
+
     override suspend fun update(
         id: Long,
         name: String,

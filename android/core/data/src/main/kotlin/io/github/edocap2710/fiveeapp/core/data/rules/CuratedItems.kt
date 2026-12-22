@@ -3,6 +3,7 @@ package io.github.edocap2710.fiveeapp.core.data.rules
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.rules.ItemRules
 import io.github.edocap2710.fiveeapp.core.rules.Ability
+import io.github.edocap2710.fiveeapp.core.rules.Ammunition
 import io.github.edocap2710.fiveeapp.core.rules.EffectContext
 import io.github.edocap2710.fiveeapp.core.rules.FeatureEffect
 import io.github.edocap2710.fiveeapp.core.rules.ItemDefinition
@@ -33,8 +34,30 @@ internal object CuratedItems {
                 fixed.isEmpty() && curated.extra == null -> null
                 else -> FeatureEffect { context -> curated.modifiersIn(context, fixed) }
             }
-        return ItemDefinition(entry.id.value, facts.weight, facts.requiresAttunement, effect)
+        return ItemDefinition(
+            entry.id.value,
+            facts.weight,
+            facts.requiresAttunement,
+            effect,
+            ammunitionOf(entry, rules, facts),
+        )
     }
+
+    /** What magic ammunition adds; that without a bonus is shot like any other. */
+    private fun ammunitionOf(
+        entry: RulesEntry,
+        rules: ItemRules,
+        facts: ItemFacts,
+    ): Ammunition? {
+        if (facts.type !in ammunitionTypes) return null
+        val attack = rules.bonuses["weaponAttack"] ?: 0
+        val damage = rules.bonuses["weaponDamage"] ?: 0
+        val kind = Weapon.kindOf(rules.baseItem ?: entry.id.value)
+        return Ammunition(kind, attack, damage).takeIf { attack != 0 || damage != 0 }
+    }
+
+    /** Arrows and bolts, and what firearms shoot. */
+    private val ammunitionTypes = setOf("A", "AF")
 
     /** The bonus to AC of the armour or shield [entry] itself, 0 when it only holds at times. */
     fun ownArmorClass(

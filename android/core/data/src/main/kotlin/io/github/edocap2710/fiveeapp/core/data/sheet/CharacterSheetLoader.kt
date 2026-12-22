@@ -51,18 +51,28 @@ class CharacterSheetLoader(
         val picks = SheetPicks(log, rules)
         val spells = picks.spellSources.keys
         val weapons = sheet.weaponAttacks.map { EntryId(it.weaponId) }
+        // The magic of the others does not work.
+        val magic =
+            sheet.weaponAttacks
+                .filter { !it.unattuned && rules.catalog.weapons[it.weaponId]?.magic == true }
+                .map { EntryId(it.weaponId) }
         val levels = source.spellLevels(spells)
         val facts =
             SheetFacts(
                 spellLevels = levels,
                 headers = source.headers(spells + weapons),
                 cantrips = source.cantrips(levels.filterValues { it == 0 }.keys),
+                weaponTexts = source.texts(magic.distinct()),
                 speciesSections = sheet.speciesId?.let { source.sectionTitles(EntryId(it)) }.orEmpty(),
                 backgroundSections = sheet.backgroundId?.let { source.sectionTitles(EntryId(it)) }.orEmpty(),
             )
-        return SheetAssembler(log, rules, sheet, names, picks, facts)
-            .assemble(name)
-            .copy(profile = profile, portrait = portrait)
+        val model = SheetAssembler(log, rules, sheet, names, picks, facts).assemble(name)
+        val features = model.features.flatMap { it.features }.mapNotNull { it.entryId }
+        return model.copy(
+            profile = profile,
+            portrait = portrait,
+            resources = ResourceRows(model, source.bodies(features.distinct())).all(),
+        )
     }
 }
 
@@ -73,6 +83,8 @@ internal class SheetFacts(
     val speciesSections: List<String>,
     val backgroundSections: List<String>,
     val cantrips: Map<EntryId, CantripFacts> = emptyMap(),
+    /** The texts of the magic weapons in use whose magic works. */
+    val weaponTexts: Map<EntryId, String> = emptyMap(),
 )
 
 /** The options the player picked and still has, and the spells they add up to. */

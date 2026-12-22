@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the character spends and gets back by resting. -->
+    <string name="resources_title">Resources</string>
+    <string name="resources_short_rest">Short rest</string>
+    <string name="resources_long_rest">Long rest</string>
+    <string name="resources_short_rest_taken">Short rest taken</string>
+    <string name="resources_long_rest_taken">Long rest taken</string>
+    <!-- When the uses come back. -->
+    <string name="resources_back_short">All back on a short rest</string>
+    <string name="resources_back_long">All back on a long rest</string>
+    <plurals name="resources_back_some">
+        <item quantity="one">%1$d back on a short rest, all on a long one</item>
+        <item quantity="other">%1$d back on a short rest, all on a long one</item>
+    </plurals>
+    <string name="resources_back_half">Half back on a long rest</string>
+    <!-- Names of resources; %1$s is a die, such as d8. -->
+    <string name="resources_hit_dice">Hit Dice %1$s</string>
+    <string name="resources_slots">Spell slots, level %1$d</string>
+    <string name="resources_pact_slots">Pact slots, level %1$d</string>
+    <!-- Descriptions for screen readers; %1$s is the resource. -->
+    <string name="resources_spend">Spend one: %1$s</string>
+    <string name="resources_give_back">Give one back: %1$s</string>
+    <string name="resources_left">%1$s, left: %2$d of %3$d</string>
+    <string name="resources_change">Change: %1$s</string>
+    <!-- The number typed in the dialog. -->
+    <string name="resources_left_label">Left, out of %1$d</string>
+</resources>

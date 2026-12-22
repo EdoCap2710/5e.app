@@ -8,6 +8,8 @@ package io.github.edocap2710.fiveeapp.core.rules
 internal class AttackCalculator(
     private val resolution: Resolution,
     private val modifiers: List<RuleModifier>,
+    /** Those of [modifiers] that come from a feature, with it. */
+    featureModifiers: List<Pair<FeatureId, RuleModifier>>,
     private val proficiencyBonus: Int,
     private val mod: (Ability) -> Int,
 ) {
@@ -19,6 +21,13 @@ internal class AttackCalculator(
     private val monkWeapons = modifiers.filterIsInstance<RuleModifier.MonkWeapons>().flatMap { it.kinds }.toSet()
     private val magicWeaponAbilities =
         modifiers.filterIsInstance<RuleModifier.MagicWeaponAbility>().map { it.ability }
+    private val attacksPerAction = modifiers.filterIsInstance<RuleModifier.AttacksPerAction>()
+
+    /** The damage of features on top of a hit, once for a feature that comes twice. */
+    private val extras =
+        featureModifiers
+            .mapNotNull { (feature, modifier) -> (modifier as? RuleModifier.ExtraDamage)?.let { feature to it } }
+            .distinctBy { (_, extra) -> extra.name }
     private val fightsWithTwoWeapons = resolution.weapons.any { it.line?.offHand == true }
 
     /** One weapon as it is held: each is a row of its own. */
@@ -38,8 +47,83 @@ internal class AttackCalculator(
                     Grip(held, offHand = true).takeIf { offHand },
                 )
             }
-        return WeaponBonds(grips).attacks() + listOfNotNull(unarmedStrike())
+        val attacks = WeaponBonds(grips).attacks()
+        return attacks.flatMapIndexed { index, attack ->
+            listOfNotNull(attack, polearmStrike(grips[index], attack))
+        } + listOfNotNull(secondWeapon(grips, attacks), unarmedStrike())
     }
+
+    /**
+     * The extra attack two light weapons in use allow, when the player marked neither as held in the off hand: that
+     * of the best pair.
+     */
+    private fun secondWeapon(
+        grips: List<Grip>,
+        attacks: List<WeaponAttack>,
+    ): WeaponAttack? {
+        if (fightsWithTwoWeapons || resolution.shield != null) return null
+        val pairs =
+            grips.indices.flatMap { main ->
+                grips.indices
+                    .filter { it != main || (grips[main].held.line?.quantity ?: 1) > 1 }
+                    .filter { allowsSecond(grips[main].held.weapon, grips[it].held.weapon) }
+                    .map { attacks[main] to weaponAttack(grips[it].copy(offHand = true)) }
+            }
+        // The better weapon of the pair stays in the main hand.
+        return pairs
+            .maxWithOrNull(compareBy({ (main, second) -> worth(main) + worth(second) }, { (main, _) -> worth(main) }))
+            ?.second
+    }
+
+    /** 2014: two light melee weapons. 2024: any two light weapons. Dual Wielder has its own rule in each edition. */
+    private fun allowsSecond(
+        main: Weapon,
+        second: Weapon,
+    ): Boolean {
+        val dualWielder = RuleModifier.DualWielding in modifiers
+        val anyOneHanded = dualWielder && !second.ranged && WeaponProperty.TwoHanded !in second.properties
+        return when (resolution.edition) {
+            RulesEdition.Edition2014 -> {
+                val mainAllowed = main.isLight || (dualWielder && WeaponProperty.TwoHanded !in main.properties)
+                !main.ranged && !second.ranged && mainAllowed && (second.isLight || anyOneHanded)
+            }
+
+            RulesEdition.Edition2024 -> {
+                main.isLight && (second.isLight || anyOneHanded)
+            }
+        }
+    }
+
+    private val Weapon.isLight: Boolean get() = WeaponProperty.Light in properties
+
+    /** The bonus action of Polearm Master: the numbers of [attack] with a d4. */
+    private fun polearmStrike(
+        grip: Grip,
+        attack: WeaponAttack,
+    ): WeaponAttack? {
+        val weapon = grip.held.weapon
+        if (RuleModifier.PolearmStrike !in modifiers || grip.offHand || !isPolearm(weapon)) return null
+        return attack.copy(
+            damage = POLEARM_DIE,
+            damageType = "bludgeoning",
+            twoHanded = null,
+            thrown = null,
+            polearmStrike = true,
+            attacksPerAction = 1,
+        )
+    }
+
+    private fun isPolearm(weapon: Weapon): Boolean =
+        weapon.kind in setOf("quarterstaff", "spear") ||
+            when (resolution.edition) {
+                RulesEdition.Edition2014 -> {
+                    weapon.kind in setOf("glaive", "halberd")
+                }
+
+                RulesEdition.Edition2024 -> {
+                    !weapon.ranged && weapon.properties.containsAll(setOf(WeaponProperty.Heavy, WeaponProperty.Reach))
+                }
+            }
 
     /**
      * Bonds are with one weapon each and the inventory does not say which, so they go where they give the best
@@ -108,21 +192,25 @@ internal class AttackCalculator(
                 grip.copy(held = grip.held.copy(weapon = pactWeapon)),
                 abilities + pactAbilities,
                 trained = true,
+                pact = true,
             )
         }
-
-        private fun worth(attack: WeaponAttack): Double =
-            attack.attackBonus + averageOf(attack.damage) + attack.damageBonus
     }
+
+    private fun worth(attack: WeaponAttack): Double = attack.attackBonus + averageOf(attack.damage) + attack.damageBonus
 
     private fun isProficient(weapon: Weapon): Boolean =
         weapon.kind in training || resolution.weaponProficiencies.any { it.covers(weapon) }
 
-    /** [abilities] can be used instead of Strength or Dexterity; [trained] makes the character proficient. */
+    /**
+     * [abilities] can be used instead of Strength or Dexterity; [trained] makes the character proficient; [pact] is
+     * for the pact weapon.
+     */
     private fun weaponAttack(
         grip: Grip,
         abilities: Set<Ability> = emptySet(),
         trained: Boolean = false,
+        pact: Boolean = false,
     ): WeaponAttack {
         val (held, offHand) = grip
         val weapon = held.weapon
@@ -131,13 +219,20 @@ internal class AttackCalculator(
         val ability = abilityOf(weapon, dexterityToo = monkDie != null, abilities)
         val proficient = trained || isProficient(weapon)
         val bonus = bonusesFor(weapon)
-        val attack =
-            mod(ability) + (if (proficient) proficiencyBonus else 0) + weapon.magicBonus + bonus.attack +
-                if (weapon.ranged) sumOf<RuleModifier.RangedAttackBonus> { it.amount } else 0
+        val attackParts =
+            mapOf(
+                BonusSource.Ability to mod(ability),
+                BonusSource.Proficiency to if (proficient) proficiencyBonus else 0,
+                BonusSource.Magic to weapon.magicBonus,
+                BonusSource.Feature to
+                    bonus.attack + if (weapon.ranged) sumOf<RuleModifier.RangedAttackBonus> { it.amount } else 0,
+            )
+        val attack = attackParts.values.sum()
 
         // The extra attack adds no ability modifier unless it is negative.
         val addsAbility = !offHand || RuleModifier.OffHandAbilityDamage in modifiers
-        val damage = (if (addsAbility) mod(ability) else minOf(0, mod(ability))) + weapon.damageBonus + bonus.damage
+        val abilityDamage = if (addsAbility) mod(ability) else minOf(0, mod(ability))
+        val damage = abilityDamage + weapon.damageBonus + bonus.damage
         val twoHanded = WeaponProperty.TwoHanded in properties
         val dueling =
             if (weapon.ranged || twoHanded || fightsWithTwoWeapons) {
@@ -166,8 +261,75 @@ internal class AttackCalculator(
             thrown = DamageRoll(dice, damage + dueling + thrownBonus).takeIf { !weapon.ranged && thrownBonus > 0 },
             offHand = offHand,
             line = held.line?.key,
+            attacksPerAction = if (offHand) 1 else attacksPerAction(weapon, pact),
+            unattuned = held.unattuned,
+            extras = extrasOf(ability) { it.isFor(weapon, pact, proficient) },
+            ammunition =
+                resolution.ammunition
+                    .filter { it.ammunition.kind == weapon.ammunition }
+                    .map { (itemId, line, magic) ->
+                        AmmunitionShot(
+                            itemId,
+                            line,
+                            attack + magic.attackBonus,
+                            DamageRoll(dice, damage + dueling + always + magic.damageBonus),
+                        )
+                    },
+            attackParts = attackParts.filterValues { it != 0 },
+            damageParts =
+                mapOf(
+                    BonusSource.Ability to abilityDamage,
+                    BonusSource.Magic to weapon.damageBonus,
+                    BonusSource.Feature to bonus.damage + dueling + always,
+                ).filterValues { it != 0 },
         )
     }
+
+    private fun attacksPerAction(
+        weapon: Weapon,
+        pact: Boolean,
+    ): Int {
+        val crossbow = weapon.kind.endsWith("crossbow")
+        val loading = WeaponProperty.Loading in weapon.properties && RuleModifier.IgnoreLoading(crossbow) !in modifiers
+        if (loading) return 1
+        return attacksPerAction.filter { pact || !it.pactWeapon }.maxOfOrNull { it.attacks } ?: 1
+    }
+
+    private fun AttackFilter.isFor(
+        weapon: Weapon,
+        pact: Boolean,
+        proficient: Boolean,
+    ): Boolean =
+        (if (weapon.ranged) ranged else melee) &&
+            (!finesseOrRanged || weapon.ranged || WeaponProperty.Finesse in weapon.properties) &&
+            (!heavy || WeaponProperty.Heavy in weapon.properties) &&
+            (!magic || weapon.magic) &&
+            (!pactWeapon || pact) &&
+            (!this.proficient || proficient)
+
+    /** True if unarmed strikes count; what asks something of a weapon never is for them. */
+    private val AttackFilter.isForUnarmed: Boolean
+        get() = unarmed && melee && !finesseOrRanged && !heavy && !magic && !pactWeapon
+
+    /** The extra damage of attacks with [ability] whose filter [applies]. */
+    private fun extrasOf(
+        ability: Ability,
+        applies: (AttackFilter) -> Boolean,
+    ): List<AttackExtra> =
+        extras
+            .filter { (_, extra) -> extra.attacks.ability in setOf(null, ability) && applies(extra.attacks) }
+            .map { (feature, extra) ->
+                AttackExtra(
+                    name = extra.name,
+                    feature = feature,
+                    dice = extra.dice,
+                    bonus = extra.bonus + (extra.ability?.let { maxOf(extra.abilityMinimum, mod(it)) } ?: 0),
+                    damageTypes = extra.damageTypes,
+                    use = extra.use,
+                    attackBonus = extra.attackBonus,
+                    slotDice = extra.slotDice,
+                )
+            }
 
     /**
      * Str for melee, Dex for ranged, the better of the two for finesse and monk weapons; one of [others], or the one
@@ -225,14 +387,29 @@ internal class AttackCalculator(
         val ability = if (martialArts != null) betterOfBoth() else Ability.Strength
         val type = best?.takeIf { it.die > (martialArts ?: 0) }?.damageType ?: "bludgeoning"
         val die = maxOf(best?.die ?: 0, martialArts ?: 0)
+        val attackParts =
+            mapOf(
+                BonusSource.Ability to mod(ability),
+                BonusSource.Proficiency to proficiencyBonus,
+                BonusSource.Feature to bonuses.sumOf { it.attack },
+            )
+        val damageParts =
+            mapOf(
+                BonusSource.Ability to mod(ability),
+                BonusSource.Feature to bonuses.sumOf { it.damage } + meleeDamage,
+            )
         return WeaponAttack(
             weaponId = WeaponAttack.UNARMED_STRIKE,
             ability = ability,
             proficient = true,
-            attackBonus = mod(ability) + proficiencyBonus + bonuses.sumOf { it.attack },
+            attackBonus = attackParts.values.sum(),
             damage = if (die == 0) "1" else "1d$die",
-            damageBonus = mod(ability) + bonuses.sumOf { it.damage } + meleeDamage,
+            damageBonus = damageParts.values.sum(),
             damageType = type,
+            attacksPerAction = attacksPerAction.filterNot { it.pactWeapon }.maxOfOrNull { it.attacks } ?: 1,
+            extras = extrasOf(ability) { it.isForUnarmed },
+            attackParts = attackParts.filterValues { it != 0 },
+            damageParts = damageParts.filterValues { it != 0 },
         )
     }
 
@@ -278,4 +455,8 @@ internal class AttackCalculator(
 
     private inline fun <reified T : RuleModifier> sumOf(amount: (T) -> Int): Int =
         modifiers.filterIsInstance<T>().sumOf(amount)
+
+    private companion object {
+        const val POLEARM_DIE = "1d4"
+    }
 }

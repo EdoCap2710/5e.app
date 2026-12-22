@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the character spends and gets back by resting. -->
+    <string name="resources_title">Ressourcen</string>
+    <string name="resources_short_rest">Kurze Rast</string>
+    <string name="resources_long_rest">Lange Rast</string>
+    <string name="resources_short_rest_taken">Kurze Rast gemacht</string>
+    <string name="resources_long_rest_taken">Lange Rast gemacht</string>
+    <!-- When the uses come back. -->
+    <string name="resources_back_short">Alles zurück nach kurzer Rast</string>
+    <string name="resources_back_long">Alles zurück nach langer Rast</string>
+    <plurals name="resources_back_some">
+        <item quantity="one">%1$d zurück nach kurzer Rast, alles nach langer</item>
+        <item quantity="other">%1$d zurück nach kurzer Rast, alles nach langer</item>
+    </plurals>
+    <string name="resources_back_half">Die Hälfte zurück nach langer Rast</string>
+    <!-- Names of resources; %1$s is a die, such as d8. -->
+    <string name="resources_hit_dice">Trefferwürfel %1$s</string>
+    <string name="resources_slots">Zauberplätze, Grad %1$d</string>
+    <string name="resources_pact_slots">Paktplätze, Grad %1$d</string>
+    <!-- Descriptions for screen readers; %1$s is the resource. -->
+    <string name="resources_spend">Ausgeben: %1$s</string>
+    <string name="resources_give_back">Zurückgeben: %1$s</string>
+    <string name="resources_left">%1$s: %2$d von %3$d übrig</string>
+    <string name="resources_change">Ändern: %1$s</string>
+    <!-- The number typed in the dialog. -->
+    <string name="resources_left_label">Übrig, von %1$d</string>
+</resources>

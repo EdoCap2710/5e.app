@@ -90,6 +90,13 @@ internal fun CharacterSheetRoute(
         onUndo = viewModel::onUndoRemove,
         onDismissed = viewModel::onRemoveSeen,
     )
+    val rested by viewModel.rested.collectAsStateWithLifecycle()
+    UndoSnackbarEffect(
+        hostState = snackbar,
+        message = rested?.let { stringResource(it.rest.takenRes) },
+        onUndo = viewModel::onUndoRest,
+        onDismissed = viewModel::onRestSeen,
+    )
     CharacterSheetScreen(
         state = state,
         onCorrect = viewModel::onCorrect,
@@ -113,6 +120,12 @@ internal fun CharacterSheetRoute(
                 onRemoveItem = viewModel::onRemoveItem,
                 onCoins = viewModel::onCoins,
                 onWriteAttack = viewModel::onWriteAttack,
+            ),
+        resourceActions =
+            ResourceActions(
+                onUse = viewModel::onUse,
+                onSetLeft = viewModel::onSetLeft,
+                onRest = viewModel::onRest,
             ),
         snackbar = snackbar,
     )
@@ -140,6 +153,7 @@ internal fun CharacterSheetScreen(
     levelActions: @Composable () -> Unit = {},
     exportAction: @Composable (CharacterSheetModel) -> Unit = {},
     inventoryActions: InventoryActions = InventoryActions(),
+    resourceActions: ResourceActions = ResourceActions(),
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val ready = state as? SheetUiState.Ready
@@ -193,6 +207,7 @@ internal fun CharacterSheetScreen(
                             onDecide = onEdit,
                             onEditDetails = onEditDetails,
                             onLevelUp = onLevelUp,
+                            resources = resourceActions,
                             inventory = inventory,
                         ),
                     )
@@ -216,7 +231,7 @@ internal fun CharacterSheetScreen(
 }
 
 /** The parts of the sheet the tabs jump to. */
-private enum class SheetPart { Overview, Skills, Attacks, Spells, Features, Equipment, Roleplay }
+private enum class SheetPart { Overview, Resources, Skills, Attacks, Spells, Features, Equipment, Roleplay }
 
 /** One card of the sheet, or a group that spans every column ([wide]). */
 private class SheetBlock(
@@ -243,6 +258,13 @@ private fun sheetBlocks(
         }
         add(SheetBlock("vitals", SheetPart.Overview, wide = true) { Vitals(sheet, actions) })
         add(SheetBlock("abilities", SheetPart.Overview, wide = true) { Abilities(sheet, actions) })
+        if (sheet.resources.isNotEmpty()) {
+            add(
+                SheetBlock("resources", SheetPart.Resources) {
+                    ResourcesCard(sheet.resources, state.spent, actions)
+                },
+            )
+        }
         add(SheetBlock("skills", SheetPart.Skills) { SkillsCard(sheet, actions) })
         add(SheetBlock("senses", SheetPart.Skills) { SensesCard(sheet, actions) })
         add(SheetBlock("proficiencies", SheetPart.Skills) { ProficienciesCard(sheet) })
@@ -379,6 +401,7 @@ private fun SheetPart.label(): String =
     stringResource(
         when (this) {
             SheetPart.Overview -> R.string.sheet_section_overview
+            SheetPart.Resources -> R.string.resources_title
             SheetPart.Skills -> R.string.sheet_section_skills
             SheetPart.Attacks -> R.string.sheet_section_attacks
             SheetPart.Spells -> R.string.summary_spells

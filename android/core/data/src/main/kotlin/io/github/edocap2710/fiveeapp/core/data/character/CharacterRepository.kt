@@ -27,6 +27,8 @@ data class SavedCharacter(
     val profile: CharacterProfile = CharacterProfile(),
     /** Null without a portrait; see [CharacterRepository.portrait]. */
     val portrait: PortraitRef? = null,
+    /** Uses spent since the last rest, by the key of the resource. */
+    val spent: Map<String, Int> = emptyMap(),
 )
 
 /**
@@ -49,7 +51,7 @@ interface CharacterRepository {
         portrait: Portrait? = null,
     ): Long
 
-    /** Replaces the name and log of the character [id]; its profile and portrait stay. */
+    /** Replaces the name and log of the character [id]; its profile, portrait and spent uses stay. */
     suspend fun update(
         id: Long,
         name: String,
@@ -61,6 +63,12 @@ interface CharacterRepository {
     suspend fun updateProfile(
         id: Long,
         profile: CharacterProfile,
+    )
+
+    /** Replaces the spent uses of the character [id] with what [change] makes of them; the rest stays. */
+    suspend fun updateSpent(
+        id: Long,
+        change: (Map<String, Int>) -> Map<String, Int>,
     )
 
     suspend fun portrait(id: Long): Portrait?
@@ -133,7 +141,8 @@ internal class RoomCharacterRepository(
         log: CharacterLog,
         names: Map<EntryId, String>,
     ) = change(id) { _, document ->
-        dao.update(id, name.trim(), CharacterDocument.of(log, names, document.profile).encode(), clock())
+        val changed = CharacterDocument.of(log, names, document.profile).copy(spent = document.spent)
+        dao.update(id, name.trim(), changed.encode(), clock())
     }
 
     override suspend fun updateProfile(
@@ -144,6 +153,14 @@ internal class RoomCharacterRepository(
             val changed = document.copy(version = CharacterDocument.CURRENT_VERSION, profile = profile)
             dao.update(id, row.name, changed.encode(), clock())
         }
+    }
+
+    override suspend fun updateSpent(
+        id: Long,
+        change: (Map<String, Int>) -> Map<String, Int>,
+    ) = change(id) { row, document ->
+        val spent = change(document.spent)
+        if (spent != document.spent) dao.update(id, row.name, document.copy(spent = spent).encode(), clock())
     }
 
     /** Runs [write] on the character [id] as it is stored; nothing happens when it is gone or of a newer version. */
@@ -195,7 +212,9 @@ internal class RoomCharacterRepository(
         val stored = deleted.remove(character.id)
         val document =
             stored?.document
-                ?: character.log?.let { CharacterDocument.of(it, character.names, character.profile).encode() }
+                ?: character.log
+                    ?.let { CharacterDocument.of(it, character.names, character.profile).copy(spent = character.spent) }
+                    ?.encode()
                 ?: return
         dao.insert(
             CharacterEntity(character.id, character.name, document, character.createdAt, character.updatedAt),
@@ -214,6 +233,7 @@ internal class RoomCharacterRepository(
             createdAt = createdAt,
             updatedAt = updatedAt,
             profile = document?.profile ?: CharacterProfile(),
+            spent = document?.spent.orEmpty(),
             portrait = portrait,
         )
     }

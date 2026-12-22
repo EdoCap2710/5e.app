@@ -55,6 +55,7 @@ object CuratedFeatures {
         return parts.getOrNull(1)?.let { classFeatures[name to it] }
     }
 
+    private const val EXTRA_ATTACK = "extra attack"
     private const val DEFT_EXPLORER_IMPROVEMENT = "deft explorer improvement"
 
     private val classFeatures: Map<Pair<String, String>, FeatureId> =
@@ -76,7 +77,24 @@ object CuratedFeatures {
             ("primal order" to "druid") to FeatureIds.DRUID_PRIMAL_ORDER,
             ("roving" to "ranger") to FeatureIds.RANGER_ROVING,
             (DEFT_EXPLORER_IMPROVEMENT to "ranger") to FeatureIds.RANGER_DEFT_EXPLORER_ROVING,
-        )
+            ("rage" to "barbarian") to FeatureIds.BARBARIAN_RAGE,
+            ("brutal strike" to "barbarian") to FeatureIds.BARBARIAN_BRUTAL_STRIKE,
+            ("blessed strikes" to "cleric") to FeatureIds.CLERIC_BLESSED_STRIKES,
+            ("elemental fury" to "druid") to FeatureIds.DRUID_ELEMENTAL_FURY,
+            // It counts the levels: the later features that add attacks need no effect of their own.
+            (EXTRA_ATTACK to "fighter") to FeatureIds.FIGHTER_EXTRA_ATTACK,
+            ("divine smite" to "paladin") to FeatureIds.PALADIN_DIVINE_SMITE,
+            ("improved divine smite" to "paladin") to FeatureIds.PALADIN_RADIANT_STRIKES,
+            ("radiant strikes" to "paladin") to FeatureIds.PALADIN_RADIANT_STRIKES,
+            ("favored foe" to "ranger") to FeatureIds.RANGER_FAVORED_FOE,
+            ("sneak attack" to "rogue") to FeatureIds.ROGUE_SNEAK_ATTACK,
+        ) +
+            listOf(
+                "barbarian",
+                "monk",
+                "paladin",
+                "ranger",
+            ).associate { (EXTRA_ATTACK to it) to FeatureIds.EXTRA_ATTACK }
 
     /** `subclassfeature:<name>|<class>|<class source>|<subclass>|…` */
     private fun subclassFeatureOf(
@@ -86,6 +104,9 @@ object CuratedFeatures {
         val className = parts.getOrNull(1) ?: return null
         val classSource = parts.getOrNull(2) ?: return null
         val subclass = parts.getOrNull(3) ?: return null
+        if (name == EXTRA_ATTACK) return FeatureIds.EXTRA_ATTACK
+        if (className == "cleric" && name == "divine strike") return FeatureIds.divineStrike(divineStrikeOf(subclass))
+        if (className == "cleric" && name == "blessed strikes") return FeatureIds.CLERIC_BLESSED_STRIKES
         return subclassFeatures
             .firstOrNull { rule ->
                 rule.name == name &&
@@ -94,6 +115,9 @@ object CuratedFeatures {
                     (rule.classSource == null || rule.classSource == classSource)
             }?.effect
     }
+
+    /** The domains of Plane Shift: Amonkhet have the damage of the weapon, as War has. */
+    private fun divineStrikeOf(domain: String): String = if (domain.endsWith("(psa)")) "war" else domain
 
     private data class SubclassFeatureRule(
         val name: String,
@@ -146,6 +170,55 @@ object CuratedFeatures {
             SubclassFeatureRule("wind soul", "sorcerer", "storm", FeatureIds.SORCERER_WIND_SOUL),
             SubclassFeatureRule("gift of the sea", "warlock", "fathomless", FeatureIds.WARLOCK_GIFT_OF_THE_SEA),
             SubclassFeatureRule("the fathomless", "warlock", "fathomless", FeatureIds.WARLOCK_GIFT_OF_THE_SEA),
+        ) + damageFeatures()
+
+    /** Those that deal extra damage, by their own name and by that of the first feature, which holds them. */
+    private fun damageFeatures(): List<SubclassFeatureRule> =
+        listOf(
+            SubclassFeatureRule("divine fury", "barbarian", "zealot", FeatureIds.BARBARIAN_DIVINE_FURY),
+            SubclassFeatureRule("path of the zealot", "barbarian", "zealot", FeatureIds.BARBARIAN_DIVINE_FURY),
+            // 2024 only: the 2014 frenzy is one more attack.
+            SubclassFeatureRule("frenzy", "barbarian", "berserker", FeatureIds.BARBARIAN_FRENZY, "xphb"),
+            SubclassFeatureRule("path of the berserker", "barbarian", "berserker", FeatureIds.BARBARIAN_FRENZY, "xphb"),
+            SubclassFeatureRule("elemental cleaver", "barbarian", "giant", FeatureIds.BARBARIAN_ELEMENTAL_CLEAVER),
+            SubclassFeatureRule("psychic blades", "bard", "whispers", FeatureIds.BARD_PSYCHIC_BLADES),
+            SubclassFeatureRule("college of whispers", "bard", "whispers", FeatureIds.BARD_PSYCHIC_BLADES),
+            SubclassFeatureRule("blade flourish", "bard", "swords", FeatureIds.BARD_BLADE_FLOURISH),
+            SubclassFeatureRule("college of swords", "bard", "swords", FeatureIds.BARD_BLADE_FLOURISH),
+            SubclassFeatureRule("symbiotic entity", "druid", "spores", FeatureIds.DRUID_SYMBIOTIC_ENTITY),
+            SubclassFeatureRule("circle of spores", "druid", "spores", FeatureIds.DRUID_SYMBIOTIC_ENTITY),
+            SubclassFeatureRule(
+                "combat superiority",
+                "fighter",
+                "battle master",
+                FeatureIds.FIGHTER_COMBAT_SUPERIORITY,
+            ),
+            SubclassFeatureRule("battle master", "fighter", "battle master", FeatureIds.FIGHTER_COMBAT_SUPERIORITY),
+            SubclassFeatureRule("psionic strike", "fighter", "psi warrior", FeatureIds.FIGHTER_PSIONIC_STRIKE),
+            SubclassFeatureRule("psi warrior", "fighter", "psi warrior", FeatureIds.FIGHTER_PSIONIC_STRIKE),
+            SubclassFeatureRule("giant's might", "fighter", "rune knight", FeatureIds.FIGHTER_GIANTS_MIGHT),
+            SubclassFeatureRule("rune knight", "fighter", "rune knight", FeatureIds.FIGHTER_GIANTS_MIGHT),
+            SubclassFeatureRule("hunter's prey", "ranger", "hunter", FeatureIds.RANGER_COLOSSUS_SLAYER),
+            SubclassFeatureRule("hunter", "ranger", "hunter", FeatureIds.RANGER_COLOSSUS_SLAYER),
+            SubclassFeatureRule("dread ambusher", "ranger", "gloom stalker", FeatureIds.RANGER_DREAD_AMBUSHER, "phb"),
+            SubclassFeatureRule("gloom stalker", "ranger", "gloom stalker", FeatureIds.RANGER_DREAD_AMBUSHER, "phb"),
+            SubclassFeatureRule("dread ambusher", "ranger", "gloom stalker", FeatureIds.RANGER_DREADFUL_STRIKE, "xphb"),
+            SubclassFeatureRule("gloom stalker", "ranger", "gloom stalker", FeatureIds.RANGER_DREADFUL_STRIKE, "xphb"),
+            SubclassFeatureRule("dreadful strikes", "ranger", "fey wanderer", FeatureIds.RANGER_DREADFUL_STRIKES),
+            SubclassFeatureRule("fey wanderer", "ranger", "fey wanderer", FeatureIds.RANGER_DREADFUL_STRIKES),
+            SubclassFeatureRule("winter walker", "ranger", "winter walker", FeatureIds.RANGER_POLAR_STRIKES),
+            SubclassFeatureRule("gathered swarm", "ranger", "swarmkeeper", FeatureIds.RANGER_GATHERED_SWARM),
+            SubclassFeatureRule("swarmkeeper", "ranger", "swarmkeeper", FeatureIds.RANGER_GATHERED_SWARM),
+            SubclassFeatureRule("planar warrior", "ranger", "horizon walker", FeatureIds.RANGER_PLANAR_WARRIOR),
+            SubclassFeatureRule("horizon walker", "ranger", "horizon walker", FeatureIds.RANGER_PLANAR_WARRIOR),
+            SubclassFeatureRule("slayer's prey", "ranger", "monster slayer", FeatureIds.RANGER_SLAYERS_PREY),
+            SubclassFeatureRule("monster slayer", "ranger", "monster slayer", FeatureIds.RANGER_SLAYERS_PREY),
+            // 2024 only: the 2014 feature makes hits critical instead.
+            SubclassFeatureRule("assassinate", "rogue", "assassin", FeatureIds.ROGUE_ASSASSINATE, "xphb"),
+            SubclassFeatureRule("assassin", "rogue", "assassin", FeatureIds.ROGUE_ASSASSINATE, "xphb"),
+            SubclassFeatureRule("genie's wrath", "warlock", "genie", FeatureIds.WARLOCK_GENIES_WRATH),
+            SubclassFeatureRule("the genie", "warlock", "genie", FeatureIds.WARLOCK_GENIES_WRATH),
+            SubclassFeatureRule("arcane jolt", "artificer", "battle smith", FeatureIds.ARTIFICER_ARCANE_JOLT),
         )
 
     /** 2024 fighting styles are feats; 2014 ones are optional features. */
@@ -164,23 +237,36 @@ object CuratedFeatures {
             "alert" to FeatureIds.FEAT_ALERT,
             "athlete" to FeatureIds.FEAT_ATHLETE,
             "boon of speed" to FeatureIds.FEAT_BOON_OF_SPEED,
+            "charger" to FeatureIds.FEAT_CHARGER,
             "child of the sea" to FeatureIds.FEAT_CHILD_OF_THE_SEA,
+            "crossbow expert" to FeatureIds.FEAT_CROSSBOW_EXPERT,
             "dual wielder" to FeatureIds.FEAT_DUAL_WIELDER,
+            "great weapon master" to FeatureIds.FEAT_GREAT_WEAPON_MASTER,
+            "gunner" to FeatureIds.FEAT_GUNNER,
             "mark of passage" to FeatureIds.FEAT_MARK_OF_PASSAGE,
             "medium armor master" to FeatureIds.FEAT_MEDIUM_ARMOR_MASTER,
             "mobile" to FeatureIds.FEAT_MOBILE,
             "observant" to FeatureIds.FEAT_OBSERVANT,
+            "polearm master" to FeatureIds.FEAT_POLEARM_MASTER,
+            "sharpshooter" to FeatureIds.FEAT_SHARPSHOOTER,
             "speedy" to FeatureIds.FEAT_SPEEDY,
             "squat nimbleness" to FeatureIds.FEAT_SQUAT_NIMBLENESS,
             "tavern brawler" to FeatureIds.FEAT_TAVERN_BRAWLER,
             "tough" to FeatureIds.FEAT_TOUGH,
             "transmuted anatomy" to FeatureIds.FEAT_TRANSMUTED_ANATOMY,
-        ) + fightingStyles
+        ) + fightingStyles +
+            listOf("cloud", "fire", "frost", "hill", "stone", "storm").associate {
+                "strike of the giants; $it" to FeatureIds.strikeOfTheGiants(it)
+            }
 
     private val optionalFeatures: Map<String, FeatureId> =
         mapOf(
+            "devouring blade" to FeatureIds.WARLOCK_DEVOURING_BLADE,
+            "eldritch smite" to FeatureIds.WARLOCK_ELDRITCH_SMITE,
             "gift of the depths" to FeatureIds.WARLOCK_GIFT_OF_THE_DEPTHS,
             "improved pact weapon" to FeatureIds.WARLOCK_IMPROVED_PACT_WEAPON,
+            "lifedrinker" to FeatureIds.WARLOCK_LIFEDRINKER,
+            "thirsting blade" to FeatureIds.WARLOCK_THIRSTING_BLADE,
             "pact of the blade" to FeatureIds.WARLOCK_PACT_OF_THE_BLADE,
         ) + fightingStyles
 

@@ -23,7 +23,7 @@ import kotlinx.serialization.json.JsonObject
 
 /**
  * Whole characters (`sheet/<name>.json`, stored documents written by hand) with the entries they refer to
- * (`sheet/entries.json`, as the pipeline built them at v2.42.0) and the magic items, item facts and damage cantrips
+ * (`sheet/entries.json`, as the pipeline built them at v2.42.0) and the magic items, their facts and damage cantrips
  * of `sheet/inventory.json`, from the same database. Pools answer with every entry of their
  * kind in the fixture: which options a choice offers is tested with the rules loader.
  */
@@ -53,6 +53,7 @@ internal class SheetFixture :
     private data class Items(
         val entries: List<FixtureEntry>,
         val facts: List<FixtureFacts>,
+        val texts: Map<String, String>,
         val cantrips: List<FixtureCantrip>,
     )
 
@@ -62,6 +63,7 @@ internal class SheetFixture :
         val weight: Double,
         val attunement: Boolean,
         val type: String? = null,
+        val magic: Boolean = false,
     )
 
     @Serializable
@@ -148,7 +150,7 @@ internal class SheetFixture :
 
     override suspend fun itemFacts(ids: Collection<EntryId>): Map<EntryId, ItemFacts> =
         items.facts
-            .associate { EntryId(it.id) to ItemFacts(it.weight, it.attunement, it.type) }
+            .associate { EntryId(it.id) to ItemFacts(it.weight, it.attunement, it.type, it.magic) }
             .filterKeys { it in ids }
 
     val cantripFacts: Map<EntryId, CantripFacts> =
@@ -159,4 +161,7 @@ internal class SheetFixture :
 
     override suspend fun cantrips(ids: Collection<EntryId>): Map<EntryId, CantripFacts> =
         cantripFacts.filterKeys { it in ids }
+
+    override suspend fun texts(ids: Collection<EntryId>): Map<EntryId, String> =
+        items.texts.mapKeys { EntryId(it.key) }.filterKeys { it in ids }
 }

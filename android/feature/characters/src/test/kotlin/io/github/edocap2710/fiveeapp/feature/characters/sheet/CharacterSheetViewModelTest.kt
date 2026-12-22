@@ -2,6 +2,7 @@ package io.github.edocap2710.fiveeapp.feature.characters.sheet
 
 import io.github.edocap2710.fiveeapp.core.data.rules.CharacterRulesLoader
 import io.github.edocap2710.fiveeapp.core.data.sheet.CharacterSheetLoader
+import io.github.edocap2710.fiveeapp.core.data.sheet.ResourceKind
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetNumber
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSource
 import io.github.edocap2710.fiveeapp.core.model.Edition
@@ -93,6 +94,34 @@ class CharacterSheetViewModelTest {
             .log!!
             .decisions
             .filterIsInstance<Decision.Override>()
+
+    @Test
+    fun usesAreSpentAndComeBackWithARestThatCanBeUndone() =
+        runTest(UnconfinedTestDispatcher()) {
+            val model = opened(log)
+            val hitDie =
+                model.ready.sheet.resources
+                    .single { it.kind == ResourceKind.HitDice }
+
+            model.onUse(hitDie, -1)
+            assertEquals(0, hitDie.left(model.ready.spent))
+            // There is nothing left to spend.
+            model.onUse(hitDie, -1)
+            assertEquals(mapOf(hitDie.key to 1), model.ready.spent)
+
+            model.onRest(Rest.Short)
+            assertEquals(0, hitDie.left(model.ready.spent))
+            model.onRest(Rest.Long)
+            assertEquals(1, hitDie.left(model.ready.spent))
+            assertEquals(Rest.Long, model.rested.value?.rest)
+
+            model.onUndoRest()
+            assertEquals(0, hitDie.left(model.ready.spent))
+            assertNull(model.rested.value)
+
+            model.onSetLeft(hitDie, 7)
+            assertEquals(emptyMap<String, Int>(), model.ready.spent)
+        }
 
     @Test
     fun aSavedCharacterShowsItsSheet() =
