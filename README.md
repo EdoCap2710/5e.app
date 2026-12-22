@@ -30,7 +30,7 @@ The home screen and a character sheet in the plain theme and in three decorated 
 
 Create a 2014 or 2024 character step by step and level it up to 20, multiclassing included. At each level the app asks only for what that level brings, such as spells, a subclass or a feat, and every option says what it does before you pick it.
 
-The app calculates the sheet from your choices and from the items you wear, wield and are attuned to, and you can correct its numbers by hand. There is room for a portrait, personality and backstory, with suggestions from the backgrounds that have them.
+The app calculates the sheet from your choices and from the items you wear, wield and are attuned to, and you can correct its numbers by hand. It rolls your attacks and keeps count of what you spend, from spell slots to Superiority Dice, until you rest. There is room for a portrait, personality and backstory, with suggestions from the backgrounds that have them, and names to pick from for every species.
 
 You can also export the character to the official sheet: download the blank PDF from Wizards of the Coast once, and the app fills it in.
 
@@ -40,7 +40,7 @@ Compared to the website there are no Roll20/Foundry integrations, homebrew and c
 
 ## Coming soon…
 
-- Play mode for characters: track hit points, spell slots, conditions and rests, and roll straight from the sheet.
+- Play mode for characters: track hit points and conditions.
 - Encounters and initiative for the DM: pick the monsters, check the difficulty and run the fight.
 - Rollable tables: tap the die and the app highlights the result.
 

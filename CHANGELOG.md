@@ -4,6 +4,22 @@ What changed in each release of the app, written for the people who use it. The 
 
 Write only what a user notices. Leave out what is expected anyway (for example that an update installs over the previous version) and mention it only when it does not hold.
 
+## 1.2.6
+
+### New
+
+- **Roll your attacks from the sheet.** Tap the numbers of an attack to roll to hit and damage, with advantage, critical hits and the spell slot you use. The same window shows what each number is made of, and is where you correct it.
+- **Extra damage is on the sheet.** Under each attack you see what a hit can add and when: Sneak Attack at your level, Divine Smite, Rage, Divine Strike, maneuvers, feats, Hex, Hunter's Mark and others, and the dice of the magic weapon itself, such as the 2d6 fire of a Flame Tongue.
+- **All your attacks.** With two light weapons the second attack has its own row, and so does the strike with the other end of a polearm. The sheet also tells how many attacks you make with an action and which ones take a bonus action.
+- **The class table follows your subclass.** Choose a subclass on a class page, now also right above the table, and its features and its own numbers join the level table: superiority dice and maneuvers of the Battle Master, Psionic Energy, Divine Strike, runes, spell slots and more. The same table opens the page of the subclass.
+- **Keep track of what you spend.** The sheet has a Resources part with everything that runs out: Second Wind, Superiority Dice, Sorcery Points, Rage, Channel Divinity, Lay on Hands, traits and feats, spell slots and Hit Dice. Take one off as you use it; Short rest and Long rest give back what the rules say, and can be undone.
+- **Suggest a name.** The last step of the builder suggests names for your species, from elves and dwarves to warforged and thri-kreen: feminine, masculine or any, with or without surname, clan or title. You can also pick the names of another people.
+- Magic ammunition counts: the sheet shows what each kind you carry does with your weapon.
+
+### Fixed
+
+- A magic weapon you are not attuned to says so, instead of leaving its bonus out without a word.
+
 ## 1.2.5
 
 ### New
