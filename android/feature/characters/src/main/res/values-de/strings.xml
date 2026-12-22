@@ -17,7 +17,7 @@
     <string name="characters_no_class">Noch keine Klasse</string>
     <string name="characters_unreadable">Mit einer neueren App-Version gespeichert</string>
     <string name="characters_pane_title">Nichts geöffnet</string>
-    <string name="characters_pane_message">Wähle einen Charakter, um seinen Bogen zu öffnen. Im Assistenten zeigt die Info-Schaltfläche einer Option hier ihren Eintrag.</string>
+    <string name="characters_pane_message">Wähle einen Charakter, um seinen Bogen zu öffnen.</string>
     <string name="characters_edition_2014">Regeln von 2014</string>
     <string name="characters_edition_2024">Regeln von 2024</string>
 

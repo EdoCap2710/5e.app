@@ -7,10 +7,12 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.work.WorkManager
 import io.github.edocap2710.fiveeapp.core.data.character.AndroidPortraitCodec
+import io.github.edocap2710.fiveeapp.core.data.character.CharacterDrafts
 import io.github.edocap2710.fiveeapp.core.data.character.CharacterRepository
 import io.github.edocap2710.fiveeapp.core.data.character.CharacterTransfer
 import io.github.edocap2710.fiveeapp.core.data.character.CharacteristicSource
 import io.github.edocap2710.fiveeapp.core.data.character.DetailsDrafts
+import io.github.edocap2710.fiveeapp.core.data.character.FileCharacterDrafts
 import io.github.edocap2710.fiveeapp.core.data.character.FileDetailsDrafts
 import io.github.edocap2710.fiveeapp.core.data.character.PortraitCodec
 import io.github.edocap2710.fiveeapp.core.data.character.RoomCharacterRepository
@@ -111,9 +113,16 @@ val dataModule =
         }
         single<CharacterRepository> { RoomCharacterRepository(get<UserDatabase>().characterDao()) }
         single<CharacteristicSource> { RulesCharacteristicSource(get()) }
+        // Drafts stay out of backups: an unsaved character means nothing on another device.
         single<DetailsDrafts> {
-            // Out of backups: the draft of an unsaved character means nothing on another device.
-            FileDetailsDrafts(File(androidContext().noBackupFilesDir, "details-drafts"))
+            val folder = androidContext().noBackupFilesDir
+            FileDetailsDrafts(
+                directory = File(folder, "details-drafts"),
+                inUse = { key -> FileCharacterDrafts.fileOf(File(folder, CHARACTER_DRAFTS), key).exists() },
+            )
+        }
+        single<CharacterDrafts> {
+            FileCharacterDrafts(File(androidContext().noBackupFilesDir, CHARACTER_DRAFTS), get())
         }
         single<PortraitCodec> { AndroidPortraitCodec() }
         single { CharacterTransfer(get(), get()) }
@@ -229,3 +238,5 @@ private suspend fun ContentDatabase.installedData(): InstalledData? {
             },
     )
 }
+
+private const val CHARACTER_DRAFTS = "character-drafts"

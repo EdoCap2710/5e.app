@@ -134,6 +134,27 @@ class BackStackActionsTest {
     }
 
     @Test
+    fun aDraftOpensAboveTheList() {
+        val stack = mutableListOf<NavKey>(CharactersKey, CharacterKey(1))
+
+        stack.openDraft("a")
+        stack.openDraft("a")
+
+        assertEquals(listOf(CharactersKey, BuilderKey(draft = "a")), stack)
+    }
+
+    @Test
+    fun selectingTheOpenTabNeverClosesTheBuilderOfASavedCharacter() {
+        val editing = mutableListOf<NavKey>(CharactersKey, CharacterKey(1), BuilderKey(1), DetailKey(fireball))
+        editing.reselected()
+        assertEquals(listOf(CharactersKey, CharacterKey(1), BuilderKey(1)), editing)
+
+        val creating = mutableListOf<NavKey>(CharactersKey, BuilderKey())
+        creating.reselected()
+        assertEquals(listOf<NavKey>(CharactersKey), creating)
+    }
+
+    @Test
     fun editingPushesTheBuilderAboveTheSummaryOnce() {
         val stack = mutableListOf<NavKey>(CharactersKey, CharacterKey(1))
 

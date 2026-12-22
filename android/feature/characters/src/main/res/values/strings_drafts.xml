@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="characters_draft">Draft</string>
+    <string name="characters_unnamed">Unnamed character</string>
+    <string name="characters_draft_delete">Delete the draft</string>
+    <string name="characters_draft_deleted">Draft deleted</string>
+    <string name="builder_leave_title">Leave without saving?</string>
+    <string name="builder_leave_text">The changes you made to this character will be lost.</string>
+    <string name="builder_leave">Discard changes</string>
+    <string name="builder_stay">Keep editing</string>
+    <string name="builder_missing">There is more to choose here once you pick these:</string>
+</resources>

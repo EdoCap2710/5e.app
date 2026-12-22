@@ -81,6 +81,13 @@ internal fun MutableList<NavKey>.openBuilder(
     add(BuilderKey(characterId, levelUp, start))
 }
 
+/** A new character left in the builder was picked from the list: go on with its [draft]. */
+internal fun MutableList<NavKey>.openDraft(draft: String) {
+    if (lastOrNull() is BuilderKey) return
+    backToRoot()
+    add(BuilderKey(draft = draft))
+}
+
 /** The items to add to [characterId] were asked for: list them above its sheet, in place of an entry opened there. */
 internal fun MutableList<NavKey>.openItemPicker(characterId: Long) {
     while (lastOrNull() is DetailKey) removeAt(lastIndex)
@@ -98,6 +105,15 @@ internal fun MutableList<NavKey>.openDetails(
 /** Back from a screen: pop, but never the root of the destination. */
 internal fun MutableList<NavKey>.back() {
     if (size > 1) removeAt(lastIndex)
+}
+
+/**
+ * The tab that is already open was selected: back to its first screen, as in other apps. The builder of a saved
+ * character stays, without what was opened above it: only its own screen can ask what to do with the changes.
+ */
+internal fun MutableList<NavKey>.reselected() {
+    val editing = indexOfLast { it is BuilderKey && it.characterId != null }
+    while (size > maxOf(1, editing + 1)) removeAt(lastIndex)
 }
 
 /** Leave everything above the root of the destination, e.g. after the open collection was deleted. */

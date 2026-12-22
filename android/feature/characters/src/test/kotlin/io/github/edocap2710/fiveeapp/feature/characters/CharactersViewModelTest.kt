@@ -1,9 +1,13 @@
 package io.github.edocap2710.fiveeapp.feature.characters
 
+import io.github.edocap2710.fiveeapp.core.data.character.CharacterDocument
+import io.github.edocap2710.fiveeapp.core.data.character.CharacterDraft
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.CharacterLog
 import io.github.edocap2710.fiveeapp.core.rules.Decision
 import io.github.edocap2710.fiveeapp.core.rules.RulesEdition
+import io.github.edocap2710.fiveeapp.feature.characters.builder.DraftSaving
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -21,6 +25,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class CharactersViewModelTest {
     private val repository = FakeCharacterRepository()
+    private val drafts = FakeDetails.CharactersDrafts()
     private val log =
         CharacterLog(
             RulesEdition.Edition2024,
@@ -35,10 +40,51 @@ class CharactersViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun TestScope.collecting(): CharactersViewModel {
-        val model = CharactersViewModel(repository)
+        val model =
+            CharactersViewModel(
+                repository,
+                DraftSaving(drafts, drafts.details, CoroutineScope(Dispatchers.Unconfined)),
+            )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.uiState.collect {} }
         return model
     }
+
+    private fun draft(key: String) = CharacterDraft(key, "", CharacterDocument.of(log, names), "Species")
+
+    @Test
+    fun aCharacterLeftInTheBuilderIsListed() =
+        runTest {
+            drafts.write(draft("a"))
+
+            val state = collecting().uiState.value
+
+            assertEquals(
+                listOf(DraftRow("a", "", "Orc", listOf("Fighter" to 1), RulesEdition.Edition2024)),
+                state.drafts,
+            )
+        }
+
+    @Test
+    fun aDeletedDraftComesBackWhenUndoneAndGoesOtherwise() =
+        runTest {
+            drafts.write(draft("a"))
+            val model = collecting()
+
+            model.onDeleteDraft("a")
+            assertEquals(emptyList<DraftRow>(), model.uiState.value.drafts)
+            assertEquals(true, model.uiState.value.draftDeleted)
+            model.onUndoDelete()
+            assertEquals(
+                listOf("a"),
+                model.uiState.value.drafts
+                    .map { it.key },
+            )
+
+            model.onDeleteDraft("a")
+            model.onUndoDismissed()
+            assertEquals(false, model.uiState.value.draftDeleted)
+            assertEquals(emptyMap<String, CharacterDraft>(), drafts.kept.value)
+        }
 
     @Test
     fun aRowShowsSpeciesClassLevelAndEdition() =

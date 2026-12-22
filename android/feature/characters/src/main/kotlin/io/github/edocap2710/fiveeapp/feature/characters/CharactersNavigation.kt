@@ -12,6 +12,7 @@ import io.github.edocap2710.fiveeapp.core.ui.component.ScreenPlaceholder
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderRoute
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderStart
 import io.github.edocap2710.fiveeapp.feature.characters.builder.BuilderViewModel
+import io.github.edocap2710.fiveeapp.feature.characters.builder.DraftSaving
 import io.github.edocap2710.fiveeapp.feature.characters.details.CharacterDetailsRoute
 import io.github.edocap2710.fiveeapp.feature.characters.details.CharacterDetailsViewModel
 import io.github.edocap2710.fiveeapp.feature.characters.details.DetailsSources
@@ -46,14 +47,15 @@ data class CharacterKey(
 ) : NavKey
 
 /**
- * Navigation 3 key of the builder: a new character, the character [characterId] to edit (from [start], if
- * given), or with [levelUp] that character gaining a level.
+ * Navigation 3 key of the builder: a new character (from the draft [draft], if given), the character [characterId]
+ * to edit (from [start], if given), or with [levelUp] that character gaining a level.
  */
 @Serializable
 data class BuilderKey(
     val characterId: Long? = null,
     val levelUp: Boolean = false,
     val start: BuilderStart? = null,
+    val draft: String? = null,
 ) : NavKey
 
 /** Navigation 3 key of the list of items to add to the character [characterId]. */
@@ -74,12 +76,12 @@ data class CharacterDetailsKey(
 data object OfficialSheetsKey : NavKey
 
 /**
- * Registers the characters destinations; call it inside the app's `entryProvider { }`. The list and the
- * builder are list panes, so on wide windows the builder shows the compendium entry of an option beside it.
- * A character's sheet has the whole window to itself, for its columns, until an entry is opened from it:
- * then it is the list pane beside that entry.
+ * Registers the characters destinations; call it inside the app's `entryProvider { }`. The list is a list pane. The
+ * builder and a character's sheet have the whole window to themselves until an entry is opened from them: then, on
+ * wide windows, they are the list pane beside that entry.
  *
  * @param onNewCharacter the new character action was tapped.
+ * @param onOpenDraft a character left in the builder, given by the key of its draft, was tapped.
  * @param onOpenCharacter a character was tapped, or the builder saved one.
  * @param onEditCharacter the sheet's edit action was tapped, or with a start something still to decide on it.
  * @param onLevelUp the sheet's level up action was tapped.
@@ -93,6 +95,7 @@ data object OfficialSheetsKey : NavKey
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.charactersEntries(
     onNewCharacter: () -> Unit,
+    onOpenDraft: (String) -> Unit,
     onOpenCharacter: (Long) -> Unit,
     onEditCharacter: (Long, BuilderStart?) -> Unit,
     onLevelUp: (Long) -> Unit,
@@ -104,23 +107,27 @@ fun EntryProviderScope<NavKey>.charactersEntries(
     entryOpen: Boolean = false,
 ) {
     val listPane = ListDetailSceneStrategy.listPane(detailPlaceholder = { detailPlaceholder() })
+    val wholeWindow = if (entryOpen) listPane else emptyMap()
     entry<CharactersKey>(metadata = listPane) {
         CharactersRoute(
             onNewCharacter = onNewCharacter,
+            onOpenDraft = onOpenDraft,
             onOpenCharacter = onOpenCharacter,
         )
     }
-    entry<BuilderKey>(metadata = listPane) { key ->
+    entry<BuilderKey>(metadata = wholeWindow) { key ->
         BuilderRoute(
             characterId = key.characterId,
             levelUp = key.levelUp,
             start = key.start,
+            draft = key.draft,
+            entryOpen = entryOpen,
             onOpenEntry = onOpenEntry,
             onSaved = onOpenCharacter,
             onClose = onBack,
         )
     }
-    entry<CharacterKey>(metadata = if (entryOpen) listPane else emptyMap()) { key ->
+    entry<CharacterKey>(metadata = wholeWindow) { key ->
         CharacterSheetRoute(
             characterId = key.characterId,
             onEdit = { start -> onEditCharacter(key.characterId, start) },
@@ -151,7 +158,7 @@ fun CharactersPanePlaceholder(modifier: Modifier = Modifier) {
 /** Koin bindings of the characters feature; add it to the app's module list. */
 val charactersModule =
     module {
-        viewModel { CharactersViewModel(repository = get()) }
+        viewModel { CharactersViewModel(repository = get(), drafting = get()) }
         viewModel { ImportViewModel(transfer = get(), files = get()) }
         viewModel { OfficialSheetsViewModel(repository = get(), files = get()) }
         viewModel { params ->
@@ -176,6 +183,7 @@ val charactersModule =
         single<PictureCropper> { CoilPictureCropper(androidContext(), get()) }
         // One at a time: what is written last is saved last.
         single(named(DETAILS_SAVING)) { CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1)) }
+        factory { DraftSaving(drafts = get(), details = get(), scope = get(named(DETAILS_SAVING))) }
         viewModel { params ->
             CharacterDetailsViewModel(
                 characterId = params.get(),
@@ -211,6 +219,7 @@ val charactersModule =
                 characterId = params[0],
                 levelUp = params[1],
                 start = params[2],
+                draftKey = params[3],
                 characters = get(),
                 preferences = get(),
                 loader = get(),
@@ -218,6 +227,7 @@ val charactersModule =
                 source = get(),
                 savedState = get(),
                 detailsSources = DetailsSources(suggestions = get(), cropper = get(), drafts = get()),
+                drafting = get(),
                 explanations = get(),
             )
         }

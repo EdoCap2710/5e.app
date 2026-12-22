@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="characters_draft">Bozza</string>
+    <string name="characters_unnamed">Personaggio senza nome</string>
+    <string name="characters_draft_delete">Elimina la bozza</string>
+    <string name="characters_draft_deleted">Bozza eliminata</string>
+    <string name="builder_leave_title">Uscire senza salvare?</string>
+    <string name="builder_leave_text">Le modifiche fatte a questo personaggio andranno perse.</string>
+    <string name="builder_leave">Scarta le modifiche</string>
+    <string name="builder_stay">Continua a modificare</string>
+    <string name="builder_missing">Qui ci sarà altro da scegliere dopo aver deciso:</string>
+</resources>

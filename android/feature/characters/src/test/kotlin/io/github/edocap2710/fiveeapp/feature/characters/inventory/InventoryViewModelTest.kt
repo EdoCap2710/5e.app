@@ -277,6 +277,7 @@ class InventoryViewModelTest {
             source = source,
             savedState = SavedStateHandle(),
             detailsSources = FakeDetails.sources,
+            drafting = FakeDetails.drafting,
         )
     }
 

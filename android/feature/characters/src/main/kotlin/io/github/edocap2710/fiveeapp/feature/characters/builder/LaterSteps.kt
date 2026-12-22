@@ -1,7 +1,9 @@
 package io.github.edocap2710.fiveeapp.feature.characters.builder
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +18,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -61,8 +64,35 @@ internal fun ChoicesStep(
     val labelOf = rememberOptionLabels()
     KeepCompletedInView(listState, choices, state, firstCard = 0, labelOf)
     LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(vertical = 8.dp)) {
-        if (choices.isEmpty()) item { Hint(stringResource(R.string.builder_no_choices), Modifier.padding(16.dp)) }
+        // A level has what it needs; the first one waits for what the character is made of.
+        val missing = if (state.level == null) state.missingPicks else emptyList()
+        missingPicks(missing, choices.isEmpty(), actions)
         choiceCards(choices, state, actions, labelOf)
+    }
+}
+
+/**
+ * Says which picks bring more to choose here, with buttons that go to them; or, with nothing [missing] and
+ * [noChoices], that the step has nothing to ask.
+ */
+private fun LazyListScope.missingPicks(
+    missing: List<BuilderStep>,
+    noChoices: Boolean,
+    actions: BuilderActions,
+) {
+    if (missing.isEmpty()) {
+        if (noChoices) item { Hint(stringResource(R.string.builder_no_choices), Modifier.padding(16.dp)) }
+        return
+    }
+    item(key = "missing") {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Hint(stringResource(R.string.builder_missing))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                missing.forEach { step ->
+                    FilledTonalButton(onClick = { actions.onStep(step) }) { Text(stringResource(step.labelRes)) }
+                }
+            }
+        }
     }
 }
 
@@ -76,12 +106,16 @@ internal fun EquipmentStep(
     val listState = rememberLazyListState()
     KeepCompletedInView(listState, choices, state, firstCard = 0)
     LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(vertical = 8.dp)) {
-        if (choices.isEmpty()) item { Hint(stringResource(R.string.builder_no_choices), Modifier.padding(16.dp)) }
+        // The species brings no equipment.
+        val missing = state.missingPicks - BuilderStep.Species
+        missingPicks(missing, choices.isEmpty(), actions)
         choiceCards(choices, state, actions)
         if (state.log.inventory != null) {
             item(key = "kept") { Hint(stringResource(R.string.inventory_kept), Modifier.padding(16.dp)) }
             return@LazyColumn
         }
+        // Nothing can be listed while there is nothing to pick from.
+        if (choices.isEmpty() && missing.isNotEmpty() && state.rules.inventory.isEmpty()) return@LazyColumn
         item(key = "inventory") {
             SectionTitle(stringResource(R.string.builder_your_equipment), Modifier.padding(top = 12.dp))
             val lines = state.rules.inventory.filterNot { it.unpicked }

@@ -35,6 +35,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.window.core.layout.WindowSizeClass
 import io.github.edocap2710.fiveeapp.feature.browse.browseEntries
+import io.github.edocap2710.fiveeapp.feature.characters.BuilderKey
 import io.github.edocap2710.fiveeapp.feature.characters.CharactersPanePlaceholder
 import io.github.edocap2710.fiveeapp.feature.characters.OfficialSheetsKey
 import io.github.edocap2710.fiveeapp.feature.characters.charactersEntries
@@ -53,14 +54,16 @@ import io.github.edocap2710.fiveeapp.navigation.openBuilder
 import io.github.edocap2710.fiveeapp.navigation.openCharacter
 import io.github.edocap2710.fiveeapp.navigation.openCollection
 import io.github.edocap2710.fiveeapp.navigation.openDetails
+import io.github.edocap2710.fiveeapp.navigation.openDraft
 import io.github.edocap2710.fiveeapp.navigation.openFromList
 import io.github.edocap2710.fiveeapp.navigation.openItemPicker
 import io.github.edocap2710.fiveeapp.navigation.openKind
 import io.github.edocap2710.fiveeapp.navigation.openLinked
 import io.github.edocap2710.fiveeapp.navigation.openSearch
+import io.github.edocap2710.fiveeapp.navigation.reselected
 
 /**
- * The navigation shell: a bottom bar on compact windows, a rail on medium and expanded ones, and
+ * The navigation shell: a bottom bar on compact windows (none while a character is built), a rail on medium and expanded ones, and
  * one Navigation 3 back stack per top-level destination so switching tabs keeps each tab's history;
  * selecting the open tab again returns to its first screen.
  *
@@ -100,6 +103,11 @@ internal fun FiveeApp(
                 NavigationSuiteType.WideNavigationRailCollapsed
             }
 
+            // The builder has a bar of its own, and a small window needs the room.
+            backStack.any { it is BuilderKey } -> {
+                NavigationSuiteType.None
+            }
+
             else -> {
                 NavigationSuiteType.ShortNavigationBarCompact
             }
@@ -116,7 +124,7 @@ internal fun FiveeApp(
                     selected = destination == selected,
                     // Selecting the tab that is already open goes back to its first screen, as in other apps.
                     onClick = {
-                        if (destination == selected) backStacks.getValue(destination).backToRoot()
+                        if (destination == selected) backStacks.getValue(destination).reselected()
                         selected = destination
                     },
                     icon = { Icon(destination.icon(), contentDescription = null) },
@@ -168,6 +176,7 @@ internal fun FiveeApp(
                             )
                             charactersEntries(
                                 onNewCharacter = { backStack.openBuilder() },
+                                onOpenDraft = { backStack.openDraft(it) },
                                 onOpenCharacter = { backStack.openCharacter(it) },
                                 onEditCharacter = { id, start -> backStack.openBuilder(id, start = start) },
                                 onLevelUp = { backStack.openBuilder(it, levelUp = true) },

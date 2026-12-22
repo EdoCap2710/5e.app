@@ -62,6 +62,7 @@ class OptionalChoicesTest {
         FakeRulesSource(),
         SavedStateHandle(),
         FakeDetails.sources,
+        FakeDetails.drafting,
     )
 
     private val BuilderViewModel.state get() = uiState.value

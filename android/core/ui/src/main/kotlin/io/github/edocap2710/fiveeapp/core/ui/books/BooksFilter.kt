@@ -47,8 +47,17 @@ fun BooksFilter(modifier: Modifier = Modifier) {
 @Composable
 fun BooksAction(modifier: Modifier = Modifier) {
     val control = LocalBooksControl.current
-    val shelf = control.shelf ?: return
-    IconButton(onClick = control.onOpen, modifier = modifier) {
+    control.shelf?.let { BooksIcon(it, control.onOpen, modifier) }
+}
+
+/** The books in use as an icon that opens them. */
+@Composable
+fun BooksIcon(
+    shelf: BookShelf,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    IconButton(onClick = onClick, modifier = modifier) {
         Icon(
             painterResource(R.drawable.ic_books),
             contentDescription = stringResource(R.string.books_chip, shelf.label()),

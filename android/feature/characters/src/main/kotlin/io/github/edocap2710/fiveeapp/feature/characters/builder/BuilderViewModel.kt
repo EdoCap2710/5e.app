@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.edocap2710.fiveeapp.core.data.character.CharacterDocument
+import io.github.edocap2710.fiveeapp.core.data.character.CharacterDraft
 import io.github.edocap2710.fiveeapp.core.data.character.CharacterRepository
 import io.github.edocap2710.fiveeapp.core.data.character.DetailsDraft
 import io.github.edocap2710.fiveeapp.core.data.explain.EntryPart
@@ -71,6 +72,8 @@ data class BuilderUiState(
     val loading: Boolean = true,
     /** True when an existing character is edited. */
     val editing: Boolean = false,
+    /** True when a saved character has changes that leaving would lose; a new one is kept as a draft. */
+    val changed: Boolean = false,
     val edition: RulesEdition = RulesEdition.Edition2024,
     /** The books of the character, all of its edition; null until they are known. */
     val shelf: BookShelf? = null,
@@ -113,6 +116,18 @@ data class BuilderUiState(
             .filterIsInstance<Decision.GainClassLevel>()
             .firstOrNull()
             ?.classId
+
+    /** True when going back stays in the builder: at an earlier step, or at the character a level is part of. */
+    val canGoBack: Boolean get() = steps.indexOf(step) > 0 || (level != null && !levelOnly)
+
+    /** Those of the class, species and background still to pick: the later steps get their options from them. */
+    val missingPicks: List<BuilderStep>
+        get() =
+            listOfNotNull(
+                BuilderStep.Class.takeIf { classId == null },
+                BuilderStep.Species.takeIf { speciesId == null },
+                BuilderStep.Background.takeIf { backgroundId == null },
+            )
 
     /** The class and class level of [level]. */
     val taken: ClassLevel? get() = level?.let { log.levels.getOrNull(it - 1) }
@@ -494,7 +509,8 @@ internal val RulesProblem.choiceId: ChoiceId?
  * State holder of the builder. The draft is a [CharacterLog]: every pick edits it, and the rules (catalog,
  * choices, options) and the engine's evaluation are recomputed from it. Picks that the draft no longer
  * offers are dropped, and what a character wears is derived from its starting equipment. The draft survives
- * process death in [savedState].
+ * process death in [savedState]. A new character is also kept in [drafting] from its first pick, so leaving the
+ * builder loses nothing: [draftKey] opens it again. Changes to a saved one are only told ([BuilderUiState.changed]).
  *
  * The steps are those of the whole character, or of one level after the first ([BuilderUiState.level]):
  * gaining a level and changing an earlier one are the same steps. [levelUp] opens the builder of a saved
@@ -511,6 +527,8 @@ class BuilderViewModel(
     private val source: RulesSource,
     private val savedState: SavedStateHandle,
     private val detailsSources: DetailsSources,
+    private val drafting: DraftSaving,
+    private val draftKey: String? = null,
     explanations: ExplanationSource = ExplanationSource.None,
     private val roller: DiceRoller = DiceRoller.from(),
 ) : ViewModel() {
@@ -541,6 +559,20 @@ class BuilderViewModel(
 
     private val writtenDetails = MutableStateFlow<DetailsDraft?>(null)
 
+    /** What a saved character was when it was opened, to tell whether it changed; null until it is shown. */
+    private var opened: CharacterLog? = null
+
+    /** False until the state shows what is being built: before that there is nothing to keep. */
+    private var restored = false
+    private var openedName = ""
+
+    /** True when what changed since is no longer known, only that something did. */
+    private var changedBefore = savedState[KEY_CHANGED] ?: false
+
+    /** The key of the draft of this builder and of its roleplay details, once there is one. */
+    private fun ownKey(): String =
+        savedState.get<String>(KEY_DRAFT_KEY) ?: UUID.randomUUID().toString().also { savedState[KEY_DRAFT_KEY] = it }
+
     /** The roleplay details: they stay out of the log, and nothing here depends on them. */
     val details =
         DetailsEditor(
@@ -548,33 +580,37 @@ class BuilderViewModel(
             source = detailsSources.suggestions,
             cropper = detailsSources.cropper,
             savedState = savedState,
-            onChange = { writtenDetails.value = it },
+            onChange = {
+                writtenDetails.value = it
+                onEdited()
+            },
         )
 
     init {
         viewModelScope.launch { start() }
         viewModelScope.launch {
-            writtenDetails.filterNotNull().collect { draft ->
-                val key =
-                    savedState.get<String>(KEY_DETAILS)
-                        ?: UUID.randomUUID().toString().also { savedState[KEY_DETAILS] = it }
-                detailsSources.drafts.write(key, draft)
-            }
+            writtenDetails.filterNotNull().collect { details -> detailsSources.drafts.write(ownKey(), details) }
         }
     }
 
     private suspend fun start() {
         val settings = preferences.preferences.first()
         val draft = savedState.get<String>(KEY_DRAFT)?.let(CharacterDocument::decode)
+        val left = if (draft == null) draftKey?.let { drafting.read(it) } else null
+        if (left != null) {
+            savedState[KEY_DRAFT_KEY] = left.key
+            savedState[KEY_NAME] = left.name
+            savedState[KEY_STEP] = left.step
+        }
         val saved = characterId?.let { characters.character(it).first() }
-        storedNames = saved?.names.orEmpty()
+        storedNames = saved?.names ?: left?.document?.entryNames().orEmpty()
         details.open(
-            savedState.get<String>(KEY_DETAILS)?.let { detailsSources.drafts.read(it) }
+            savedState.get<String>(KEY_DRAFT_KEY)?.let { detailsSources.drafts.read(it) }
                 ?: saved?.let { DetailsDraft(it.profile, characters.portrait(it.id)) }
                 ?: DetailsDraft(),
         )
         val log =
-            draft?.toLog()
+            (draft ?: left?.document)?.toLog()
                 ?: saved?.log?.let { if (levelUp) nextLevelOf(it) else it }?.withBooks()
                 ?: newLog(
                     if (settings.edition ==
@@ -593,7 +629,7 @@ class BuilderViewModel(
                 log = log,
                 level = savedState[KEY_LEVEL] ?: openedLevel(log),
                 step =
-                    savedState.get<String>(KEY_STEP)?.let { step -> BuilderStep.valueOf(step) }
+                    savedState.get<String>(KEY_STEP)?.let { name -> BuilderStep.entries.find { it.name == name } }
                         ?: start?.step
                         ?: it.step,
                 focus = start?.choice,
@@ -611,6 +647,8 @@ class BuilderViewModel(
                 )
             }
         }
+        openedName = state.value.name
+        restored = true
         list(log)
         resolve(log)
     }
@@ -700,7 +738,8 @@ class BuilderViewModel(
                 val shown = publish(state.value)
                 explainer.prepare(shown.explainedIn(shown.step), shown.openedIn(shown.step))
                 state.update(publish)
-                if (resolved.log != log) saveDraft()
+                if (opened == null) opened = resolved.log
+                saveDraft()
                 explain()
             }
     }
@@ -830,6 +869,7 @@ class BuilderViewModel(
     fun onStep(step: BuilderStep) {
         state.update { it.copy(step = step, explanations = it.explanations.copy(toggled = emptySet())) }
         savedState[KEY_STEP] = step.name
+        keepDraft()
         if (!state.value.loading) explain()
         // The scores the step shows at first (the standard array in order) count once the player sees them.
         val hasScores =
@@ -879,6 +919,10 @@ class BuilderViewModel(
             if (levelOnly && state.value.level != null) {
                 resolveJob?.join()
                 store()
+                changedBefore = false
+                writtenDetails.value = null
+                opened = null
+                openedName = state.value.name
             }
             state.update { it.copy(log = nextLevelOf(it.log)) }
             onOpenLevel(state.value.log.characterLevel)
@@ -981,6 +1025,21 @@ class BuilderViewModel(
     fun onPrevious() {
         val steps = state.value.steps
         steps.getOrNull(steps.indexOf(state.value.step) - 1)?.let(::onStep)
+    }
+
+    /** The system's Back: the step before, or from the first step of a level the levels of the character. */
+    fun onBack() {
+        val current = state.value
+        if (current.steps.indexOf(current.step) > 0) {
+            onPrevious()
+        } else if (current.canGoBack) {
+            onLevelDone()
+        }
+    }
+
+    /** The last words written may still be on their way: a new character keeps them. */
+    override fun onCleared() {
+        if (characterId == null && !saving) writtenDetails.value?.let { drafting.writeDetails(ownKey(), it) }
     }
 
     // Edition and books
@@ -1159,6 +1218,7 @@ class BuilderViewModel(
     fun onNameChange(name: String) {
         state.update { it.copy(name = name) }
         savedState[KEY_NAME] = name
+        onEdited()
     }
 
     /** Saves the character; the screen leaves once [BuilderUiState.savedId] is set. */
@@ -1170,7 +1230,10 @@ class BuilderViewModel(
             resolveJob?.join()
             val id = store()
             savedState.remove<String>(KEY_DRAFT)
-            savedState.remove<String>(KEY_DETAILS)?.let { detailsSources.drafts.delete(it) }
+            savedState.remove<String>(KEY_DRAFT_KEY)?.let {
+                if (characterId == null) drafting.delete(it)
+                detailsSources.drafts.delete(it)
+            }
             state.update { it.copy(savedId = id) }
         }
     }
@@ -1179,11 +1242,7 @@ class BuilderViewModel(
     private suspend fun store(): Long {
         val current = state.value
         val log = current.log
-        val names =
-            log
-                .entryIds()
-                .mapNotNull { id -> (current.rules.entries[id]?.name ?: storedNames[id])?.let { id to it } }
-                .toMap()
+        val names = namesIn(current)
         val written = details.details
         if (characterId == null) return characters.create(current.name, log, names, written.profile, written.portrait)
         characters.update(characterId, current.name, log, names)
@@ -1192,9 +1251,47 @@ class BuilderViewModel(
         return characterId
     }
 
+    /** The names of the entries of the draft, for when the content no longer has them. */
+    private fun namesIn(current: BuilderUiState): Map<EntryId, String> =
+        current.log
+            .entryIds()
+            .mapNotNull { id -> (current.rules.entries[id]?.name ?: storedNames[id])?.let { id to it } }
+            .toMap()
+
     private fun saveDraft() {
         val log = state.value.log
         savedState[KEY_DRAFT] = CharacterDocument.of(log, emptyMap()).encode()
+        onEdited()
+    }
+
+    /** Something may have changed: a new character is kept, a saved one knows that leaving would lose it. */
+    private fun onEdited() {
+        keepDraft()
+        val opened = opened ?: return
+        val current = state.value
+        val changed =
+            current.editing &&
+                (changedBefore || writtenDetails.value != null || current.name != openedName || current.log != opened)
+        savedState[KEY_CHANGED] = changed
+        state.update { it.copy(changed = changed) }
+    }
+
+    /** Keeps a new character from its first pick on; one with nothing in it is not worth coming back to. */
+    private fun keepDraft() {
+        val current = state.value
+        if (characterId != null || saving || !restored) return
+        val started =
+            current.log.decisions.any { it !is Decision.SetAbilityScores } ||
+                // The scores a step shows at first are nobody's pick.
+                current.abilities != AbilityDraft() ||
+                current.name.isNotBlank() ||
+                writtenDetails.value != null
+        if (!started && !savedState.contains(KEY_DRAFT_KEY)) return
+        // A draft opens on the whole character: the level being decided is one of its levels.
+        val step = if (current.level == null) current.step else BuilderStep.Levels
+        drafting.write(
+            CharacterDraft(ownKey(), current.name, CharacterDocument.of(current.log, namesIn(current)), step.name),
+        )
     }
 
     companion object {
@@ -1202,8 +1299,9 @@ class BuilderViewModel(
         private const val KEY_STEP = "step"
         private const val KEY_NAME = "name"
         private const val KEY_LEVEL = "level"
+        private const val KEY_CHANGED = "changed"
 
-        /** Names the draft of the roleplay details, once there is one. */
-        private const val KEY_DETAILS = "details"
+        /** Names the draft and its roleplay details, once there is one. */
+        private const val KEY_DRAFT_KEY = "details"
     }
 }

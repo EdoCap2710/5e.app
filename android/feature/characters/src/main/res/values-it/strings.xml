@@ -17,7 +17,7 @@
     <string name="characters_no_class">Ancora nessuna classe</string>
     <string name="characters_unreadable">Salvato da una versione più recente dell\'app</string>
     <string name="characters_pane_title">Niente di aperto</string>
-    <string name="characters_pane_message">Scegli un personaggio per aprirne la scheda. Nel creatore, il pulsante informazioni di un\'opzione ne mostra qui la voce.</string>
+    <string name="characters_pane_message">Scegli un personaggio per aprirne la scheda.</string>
     <string name="characters_edition_2014">Regole 2014</string>
     <string name="characters_edition_2024">Regole 2024</string>
 

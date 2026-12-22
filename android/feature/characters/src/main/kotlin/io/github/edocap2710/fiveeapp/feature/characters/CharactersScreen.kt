@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
@@ -57,6 +58,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 internal fun CharactersRoute(
     onNewCharacter: () -> Unit,
+    onOpenDraft: (String) -> Unit,
     onOpenCharacter: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CharactersViewModel = koinViewModel(),
@@ -71,13 +73,18 @@ internal fun CharactersRoute(
         onConfirmRename = viewModel::onConfirmRename,
         onDismissDialog = viewModel::onDismissDialog,
         modifier = modifier,
+        onOpenDraft = onOpenDraft,
+        onDeleteDraft = viewModel::onDeleteDraft,
         onUndoDelete = viewModel::onUndoDelete,
         onUndoDismissed = viewModel::onUndoDismissed,
         importAction = { ImportAction(onImported = onOpenCharacter) },
     )
 }
 
-/** The user's characters: name, species, classes with levels and rules edition; create, rename, delete with undo. */
+/**
+ * The user's characters: name, species, classes with levels and rules edition; create, rename, delete with undo. The
+ * ones left in the builder come first, to go on with or delete.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CharactersScreen(
@@ -89,6 +96,8 @@ internal fun CharactersScreen(
     onConfirmRename: (String) -> Unit,
     onDismissDialog: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenDraft: (String) -> Unit = {},
+    onDeleteDraft: (String) -> Unit = {},
     onUndoDelete: () -> Unit = {},
     onUndoDismissed: () -> Unit = {},
     importAction: @Composable () -> Unit = {},
@@ -96,10 +105,16 @@ internal fun CharactersScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     UndoSnackbarEffect(
         hostState = snackbarHostState,
-        message = state.deleted?.let { stringResource(R.string.characters_deleted, it.name) },
+        message =
+            if (state.draftDeleted) {
+                stringResource(R.string.characters_draft_deleted)
+            } else {
+                state.deleted?.let { stringResource(R.string.characters_deleted, it.name) }
+            },
         onUndo = onUndoDelete,
         onDismissed = onUndoDismissed,
     )
+    val empty = state.characters.isEmpty() && state.drafts.isEmpty()
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -113,7 +128,7 @@ internal fun CharactersScreen(
         snackbarHost = { SnackbarHost(snackbarHostState, Modifier.navigationBarsPadding()) },
         floatingActionButton = {
             // The empty state has its own button.
-            if (state.characters.isNotEmpty()) {
+            if (!empty) {
                 ExtendedFloatingActionButton(
                     onClick = onNewCharacter,
                     // This button hides its text from accessibility services: the icon carries the label.
@@ -129,12 +144,12 @@ internal fun CharactersScreen(
             when {
                 state.loading -> {}
 
-                state.characters.isEmpty() -> {
+                empty -> {
                     EmptyCharacters(onNewCharacter)
                 }
 
                 else -> {
-                    CharacterList(state.characters, onOpenCharacter, onRename, onDelete)
+                    CharacterList(state, onOpenDraft, onDeleteDraft, onOpenCharacter, onRename, onDelete)
                 }
             }
         }
@@ -170,18 +185,44 @@ private fun EmptyCharacters(onNewCharacter: () -> Unit) {
 
 @Composable
 private fun CharacterList(
-    characters: List<CharacterRow>,
+    state: CharactersUiState,
+    onOpenDraft: (String) -> Unit,
+    onDeleteDraft: (String) -> Unit,
     onOpen: (Long) -> Unit,
     onRename: (CharacterRow) -> Unit,
     onDelete: (Long) -> Unit,
 ) {
+    val drafts = state.drafts
+    val characters = state.characters
+    val rows = drafts.size + characters.size
     // Leaves room for the floating button under the last row.
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 8.dp, bottom = 88.dp)) {
+        itemsIndexed(drafts, key = { _, row -> row.key }) { index, row ->
+            EntryListRow(
+                title = row.name.ifBlank { stringResource(R.string.characters_unnamed) },
+                onClick = { onOpenDraft(row.key) },
+                position = RowPosition.of(index, rows),
+                subtitle = "${stringResource(R.string.characters_draft)} · ${rowSubtitle(row.species, row.classes)}",
+                leading = { CharacterPortrait(null, row.name, size = 48.dp) },
+                source = stringResource(row.edition.labelRes),
+                trailing = {
+                    IconButton(
+                        onClick = { onDeleteDraft(row.key) },
+                        modifier = Modifier.align(Alignment.CenterVertically),
+                    ) {
+                        Icon(
+                            Icons.Filled.Delete,
+                            contentDescription = stringResource(R.string.characters_draft_delete),
+                        )
+                    }
+                },
+            )
+        }
         itemsIndexed(characters, key = { _, row -> row.id }) { index, row ->
             EntryListRow(
                 title = row.name,
                 onClick = if (row.edition == null) null else ({ onOpen(row.id) }),
-                position = RowPosition.of(index, characters.size),
+                position = RowPosition.of(drafts.size + index, rows),
                 subtitle = row.subtitle(),
                 leading = {
                     CharacterPortrait(row.portrait?.let(PortraitPicture::Saved), row.name, size = 48.dp)
@@ -203,6 +244,14 @@ private fun CharacterList(
 @Composable
 private fun CharacterRow.subtitle(): String {
     if (edition == null) return stringResource(R.string.characters_unreadable)
+    return rowSubtitle(species, classes)
+}
+
+@Composable
+private fun rowSubtitle(
+    species: String?,
+    classes: List<Pair<String, Int>>,
+): String {
     val classLabel =
         if (classes.isEmpty()) {
             stringResource(R.string.characters_no_class)
@@ -249,11 +298,13 @@ private val previewCharacters =
         CharacterRow(3, "Stranger", null, emptyList(), null),
     )
 
+private val previewDrafts = listOf(DraftRow("a", "", "Elf", listOf("Bard" to 1), RulesEdition.Edition2024))
+
 @PreviewLightDark
 @Composable
 private fun CharactersScreenPreview() {
     FiveeTheme(dynamicColor = false) {
-        CharactersScreen(CharactersUiState(false, previewCharacters), {}, {}, {}, {}, {}, {})
+        CharactersScreen(CharactersUiState(false, previewCharacters, previewDrafts), {}, {}, {}, {}, {}, {})
     }
 }
 
@@ -261,7 +312,7 @@ private fun CharactersScreenPreview() {
 @Composable
 private fun CharactersScreenWidePreview() {
     FiveeTheme(dynamicColor = false) {
-        CharactersScreen(CharactersUiState(false, previewCharacters), {}, {}, {}, {}, {}, {})
+        CharactersScreen(CharactersUiState(false, previewCharacters, previewDrafts), {}, {}, {}, {}, {}, {})
     }
 }
 

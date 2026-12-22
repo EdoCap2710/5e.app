@@ -84,7 +84,8 @@ class ExplanationsTest {
             rules,
             SavedStateHandle(),
             FakeDetails.sources,
-            source,
+            FakeDetails.drafting,
+            explanations = source,
         )
     }
 

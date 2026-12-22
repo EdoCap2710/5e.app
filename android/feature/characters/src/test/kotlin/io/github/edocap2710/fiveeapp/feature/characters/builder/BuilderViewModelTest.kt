@@ -25,6 +25,7 @@ import io.github.edocap2710.fiveeapp.feature.characters.FakeLibrary
 import io.github.edocap2710.fiveeapp.feature.characters.FakePreferences
 import io.github.edocap2710.fiveeapp.feature.characters.FakeRulesSource
 import io.github.edocap2710.fiveeapp.feature.characters.details.DetailsSources
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
@@ -45,7 +46,8 @@ class BuilderViewModelTest {
     private val characters = FakeCharacterRepository()
     private val savedState = SavedStateHandle()
     private val library = FakeLibrary(FakeLibrary.books)
-    private val drafts = FakeDetails.Drafts()
+    private val characterDrafts = FakeDetails.CharactersDrafts()
+    private val drafts = characterDrafts.details
     private val fighter = EntryId("class:fighter|xphb")
     private val wizard = EntryId("class:wizard|xphb")
     private val cleric = EntryId("class:cleric|phb")
@@ -61,6 +63,7 @@ class BuilderViewModelTest {
     private fun viewModel(
         edition: Edition = Edition.Modern,
         characterId: Long? = null,
+        draft: String? = null,
     ): BuilderViewModel {
         val source = FakeRulesSource()
         // Every die shows 4.
@@ -75,6 +78,8 @@ class BuilderViewModelTest {
             source,
             savedState,
             DetailsSources(FakeDetails.suggestions, FakeDetails.cropper, drafts),
+            DraftSaving(characterDrafts, drafts, CoroutineScope(Dispatchers.Unconfined)),
+            draft,
         ) { 4 }
     }
 
@@ -354,6 +359,113 @@ class BuilderViewModelTest {
                 .single()
         val species = saved.log?.decisions?.filterIsInstance<Decision.ChooseSpecies>()
         assertEquals(human.value, species?.single()?.speciesId)
+    }
+
+    // Leaving the builder
+
+    @Test
+    fun aNewCharacterLeftInTheBuilderIsOpenedAgainFromItsDraft() {
+        val left = viewModel()
+        left.onSelectClass(wizard)
+        left.onNameChange("Elminster")
+        left.details.onText(ProfileField.Flaws, "Hums")
+        left.onStep(BuilderStep.Spells)
+        forgetDraft()
+
+        val key =
+            characterDrafts.kept.value.keys
+                .single()
+        val opened = viewModel(draft = key)
+
+        assertEquals(wizard.value, opened.state.classId)
+        assertEquals("Elminster", opened.state.name)
+        assertEquals("Hums", opened.details.details.profile.flaws)
+        assertEquals(BuilderStep.Spells, opened.state.step)
+        opened.onSave()
+        assertTrue("the draft has served", characterDrafts.kept.value.isEmpty())
+        assertTrue(drafts.kept.isEmpty())
+    }
+
+    @Test
+    fun aCharacterWithNothingPickedLeavesNoDraft() {
+        val model = viewModel()
+        model.onStep(BuilderStep.Abilities)
+        model.onStep(BuilderStep.Class)
+        assertTrue(characterDrafts.kept.value.isEmpty())
+
+        model.onSelectClass(fighter)
+        val draft =
+            characterDrafts.kept.value.values
+                .single()
+        assertEquals("Fighter", draft.document.entryNames()[fighter])
+    }
+
+    @Test
+    fun aDraftLeftInALevelOpensOnItsLevels() {
+        val model = viewModel()
+        model.onSelectClass(fighter)
+        model.onGainLevel()
+        assertEquals(2, model.state.level)
+        forgetDraft()
+
+        val opened =
+            viewModel(
+                draft =
+                    characterDrafts.kept.value.keys
+                        .single(),
+            )
+        assertNull(opened.state.level)
+        assertEquals(BuilderStep.Levels, opened.state.step)
+    }
+
+    @Test
+    fun onlyTheChangesToASavedCharacterWouldBeLost() {
+        val new = viewModel()
+        new.onSelectClass(fighter)
+        assertFalse("it is kept as a draft", new.state.changed)
+        new.onNameChange("Aria")
+        new.onSave()
+        val id = checkNotNull(new.state.savedId)
+        forgetDraft()
+
+        val edit = viewModel(characterId = id)
+        edit.onStep(BuilderStep.Species)
+        assertFalse(edit.state.changed)
+        edit.onNameChange("Ari")
+        assertTrue(edit.state.changed)
+        edit.onNameChange("Aria")
+        assertFalse(edit.state.changed)
+        edit.onSelectSpecies(human)
+        assertTrue(edit.state.changed)
+        assertTrue("after the process ends too", viewModel(characterId = id).state.changed)
+        assertTrue(characterDrafts.kept.value.isEmpty())
+    }
+
+    @Test
+    fun backGoesOneStepAndFromALevelToTheCharacter() {
+        val model = viewModel()
+        assertFalse(model.state.canGoBack)
+        model.onSelectClass(fighter)
+        model.onStep(BuilderStep.Species)
+        model.onBack()
+        assertEquals(BuilderStep.Class, model.state.step)
+
+        model.onGainLevel()
+        assertEquals(BuilderStep.LevelClass, model.state.step)
+        assertTrue(model.state.canGoBack)
+        model.onBack()
+        assertNull(model.state.level)
+        assertEquals(BuilderStep.Levels, model.state.step)
+    }
+
+    @Test
+    fun whatIsStillToPickIsTold() {
+        val model = viewModel()
+        assertEquals(listOf(BuilderStep.Class, BuilderStep.Species, BuilderStep.Background), model.state.missingPicks)
+
+        model.onSelectClass(fighter)
+        model.onSelectBackground(soldier)
+        assertEquals(listOf(BuilderStep.Species), model.state.missingPicks)
     }
 
     // Roleplay details

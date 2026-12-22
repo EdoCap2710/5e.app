@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="characters_draft">Brouillon</string>
+    <string name="characters_unnamed">Personnage sans nom</string>
+    <string name="characters_draft_delete">Supprimer le brouillon</string>
+    <string name="characters_draft_deleted">Brouillon supprimé</string>
+    <string name="builder_leave_title">Quitter sans enregistrer ?</string>
+    <string name="builder_leave_text">Les modifications apportées à ce personnage seront perdues.</string>
+    <string name="builder_leave">Abandonner les modifications</string>
+    <string name="builder_stay">Continuer</string>
+    <string name="builder_missing">Il y aura d\'autres choix ici une fois ceci décidé :</string>
+</resources>

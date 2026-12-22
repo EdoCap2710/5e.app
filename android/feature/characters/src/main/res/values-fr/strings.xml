@@ -17,7 +17,7 @@
     <string name="characters_no_class">Pas encore de classe</string>
     <string name="characters_unreadable">Enregistré par une version plus récente de l\'app</string>
     <string name="characters_pane_title">Rien d\'ouvert</string>
-    <string name="characters_pane_message">Choisissez un personnage pour ouvrir sa feuille. Dans l\'assistant, le bouton d\'information d\'une option affiche ici sa fiche.</string>
+    <string name="characters_pane_message">Choisissez un personnage pour ouvrir sa feuille.</string>
     <string name="characters_edition_2014">Règles 2014</string>
     <string name="characters_edition_2024">Règles 2024</string>
 

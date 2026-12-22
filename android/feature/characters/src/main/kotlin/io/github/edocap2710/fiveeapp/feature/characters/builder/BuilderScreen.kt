@@ -1,5 +1,6 @@
 package io.github.edocap2710.fiveeapp.feature.characters.builder
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,16 +11,18 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -38,12 +41,16 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -115,16 +122,36 @@ internal fun BuilderRoute(
     characterId: Long?,
     levelUp: Boolean,
     start: BuilderStart?,
+    draft: String?,
+    entryOpen: Boolean,
     onOpenEntry: (EntryId) -> Unit,
     onSaved: (Long) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: BuilderViewModel =
-        koinViewModel(key = "builder-$characterId-$levelUp-$start") { parametersOf(characterId, levelUp, start) },
+        koinViewModel(key = "builder-$characterId-$levelUp-$start-$draft") {
+            parametersOf(characterId, levelUp, start, draft)
+        },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnSaved by rememberUpdatedState(onSaved)
     LaunchedEffect(state.savedId) { state.savedId?.let(currentOnSaved) }
+    // A new character stays among the drafts; the changes to a saved one would be lost.
+    var leaving by rememberSaveable { mutableStateOf(false) }
+    val leave = { if (state.changed) leaving = true else onClose() }
+    // Back closes the entry open beside the builder first.
+    BackHandler(enabled = !entryOpen && (state.canGoBack || state.changed)) {
+        if (state.canGoBack) viewModel.onBack() else leave()
+    }
+    if (leaving) {
+        LeaveDialog(
+            onLeave = {
+                leaving = false
+                onClose()
+            },
+            onStay = { leaving = false },
+        )
+    }
     val actions =
         BuilderActions(
             onEdition = viewModel::onEdition,
@@ -172,15 +199,29 @@ internal fun BuilderRoute(
         onPrevious = viewModel::onPrevious,
         onNext = viewModel::onNext,
         onSave = viewModel::onSave,
-        onClose = onClose,
+        onClose = leave,
         modifier = modifier,
         roleplay = { RoleplayStep(viewModel.details, state.name) },
     )
 }
 
+@Composable
+private fun LeaveDialog(
+    onLeave: () -> Unit,
+    onStay: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onStay,
+        title = { Text(stringResource(R.string.builder_leave_title)) },
+        text = { Text(stringResource(R.string.builder_leave_text)) },
+        confirmButton = { TextButton(onClick = onLeave) { Text(stringResource(R.string.builder_leave)) } },
+        dismissButton = { TextButton(onClick = onStay) { Text(stringResource(R.string.builder_stay)) } },
+    )
+}
+
 /**
- * The builder of a character, or of one of its levels: a progress header with the steps (a dot marks a step
- * with something left to decide), the current step, and Back / Next (on the last step, Save or what follows
+ * The builder of a character, or of one of its levels: the step in the top bar, the steps to jump to (a dot marks a
+ * step with something left to decide), the current step, and Back / Next (on the last step, Save or what follows
  * a level). The content keeps a readable width on wide windows.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -199,10 +240,12 @@ internal fun BuilderScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(builderTitle(state)) },
+                title = { BuilderTitle(state) },
                 actions = {
                     // A saved character can be left at any step, not only at the last one.
-                    if (state.editing && state.step != state.steps.lastOrNull()) {
+                    val saves = state.editing && state.step != state.steps.lastOrNull()
+                    CharacterBooksFilter(state.shelf, actions.onBooks, iconOnly = saves)
+                    if (saves) {
                         TextButton(onClick = onSave, enabled = state.name.isNotBlank() && !state.loading) {
                             Text(stringResource(R.string.level_save))
                         }
@@ -259,6 +302,32 @@ private fun StepContent(
     }
 }
 
+/** What is being built, and "Step 3 of 8 · Species". */
+@Composable
+private fun BuilderTitle(state: BuilderUiState) {
+    val progress =
+        stringResource(
+            R.string.builder_step_progress,
+            state.steps.indexOf(state.step).coerceAtLeast(0) + 1,
+            state.steps.size,
+        )
+    Column {
+        Text(
+            builderTitle(state),
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            "$progress · ${stringResource(state.step.labelRes)}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
 /** What is being built: the character, or the level the player decides ("Level 5"). */
 @Composable
 private fun builderTitle(state: BuilderUiState): String {
@@ -271,7 +340,7 @@ private fun builderTitle(state: BuilderUiState): String {
     }
 }
 
-/** "Step 3 of 8" and the books of the character, a progress bar and the steps as chips that jump to them. */
+/** A progress bar and the steps as chips that jump to them. */
 @Composable
 private fun StepHeader(
     state: BuilderUiState,
@@ -282,21 +351,6 @@ private fun StepHeader(
     val listState = rememberLazyListState()
     LaunchedEffect(index) { listState.animateScrollToItem(index) }
     Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.builder_step_progress, index + 1, state.steps.size),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(text = stringResource(state.step.labelRes), style = MaterialTheme.typography.headlineSmall)
-            }
-            CharacterBooksFilter(state.shelf, actions.onBooks)
-        }
         LinearProgressIndicator(
             progress = { (index + 1f) / state.steps.size },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -315,7 +369,7 @@ private fun StepHeader(
                     onClick = { actions.onStep(step) },
                     label = {
                         if (pending) {
-                            BadgedBox(badge = { Badge(Modifier.size(6.dp)) }) { Text(label) }
+                            PendingLabel(label)
                         } else {
                             Text(label)
                         }
@@ -335,6 +389,18 @@ private fun StepHeader(
     }
 }
 
+/**
+ * The name of a step with something left to decide, with a dot. Not a `BadgedBox`: it reads the baseline of the text,
+ * which a lazy list does not have while the builder moves to the pane beside an entry, and that ends the app.
+ */
+@Composable
+private fun PendingLabel(label: String) {
+    Box {
+        Text(label)
+        Badge(Modifier.align(Alignment.TopEnd).offset(x = 6.dp).size(6.dp))
+    }
+}
+
 @Composable
 private fun BuilderBottomBar(
     state: BuilderUiState,
@@ -346,8 +412,15 @@ private fun BuilderBottomBar(
     val first = state.steps.firstOrNull() == state.step
     val last = state.steps.lastOrNull() == state.step
     Surface(tonalElevation = 3.dp) {
+        // The buttons stay with the content, which does not grow with the window.
         Row(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier
+                .fillMaxWidth()
+                .wrapContentWidth()
+                .widthIn(max = MaxContentWidth)
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

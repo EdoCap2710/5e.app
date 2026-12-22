@@ -2,6 +2,8 @@ package io.github.edocap2710.fiveeapp.core.data.character
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -31,12 +33,19 @@ interface DetailsDrafts {
     suspend fun delete(key: String)
 }
 
-/** [DetailsDrafts] in [directory], which is private to the app and left out of backups. */
+/**
+ * [DetailsDrafts] in [directory], which is private to the app and left out of backups. Those of a character still
+ * [inUse] are never forgotten.
+ */
 internal class FileDetailsDrafts(
     private val directory: File,
     private val clock: () -> Long = System::currentTimeMillis,
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val inUse: (String) -> Boolean = { false },
 ) : DetailsDrafts {
+    /** One write at a time: a screen that goes away may write once more while the last one is still going. */
+    private val mutex = Mutex()
+
     private fun profileFile(key: String) = File(directory, "$key.json")
 
     private fun portraitFile(key: String) = File(directory, "$key.jpg")
@@ -57,44 +66,46 @@ internal class FileDetailsDrafts(
         key: String,
         draft: DetailsDraft,
     ) {
-        withContext(io) {
-            try {
-                directory.mkdirs()
-                if (!profileFile(key).exists()) removeForgotten()
-                if (draft.portrait == null) {
-                    portraitFile(key).delete()
-                } else {
-                    portraitFile(key).replaceWith(draft.portrait.jpeg)
-                }
-                val text = json.encodeToString(CharacterProfile.serializer(), draft.profile)
-                profileFile(key).replaceWith(text.toByteArray())
-            } catch (_: IOException) {
-                // No room left: the details are still on the screen, and saving the character will tell.
-            }
+        mutex.withLock {
+            withContext(io) { writeFiles(key, draft) }
         }
     }
 
-    /** Never leaves half a file: the app can be closed at any moment. */
-    private fun File.replaceWith(bytes: ByteArray) {
-        val next = File(directory, "$name.tmp")
-        next.writeBytes(bytes)
-        if (!next.renameTo(this)) throw IOException("cannot write $this")
+    private fun writeFiles(
+        key: String,
+        draft: DetailsDraft,
+    ) {
+        try {
+            directory.mkdirs()
+            if (!profileFile(key).exists()) removeForgotten()
+            if (draft.portrait == null) {
+                portraitFile(key).delete()
+            } else {
+                portraitFile(key).replaceWith(draft.portrait.jpeg)
+            }
+            val text = json.encodeToString(CharacterProfile.serializer(), draft.profile)
+            profileFile(key).replaceWith(text.toByteArray())
+        } catch (_: IOException) {
+            // No room left: the details are still on the screen, and saving the character will tell.
+        }
     }
 
-    /** A builder that was left without saving says nothing: its draft goes once nobody can come back to it. */
+    /** Changes to a saved character that were left unsaved say nothing: they go once nobody can come back to them. */
     private fun removeForgotten() {
         val oldest = clock() - TimeUnit.DAYS.toMillis(KEPT_DAYS)
         directory
             .listFiles()
             .orEmpty()
-            .filter { it.lastModified() < oldest }
+            .filter { it.lastModified() < oldest && !inUse(it.name.substringBefore('.')) }
             .forEach(File::delete)
     }
 
     override suspend fun delete(key: String) {
-        withContext(io) {
-            profileFile(key).delete()
-            portraitFile(key).delete()
+        mutex.withLock {
+            withContext(io) {
+                profileFile(key).delete()
+                portraitFile(key).delete()
+            }
         }
     }
 

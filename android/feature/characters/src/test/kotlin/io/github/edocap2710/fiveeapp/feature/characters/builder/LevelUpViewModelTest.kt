@@ -71,6 +71,7 @@ class LevelUpViewModelTest {
             FakeRulesSource(),
             savedState,
             FakeDetails.sources,
+            FakeDetails.drafting,
         ) { 4 }
     }
 

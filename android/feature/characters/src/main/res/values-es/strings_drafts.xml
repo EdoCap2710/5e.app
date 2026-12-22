@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="characters_draft">Borrador</string>
+    <string name="characters_unnamed">Personaje sin nombre</string>
+    <string name="characters_draft_delete">Eliminar el borrador</string>
+    <string name="characters_draft_deleted">Borrador eliminado</string>
+    <string name="builder_leave_title">¿Salir sin guardar?</string>
+    <string name="builder_leave_text">Se perderán los cambios hechos en este personaje.</string>
+    <string name="builder_leave">Descartar los cambios</string>
+    <string name="builder_stay">Seguir editando</string>
+    <string name="builder_missing">Aquí habrá más que elegir cuando decidas esto:</string>
+</resources>
