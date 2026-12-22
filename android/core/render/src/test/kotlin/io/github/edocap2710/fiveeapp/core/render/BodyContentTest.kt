@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.model.Kind
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
@@ -27,7 +28,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
 
+@RunWith(AndroidJUnit4::class)
 class BodyContentTest {
     @get:Rule
     val rule = createComposeRule()
@@ -129,7 +132,8 @@ class BodyContentTest {
         rule.onNode(hasText("Read aloud")).assertExists()
         rule.onNode(hasText("Fire is a good servant but a bad master.")).assertExists()
         rule.onNode(hasText("— A Wizard, Tome of Flames")).assertExists()
-        rule.onNode(hasContentDescription("Illustration: Fireball")).assertExists()
+        // Images are off unless the screen turns them on: their block leaves no trace.
+        rule.onNode(hasContentDescription("Illustration: Fireball")).assertDoesNotExist()
     }
 
     @Test

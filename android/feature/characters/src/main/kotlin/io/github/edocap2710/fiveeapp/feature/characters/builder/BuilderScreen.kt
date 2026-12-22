@@ -45,6 +45,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -349,7 +350,10 @@ private fun StepHeader(
     val index = state.steps.indexOf(state.step).coerceAtLeast(0)
     val incomplete = state.incompleteSteps
     val listState = rememberLazyListState()
-    LaunchedEffect(index) { listState.animateScrollToItem(index) }
+    // Also when the width changes: an entry that opens beside the builder leaves room for fewer steps.
+    LaunchedEffect(index) {
+        snapshotFlow { listState.layoutInfo.viewportSize.width }.collect { listState.animateScrollToItem(index) }
+    }
     Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
         LinearProgressIndicator(
             progress = { (index + 1f) / state.steps.size },

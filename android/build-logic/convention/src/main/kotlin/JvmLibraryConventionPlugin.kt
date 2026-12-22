@@ -23,6 +23,7 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
                     allWarningsAsErrors.set(true)
                 }
             }
+            configureTestReports()
             dependencies {
                 add("testImplementation", library("junit"))
             }
