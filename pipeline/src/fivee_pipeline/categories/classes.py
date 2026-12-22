@@ -32,6 +32,7 @@ from fivee_pipeline.body import (
     text,
 )
 from fivee_pipeline.categories import class_text, optfeatures
+from fivee_pipeline.categories.subclass_progressions import table_groups
 from fivee_pipeline.category import (
     BuildContext,
     Category,
@@ -598,21 +599,20 @@ def build_class(record: JsonObj, ctx: BuildContext, data: ClassData, fluff: Fluf
 def subclass_blocks(
     record: JsonObj, normalizer: Normalizer, targets: Mapping[str, Target], embed: Embedder
 ) -> list[Block]:
-    """Subclass table groups, then every subclass feature by level.
+    """The progression table (`table_groups`), then every subclass feature by level.
 
     The first feature, when named like the subclass, is its introduction: its blocks are
     inlined. Every other feature is a section titled `Level N: <link>`.
     """
-    groups = objects(record.get("subclassTableGroups"))
+    features = feature_refs(record.get("subclassFeatures"), "subclassFeature")
+    groups = table_groups(record, min((f.level for f in features), default=1))
     blocks: list[Block] = []
     if groups:
         lead: list[tuple[Col, Callable[[int], Inl]]] = [
             (Col(text("Level"), "c"), lambda level: text(ordinal_suffix(level)))
         ]
         blocks.append(progression_table(groups, _group_rows(groups), lead, normalizer))
-    for index, feature in enumerate(
-        feature_refs(record.get("subclassFeatures"), "subclassFeature")
-    ):
+    for index, feature in enumerate(features):
         target = targets.get(feature.ref.id)
         name = get_text(target.record, "name") if target is not None else feature.display
         if index == 0 and name == get_text(record, "name"):

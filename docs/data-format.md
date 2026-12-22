@@ -571,7 +571,9 @@ cell is `—`). Then top-level `sec` blocks (`style:"h"`, `lvl:0`), each present
 `Hit Points`, `Starting Equipment`, `Multiclassing`, `Class Features` (one `lvl:1` section per
 listed feature, title = link to the `classfeature`, prefixed `Level N: ` in 2024 classes),
 `Subclasses` (bullet list of links). Subclass bodies: a `Level` + `subclassTableGroups` table when
-present, the blocks of the introductory feature (the first feature, named like the subclass)
+present, or else, for the subclasses in `subclass_progressions.py`, a table of the same shape (20
+rows, `—` before the first value) with what upstream tells only in the text: superiority dice,
+Divine Strike, runes known and the like, copied by hand from the features. Then the blocks of the introductory feature (the first feature, named like the subclass)
 inlined, then one `lvl:1` section per further listed feature titled `Level N: <link>`; embedded
 subclass features directly inside those get the same `Level N: ` prefix (upstream
 `getDisplayNamedSubclassFeatureEntry`). An embedded optional feature starts with an italic
@@ -581,8 +583,10 @@ The app's class page relies on this structure (no extra data): it finds the `Cla
 `Subclasses` sections by these exact titles, reads each feature's level from the `level` facet
 (§6.2) of the `classfeature` / `subclassfeature` its section title links to, takes the class's
 subclass levels from the levels of its listed subclasses' features, and inlines the chosen
-subclass's body split by level (introduction blocks belong to the lowest level). Renaming these
-titles or dropping the title links is therefore a contract change.
+subclass's body split by level (introduction blocks belong to the lowest level). The table that opens
+the class body takes in the chosen subclass: its features in the `Features` column and the columns of
+the table that opens its body, matched by the number in the `Level` cells. Renaming these titles or
+columns or dropping the title links is therefore a contract change.
 
 ### 4.4 Mapping of upstream entry types
 

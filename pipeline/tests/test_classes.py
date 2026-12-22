@@ -2,14 +2,15 @@
 
 import sqlite3
 from contextlib import closing
+lazy from collections.abc import Sequence
 
 import pytest
 
 from conftest import FIXTURES, fixture, record
 from fivee_pipeline.body import Blocks, Header, ListBlock, Para, PendingLink, Sec, Styled, Table
-from fivee_pipeline.categories import class_text, classes, optfeatures
+from fivee_pipeline.categories import class_text, classes, optfeatures, subclass_progressions
 from fivee_pipeline.category import BuildContext
-from fivee_pipeline.jsonutil import Json, as_obj
+from fivee_pipeline.jsonutil import Json, as_obj, list_of
 from fivee_pipeline.kinds import make_ref
 from fivee_pipeline.model import FLAG_FLUFF_IMAGES, Entry
 from fivee_pipeline.normalize import NormalizeOptions, Normalizer
@@ -201,6 +202,41 @@ def test_subclass_intro_inlined_and_features_level_titled(entries):
     ]
     assert evoker.body.images
     assert evoker.findings == ()
+
+
+def progression_rows(subclass: dict[str, Json], first_level: int) -> list[Sequence[Json]]:
+    (group,) = subclass_progressions.table_groups(subclass, first_level)
+    return [list_of(row) for row in list_of(group["rows"])]
+
+
+def test_progressions_told_in_the_text_become_a_table():
+    battle_master: dict[str, Json] = {
+        "className": "Fighter",
+        "classSource": "XPHB",
+        "shortName": "Battle Master",
+        "source": "XPHB",
+    }
+    rows = progression_rows(battle_master, 3)
+    assert len(rows) == 20
+    assert rows[1] == ["—", "—", "—"]
+    assert rows[2] == ["4", "d8", "3"]
+    assert rows[9] == ["5", "d10", "7"]
+    assert rows[19] == ["6", "d12", "9"]
+
+
+def test_a_progression_starts_with_the_first_feature_of_the_subclass():
+    moon: dict[str, Json] = {"className": "Druid", "shortName": "Moon", "source": "PHB"}
+    assert [row[0] for row in progression_rows(moon, 2)[:3]] == ["—", "1", "1"]
+    assert [row[0] for row in progression_rows(moon, 3)[:3]] == ["—", "—", "1"]
+
+
+def test_the_table_of_upstream_wins_and_most_subclasses_have_none():
+    own: dict[str, Json] = {"colLabels": ["Mine"], "rows": []}
+    record: dict[str, Json] = {"className": "Fighter", "shortName": "Champion", "source": "PHB"}
+    unknown = {**record, "source": "none"}
+    assert subclass_progressions.table_groups(unknown, 3) == ()
+    record["subclassTableGroups"] = [own]
+    assert list(subclass_progressions.table_groups(record, 3)) == [own]
 
 
 def test_feature_headers_and_facets(entries):

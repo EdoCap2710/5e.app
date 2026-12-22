@@ -178,7 +178,7 @@ class DetailViewModel(
             }
         val featureLevels = repository.levels(ClassLayout.classFeatureIds(blocks))
         return ClassPage(
-            items = ClassLayout.build(blocks, featureLevels, subclassLevels, chosenBlocks),
+            items = ClassLayout.build(blocks, featureLevels, subclassLevels, chosenBlocks, option?.name.orEmpty()),
             subclasses = options,
             chosen =
                 if (option != null &&

@@ -15,8 +15,10 @@ sealed interface ClassPageItem {
         val block: Block,
     ) : ClassPageItem
 
-    /** The subclass selector, under the `Class Features` heading. */
-    data object SubclassSelector : ClassPageItem
+    /** The subclass selector: above the progression table ([aboveTable]) and under the `Class Features` heading. */
+    data class SubclassSelector(
+        val aboveTable: Boolean = false,
+    ) : ClassPageItem
 
     /** A level where subclass features come while no subclass is chosen. */
     data class ChooseSubclass(
@@ -130,25 +132,36 @@ object ClassLayout {
      * subclass's features of that level from [chosen], or a [ClassPageItem.ChooseSubclass] prompt when
      * [chosen] is `null`. A feature whose level is unknown stays where it is. Without subclass levels, or without a
      * `Class Features` section, the body is unchanged.
+     *
+     * The progression table that opens the body has a selector above it, and takes in what the subclass
+     * called [chosenName] gains ([ClassProgression]); its own table is then not repeated among its features.
      */
     fun build(
         classBlocks: List<Block>,
         featureLevels: Map<EntryId, Int>,
         subclassLevels: Set<Int>,
         chosen: Map<Int, List<Block>>?,
+        chosenName: String = "",
     ): List<ClassPageItem> {
         val index = classBlocks.indexOfFirst { it.isTopSection(CLASS_FEATURES) }
         if (index < 0 || subclassLevels.isEmpty()) return classBlocks.map(ClassPageItem::Body)
         val features = classBlocks[index] as Block.Section
+        val table = classBlocks.first().takeIf(ClassProgression::isProgression) as Block.Table?
+        val subclass = chosen?.takeIf { table != null }?.let { progressionOf(chosenName, it) }
+        val shown = if (subclass?.table == null) chosen else chosen.mapValues { (_, blocks) -> blocks - subclass.table }
         val pending = (subclassLevels + chosen?.keys.orEmpty()).sorted().toMutableList()
         val items = mutableListOf<ClassPageItem>()
-        classBlocks.take(index).mapTo(items, ClassPageItem::Body)
+        if (table != null) {
+            items += ClassPageItem.SubclassSelector(aboveTable = true)
+            items += ClassPageItem.Body(subclass?.let { ClassProgression.merge(table, it) } ?: table)
+        }
+        classBlocks.take(index).drop(if (table == null) 0 else 1).mapTo(items, ClassPageItem::Body)
         items += ClassPageItem.Body(features.copy(blocks = emptyList()))
-        items += ClassPageItem.SubclassSelector
+        items += ClassPageItem.SubclassSelector()
 
         fun flushUpTo(level: Int) {
             while (pending.isNotEmpty() && pending.first() <= level) {
-                slot(pending.removeAt(0), chosen)?.let(items::add)
+                slot(pending.removeAt(0), shown)?.let(items::add)
             }
         }
         features.blocks.forEach { block ->
@@ -160,6 +173,33 @@ object ClassLayout {
         classBlocks.drop(index + 1).mapTo(items, ClassPageItem::Body)
         return items
     }
+
+    /** What the subclass adds to the class table: the table that opens its body and its features' links. */
+    private fun progressionOf(
+        name: String,
+        blocksByLevel: Map<Int, List<Block>>,
+    ) = SubclassProgression(
+        name = name,
+        table =
+            blocksByLevel
+                .minByOrNull { it.key }
+                ?.value
+                ?.firstOrNull()
+                .takeIf(ClassProgression::isProgression)
+                as Block.Table?,
+        features =
+            blocksByLevel.mapValues { (_, blocks) ->
+                blocks.mapNotNull { (it as? Block.Section)?.title?.firstLinkSpan(SUBCLASS_FEATURE_KIND)?.unprefixed() }
+            },
+    )
+
+    /** The link without the `Level 3: ` its title starts with: the row of the table says it. */
+    private fun Inline.Link.unprefixed(): Inline.Link {
+        val first = content.firstOrNull() as? Inline.Text ?: return this
+        return copy(content = listOf(Inline.Text(first.value.replace(levelPrefix, ""))) + content.drop(1))
+    }
+
+    private val levelPrefix = Regex("""^Level \d+: """)
 
     private fun slot(
         level: Int,
@@ -179,10 +219,12 @@ object ClassLayout {
     private fun Block.isTopSection(title: String): Boolean = this is Block.Section && this.title.plainText() == title
 
     /** The id of the first link to an entry of [kind] in these spans, searching nested spans too. */
-    private fun List<Inline>.firstLink(kind: String): EntryId? {
+    private fun List<Inline>.firstLink(kind: String): EntryId? = firstLinkSpan(kind)?.id
+
+    private fun List<Inline>.firstLinkSpan(kind: String): Inline.Link? {
         forEach { span ->
-            if (span is Inline.Link && span.kind == kind) return span.id
-            if (span is Inline.Span) span.content.firstLink(kind)?.let { return it }
+            if (span is Inline.Link && span.kind == kind) return span
+            if (span is Inline.Span) span.content.firstLinkSpan(kind)?.let { return it }
         }
         return null
     }

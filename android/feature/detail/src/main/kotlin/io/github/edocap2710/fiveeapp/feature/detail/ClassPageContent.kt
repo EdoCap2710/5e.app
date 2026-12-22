@@ -95,9 +95,9 @@ internal fun LazyListScope.classPageItems(
                 run += entry.block
             }
 
-            ClassPageItem.SubclassSelector -> {
+            is ClassPageItem.SubclassSelector -> {
                 flush()
-                item(key = "subclassSelector", contentType = "subclassSelector") {
+                item(key = "subclassSelector-${entry.aboveTable}", contentType = "subclassSelector") {
                     ContentWidth { SubclassSelector(chosen = page.chosen, onOpenPicker = onOpenPicker) }
                 }
             }

@@ -36,7 +36,7 @@ class ClassLayoutTest {
                 ClassPageItem.Body(progression),
                 ClassPageItem.Body(hitPoints),
                 heading,
-                ClassPageItem.SubclassSelector,
+                ClassPageItem.SubclassSelector(),
                 ClassPageItem.Body(features[0]),
                 ClassPageItem.Body(features[1]),
                 ClassPageItem.Body(features[2]),
