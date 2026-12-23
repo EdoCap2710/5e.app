@@ -133,6 +133,7 @@
   "subclassfeature:assassin|rogue|xphb|assassin|xphb|3|xphb",
   "subclassfeature:aura of alacrity|paladin|phb|glory|tce|7|tce",
   "subclassfeature:aura of alacrity|paladin|xphb|glory|xphb|7|xphb",
+  "subclassfeature:aura of the sentinel|paladin|phb|watchers|tce|7|tce",
   "subclassfeature:battle master|fighter|phb|battle master|phb|3|phb",
   "subclassfeature:battle master|fighter|xphb|battle master|xphb|3|xphb",
   "subclassfeature:battle ready|artificer|efa|battle smith|efa|3|efa",
@@ -160,6 +161,8 @@
   "subclassfeature:blessed strikes|cleric|phb|zeal (psa)|psa|8|tce",
   "subclassfeature:champion|fighter|phb|champion|phb|3|phb",
   "subclassfeature:champion|fighter|xphb|champion|xphb|3|xphb",
+  "subclassfeature:chronurgy magic|wizard|phb|chronurgy|egw|2|egw",
+  "subclassfeature:chronurgy magic|wizard|xphb|chronurgy|egw|3|egw",
   "subclassfeature:circle of spores|druid|phb|spores|tce|2|tce",
   "subclassfeature:circle of spores|druid|xphb|spores|tce|3|tce",
   "subclassfeature:college of dance|bard|xphb|dance|xphb|3|xphb",
@@ -231,6 +234,8 @@
   "subclassfeature:psychic blades|bard|phb|whispers|xge|3|xge",
   "subclassfeature:psychic blades|rogue|phb|soulknife|tce|3|tce",
   "subclassfeature:psychic blades|rogue|xphb|soulknife|xphb|3|xphb",
+  "subclassfeature:rakish audacity|rogue|phb|swashbuckler|xge|3|xge",
+  "subclassfeature:rakish audacity|rogue|xphb|swashbuckler|wow|3|wow",
   "subclassfeature:remarkable athlete|fighter|phb|champion|phb|7|phb",
   "subclassfeature:remarkable athlete|fighter|xphb|champion|xphb|3|xphb",
   "subclassfeature:rune knight|fighter|phb|rune knight|tce|3|tce",
@@ -239,7 +244,11 @@
   "subclassfeature:slayer's prey|ranger|phb|monster slayer|xge|3|xge",
   "subclassfeature:superior mobility|rogue|phb|scout|xge|9|xge",
   "subclassfeature:swarmkeeper|ranger|phb|swarmkeeper|tce|3|tce",
+  "subclassfeature:swashbuckler|rogue|phb|swashbuckler|xge|3|xge",
+  "subclassfeature:swashbuckler|rogue|xphb|swashbuckler|wow|3|wow",
   "subclassfeature:symbiotic entity|druid|phb|spores|tce|2|tce",
+  "subclassfeature:tactical wit|wizard|phb|war|xge|2|xge",
+  "subclassfeature:temporal awareness|wizard|phb|chronurgy|egw|2|egw",
   "subclassfeature:the fathomless|warlock|phb|fathomless|tce|1|tce",
   "subclassfeature:the fathomless|warlock|xphb|fathomless|tce|3|tce",
   "subclassfeature:the genie|warlock|phb|genie|tce|1|tce",
@@ -251,6 +260,10 @@
   "subclassfeature:unarmored defense|bard|xphb|dance|xphb|3|xphb",
   "subclassfeature:use magic device|rogue|phb|thief|phb|13|phb",
   "subclassfeature:use magic device|rogue|xphb|thief|xphb|13|xphb",
+  "subclassfeature:war magic|fighter|phb|eldritch knight|phb|7|phb",
+  "subclassfeature:war magic|fighter|xphb|eldritch knight|xphb|7|xphb",
+  "subclassfeature:war magic|wizard|phb|war|xge|2|xge",
+  "subclassfeature:war magic|wizard|xphb|war|xge|3|xge",
   "subclassfeature:wind soul|sorcerer|phb|storm|xge|18|xge",
   "subclassfeature:winter walker|ranger|xphb|winter walker|frhof|3|frhof"
  ],
@@ -543,6 +556,32 @@
     "Giant Ancestry",
     "Large Form",
     "Powerful Build"
+   ]
+  },
+  {
+   "id": "race:harengon|mpmm",
+   "name": "Harengon",
+   "edition": "2014",
+   "sectionTitles": [
+    "Size",
+    "Hare-Trigger",
+    "Leporine Senses",
+    "Lucky Footwork",
+    "Rabbit Hop",
+    "Languages"
+   ]
+  },
+  {
+   "id": "race:harengon|wbtw",
+   "name": "Harengon",
+   "edition": "2014",
+   "sectionTitles": [
+    "Size",
+    "Hare-Trigger",
+    "Leporine Senses",
+    "Lucky Footwork",
+    "Rabbit Hop",
+    "Languages"
    ]
   },
   {

@@ -32,7 +32,8 @@ internal object CuratedUses {
         owner: Owner,
     ): List<Named>? =
         with(owner) {
-            val name = feature.lowercase()
+            // One feat for each giant, `Strike of the Giants; Cloud`, and one that lists the strikes of them all.
+            val name = feature.lowercase().let { if (it.startsWith(STRIKE_OF_THE_GIANTS)) STRIKE_OF_THE_GIANTS else it }
             when (name) {
                 "combat superiority" -> {
                     val die = level.steps("d8", 10 to "d10", 18 to "d12")
@@ -85,6 +86,10 @@ internal object CuratedUses {
 
                 "superior technique" -> {
                     listOf(Named("Superiority Dice (Superior Technique)", Uses(1, Uses.ALL, "d6")))
+                }
+
+                STRIKE_OF_THE_GIANTS -> {
+                    listOf(Named(feature, Uses(numbers.proficiencyBonus)))
                 }
 
                 "martial adept" -> {
@@ -231,6 +236,7 @@ internal object CuratedUses {
         vararg later: Pair<Int, T>,
     ): T = later.lastOrNull { (level, _) -> this >= level }?.second ?: first
 
+    private const val STRIKE_OF_THE_GIANTS = "strike of the giants"
     private const val UNLIMITED = 0
     private const val MAX_LEVEL = 20
     private const val FONT_OF_INSPIRATION = 5

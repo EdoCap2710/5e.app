@@ -101,6 +101,12 @@ internal object CuratedExtraDamage {
     private fun one(extra: (EffectContext) -> RuleModifier.ExtraDamage?) =
         FeatureEffect { context -> listOfNotNull(extra(context)) }
 
+    /** The damage of a feature that also adds [ability] to initiative. */
+    private fun withInitiative(
+        ability: Ability,
+        extra: (EffectContext) -> RuleModifier.ExtraDamage,
+    ) = FeatureEffect { context -> listOf(RuleModifier.InitiativeAbility(ability), extra(context)) }
+
     private fun divineStrike(vararg types: String) =
         one { context ->
             RuleModifier.ExtraDamage(
@@ -258,7 +264,7 @@ internal object CuratedExtraDamage {
                 },
             // The first turn of each combat only.
             FeatureIds.RANGER_DREAD_AMBUSHER to
-                one { context ->
+                withInitiative(Ability.Wisdom) { context ->
                     RuleModifier.ExtraDamage(
                         "Dread Ambusher",
                         "1d8",
@@ -268,7 +274,7 @@ internal object CuratedExtraDamage {
                 },
             // The 2024 version of the same feature.
             FeatureIds.RANGER_DREADFUL_STRIKE to
-                one { context ->
+                withInitiative(Ability.Wisdom) { context ->
                     RuleModifier.ExtraDamage(
                         "Dreadful Strike",
                         context.atLevel("2d6", 11 to "2d8"),

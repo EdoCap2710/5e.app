@@ -141,7 +141,9 @@ class OfficialSheetMapperTest {
             assertEquals("Armor: Light, Medium, Heavy, Shields", known.first())
             assertEquals(listOf("Armor", "Weapons", "Tools", "Languages"), known.map { it.substringBefore(':') })
             val features = sheet.lines(SheetText.FeaturesAndTraits)
-            assertEquals("CLERIC, LIFE DOMAIN", features.first())
+            val limited = features.takeWhile { it != "CLERIC, LIFE DOMAIN" }
+            assertEquals("LIMITED USES", limited.first())
+            assertTrue(limited.any { it.startsWith("Channel Divinity: 1 per Short Rest [_]") })
             assertTrue(listOf("DWARF (HILL)", "ACOLYTE", "Shelter of the Faithful").all { it in features })
             assertEquals(listOf("SENSES", "Darkvision 60 ft."), features.takeLast(2))
             assertFalse(features.any { it.startsWith("Ability Score Improvement") })
@@ -164,8 +166,8 @@ class OfficialSheetMapperTest {
             assertTrue(ArmorTraining.entries.all { ArmorTrainingMark(it) in sheet.values.marks })
             assertFalse(SheetMark.ShieldEquipped in sheet.values.marks)
             assertTrue("Chain Mail (worn)" in sheet[SheetText.Equipment].orEmpty())
-            val wind = "Second Wind (3 per Long Rest, 1 back per Short Rest)"
-            assertTrue(wind in sheet.lines(SheetText.ClassFeatures))
+            val wind = "Second Wind: 3 per Long Rest, 1 back per Short Rest [_][_][_]"
+            assertTrue(sheet.lines(SheetText.ClassFeatures).containsAll(listOf("LIMITED USES", wind, "Second Wind")))
             // Nothing about spells.
             val spellFields = listOf(SheetText.SpellcastingAbility, SheetText.SpellSaveDc, SpellSlotsTotal(1))
             assertTrue(spellFields.all { sheet[it] == null })
@@ -471,11 +473,12 @@ class OfficialSheetMapperTest {
         }
 
     @Test
-    fun aFeatureWithLimitedUsesSaysHowMany() =
+    fun whatRunsOutHasABoxForEachUse() =
         runTest {
             val fighter = model("unfinished")
             val dice = SheetResource("dice", ResourceKind.Feature, "Superiority Dice", 4, Uses.ALL, "d8")
             val wind = SheetResource("wind", ResourceKind.Feature, "Second Wind", 3, 1)
+            val pool = SheetResource("pool", ResourceKind.Feature, "Lay on Hands", 25)
             val features =
                 listOf(
                     SheetFeature("Second Wind", null, listOf(1), resources = listOf(wind)),
@@ -485,6 +488,7 @@ class OfficialSheetMapperTest {
             val extra = SheetExtra("Superiority Die", "1d8", use = ExtraUse.Limited, resource = dice)
             val sheet =
                 fighter.copy(
+                    resources = listOf(wind, dice, pool),
                     features =
                         listOf(
                             fighter.features.first { it.source == FeatureSource.Class }.copy(features = features),
@@ -494,14 +498,17 @@ class OfficialSheetMapperTest {
 
             val expected =
                 listOf(
-                    "Second Wind (3 per Long Rest, 1 back per Short Rest)",
-                    "Combat Superiority (Superiority Dice: 4d8 per Short Rest)",
-                    "Extra Attack",
+                    "LIMITED USES",
+                    "Second Wind: 3 per Long Rest, 1 back per Short Rest [_][_][_]",
+                    "Superiority Dice: 4d8 per Short Rest [_][_][_][_]",
+                    "Lay on Hands: 25 per Long Rest",
                 )
-            assertEquals(expected, map(sheet, SheetLayout.Sheet2024).lines(SheetText.ClassFeatures).take(3))
-            assertTrue(map(sheet, SheetLayout.Sheet2014).lines(SheetText.FeaturesAndTraits).containsAll(expected))
+            assertEquals(expected, map(sheet, SheetLayout.Sheet2024).lines(SheetText.ClassFeatures).take(4))
+            val classic = map(sheet, SheetLayout.Sheet2014).lines(SheetText.FeaturesAndTraits)
+            assertEquals(expected, classic.take(4))
+            assertTrue(classic.containsAll(listOf("Second Wind", "Combat Superiority", "Extra Attack")))
             val notes = map(sheet, SheetLayout.Sheet2024)[AttackCell(0, AttackColumn.Notes)].orEmpty()
-            assertTrue(notes, "+1d8 Superiority Die (4d8 per Short Rest)" in notes)
+            assertTrue(notes, "+1d8 Superiority Die (4 per Short Rest)" in notes)
         }
 
     @Test

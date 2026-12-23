@@ -205,7 +205,7 @@ class SheetComposer(
                                 target.maxFontSize ?: TextFitter.DEFAULT_MULTI_LINE_MAX,
                             )
                         } else {
-                            TextFitter.singleLine(
+                            TextFitter.oneOrTwoLines(
                                 clean,
                                 box.size(),
                                 target.align ?: box.align,

@@ -185,4 +185,16 @@ class CuratedFeaturesTest {
                 CuratedFeatures.speciesEffects(goliath.name, Edition.Modern, goliath.sectionTitles),
         )
     }
+
+    @Test
+    fun initiativeBonusesOfSubclassesAreKnownByEitherName() {
+        listOf("rakish audacity", "swashbuckler").forEach { name ->
+            val id = effect("subclassfeature:$name|rogue|phb|swashbuckler|xge|3|xge")
+            assertEquals(FeatureIds.INITIATIVE_CHARISMA, id)
+        }
+        listOf(
+            "subclassfeature:war magic|wizard|xphb|war|xge|3|xge",
+            "subclassfeature:temporal awareness|wizard|phb|chronurgy|egw|2|egw",
+        ).forEach { assertEquals(FeatureIds.INITIATIVE_INTELLIGENCE, effect(it)) }
+    }
 }

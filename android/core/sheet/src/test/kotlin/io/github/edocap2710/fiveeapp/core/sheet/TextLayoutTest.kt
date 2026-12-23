@@ -126,4 +126,26 @@ class TextLayoutTest {
         assertEquals("a\nb\nc d", TextSanitizer.clean("a\r\nb\rc\td", multiLine = true, font = font))
         assertEquals("a b", TextSanitizer.clean("a\nb", multiLine = false, font = font))
     }
+
+    @Test
+    fun aLongNameTakesTwoLinesWhenThatMakesItLarger() {
+        val name = "Wakened Dragon's Wrath Rapier"
+        val box = BoxSize(76f, 18f)
+        val one = TextFitter.singleLine(name, box, TextAlign.Left, font)
+        val layout = TextFitter.oneOrTwoLines(name, box, TextAlign.Left, font)
+        val part = layout.boxes.single()
+        assertEquals(listOf("Wakened Dragon's", "Wrath Rapier"), part.runs.map { it.text })
+        assertTrue(part.fontSize > one.boxes.single().fontSize)
+        assertFalse(layout.overflow)
+
+        val short = TextFitter.oneOrTwoLines("Light Rapier", box, TextAlign.Left, font)
+        assertEquals(
+            "Light Rapier",
+            short.boxes
+                .single()
+                .runs
+                .single()
+                .text,
+        )
+    }
 }

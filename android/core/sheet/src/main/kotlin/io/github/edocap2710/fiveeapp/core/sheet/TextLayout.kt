@@ -62,6 +62,9 @@ data class BoxSize(
 object TextFitter {
     const val MIN_FONT_SIZE = 4f
     const val DEFAULT_SINGLE_LINE_MAX = 10f
+
+    /** One line smaller than this becomes two, when they can be larger. */
+    private const val READABLE_SIZE = 6f
     const val DEFAULT_MULTI_LINE_MAX = 9f
     const val PADDING = 2f
     const val LINE_SPACING = 1.15f
@@ -98,6 +101,26 @@ object TextFitter {
         // Centre the capitals vertically; descenders may use the padding.
         val baseline = (box.height - font.capHeight * size) / 2
         return TextLayout(listOf(BoxLayout(size, listOf(TextRun(line, x, baseline)))), overflow)
+    }
+
+    /** One line, or two when that makes a long text, such as the name of a magic weapon, much easier to read. */
+    fun oneOrTwoLines(
+        text: String,
+        box: BoxSize,
+        align: TextAlign,
+        font: FontMetrics,
+        maxFontSize: Float = DEFAULT_SINGLE_LINE_MAX,
+    ): TextLayout {
+        val one = singleLine(text, box, align, font, maxFontSize)
+        val size = one.boxes.single().fontSize
+        if (!one.overflow && size >= READABLE_SIZE) return one
+        val halves =
+            text.indices
+                .filter { text[it] == ' ' }
+                .map { listOf(text.take(it), text.drop(it + 1)) }
+                .minByOrNull { lines -> lines.maxOf(font::width) } ?: return one
+        val two = stacked(halves, box, align, font, maxFontSize)
+        return if (two.boxes.single().fontSize > size) two else one
     }
 
     /** Lays out [lines] one above the other in [box], at the largest size at which all of them fit. */

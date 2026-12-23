@@ -4,6 +4,20 @@ What changed in each release of the app, written for the people who use it. The 
 
 Write only what a user notices. Leave out what is expected anyway (for example that an update installs over the previous version) and mention it only when it does not hold.
 
+## 1.2.8
+
+### New
+
+- **Limited uses at a glance on the official sheets.** The exported PDF opens the features with a list of everything that runs out, how many uses you have, the rest that brings them back and a box to tick for each.
+- The sheet names what the first feature of a subclass gives: "Swashbuckler: Fancy Footwork, Rakish Audacity".
+
+### Fixed
+
+- Options you did not pick no longer count as yours: a Fighter with the Defense style had the die of Superior Technique, and the maneuvers of a Battle Master showed that die instead of their own.
+- Initiative counts what these add to it: Swashbuckler, Gloom Stalker, War Magic, Chronurgy Magic, Oath of the Watchers and the harengon.
+- Strike of the Giants is listed once, with its own name and uses, also when a background gives it.
+- Long weapon names take two lines on the official sheets instead of being cut.
+
 ## 1.2.7
 
 ### New

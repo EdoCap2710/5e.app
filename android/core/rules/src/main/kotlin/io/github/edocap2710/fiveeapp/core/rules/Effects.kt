@@ -85,6 +85,11 @@ sealed interface RuleModifier {
         val amount: Int,
     ) : RuleModifier
 
+    /** The modifier of [ability] can be added to initiative. */
+    data class InitiativeAbility(
+        val ability: Ability,
+    ) : RuleModifier
+
     /** A bonus to the walking speed and, as far as the character has them, to the speeds of [modes]. */
     data class SpeedBonus(
         val amount: Int,
@@ -381,6 +386,10 @@ object FeatureIds {
     val ATTUNE_TO_FOUR = FeatureId("attunement:4")
     val ATTUNE_TO_FIVE = FeatureId("attunement:5")
     val ATTUNE_TO_SIX = FeatureId("attunement:6")
+    val INITIATIVE_CHARISMA = FeatureId("initiative:charisma")
+    val INITIATIVE_INTELLIGENCE = FeatureId("initiative:intelligence")
+    val INITIATIVE_PROFICIENCY = FeatureId("initiative:proficiency")
+    val SPECIES_HARE_TRIGGER = FeatureId("species:hare-trigger")
     val SPECIES_DWARVEN_TOUGHNESS = FeatureId("species:dwarven-toughness")
     val SPECIES_DWARF_HEAVY_ARMOR_SPEED = FeatureId("species:dwarf-heavy-armor-speed")
     val SPECIES_POWERFUL_BUILD = FeatureId("species:powerful-build")
@@ -543,6 +552,15 @@ object CuratedEffects {
                         }
                     listOf(RuleModifier.InitiativeBonus(bonus))
                 },
+            // Swashbuckler; War Magic and Chronurgy; Oath of the Watchers. The Gloom Stalker's is with its damage.
+            FeatureIds.INITIATIVE_CHARISMA to
+                FeatureEffect { listOf(RuleModifier.InitiativeAbility(Ability.Charisma)) },
+            FeatureIds.INITIATIVE_INTELLIGENCE to
+                FeatureEffect { listOf(RuleModifier.InitiativeAbility(Ability.Intelligence)) },
+            FeatureIds.INITIATIVE_PROFICIENCY to
+                FeatureEffect { context -> listOf(RuleModifier.InitiativeBonus(context.proficiencyBonus)) },
+            FeatureIds.SPECIES_HARE_TRIGGER to
+                FeatureEffect { context -> listOf(RuleModifier.InitiativeBonus(context.proficiencyBonus)) },
             // 2014: medium armour adds up to +3 Dexterity.
             FeatureIds.FEAT_MEDIUM_ARMOR_MASTER to FeatureEffect { listOf(RuleModifier.MediumArmorDexterityCap(3)) },
             // 2014: +10 ft speed.

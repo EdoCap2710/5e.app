@@ -250,7 +250,10 @@ private class SheetCalculator(
             halfProficiencies
                 .filter { it.appliesToInitiative && Ability.Dexterity in it.abilities }
                 .maxOfOrNull { ProficiencyLevel.Half.bonus(pb, it.roundUp) } ?: 0
-        return mod(Ability.Dexterity) + half + checkBonus + sumOf<RuleModifier.InitiativeBonus> { it.amount }
+        return mod(Ability.Dexterity) + half + checkBonus +
+            sumOf<RuleModifier.InitiativeBonus> { it.amount } +
+            // "You can add": nobody adds a penalty.
+            sumOf<RuleModifier.InitiativeAbility> { mod(it.ability).coerceAtLeast(0) }
     }
 
     /**

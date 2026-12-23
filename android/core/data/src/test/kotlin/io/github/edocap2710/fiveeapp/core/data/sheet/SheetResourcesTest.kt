@@ -137,6 +137,61 @@ class SheetResourcesTest {
         }
 
     @Test
+    fun optionsThatWereNotPickedGiveNothing() =
+        runTest {
+            val once = "Once you use it, you can't use it again until you finish a Short or Long Rest."
+            val style = EntryId("optfeature:superior technique|tce")
+            val option =
+                Block.Section(
+                    listOf(Inline.Link("optfeature", style, listOf(Inline.Text("Superior Technique")))),
+                    blocks = listOf(text(once)),
+                )
+            val fighter = sheet(FeatureSource.Class, "class:fighter|phb", "Fighting Style", level = 5)
+            assertEquals(emptyList<SheetResource>(), fighter.resources(option))
+
+            val pick = SheetFeature("Superior Technique", style, detail = "Fighting Style")
+            val group = fighter.features.single()
+            val picked = fighter.copy(features = listOf(group.copy(features = group.features + pick)))
+            assertEquals(listOf("Superiority Dice (Superior Technique)"), picked.resources(option).map { it.name })
+        }
+
+    @Test
+    fun damageSpendsTheDiceOfItsOwnFeature() =
+        runTest {
+            val fighter = sheet(FeatureSource.Class, "class:fighter|phb", "Superior Technique", level = 5)
+            val group = fighter.features.single()
+            val both = group.copy(features = group.features + SheetFeature("Combat Superiority", null))
+            val extra = SheetExtra("Superiority Die", "1d8")
+            val attacks = fighter.attacks.take(1).map { it.copy(extras = listOf(extra)) }
+
+            val found = ResourceRows(fighter.copy(features = listOf(both), attacks = attacks), emptyMap()).addTo()
+            assertEquals(
+                4,
+                found.attacks
+                    .single()
+                    .extras
+                    .single()
+                    .resource
+                    ?.max,
+            )
+        }
+
+    @Test
+    fun aStrikeOfTheGiantsIsCountedAsOneFeat() =
+        runTest {
+            val feat = sheet(FeatureSource.Feats, "class:fighter|phb", "Strike of the Giants", level = 5)
+            val uses =
+                "You can use this feat a number of times equal to your proficiency bonus, " +
+                    "and you regain all expended uses when you finish a long rest."
+
+            val found = feat.resources(section("Cloud Strike", text("")), section("Storm Strike", text(uses)))
+            assertEquals(listOf("Strike of the Giants" to feat.proficiencyBonus.value), found.map { it.name to it.max })
+            // The background that gives it only names it.
+            val group = feat.features.single().copy(source = FeatureSource.Background)
+            assertEquals(emptyList<SheetResource>(), feat.copy(features = listOf(group)).resources())
+        }
+
+    @Test
     fun aTraitIsReadInItsSectionOfTheSpecies() =
         runTest {
             val lucky = "You can't use it again until you finish a Long Rest."
@@ -155,5 +210,32 @@ class SheetResourcesTest {
             assertEquals(RulesEdition.Edition2014, sheet.edition)
             assertEquals(sheet.spellSlots.map { it.level }, sheet.resources.mapNotNull { it.slotLevel })
             assertTrue(sheet.resources.filter { it.kind == ResourceKind.HitDice }.all { it.halfOnLongRest })
+        }
+
+    @Test
+    fun theFirstFeatureOfASubclassNamesWhatItGives() =
+        runTest {
+            fun part(name: String) =
+                Block.Section(
+                    listOf(Inline.Link("subclassfeature", EntryId("subclassfeature:$name"), listOf(Inline.Text(name)))),
+                )
+            val fighter = sheet(FeatureSource.Class, "class:fighter|phb", "Battle Master", level = 5)
+            val group = fighter.features.single()
+            val pick = SheetFeature("Riposte", null, detail = "Maneuvers")
+            val bodies =
+                mapOf(
+                    featureId to
+                        listOf("Student of War", "Combat Superiority", "Maneuvers", "Maneuver Options").map(::part) +
+                        section("Saving Throws"),
+                )
+
+            val found = fighter.copy(features = listOf(group.copy(features = group.features + pick)))
+            val named =
+                found
+                    .withSubclassParts(bodies)
+                    .features
+                    .single()
+                    .features
+            assertEquals(listOf("Student of War, Combat Superiority", "Maneuvers"), named.map { it.detail })
         }
 }

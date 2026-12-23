@@ -68,7 +68,8 @@ class CharacterSheetLoader(
             )
         val model = SheetAssembler(log, rules, sheet, names, picks, facts).assemble(name)
         val features = model.features.flatMap { it.features }.mapNotNull { it.entryId }
-        val laidOut = ResourceRows(model, source.bodies(features.distinct())).addTo()
+        val bodies = source.bodies(features.distinct())
+        val laidOut = ResourceRows(model.withSubclassParts(bodies), bodies).addTo()
         return laidOut.copy(profile = profile, portrait = portrait)
     }
 }
@@ -421,16 +422,20 @@ internal class SheetAssembler(
             sheet.classes.map { SheetFeatureGroup(FeatureSource.Class, entry(it.classId), classFeatures(it)) }
         val species =
             sheet.speciesId?.let { SheetFeatureGroup(FeatureSource.Species, entry(it), speciesTraits(EntryId(it))) }
+        // After the classes, which take the options that fill their slots.
+        val feats = feats()
         val background =
             sheet.backgroundId?.let { id ->
                 val features =
                     facts.backgroundSections
                         .filter { it.startsWith(BACKGROUND_FEATURE) }
                         .map { SheetFeature(it.removePrefix(BACKGROUND_FEATURE).trim(), EntryId(id)) }
+                        // A feature that only gives a feat goes by its name.
+                        .filterNot { feature -> feats.any { it.name.substringBefore(';') == feature.name } }
                 SheetFeatureGroup(FeatureSource.Background, entry(id), features)
             }
-        val feats = SheetFeatureGroup(FeatureSource.Feats, null, feats())
-        return (classes + listOfNotNull(species, background, feats)).filter { it.features.isNotEmpty() }
+        val ofFeats = SheetFeatureGroup(FeatureSource.Feats, null, feats)
+        return (classes + listOfNotNull(species, background, ofFeats)).filter { it.features.isNotEmpty() }
     }
 
     /**

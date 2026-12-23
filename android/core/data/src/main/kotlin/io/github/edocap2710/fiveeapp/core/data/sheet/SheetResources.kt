@@ -101,7 +101,9 @@ internal class ResourceRows(
     private fun SheetExtra.spending(resources: List<SheetResource>): SheetExtra {
         if (fromSpell || name == null) return this
         val spent = spentBy[name] ?: name
-        return copy(resource = resources.firstOrNull { it.name == spent || it.name.startsWith("$spent (") })
+        // Those of Superior Technique alone, `Superiority Dice (Superior Technique)`, only without dice of that name.
+        val own = resources.firstOrNull { it.name == spent } ?: resources.firstOrNull { it.name.startsWith("$spent (") }
+        return copy(resource = own)
     }
 
     private fun hitDice() =
@@ -165,15 +167,17 @@ internal class ResourceRows(
         val modern =
             id?.value?.let { source -> MODERN.any { it in source } } ?: !classic
         val curatedOwner = CuratedUses.Owner(owner.className, owner.level, modern, numbers)
-        // The Lucky of a halfling is another thing than the feat.
-        val curated = if (owner.key == SPECIES) null else CuratedUses.of(name, curatedOwner)
-        val (sections, own) = blocks.partition { it is Block.Section && it.title.isNotEmpty() }
+        // The Lucky of a halfling is another thing than the feat, and a background only names the feat it gives.
+        val curated = if (owner.key == SPECIES || owner.key == BACKGROUND) null else CuratedUses.of(name, curatedOwner)
+        val (titled, own) = blocks.partition { it is Block.Section && it.title.isNotEmpty() }
+        // A feature holds every option it offers; those picked are features of the sheet themselves.
+        val sections = titled.filterIsInstance<Block.Section>().filterNot { it.title.isOption() }
         val uses =
             curated?.map { resource(it.name, it.uses, id, owner) }
                 ?: listOfNotNull(UsesText.read(own.plainText(), numbers)?.let { resource(name, it, id, owner) })
         if (curated != null && curated.none { it.hasOthers }) return uses
         return uses +
-            sections.filterIsInstance<Block.Section>().flatMap { section ->
+            sections.flatMap { section ->
                 val title =
                     section.title
                         .plainText()
@@ -214,6 +218,16 @@ internal class ResourceRows(
             }?.blocks
             .orEmpty()
 
+    /** The title of an embedded invocation, fighting style, rune or feat links to its entry. */
+    private fun List<Inline>.isOption(): Boolean =
+        any { span ->
+            when (span) {
+                is Inline.Link -> span.kind in optionKinds
+                is Inline.Span -> span.content.isOption()
+                else -> false
+            }
+        }
+
     private fun List<Inline>.linkedFeature(): EntryId? =
         firstNotNullOfOrNull { span ->
             when (span) {
@@ -229,9 +243,12 @@ internal class ResourceRows(
     private companion object {
         const val BASE_SCORE = 10
         const val SPECIES = "species"
+        const val BACKGROUND = "background"
 
         /** The books of 2024 whose features are also in one of 2014, by a part of the ids of their entries. */
         val MODERN = listOf("|xphb", "|efa")
+
+        val optionKinds = setOf("optfeature", "feat")
 
         /** What damage of another name than its resource spends. */
         val spentBy =

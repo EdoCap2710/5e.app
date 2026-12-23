@@ -484,4 +484,29 @@ class CuratedEffectsTest {
 
         assertEquals(11, sheet.armorClass.value)
     }
+
+    @Test
+    fun featuresAddAnAbilityOrTheProficiencyBonusToInitiative() {
+        fun initiative(
+            feature: FeatureId,
+            charisma: Int = 14,
+        ): Int {
+            val fighter = Fixtures.fighter
+            val first = fighter.progression[1] ?: Grants()
+            val changed =
+                fighter.copy(
+                    progression = fighter.progression + (1 to first.copy(features = first.features + feature)),
+                )
+            val log = CharacterLog(Edition2014, listOf(scores(10, 14, 10, 16, 12, charisma), GainClassLevel("fighter")))
+            return RulesEngine(RulesCatalog(classes = listOf(changed))).sheet(log).initiative.value
+        }
+
+        assertEquals(4, initiative(FeatureIds.INITIATIVE_CHARISMA))
+        assertEquals(2, initiative(FeatureIds.INITIATIVE_CHARISMA, charisma = 8))
+        assertEquals(5, initiative(FeatureIds.INITIATIVE_INTELLIGENCE))
+        assertEquals(4, initiative(FeatureIds.INITIATIVE_PROFICIENCY))
+        assertEquals(4, initiative(FeatureIds.SPECIES_HARE_TRIGGER))
+        assertEquals(3, initiative(FeatureIds.RANGER_DREAD_AMBUSHER))
+        assertEquals(3, initiative(FeatureIds.RANGER_DREADFUL_STRIKE))
+    }
 }

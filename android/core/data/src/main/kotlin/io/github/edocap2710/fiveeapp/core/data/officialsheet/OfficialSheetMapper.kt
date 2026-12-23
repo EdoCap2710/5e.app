@@ -4,6 +4,7 @@ import io.github.edocap2710.fiveeapp.core.data.character.Portrait
 import io.github.edocap2710.fiveeapp.core.data.character.ProfileField
 import io.github.edocap2710.fiveeapp.core.data.sheet.CharacterSheetModel
 import io.github.edocap2710.fiveeapp.core.data.sheet.FeatureSource
+import io.github.edocap2710.fiveeapp.core.data.sheet.ResourceKind
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetAttack
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetCasting
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetEntry
@@ -65,7 +66,7 @@ internal class MappedSheet(
  *
  * The tables have a fixed number of rows. What does not fit goes on as text in the box for class features, which on
  * both sheets is the largest and runs through two fields; so do the notes the sheet has no box for. Features are
- * listed by name, with how often those with limited uses work. Values that change in play (current hit points, spent slots, death saves) are left to the player.
+ * listed by name, after those with limited uses, which have a box to tick for each. Values that change in play (current hit points, spent slots, death saves) are left to the player.
  */
 internal class OfficialSheetMapper(
     private val template: SheetTemplate,
@@ -442,15 +443,22 @@ internal class OfficialSheetMapper(
                 val lists =
                     groups(FeatureSource.Class, FeatureSource.Species, FeatureSource.Background, FeatureSource.Feats)
                         .flatMap { section(it.title(), it.featureItems()) }
-                put(SheetText.FeaturesAndTraits, lists + section("Senses", senses) + notes)
+                put(SheetText.FeaturesAndTraits, limitedUses() + lists + section("Senses", senses) + notes)
                 return
             }
+            val limited = limitedUses()
             val ofClasses = groups(FeatureSource.Class)
             val classLines =
                 ofClasses.flatMap {
-                    if (ofClasses.size == 1) it.featureItems() else section(it.title(), it.featureItems())
+                    if (ofClasses.size == 1 &&
+                        limited.isEmpty()
+                    ) {
+                        it.featureItems()
+                    } else {
+                        section(it.title(), it.featureItems())
+                    }
                 }
-            put(SheetText.ClassFeatures, classLines + notes)
+            put(SheetText.ClassFeatures, limited + classLines + notes)
             put(SheetText.SpeciesTraits, senses + groups(FeatureSource.Species).flatMap { it.featureItems() })
             val ofBackground =
                 groups(FeatureSource.Background).flatMap { group ->
@@ -458,6 +466,17 @@ internal class OfficialSheetMapper(
                 }
             put(SheetText.Feats, groups(FeatureSource.Feats).flatMap { it.featureItems() } + ofBackground)
         }
+
+        /** What runs out, except slots and hit dice, which have boxes of their own. */
+        private fun limitedUses(): List<SheetLine> =
+            section(
+                "Limited uses",
+                sheet.resources.filter { it.kind == ResourceKind.Feature }.map { resource ->
+                    // Large pools, such as Lay on Hands, are kept as a number.
+                    val boxes = if (resource.max <= MOST_BOXES) " " + USE_BOX.repeat(resource.max) else ""
+                    SheetLine.Item(resource.usesText(resource.die.orEmpty()) + boxes, resource.name)
+                },
+            )
 
         private fun SheetFeatureGroup.title(): String =
             when (source) {
@@ -481,13 +500,12 @@ internal class OfficialSheetMapper(
          */
         private fun SheetFeatureGroup.featureLines(): List<String> {
             val (options, own) = features.partition { source == FeatureSource.Class && it.isOption }
-            val picked = options.groupBy({ it.detail.orEmpty() }, { it.name + it.usesNote() }).toMutableMap()
+            val picked = options.groupBy({ it.detail.orEmpty() }, { it.name }).toMutableMap()
             val lines =
                 own.filterNot { it.name == SCORE_IMPROVEMENT }.map { feature ->
                     val details = listOfNotNull(feature.detail) + picked.remove(feature.name).orEmpty()
                     val again = if (feature.levels.size > 1) " (levels ${feature.levels.joinToString()})" else ""
-                    feature.name + again + feature.usesNote() +
-                        if (details.isEmpty()) "" else ": ${details.joinToString()}"
+                    feature.name + again + if (details.isEmpty()) "" else ": ${details.joinToString()}"
                 }
             return lines + picked.map { (slot, names) -> "$slot: ${names.joinToString()}" }
         }
@@ -505,6 +523,10 @@ internal class OfficialSheetMapper(
     private companion object {
         const val SEPARATOR = " / "
         const val ABBREVIATION_LENGTH = 3
+
+        /** To tick by hand; without a space in it, which could end the line. */
+        const val USE_BOX = "[_]"
+        const val MOST_BOXES = 8
 
         /** The boxes only the 2014 sheet has; the mapper leaves out those of the other one. */
         val profileBoxes =
@@ -579,7 +601,7 @@ internal class OfficialSheetMapper(
                     when (use) {
                         ExtraUse.OncePerTurn -> "once per turn"
                         ExtraUse.WhileActive -> "while active"
-                        ExtraUse.Limited -> resource?.usesText ?: "limited uses"
+                        ExtraUse.Limited -> resource?.usesText() ?: "limited uses"
                         ExtraUse.SpellSlot -> "spell slot"
                         ExtraUse.Sometimes -> "conditional"
                         ExtraUse.EveryHit -> "every hit"
@@ -587,21 +609,12 @@ internal class OfficialSheetMapper(
                 return listOfNotNull("+$damageText", name).joinToString(" ") + " ($moment$bonus)"
             }
 
-        /** ` (3 per Long Rest, 1 back per Short Rest)`, or nothing for a feature that never runs out. */
-        fun SheetFeature.usesNote(): String =
-            resources
-                .joinToString("; ") { if (it.name == name) it.usesText else "${it.name}: ${it.usesText}" }
-                .let { if (it.isEmpty()) "" else " ($it)" }
-
         /** `4d8 per Short Rest`: how many there are, never how many are left. */
-        val SheetResource.usesText: String
-            get() {
-                val count = "$max${die.orEmpty()}"
-                return when {
-                    shortRest >= max -> "$count per Short Rest"
-                    shortRest > 0 -> "$count per Long Rest, $shortRest back per Short Rest"
-                    else -> "$count per Long Rest"
-                }
+        fun SheetResource.usesText(die: String = ""): String =
+            when {
+                shortRest >= max -> "$max$die per Short Rest"
+                shortRest > 0 -> "$max$die per Long Rest, $shortRest back per Short Rest"
+                else -> "$max$die per Long Rest"
             }
 
         val SheetAttack.label

@@ -170,7 +170,18 @@ object CuratedFeatures {
             SubclassFeatureRule("wind soul", "sorcerer", "storm", FeatureIds.SORCERER_WIND_SOUL),
             SubclassFeatureRule("gift of the sea", "warlock", "fathomless", FeatureIds.WARLOCK_GIFT_OF_THE_SEA),
             SubclassFeatureRule("the fathomless", "warlock", "fathomless", FeatureIds.WARLOCK_GIFT_OF_THE_SEA),
-        ) + damageFeatures()
+        ) + initiativeFeatures() + damageFeatures()
+
+    private fun initiativeFeatures(): List<SubclassFeatureRule> =
+        listOf(
+            SubclassFeatureRule("rakish audacity", "rogue", "swashbuckler", FeatureIds.INITIATIVE_CHARISMA),
+            SubclassFeatureRule("swashbuckler", "rogue", "swashbuckler", FeatureIds.INITIATIVE_CHARISMA),
+            SubclassFeatureRule("tactical wit", "wizard", "war", FeatureIds.INITIATIVE_INTELLIGENCE),
+            SubclassFeatureRule("war magic", "wizard", "war", FeatureIds.INITIATIVE_INTELLIGENCE),
+            SubclassFeatureRule("temporal awareness", "wizard", "chronurgy", FeatureIds.INITIATIVE_INTELLIGENCE),
+            SubclassFeatureRule("chronurgy magic", "wizard", "chronurgy", FeatureIds.INITIATIVE_INTELLIGENCE),
+            SubclassFeatureRule("aura of the sentinel", "paladin", "watchers", FeatureIds.INITIATIVE_PROFICIENCY),
+        )
 
     /** Those that deal extra damage, by their own name and by that of the first feature, which holds them. */
     private fun damageFeatures(): List<SubclassFeatureRule> =
@@ -273,6 +284,7 @@ object CuratedFeatures {
     private val speciesTraits: Map<String, FeatureId> =
         mapOf(
             "dwarven toughness" to FeatureIds.SPECIES_DWARVEN_TOUGHNESS,
+            "hare-trigger" to FeatureIds.SPECIES_HARE_TRIGGER,
             "powerful build" to FeatureIds.SPECIES_POWERFUL_BUILD,
         )
 }
