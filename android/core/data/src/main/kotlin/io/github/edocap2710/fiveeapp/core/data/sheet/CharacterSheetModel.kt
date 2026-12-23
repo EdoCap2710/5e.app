@@ -208,6 +208,8 @@ data class SheetExtra(
     /** At most one of those with the same group applies to a hit. */
     val group: String? = null,
     val fromSpell: Boolean = false,
+    /** What using it spends, when the sheet counts it. */
+    val resource: SheetResource? = null,
 )
 
 /** An attack with magic ammunition the character carries. */
@@ -368,6 +370,8 @@ data class SheetFeature(
     val levels: List<Int> = emptyList(),
     /** What was picked for it (Divine Order: "Protector") or the slot it fills ("Eldritch Invocations"). */
     val detail: String? = null,
+    /** What it gives to spend; two features that share one resource have it on the first. */
+    val resources: List<SheetResource> = emptyList(),
 )
 
 data class SheetEquipment(

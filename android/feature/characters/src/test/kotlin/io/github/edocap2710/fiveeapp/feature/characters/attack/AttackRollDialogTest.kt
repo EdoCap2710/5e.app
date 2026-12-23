@@ -8,8 +8,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.edocap2710.fiveeapp.core.data.sheet.ResourceKind
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetAttack
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetExtra
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetResource
 import io.github.edocap2710.fiveeapp.core.model.dice.DiceRoller
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.ExtraUse
@@ -33,6 +35,7 @@ class AttackRollDialogTest {
                     attack,
                     onCorrect = { corrected = true },
                     onDismiss = {},
+                    spent = mapOf("dice" to 1),
                     roller = AttackRoller(attack, DiceRoller { 4 }),
                 )
             }
@@ -52,6 +55,15 @@ class AttackRollDialogTest {
             .performClick()
         rule.onNodeWithText("Roll damage").performScrollTo().performClick()
         rule.onNodeWithContentDescription("Total 19").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun limitedDamageSaysHowManyUsesAreLeft() {
+        val dice = SheetResource("dice", ResourceKind.Feature, "Superiority Dice", 4, die = "d8")
+        show(sword(listOf(SheetExtra("Superiority Die", "1d8", use = ExtraUse.Limited, resource = dice))))
+
+        rule.onNodeWithText("Available: 3/4", substring = true).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("limited uses", substring = true).assertDoesNotExist()
     }
 
     @Test

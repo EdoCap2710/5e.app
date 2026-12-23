@@ -344,6 +344,7 @@ internal fun EntryRow(
     actions: SheetActions,
     modifier: Modifier = Modifier,
     details: String? = null,
+    uses: String? = null,
     muted: Boolean = false,
     leading: @Composable () -> Unit = {},
     trailing: @Composable () -> Unit = {},
@@ -377,6 +378,7 @@ internal fun EntryRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            uses?.let { Text(it, style = MaterialTheme.typography.labelLarge.asNumber()) }
         }
         trailing()
         if (entryId == null) {

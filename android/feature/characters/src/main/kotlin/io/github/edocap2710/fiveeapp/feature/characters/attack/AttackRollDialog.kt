@@ -63,6 +63,7 @@ internal fun AttackRollDialog(
     onCorrect: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    spent: Map<String, Int> = emptyMap(),
     roller: AttackRoller = remember(attack) { AttackRoller(attack) },
 ) {
     // What was on is of the attack as it was: a change to it starts over.
@@ -75,7 +76,7 @@ internal fun AttackRollDialog(
         title = { Text(attack.label()) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                AttackRollContent(attack, state, roller) { state = it }
+                AttackRollContent(attack, spent, state, roller) { state = it }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.attack_roll_close)) } },
@@ -88,6 +89,7 @@ internal fun AttackRollDialog(
 @Composable
 private fun AttackRollContent(
     attack: SheetAttack,
+    spent: Map<String, Int>,
     state: AttackRollState,
     roller: AttackRoller,
     onChange: (AttackRollState) -> Unit,
@@ -97,7 +99,7 @@ private fun AttackRollContent(
     }
     if (attack.modes.size > 1) ModeChips(attack, state, onChange)
     ToHit(attack, state, roller, onChange)
-    Damage(attack, state, roller, onChange)
+    Damage(attack, spent, state, roller, onChange)
 }
 
 @Composable
@@ -195,6 +197,7 @@ private fun AdvantageChips(
 @Composable
 private fun Damage(
     attack: SheetAttack,
+    spent: Map<String, Int>,
     state: AttackRollState,
     roller: AttackRoller,
     onChange: (AttackRollState) -> Unit,
@@ -209,7 +212,7 @@ private fun Damage(
         explanation = explained.explained(attack.ability),
     ) {
         attack.extras.forEachIndexed { index, extra ->
-            ExtraRow(extra, index, state, roller, onChange)
+            ExtraRow(extra, extra.useLabel(spent), index, state, roller, onChange)
         }
         if (parts == null) return@Part
         ToggleRow(state.critical, { onChange(state.copy(critical = it, damage = null)) }) {
@@ -227,6 +230,7 @@ private fun Damage(
 @Composable
 private fun ExtraRow(
     extra: SheetExtra,
+    use: String?,
     index: Int,
     state: AttackRollState,
     roller: AttackRoller,
@@ -240,7 +244,6 @@ private fun ExtraRow(
             extra.attackBonus
                 .takeIf { it != 0 }
                 ?.let { "${signed(it)} ${stringResource(R.string.sheet_to_hit)}" }
-        val use = extra.use.labelRes?.let { stringResource(it) }
         listOfNotNull(use, toHit).joinToString(" · ").takeIf { it.isNotEmpty() }?.let { Explanation(it) }
         extra.text?.let { Explanation(it) }
     }

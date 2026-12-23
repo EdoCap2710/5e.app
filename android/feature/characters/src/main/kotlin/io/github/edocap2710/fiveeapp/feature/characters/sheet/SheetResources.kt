@@ -41,6 +41,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import io.github.edocap2710.fiveeapp.core.data.sheet.ResourceKind
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetFeature
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetResource
 import io.github.edocap2710.fiveeapp.core.ui.component.TextInputDialog
 import io.github.edocap2710.fiveeapp.core.ui.theme.FiveeTheme
@@ -105,6 +106,25 @@ internal fun ResourcesCard(
         )
     }
 }
+
+/** `Available: 2/3`, or by name what a feature gives under another one: `Superiority Dice d8: 3/4`. */
+@Composable
+internal fun SheetFeature.usesLeft(spent: Map<String, Int>): String? =
+    resources
+        .map { resource ->
+            if (resource.name == name) {
+                resource.usesLeft(spent)
+            } else {
+                val label = listOfNotNull(resource.name, resource.die).joinToString(" ")
+                stringResource(R.string.resources_uses_of, label, resource.left(spent), resource.max)
+            }
+        }.joinToString("\n")
+        .ifEmpty { null }
+
+/** `Available: 2/3`. */
+@Composable
+internal fun SheetResource.usesLeft(spent: Map<String, Int>): String =
+    stringResource(R.string.resources_uses, left(spent), max)
 
 /** The name of a resource over how it comes back, and how many are left between the buttons that change them. */
 @Composable

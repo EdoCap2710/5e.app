@@ -26,4 +26,6 @@
     <string name="resources_change">Cambia: %1$s</string>
     <!-- The number typed in the dialog. -->
     <string name="resources_left_label">Rimasti, su %1$d</string>
+    <!-- Beside a feature: uses left and in all. -->
+    <string name="resources_uses">Disponibili: %1$d/%2$d</string>
 </resources>

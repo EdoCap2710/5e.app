@@ -68,11 +68,8 @@ class CharacterSheetLoader(
             )
         val model = SheetAssembler(log, rules, sheet, names, picks, facts).assemble(name)
         val features = model.features.flatMap { it.features }.mapNotNull { it.entryId }
-        return model.copy(
-            profile = profile,
-            portrait = portrait,
-            resources = ResourceRows(model, source.bodies(features.distinct())).all(),
-        )
+        val laidOut = ResourceRows(model, source.bodies(features.distinct())).addTo()
+        return laidOut.copy(profile = profile, portrait = portrait)
     }
 }
 

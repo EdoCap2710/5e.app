@@ -12,6 +12,7 @@ import io.github.edocap2710.fiveeapp.core.data.sheet.SheetFeature
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetFeatureGroup
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetItem
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetItemKind
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetResource
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSpell
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetWeaponTraining
 import io.github.edocap2710.fiveeapp.core.data.sheet.signed
@@ -64,7 +65,7 @@ internal class MappedSheet(
  *
  * The tables have a fixed number of rows. What does not fit goes on as text in the box for class features, which on
  * both sheets is the largest and runs through two fields; so do the notes the sheet has no box for. Features are
- * listed by name. Values that change in play (current hit points, spent slots, death saves) are left to the player.
+ * listed by name, with how often those with limited uses work. Values that change in play (current hit points, spent slots, death saves) are left to the player.
  */
 internal class OfficialSheetMapper(
     private val template: SheetTemplate,
@@ -480,12 +481,13 @@ internal class OfficialSheetMapper(
          */
         private fun SheetFeatureGroup.featureLines(): List<String> {
             val (options, own) = features.partition { source == FeatureSource.Class && it.isOption }
-            val picked = options.groupBy({ it.detail.orEmpty() }, { it.name }).toMutableMap()
+            val picked = options.groupBy({ it.detail.orEmpty() }, { it.name + it.usesNote() }).toMutableMap()
             val lines =
                 own.filterNot { it.name == SCORE_IMPROVEMENT }.map { feature ->
                     val details = listOfNotNull(feature.detail) + picked.remove(feature.name).orEmpty()
                     val again = if (feature.levels.size > 1) " (levels ${feature.levels.joinToString()})" else ""
-                    feature.name + again + if (details.isEmpty()) "" else ": ${details.joinToString()}"
+                    feature.name + again + feature.usesNote() +
+                        if (details.isEmpty()) "" else ": ${details.joinToString()}"
                 }
             return lines + picked.map { (slot, names) -> "$slot: ${names.joinToString()}" }
         }
@@ -577,12 +579,29 @@ internal class OfficialSheetMapper(
                     when (use) {
                         ExtraUse.OncePerTurn -> "once per turn"
                         ExtraUse.WhileActive -> "while active"
-                        ExtraUse.Limited -> "limited uses"
+                        ExtraUse.Limited -> resource?.usesText ?: "limited uses"
                         ExtraUse.SpellSlot -> "spell slot"
                         ExtraUse.Sometimes -> "conditional"
                         ExtraUse.EveryHit -> "every hit"
                     }
                 return listOfNotNull("+$damageText", name).joinToString(" ") + " ($moment$bonus)"
+            }
+
+        /** ` (3 per Long Rest, 1 back per Short Rest)`, or nothing for a feature that never runs out. */
+        fun SheetFeature.usesNote(): String =
+            resources
+                .joinToString("; ") { if (it.name == name) it.usesText else "${it.name}: ${it.usesText}" }
+                .let { if (it.isEmpty()) "" else " ($it)" }
+
+        /** `4d8 per Short Rest`: how many there are, never how many are left. */
+        val SheetResource.usesText: String
+            get() {
+                val count = "$max${die.orEmpty()}"
+                return when {
+                    shortRest >= max -> "$count per Short Rest"
+                    shortRest > 0 -> "$count per Long Rest, $shortRest back per Short Rest"
+                    else -> "$count per Long Rest"
+                }
             }
 
         val SheetAttack.label

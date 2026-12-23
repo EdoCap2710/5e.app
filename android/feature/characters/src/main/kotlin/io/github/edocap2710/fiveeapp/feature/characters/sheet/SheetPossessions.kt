@@ -17,6 +17,7 @@ import io.github.edocap2710.fiveeapp.feature.characters.R
 @Composable
 internal fun FeaturesCard(
     group: SheetFeatureGroup,
+    spent: Map<String, Int>,
     actions: SheetActions,
     modifier: Modifier = Modifier,
 ) {
@@ -37,6 +38,7 @@ internal fun FeaturesCard(
                 entryId = feature.entryId,
                 actions = actions,
                 details = feature.detail,
+                uses = feature.usesLeft(spent),
                 modifier = Modifier.semantics(mergeDescendants = true) {},
                 trailing = {
                     levels?.let {

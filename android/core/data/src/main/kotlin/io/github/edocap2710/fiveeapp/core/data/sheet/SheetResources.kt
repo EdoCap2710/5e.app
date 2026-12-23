@@ -74,7 +74,35 @@ internal class ResourceRows(
 
     private val classic = sheet.edition == RulesEdition.Edition2014
 
-    fun all(): List<SheetResource> = sheet.features.flatMap(::ofGroup).distinctBy { it.key } + slots() + hitDice()
+    /** The [sheet] with its resources, also beside the features that give them and the damage that spends them. */
+    fun addTo(): CharacterSheetModel {
+        val known = mutableSetOf<String>()
+        val groups =
+            sheet.features.map { group ->
+                val owner = ownerOf(group)
+                group.copy(
+                    features =
+                        group.features.map { feature ->
+                            feature.copy(resources = ofFeature(feature, group, owner).filter { known.add(it.key) })
+                        },
+                )
+            }
+        val ofFeatures = groups.flatMap { group -> group.features.flatMap { it.resources } }
+        return sheet.copy(
+            features = groups,
+            attacks =
+                sheet.attacks.map { attack ->
+                    attack.copy(extras = attack.extras.map { it.spending(ofFeatures) })
+                },
+            resources = ofFeatures + slots() + hitDice(),
+        )
+    }
+
+    private fun SheetExtra.spending(resources: List<SheetResource>): SheetExtra {
+        if (fromSpell || name == null) return this
+        val spent = spentBy[name] ?: name
+        return copy(resource = resources.firstOrNull { it.name == spent || it.name.startsWith("$spent (") })
+    }
 
     private fun hitDice() =
         sheet.hitDice.map {
@@ -101,20 +129,24 @@ internal class ResourceRows(
         return (slots + listOfNotNull(pact)).filter { it.max > 0 }
     }
 
-    private fun ofGroup(group: SheetFeatureGroup): List<SheetResource> {
+    private fun ownerOf(group: SheetFeatureGroup): Owner {
         val classId = group.entry?.id?.takeIf { group.source == FeatureSource.Class }
-        val owner =
-            Owner(
-                key = classId?.let { classNameOf(it) } ?: group.source.name.lowercase(),
-                className = classId?.let { classNameOf(it) }.orEmpty(),
-                level = sheet.classes.firstOrNull { it.entry.id == classId }?.level ?: sheet.characterLevel,
-            )
-        return group.features.flatMap { feature ->
-            val blocks = feature.entryId?.let(bodies::get).orEmpty()
-            // A trait is a section of its species' text, a background's feature likewise.
-            val own = if (group.source.hasSections) blocks.sectionNamed(feature.name) else blocks
-            read(feature.name, own, feature.entryId, owner)
-        }
+        return Owner(
+            key = classId?.let { classNameOf(it) } ?: group.source.name.lowercase(),
+            className = classId?.let { classNameOf(it) }.orEmpty(),
+            level = sheet.classes.firstOrNull { it.entry.id == classId }?.level ?: sheet.characterLevel,
+        )
+    }
+
+    private fun ofFeature(
+        feature: SheetFeature,
+        group: SheetFeatureGroup,
+        owner: Owner,
+    ): List<SheetResource> {
+        val blocks = feature.entryId?.let(bodies::get).orEmpty()
+        // A trait is a section of its species' text, a background's feature likewise.
+        val own = if (group.source.hasSections) blocks.sectionNamed(feature.name) else blocks
+        return read(feature.name, own, feature.entryId, owner)
     }
 
     private class Owner(
@@ -200,6 +232,15 @@ internal class ResourceRows(
 
         /** The books of 2024 whose features are also in one of 2014, by a part of the ids of their entries. */
         val MODERN = listOf("|xphb", "|efa")
+
+        /** What damage of another name than its resource spends. */
+        val spentBy =
+            mapOf(
+                "Superiority Die" to "Superiority Dice",
+                "Psionic Strike" to "Psionic Energy Dice",
+                "Psychic Blades" to "Bardic Inspiration",
+                "Blade Flourish" to "Bardic Inspiration",
+            )
 
         /** Titles that say nothing without the name of their feature. */
         val partTitles = setOf("number of uses", "temporary hit points", "level 1 spell", "effect")

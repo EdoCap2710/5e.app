@@ -25,4 +25,8 @@
     <string name="resources_change">Change: %1$s</string>
     <!-- The number typed in the dialog. -->
     <string name="resources_left_label">Left, out of %1$d</string>
+    <!-- Beside a feature: uses left and in all. -->
+    <string name="resources_uses">Available: %1$d/%2$d</string>
+    <!-- The same for what a feature calls by another name, such as Superiority Dice. -->
+    <string name="resources_uses_of" translatable="false">%1$s: %2$d/%3$d</string>
 </resources>

@@ -211,7 +211,10 @@ internal fun CharacterSheetScreen(
                             inventory = inventory,
                         ),
                     )
-                    InventoryDialogs(dialog?.let(InventoryDialog::of), state.sheet, inventory, { dialog = null })
+                    InventoryDialogs(dialog?.let(InventoryDialog::of), state.sheet, state.spent, inventory, {
+                        dialog =
+                            null
+                    })
                     val numbers = state.sheet.numbers.filter { it.key in correcting }
                     if (numbers.isNotEmpty()) {
                         CorrectionDialog(
@@ -268,7 +271,7 @@ private fun sheetBlocks(
         add(SheetBlock("skills", SheetPart.Skills) { SkillsCard(sheet, actions) })
         add(SheetBlock("senses", SheetPart.Skills) { SensesCard(sheet, actions) })
         add(SheetBlock("proficiencies", SheetPart.Skills) { ProficienciesCard(sheet) })
-        add(SheetBlock("attacks", SheetPart.Attacks) { AttacksCard(sheet, actions) })
+        add(SheetBlock("attacks", SheetPart.Attacks) { AttacksCard(sheet, state.spent, actions) })
         if (sheet.hasCastingNumbers) {
             add(SheetBlock("casting", SheetPart.Spells) { SpellcastingCard(sheet, actions) })
         }
@@ -285,7 +288,7 @@ private fun sheetBlocks(
         sheet.features.forEach { group ->
             add(
                 SheetBlock("features-${group.source}-${group.entry?.id?.value}", SheetPart.Features) {
-                    FeaturesCard(group, actions)
+                    FeaturesCard(group, state.spent, actions)
                 },
             )
         }

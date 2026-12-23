@@ -1,14 +1,19 @@
 package io.github.edocap2710.fiveeapp.core.data.officialsheet
 
 import io.github.edocap2710.fiveeapp.core.data.sheet.CharacterSheetModel
+import io.github.edocap2710.fiveeapp.core.data.sheet.FeatureSource
+import io.github.edocap2710.fiveeapp.core.data.sheet.ResourceKind
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetEntry
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetExtra
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetFeature
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetFixture
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetItem
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetItemKind
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetNumber
+import io.github.edocap2710.fiveeapp.core.data.sheet.SheetResource
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSpeed
 import io.github.edocap2710.fiveeapp.core.data.sheet.SheetSpellLevel
+import io.github.edocap2710.fiveeapp.core.data.sheet.Uses
 import io.github.edocap2710.fiveeapp.core.model.EntryId
 import io.github.edocap2710.fiveeapp.core.rules.Ability
 import io.github.edocap2710.fiveeapp.core.rules.ArmorTraining
@@ -159,7 +164,8 @@ class OfficialSheetMapperTest {
             assertTrue(ArmorTraining.entries.all { ArmorTrainingMark(it) in sheet.values.marks })
             assertFalse(SheetMark.ShieldEquipped in sheet.values.marks)
             assertTrue("Chain Mail (worn)" in sheet[SheetText.Equipment].orEmpty())
-            assertTrue("Second Wind" in sheet.lines(SheetText.ClassFeatures))
+            val wind = "Second Wind (3 per Long Rest, 1 back per Short Rest)"
+            assertTrue(wind in sheet.lines(SheetText.ClassFeatures))
             // Nothing about spells.
             val spellFields = listOf(SheetText.SpellcastingAbility, SheetText.SpellSaveDc, SpellSlotsTotal(1))
             assertTrue(spellFields.all { sheet[it] == null })
@@ -462,6 +468,40 @@ class OfficialSheetMapperTest {
                 assertFalse("$layout", Regex("\\bHex\\b") in written)
                 assertTrue("$layout", Regex("\\bSleep\\b") in written)
             }
+        }
+
+    @Test
+    fun aFeatureWithLimitedUsesSaysHowMany() =
+        runTest {
+            val fighter = model("unfinished")
+            val dice = SheetResource("dice", ResourceKind.Feature, "Superiority Dice", 4, Uses.ALL, "d8")
+            val wind = SheetResource("wind", ResourceKind.Feature, "Second Wind", 3, 1)
+            val features =
+                listOf(
+                    SheetFeature("Second Wind", null, listOf(1), resources = listOf(wind)),
+                    SheetFeature("Combat Superiority", null, listOf(3), resources = listOf(dice)),
+                    SheetFeature("Extra Attack", null, listOf(5)),
+                )
+            val extra = SheetExtra("Superiority Die", "1d8", use = ExtraUse.Limited, resource = dice)
+            val sheet =
+                fighter.copy(
+                    features =
+                        listOf(
+                            fighter.features.first { it.source == FeatureSource.Class }.copy(features = features),
+                        ),
+                    attacks = fighter.attacks.take(1).map { it.copy(extras = listOf(extra)) },
+                )
+
+            val expected =
+                listOf(
+                    "Second Wind (3 per Long Rest, 1 back per Short Rest)",
+                    "Combat Superiority (Superiority Dice: 4d8 per Short Rest)",
+                    "Extra Attack",
+                )
+            assertEquals(expected, map(sheet, SheetLayout.Sheet2024).lines(SheetText.ClassFeatures).take(3))
+            assertTrue(map(sheet, SheetLayout.Sheet2014).lines(SheetText.FeaturesAndTraits).containsAll(expected))
+            val notes = map(sheet, SheetLayout.Sheet2024)[AttackCell(0, AttackColumn.Notes)].orEmpty()
+            assertTrue(notes, "+1d8 Superiority Die (4d8 per Short Rest)" in notes)
         }
 
     @Test

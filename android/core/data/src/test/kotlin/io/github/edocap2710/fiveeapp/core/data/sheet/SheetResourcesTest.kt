@@ -69,7 +69,10 @@ class SheetResourcesTest {
     ) = Block.Section(listOf(Inline.Text(title)), blocks = blocks.toList())
 
     private fun CharacterSheetModel.resources(vararg blocks: Block) =
-        ResourceRows(this, mapOf(featureId to blocks.toList())).all().filter { it.kind == ResourceKind.Feature }
+        ResourceRows(this, mapOf(featureId to blocks.toList())).addTo().resources.filter {
+            it.kind ==
+                ResourceKind.Feature
+        }
 
     @Test
     fun usesThatGrowWithTheLevelAreKnown() =
@@ -104,6 +107,33 @@ class SheetResourcesTest {
             assertEquals(listOf("Psionic Energy Dice", "Telekinetic Movement"), found.map { it.name })
             assertEquals(listOf(null, "Psionic Power"), found.map { it.origin })
             assertEquals(listOf(6, 1), found.map { it.max })
+        }
+
+    @Test
+    fun aFeatureAndTheDamageItAddsKnowWhatTheySpend() =
+        runTest {
+            val fighter = sheet(FeatureSource.Class, "class:fighter|xphb", "Combat Superiority", level = 3)
+            val extras = listOf(SheetExtra("Superiority Die", "1d8"), SheetExtra("Sneak Attack", "1d6"))
+            val armed = fighter.copy(attacks = fighter.attacks.take(1).map { it.copy(extras = extras) })
+
+            val found = ResourceRows(armed, emptyMap()).addTo()
+            val dice = found.resources.first()
+            assertEquals("Superiority Dice", dice.name)
+            assertEquals(
+                listOf(dice),
+                found.features
+                    .single()
+                    .features
+                    .single()
+                    .resources,
+            )
+            assertEquals(
+                listOf(dice, null),
+                found.attacks
+                    .single()
+                    .extras
+                    .map { it.resource },
+            )
         }
 
     @Test

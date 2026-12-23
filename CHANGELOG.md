@@ -4,6 +4,13 @@ What changed in each release of the app, written for the people who use it. The 
 
 Write only what a user notices. Leave out what is expected anyway (for example that an update installs over the previous version) and mention it only when it does not hold.
 
+## 1.2.7
+
+### New
+
+- **Limited uses where you need them.** The sheet shows how many uses are left also beside each feature, trait and feat, and beside the extra damage of an attack that spends them, such as Superiority Dice.
+- **Official sheets say how many uses you have.** The exported PDF writes them after the name of the feature, with the rest that brings them back: "Second Wind (3 per Long Rest, 1 back per Short Rest)".
+
 ## 1.2.6
 
 ### New

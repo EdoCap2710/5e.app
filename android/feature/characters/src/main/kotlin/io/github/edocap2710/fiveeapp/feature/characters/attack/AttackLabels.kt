@@ -10,6 +10,7 @@ import io.github.edocap2710.fiveeapp.core.rules.BonusSource
 import io.github.edocap2710.fiveeapp.core.rules.ExtraUse
 import io.github.edocap2710.fiveeapp.feature.characters.R
 import io.github.edocap2710.fiveeapp.feature.characters.labelRes
+import io.github.edocap2710.fiveeapp.feature.characters.sheet.usesLeft
 
 /** When the damage applies; null for what every hit deals, which says nothing more. */
 @get:StringRes
@@ -28,12 +29,21 @@ internal val ExtraUse.labelRes: Int?
 internal fun SheetExtra.amount(damage: String = this.damage): String =
     listOf("+$damage", damageTypes.joinToString("/")).filter { it.isNotEmpty() }.joinToString(" ")
 
+/** When it applies, or how many uses are left of what it spends. */
+@Composable
+internal fun SheetExtra.useLabel(spent: Map<String, Int>): String? {
+    val left = resource?.usesLeft(spent)
+    // The count says by itself that the uses are limited.
+    val moment = use.labelRes?.takeUnless { use == ExtraUse.Limited && left != null }?.let { stringResource(it) }
+    return listOfNotNull(moment, left).joinToString(" · ").ifEmpty { null }
+}
+
 /** `+3d6 Sneak Attack · once per turn`. */
 @Composable
-internal fun SheetExtra.summary(): String =
+internal fun SheetExtra.summary(spent: Map<String, Int>): String =
     listOfNotNull(
         listOfNotNull(amount(), name).joinToString(" "),
-        use.labelRes?.let { stringResource(it) },
+        useLabel(spent),
     ).joinToString(" · ")
 
 /** `Strength +3 · Proficiency +2 · Magic +1`. */

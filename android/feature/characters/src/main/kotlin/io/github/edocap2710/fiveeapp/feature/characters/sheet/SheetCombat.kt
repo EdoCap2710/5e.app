@@ -55,6 +55,7 @@ private const val STACK_FONT_SCALE = 1.3f
 @Composable
 internal fun AttacksCard(
     sheet: CharacterSheetModel,
+    spent: Map<String, Int>,
     actions: SheetActions,
     modifier: Modifier = Modifier,
 ) {
@@ -70,7 +71,7 @@ internal fun AttacksCard(
         }
         sheet.attacks.forEachIndexed { index, attack ->
             if (index > 0) RowDivider()
-            AttackRow(attack, actions)
+            AttackRow(attack, spent, actions)
         }
     }
 }
@@ -84,6 +85,7 @@ internal fun RowDivider() {
 @Composable
 private fun AttackRow(
     attack: SheetAttack,
+    spent: Map<String, Int>,
     actions: SheetActions,
 ) {
     val name = attack.label()
@@ -144,7 +146,7 @@ private fun AttackRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            AttackExtraLines(attack)
+            AttackExtraLines(attack, spent)
             if (stacked) numbers()
         }
         if (!stacked) numbers()
@@ -153,13 +155,16 @@ private fun AttackRow(
 
 /** What a hit can deal besides, each on its line, and the shots with magic ammunition. */
 @Composable
-private fun AttackExtraLines(attack: SheetAttack) {
+private fun AttackExtraLines(
+    attack: SheetAttack,
+    spent: Map<String, Int>,
+) {
     // Spells may be many: they come last, and the dialog that rolls lists what does not fit.
     val (spells, own) = attack.extras.partition { it.fromSpell }
     val shown = (own.take(MAX_EXTRA_LINES) + spells).let { if (spells.size > 1) it - spells.toSet() else it }
     val more = attack.extras.size - shown.size
     val lines =
-        shown.map { it.summary() } +
+        shown.map { it.summary(spent) } +
             attack.shots.map { shot ->
                 stringResource(R.string.attack_shot, shot.name, shot.attackBonus, shot.damage ?: "—")
             } +

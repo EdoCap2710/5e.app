@@ -103,6 +103,7 @@ internal sealed interface InventoryDialog {
 internal fun InventoryDialogs(
     dialog: InventoryDialog?,
     sheet: CharacterSheetModel,
+    spent: Map<String, Int>,
     actions: InventoryActions,
     onDismiss: () -> Unit,
 ) {
@@ -147,7 +148,7 @@ internal fun InventoryDialogs(
 
         is InventoryDialog.Roll -> {
             val attack = sheet.attacks.firstOrNull { it.key == dialog.key } ?: return
-            AttackRollDialog(attack, { actions.onOpen(InventoryDialog.Attack(attack.key)) }, onDismiss)
+            AttackRollDialog(attack, { actions.onOpen(InventoryDialog.Attack(attack.key)) }, onDismiss, spent = spent)
         }
 
         InventoryDialog.NewAttack -> {
