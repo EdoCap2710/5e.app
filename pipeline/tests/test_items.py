@@ -145,6 +145,29 @@ def test_2024_base_item_header_links_property_and_mastery(built):
     assert spans == {"itemproperty": "v|xphb", "itemmastery": "sap|xphb"}
 
 
+@pytest.mark.parametrize(
+    ("name", "source", "expected"),
+    [
+        ("Dagger", "PHB", "{@itemProperty T|PHB|thrown} (20/60\u00a0ft.)"),
+        ("Dagger", "XPHB", "{@itemProperty T|XPHB|Thrown} (20/60\u00a0ft.)"),
+        ("Longbow", "PHB", "{@itemProperty A|PHB|ammunition} (150/600\u00a0ft.)"),
+        (
+            "Longbow",
+            "XPHB",
+            "{@itemProperty A|XPHB|Ammunition} (Range 150/600\u00a0ft.; {@item Arrow|Xphb})",
+        ),
+    ],
+)
+def test_range_with_unit_is_written_once(name, source, expected):
+    base = "items-base-ranges.json"
+    refs = item_text.ItemRefs.of(as_obj(fixture(base), base))
+    text = item_text.properties_text(
+        record(base, "baseitem", name, source), refs, classic=source == "PHB"
+    )
+    assert expected.lower() in text.lower()
+    assert text.count("ft.") == 1
+
+
 def test_armor_header_and_merged_rules(built):
     plate = built["item:plate armor|xphb"]
     assert inl_text(plate.header.subtitle) == "Heavy Armor"

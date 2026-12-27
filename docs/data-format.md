@@ -1239,7 +1239,8 @@ Concrete cases at v2.42.0 the pipeline must handle (fixtures in §10 cover the s
 - **Item data** ★: item `type` carries the source of the type definition (`M|XPHB`, `$G|XDMG`);
   properties are `"V|XPHB"` strings or `{"uid": "2H|XPHB", "note": "unless mounted"}`; property
   records are keyed by `abbreviation` and get their name from `entries[0].name`; property
-  templates use `{{prop_name}}`/`{{item.range}}`; magic variant entries use `{=bonusWeapon}`;
+  templates use `{{prop_name}}`/`{{range_with_unit}}` (`{{item.range}}` and a literal unit before
+  v2.42.1); magic variant entries use `{=bonusWeapon}`;
   items use `{#itemEntry Name|SRC}` with `{{item.detail1}}` placeholders.
 - **`srd` / `srd52` may be strings** (the SRD's name for the item, e.g. *Handy Haversack*).
 - **Subraces**: some subraces have no `name` (they modify the base race); merged names nest
@@ -1270,6 +1271,7 @@ Real upstream records (v2.42.0, unmodified, trimmed to the listed objects) live 
 | `conditionsdiseases.json` | *Blinded* PHB/XPHB, *Cackle Fever\|DMG*, status *Concentration* PHB/XPHB | conditions, lists, `reprintedAs`, statuses |
 | `bestiary.json` | *Quipper\|MM*, *Spy\|MM*, *Fish\|GoS*, *Vistana Spy\|CoS*, *Ankheg\|XMM*, *Ankheg\|WttHC*, template *Vistana\|CoS* | `_copy` + `_mod` on `"*"` (case-insensitive `replaceTxt`) and `trait` (`removeArr`), `"action": null` deletion, `_templates` with `<$spell_dc__cha$>` variables, `isReprinted` duplicate |
 | `items-base.json` | base items *Longsword* PHB/XPHB and *Plate Armor\|XPHB*, item properties *V* PHB/XPHB, item types *M*, *HA*, *GV*, *WD*, item entry *Armor of Resistance\|XDMG*, mastery *Sap\|XPHB* | property/type/mastery lookup, `{{getFullImmRes item.resist}}` templates |
+| `items-base-ranges.json` (v2.42.1) | base items *Dagger* and *Longbow* PHB/XPHB, item properties *A*, *T*, *F*, *L*, *H*, *2H* PHB/XPHB | `{{range_with_unit}}` in property templates |
 | `magicvariants.json` | generic variants *+1 Weapon* DMG/XDMG, *Armor of Acid Resistance\|XDMG* | edition-matched variant generation, `{=bonusWeapon}`, `{#itemEntry}`, inherited `reprintedAs` |
 | `items.json` | items *Wand of Magic Missiles\|DMG* and *Charred Wand of Magic Missiles\|WDH*, item group *Wraps of Unarmed Power\|XDMG* | charges, item `_copy`, item group list |
 | `fluff-items.json` | item fluff *+1 Weapon\|DMG*, *Longsword\|XPHB* | specific variants falling back to their generic's fluff |

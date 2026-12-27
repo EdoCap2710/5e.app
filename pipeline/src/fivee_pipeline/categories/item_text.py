@@ -519,7 +519,7 @@ def properties_text(item: JsonObj, refs: ItemRefs, *, classic: bool) -> str:
             continue
         if "{{item.dmg2}}" in template:
             used["dmg2"] = True
-        if "{{item.range}}" in template:
+        if "{{item.range}}" in template or "{{range_with_unit}}" in template:
             used["range"] = True
         custom: dict[str, Callable[[], str]] = {
             "prop_name": lambda found=found, name=name: _property_link(found, name),
@@ -527,6 +527,9 @@ def properties_text(item: JsonObj, refs: ItemRefs, *, classic: bool) -> str:
             "item.dmg1": lambda: _tagged_damage(get_text(item, "dmg1")),
             "item.dmg2": lambda: _tagged_damage(get_text(item, "dmg2")),
             "item.ammoType": lambda: _ammo_link(get_text(item, "ammoType")),
+            "range_with_unit": lambda: apply_template(
+                item, "{{item.range}}\u00a0ft.", classic=classic
+            ),
         }
         rendered.append(
             f"{apply_template(item, template, classic=classic, custom=custom)}{pt_note}"
